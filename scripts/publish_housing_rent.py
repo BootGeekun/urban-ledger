@@ -2,6 +2,7 @@
 """Build the regional rent survey publication from the retained e-Stat workbooks."""
 
 import argparse
+from hashlib import sha256 as digest_bytes
 import json
 import re
 from collections import Counter, defaultdict
@@ -10,6 +11,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
+from extract_housing_rent_2013 import extract_table84
 from ingest_land_prices import sha256
 from publish_land_prices import package_release
 from publish_retail_rent import write_flat
@@ -209,13 +211,40 @@ def read_table(path, entry, layout):
     return areas, counts
 
 
+def legacy_edition(raw_dir, reference):
+    if reference["manifest"] != "2013/manifest.json":
+        raise ValueError("Unexpected location for the 2013 workbook manifest")
+    path = raw_dir / reference["manifest"]
+    manifest_bytes = path.read_bytes()
+    manifest_hash = digest_bytes(manifest_bytes).hexdigest()
+    if manifest_hash != reference["manifestSha256"]:
+        raise ValueError(f"{path}: SHA-256 differs from the housing survey manifest")
+    manifest = json.loads(manifest_bytes)
+    if (manifest["year"] != 2013 or manifest["unit"] != UNIT
+            or manifest["viewTableNumber"] != "203-1-2" or manifest["source"] != f"{ESTAT_VIEW}?sid=0003105143"):
+        raise ValueError("Unexpected identity or unit for the 2013 rent table")
+    records = extract_table84(path.parent, manifest)
+    counts = Counter(value for row in records.values() for floors in row["values"].values() for value in floors.values())
+    verification = {
+        **{key: value for key, value in manifest.items() if key != "archives"},
+        "archiveManifest": f"data/raw/{DATASET}/{reference['manifest']}", "archiveManifestSha256": manifest_hash,
+        "archiveCount": len(manifest["archives"]), "archiveBytes": sum(item["archiveBytes"] for item in manifest["archives"]),
+        "areaCount": len(records), "meanColumn": "AF", "cellsPerArea": sum(map(len, COMBINATIONS.values())),
+        "publishedValueCount": sum(count for value, count in counts.items() if type(value) is int),
+        "zeroValueCount": counts[0], "blankValueCount": counts[None],
+        "markerCounts": {marker: counts[marker] for marker in MARKERS},
+    }
+    return records, verification
+
+
 def build_release(raw_dir):
     raw = json.loads((raw_dir / "manifest.json").read_text(encoding="utf-8"))
     entries = sorted(raw["sources"], key=lambda entry: entry["year"])
     if raw["dataset"] != DATASET or [entry["year"] for entry in entries] != list(LAYOUTS):
         raise ValueError("Expected exactly one source workbook per supported housing survey year")
-    annual = defaultdict(list)
-    verification = []
+    legacy_records, legacy_verification = legacy_edition(raw_dir, raw["legacySource"])
+    annual = defaultdict(list, {code: [row] for code, row in legacy_records.items()})
+    verification = [legacy_verification]
     for entry in entries:
         year = entry["year"]
         layout = LAYOUTS[year]
@@ -229,7 +258,7 @@ def build_release(raw_dir):
             "blankValueCount": counts["blank"], "markerCounts": {marker: counts[marker] for marker in MARKERS},
         })
     return package_release({
-        "dataset": DATASET, "unit": UNIT, "years": list(LAYOUTS), "credit": raw["credit"],
+        "dataset": DATASET, "unit": UNIT, "years": [edition["year"] for edition in verification], "credit": raw["credit"],
         "publisher": raw["publisher"], "survey": raw["survey"], "terms": raw["terms"],
         "buildingTypes": [{"code": code, "label": label} for code, label in BUILDINGS.items()],
         "floorAreaBands": [{"code": code, "label": label} for code, label in FLOOR_AREAS.items()],
@@ -238,6 +267,7 @@ def build_release(raw_dir):
             "price": "住宅・土地統計調査の民営借家（専用住宅）の1住戸当たり1か月の平均家賃。各原表の「家賃０円を含まない」平均列の値を使用。",
             "categories": "建て方と延べ面積のコード・表記は原表に従う。「その他」の建て方は延べ面積総数のみ掲載。",
             "geography": "原表の5桁地域コードと調査年ごとの地域名・地域識別コードを保持。",
+            "historicalGeography": "2013年は第84表掲載の988市区（特別区部の合計を含む）。第84表に掲載されない地域には2013年の年次行がない。",
             "coverage": "平均の数値と原表の記号を区別し、空欄は null とする。数値0は原表の表章単位未満の集計値。原表に行がない組み合わせはキーを持たない。",
         },
     }, annual)

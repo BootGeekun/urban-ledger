@@ -4,6 +4,10 @@
   "survey": "住宅・土地統計調査",
   "terms": "https://www.e-stat.go.jp/terms-of-use",
   "credit": "総務省統計局「住宅・土地統計調査」（e-Stat）をもとに街模様が加工",
+  "legacySource": {
+    "manifest": "2013/manifest.json",
+    "manifestSha256": "8d699d258c015682e5e7fabae838f50e28910fb23d309f65780a24cab6fd4f8d"
+  },
   "sources": [
     {
       "year": 2018,
