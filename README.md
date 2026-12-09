@@ -7,6 +7,7 @@
 | 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。拡張版は平均値と比較可能な地点の前年比も収録。[地域別目録](data/published/land-prices/current.json)・[拡張版](data/published/land-rollups/current.json) |
 | 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
 | 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2013年の原表全988市区、2018年・2023年の原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
+| 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 2014〜2026年。全国・都道府県・市区町村・郡・島しょ | 各年1月1日現在の登録人口・世帯数。[地域別目録](data/published/resident-registry/current.json) |
 
 ## 地価公示
 
@@ -64,6 +65,22 @@ python3 -m venv /tmp/housing-rent-env
 ```
 
 2013年のXLS用にハッシュを固定した `xlrd` を使います。インストール後の再生成はオフラインで実行できます。原本の欠落、サイズ・SHA-256の不一致、表の構造変更があれば公開JSONの書き込み前に失敗します。欠落や破損があれば目録と同じ原本を復元してください。配布元で訂正された原本に切り替える場合は、出典、平均列、地域と分類、前版との差分を確認して原本目録と公開JSONを更新します。
+
+## 住民基本台帳の人口と世帯数
+
+2014〜2026年の各年1月1日の登録人口と世帯数を、総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」の市区町村別（総計）から抽出します。人口には日本人住民と外国人住民が含まれます。当年のF列の人口「計」とG列の世帯数を使用します。例えば2026年の原表注2では、性別欄が空欄の該当住民を男女内訳に含めず人口「計」だけに含めています。台帳上の登録人口0はそのまま収録します。[e-Statの調査表一覧](https://www.e-stat.go.jp/stat-search/files?toukei=00200241&tstat=000001039591)・[2026年の原表案内](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040479049)
+
+全国（`00000`）、都道府県（例 `27000`）、市区町村、郡、島しょは原表の数値です。東京都特別区部（`13100`）は23区の原表値の合計です。`annual` の `sourceKind` は原表値の `official` と23区合計の `sum` を区別します。全国・特別区部以外は、団体コードの末尾のチェック数字を除いた5桁を地域コードに使います。各年の地域名と地理種別を保持し、異なるコードの系列はそれぞれの掲載年で収録します。浜松市の再編前7区は2024年の原表に `***` があり、`sourceMarker` を保持して数値を `null` とします。原表に行のない地域・年は年次行がありません。[地域別目録](data/published/resident-registry/current.json)
+
+`current.json` は年別出典、基準日、単位、各地域ファイルのSHA-256を示します。地域の検索用 `catalog.json` は5桁コード・最終掲載年の地名と都道府県名・地理種別・初回と最終の掲載年を持ち、SHA-256を `current.json` に記録します。目録から同じ版の `areas/<地域コード>.json` を参照できます。取得日時は確認できる原本のみ目録に記録しています。[地域カタログ](data/published/resident-registry/catalog.json)・[13冊の原本目録](data/raw/resident-registry/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+
+```sh
+python3 -m venv /tmp/resident-registry-env
+/tmp/resident-registry-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
+/tmp/resident-registry-env/bin/python -B scripts/publish_resident_registry.py --output /tmp/resident-registry
+```
+
+`xlrd` は旧 `.xls` の読み取りに使います。インストール後は保存済み13原本からオフラインで再生成します。原本のサイズ・SHA-256と基準日の列、自治体・都道府県・全国の合計、政令指定都市と区の合計を照合します。原本の欠落や不一致があれば公開JSONを書き込む前に停止します。原本を復元する場合は目録の取得URLとSHA-256を照合してください。
 
 ## 家賃と地価の更新判定・取り込み
 
