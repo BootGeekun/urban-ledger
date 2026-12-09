@@ -6,7 +6,7 @@
 |---|---|---|
 | 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。拡張版は平均値と比較可能な地点の前年比も収録。[地域別目録](data/published/land-prices/current.json)・[拡張版](data/published/land-rollups/current.json) |
 | 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
-| 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2018年・2023年。両年とも原表全1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
+| 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2013年の原表全988市区、2018年・2023年の原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
 
 ## 地価公示
 
@@ -49,17 +49,21 @@ python3 -B scripts/publish_land_rollups.py --through 2026
 
 ## 住宅・土地統計調査の民営借家の平均家賃
 
-調査日は2018年10月1日と2023年10月1日です。民営借家（専用住宅）の建て方・延べ面積別に、家賃0円を除く1住戸当たり1か月の公表平均を円単位で収録します。全国、都道府県、市、区など、原表掲載の各年1,039地域をそのまま収録します。原表の平均欄は2018年表131のAG列、2023年表130のAA列です。[2018年の原表表示](https://www.e-stat.go.jp/dbview?sid=0003356469)・[2023年の原表表示](https://www.e-stat.go.jp/dbview?sid=0004021532)
+調査日は2013年、2018年、2023年の10月1日です。民営借家（専用住宅）の建て方・延べ面積別に、家賃0円を除く1住戸当たり1か月の公表平均を円単位で収録します。2013年は第84表に掲載の988市区、2018年と2023年は全国・都道府県・市区など各年1,039地域です。原表の平均欄は2013年第84表のAF列、2018年第131表のAG列、2023年第130表のAA列です。[2013年の原表表示](https://www.e-stat.go.jp/dbview?sid=0003105143)・[2018年の原表表示](https://www.e-stat.go.jp/dbview?sid=0003356469)・[2023年の原表表示](https://www.e-stat.go.jp/dbview?sid=0004021532)
 
 `current.json` に調査年・定義・区分コード・公表記号・原本と各地域ファイルのSHA-256を掲載します。`areas/<5桁地域コード>.json` の `annual` は、調査年ごとの原表の地域名、地域識別コード、建て方と延べ面積をキーとする `values` を持ちます。原表の数値0（表章単位未満）、記号 `-`（該当数値がない、または数値が得られない）、空欄（`null`）、掲載行のない組み合わせ（キーなし）を区別します。建て方「その他」は延べ面積総数だけ掲載されます。例えば2023年の建て方総数・30〜49㎡は大阪市北区（`27127`）79,427円、堺市西区（`27144`）59,262円、横浜市西区（`14103`）93,718円です。[公表目録](data/published/housing-rent/current.json)・[2018年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2018/pdf/riyou.pdf)・[2023年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2023/pdf/riyou.pdf)
 
-出典は総務省統計局「住宅・土地統計調査」（e-Stat）です。原本XLSXを取得時の内容で保存し、街模様が平均欄と地域・分類情報を抽出しました。原本目録に閲覧ページとXLSXの取得URLをそれぞれ記載しています。[原本目録](data/raw/housing-rent/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+2013年は第84表の地名と7桁の原表地域識別子 `sourceAreaIdentifier` も保持します。全国・都道府県計など第84表に掲載のない51地域は `annual` に2013年の行がありません。2013年の建て方総数・30〜49㎡は大阪市北区77,227円、堺市西区54,211円、横浜市西区83,391円です。[2013年の収録範囲と原表セル](docs/housing-rent-2013-table84.md)
+
+出典は総務省統計局「住宅・土地統計調査」（e-Stat）です。2013年のXLS 47冊と2018年・2023年のXLSX各1冊を取得時の内容で保存し、街模様が平均欄と地域・分類情報を抽出しました。原本目録に閲覧ページと原本ごとの取得URL、取得日、サイズ、SHA-256を記載しています。[原本目録](data/raw/housing-rent/manifest.json)・[2013年の府県別原本目録](data/raw/housing-rent/2013/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 ```sh
-python3 -B scripts/publish_housing_rent.py --output /tmp/housing-rent
+python3 -m venv /tmp/housing-rent-env
+/tmp/housing-rent-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
+/tmp/housing-rent-env/bin/python -B scripts/publish_housing_rent.py --output /tmp/housing-rent
 ```
 
-再生成はオフラインで実行できます。原本の欠落、サイズ・SHA-256の不一致、表の構造変更があれば公開JSONの書き込み前に失敗します。欠落や破損があれば目録と同じ原本を復元してください。配布元で訂正された原本に切り替える場合は、出典、平均列、地域と分類、前版との差分を確認して原本目録と公開JSONを更新します。
+2013年のXLS用にハッシュを固定した `xlrd` を使います。インストール後の再生成はオフラインで実行できます。原本の欠落、サイズ・SHA-256の不一致、表の構造変更があれば公開JSONの書き込み前に失敗します。欠落や破損があれば目録と同じ原本を復元してください。配布元で訂正された原本に切り替える場合は、出典、平均列、地域と分類、前版との差分を確認して原本目録と公開JSONを更新します。
 
 ## 家賃と地価の更新判定・取り込み
 
