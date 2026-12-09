@@ -50,6 +50,18 @@ def read_region(sheet, heading, prefecture):
     if not match or not name or match[1] != prefecture + name[1]:
         raise ValueError(f"row {heading + 1}: inconsistent geographic code or caption")
 
+    # The source prints administrative ward names on their own. Retain that
+    # label and the source code rather than assigning a modern parent/caption.
+    return match[1], {
+        "year": 2013,
+        "areaName": "".join(name[2].split()),
+        "areaTypeCode": AREA_TYPES[match[2]],
+        "sourceAreaIdentifier": source_id,
+        "values": read_values(sheet, heading, source_id),
+    }
+
+
+def read_values(sheet, heading, source_id):
     def check_row(position, label, short_label):
         row = sheet.row_values(heading + position)
         if (row[0].strip(), row[1].strip(), row[5], "".join(row[7].split()), row[8]) != (
@@ -68,16 +80,7 @@ def read_region(sheet, heading, prefecture):
             if check_row(position + 7, "１住宅当たり延べ面積(㎡)", "AV-2") != "-":
                 raise ValueError(f"row {heading + position + 8}: unexpected rent on average-area row")
         values[str(index)] = floors
-
-    # The source prints administrative ward names on their own. Retain that
-    # label and the source code rather than assigning a modern parent/caption.
-    return match[1], {
-        "year": 2013,
-        "areaName": "".join(name[2].split()),
-        "areaTypeCode": AREA_TYPES[match[2]],
-        "sourceAreaIdentifier": source_id,
-        "values": values,
-    }
+    return values
 
 
 def extract_sheet(sheet, prefecture):
@@ -99,10 +102,25 @@ def read_archive(archive_dir, entry):
             or entry["archive"] != name or entry["archiveSource"] != source):
         raise ValueError(f"{prefecture}: invalid official source metadata")
     path = archive_dir / name
+    workbook = open_pinned_workbook(path, entry)
+    try:
+        if workbook.sheet_names() != ["B203"]:
+            raise ValueError("expected only worksheet B203")
+        records = list(extract_sheet(workbook.sheet_by_name("B203"), prefecture))
+        if len(records) != entry["areaCount"]:
+            raise ValueError("worksheet coverage differs from the archive manifest")
+        return records
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error
+    finally:
+        workbook.release_resources()
+
+
+def open_pinned_workbook(path, entry):
     try:
         data = path.read_bytes()
     except FileNotFoundError as error:
-        raise ValueError(f"Missing source workbook {path}; restore the pinned original from {source}") from error
+        raise ValueError(f"Missing source workbook {path}; restore the pinned original from {entry['archiveSource']}") from error
     if len(data) != entry["archiveBytes"] or sha256(data).hexdigest() != entry["archiveSha256"]:
         raise ValueError(f"{path}: size or SHA-256 differs from the archive manifest")
 
@@ -116,20 +134,9 @@ def read_archive(archive_dir, entry):
         raise ValueError(f"Expected xlrd {XLRD_VERSION} for 2013 workbooks. Install it with {XLRD_INSTALL}")
 
     try:
-        workbook = xlrd.open_workbook(file_contents=data, on_demand=True)
+        return xlrd.open_workbook(file_contents=data, on_demand=True)
     except xlrd.XLRDError as error:
         raise ValueError(f"{path}: {error}") from error
-    try:
-        if workbook.sheet_names() != ["B203"]:
-            raise ValueError("expected only worksheet B203")
-        records = list(extract_sheet(workbook.sheet_by_name("B203"), prefecture))
-        if len(records) != entry["areaCount"]:
-            raise ValueError("worksheet coverage differs from the archive manifest")
-        return records
-    except ValueError as error:
-        raise ValueError(f"{path}: {error}") from error
-    finally:
-        workbook.release_resources()
 
 
 def extract_table84(archive_dir, manifest):

@@ -8,6 +8,10 @@
     "manifest": "2013/manifest.json",
     "manifestSha256": "8d699d258c015682e5e7fabae838f50e28910fb23d309f65780a24cab6fd4f8d"
   },
+  "legacyGeographySource": {
+    "manifest": "2013-geographies/manifest.json",
+    "manifestSha256": "f6d9c1a815b3a852c1d7d77968bfa501dd094753a941a78ab92ef7b981f130f4"
+  },
   "sources": [
     {
       "year": 2018,
