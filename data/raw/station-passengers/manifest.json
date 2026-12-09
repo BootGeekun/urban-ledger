@@ -1,0 +1,55 @@
+{
+  "dataset": "station-passengers",
+  "unit": "人/日",
+  "years": [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+  "publisher": "国土交通省",
+  "title": "国土数値情報 駅別乗降客数（2024年度版）",
+  "source": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html",
+  "archive": "S12-25_GML.zip",
+  "archiveSource": "https://nlftp.mlit.go.jp/ksj/gml/data/S12/S12-25/S12-25_GML.zip",
+  "archiveBytes": 6913743,
+  "archiveSha256": "0785e932a32b3ec15e1a1345537ae145eafe1c07bf38d5c16c11ee2b391e7a28",
+  "metadataDate": "2026-03-06",
+  "releasedOn": "2026-04-24",
+  "releaseNotice": "https://nlftp.mlit.go.jp/ksj_news.html",
+  "specification": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-S12-v3_3.pdf",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
+  "credit": "国土交通省「国土数値情報（駅別乗降客数）2024年度版」をもとに街模様が加工",
+  "archiveCoverage": {
+    "featureCount": 10534,
+    "stationCodeCount": 10187,
+    "groupCodeCount": 9080,
+    "uncodedFeatureCount": 237,
+    "repeatedStationCodeCount": 92
+  },
+  "methods": {
+    "scope": "確認済みの駅だけを対象とする。各行政区域に掲載する駅の例であり、区域全体や駅勢圏の集計には用いない。",
+    "selection": "原表の駅コード、グループコード、駅名、事業者、路線が一致する地物から、各年度に重複コード1の行を一意に確認する。データ有無コード1の公表乗降客数を使用し、未公表の値はnullとする。",
+    "comparability": "各鉄道事業者の原典に基づく年度別の1日当たり乗降客数。事業者によって算出基準が異なる。自治体などが公表する乗車のみの人員とは指標が異なる。"
+  },
+  "stations": [
+    {
+      "areaCode": "01202",
+      "stationCode": "000455",
+      "groupCode": "000455",
+      "stationName": "函館",
+      "operator": "北海道旅客鉄道",
+      "line": "函館線",
+      "stationSource": "https://www.jrhokkaido.co.jp/network/station/station.html#104",
+      "locationSource": "https://www.hakobura.jp/information-center",
+      "sourceFeatureCount": 1
+    },
+    {
+      "areaCode": "27144",
+      "stationCode": "007773",
+      "groupCode": "007773",
+      "stationName": "鳳",
+      "operator": "西日本旅客鉄道",
+      "line": "阪和線",
+      "stationSource": "https://eki.jr-odekake.net/top?id=0621913",
+      "locationSource": "https://eki.jr-odekake.net/top?id=0621913",
+      "sourceFeatureCount": 2
+    }
+  ]
+}

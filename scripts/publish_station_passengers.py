@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Publish verified station passenger profiles from a pinned nationwide S12 archive."""
+
+import argparse
+from collections import Counter
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+from zipfile import BadZipFile, ZipFile
+
+from publish_land_prices import package_area_release
+from publish_retail_rent import write_flat
+
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+DATASET = "station-passengers"
+SOURCE = "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html"
+ARCHIVE = "S12-25_GML.zip"
+ARCHIVE_SOURCE = f"https://nlftp.mlit.go.jp/ksj/gml/data/S12/S12-25/{ARCHIVE}"
+GEOJSON = "S12-25_GML/UTF-8/S12-25_NumberOfPassengers.geojson"
+YEARS = list(range(2011, 2025))
+IDENTITY = {
+    "stationName": "S12_001", "stationCode": "S12_001c", "groupCode": "S12_001g",
+    "operator": "S12_002", "line": "S12_003",
+}
+
+
+def read_archive(raw_dir, manifest):
+    if (manifest["archive"] != ARCHIVE or manifest["archiveSource"] != ARCHIVE_SOURCE
+            or manifest["source"] != SOURCE or manifest["years"] != YEARS):
+        raise ValueError("Unexpected S12 2024 release metadata")
+    data = (raw_dir / ARCHIVE).read_bytes()
+    if len(data) != manifest["archiveBytes"] or sha256(data).hexdigest() != manifest["archiveSha256"]:
+        raise ValueError(f"{ARCHIVE}: size or SHA-256 differs from the source manifest")
+    with ZipFile(BytesIO(data)) as archive:
+        if archive.namelist().count(GEOJSON) != 1:
+            raise ValueError("Expected one UTF-8 S12 GeoJSON member")
+        geojson = json.loads(archive.read(GEOJSON))
+    if geojson["type"] != "FeatureCollection" or geojson["crs"]["properties"]["name"] != "urn:ogc:def:crs:EPSG::6668":
+        raise ValueError("Unexpected S12 geometry or CRS")
+    features = geojson["features"]
+    if any(feature["geometry"]["type"] != "LineString" for feature in features):
+        raise ValueError("Unexpected S12 geometry type")
+    return [feature["properties"] for feature in features]
+
+
+def coverage(rows):
+    codes = Counter(row["S12_001c"] for row in rows)
+    groups = {row["S12_001g"] for row in rows} - {None}
+    missing = codes.pop(None, 0)
+    valid_code = re.compile(r"[0-9]{6}").fullmatch
+    if (any(not valid_code(code) for code in codes.keys() | groups) or not groups.issubset(codes)
+            or any((row["S12_001c"] is None) != (row["S12_001g"] is None) for row in rows)):
+        raise ValueError("Unexpected geographic identifiers in the archived S12 data")
+    return {"featureCount": len(rows), "stationCodeCount": len(codes), "groupCodeCount": len(groups),
+            "uncodedFeatureCount": missing, "repeatedStationCodeCount": sum(count > 1 for count in codes.values())}
+
+
+def source_year(row, year):
+    offset = 6 + 4 * (year - YEARS[0])
+    duplicate, availability, note, passengers = (row[f"S12_{offset + index:03d}"] for index in range(4))
+    if (type(duplicate) is not int or duplicate not in (1, 2, 3) or type(availability) is not int
+            or availability not in (1, 2, 3, 4) or (note is not None and not isinstance(note, str))
+            or (passengers is not None and (type(passengers) is not int or not 0 <= passengers <= 2**53 - 1))):
+        raise ValueError(f"{year}: unexpected station passenger fields")
+    if not (duplicate == 1 and availability == 1):
+        if passengers not in (0, None):
+            raise ValueError(f"{year}: unpublished or non-representative row has a nonzero passenger count")
+        passengers = None
+    elif passengers is None:
+        raise ValueError(f"{year}: published station passenger count is missing")
+    return {"year": year, "duplicateCode": duplicate, "availabilityCode": availability,
+            "passengersPerDay": passengers, "note": note}
+
+
+def station_profile(rows, station):
+    selected = [row for row in rows if all(row[field] == station[key] for key, field in IDENTITY.items())]
+    if len(selected) != station["sourceFeatureCount"]:
+        raise ValueError(f"{station['stationName']}: unexpected number of matching source features")
+    annual = []
+    for year in YEARS:
+        observations = [source_year(row, year) for row in selected]
+        representatives = [observation for observation in observations if observation["duplicateCode"] == 1]
+        if len(representatives) != 1:
+            raise ValueError(f"{station['stationName']} {year}: expected one representative source feature")
+        annual.append(representatives[0])
+    return {key: station[key] for key in (*IDENTITY, "stationSource")} | {"annual": annual}
+
+
+def build_release(raw_dir):
+    manifest = json.loads((raw_dir / "manifest.json").read_bytes())
+    rows = read_archive(raw_dir, manifest)
+    if coverage(rows) != manifest["archiveCoverage"]:
+        raise ValueError("S12 original coverage differs from the pinned source manifest")
+    stations = manifest["stations"]
+    if {item["areaCode"] for item in stations} != {"01202", "27144"} or len(stations) != 2:
+        raise ValueError("Expected the two verified pilot station profiles")
+    areas = {station["areaCode"]: {"areaCode": station["areaCode"], "stations": [station_profile(rows, station)]}
+             for station in stations}
+    index = {key: value for key, value in manifest.items() if key != "stations"}
+    index["through"] = YEARS[-1]
+    return package_area_release(index, areas)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw", type=Path, default=DATA / "raw" / DATASET)
+    parser.add_argument("--output", type=Path, default=DATA / "published" / DATASET)
+    args = parser.parse_args()
+    try:
+        manifest, payloads = build_release(args.raw)
+        write_flat(args.output, manifest, payloads)
+    except (OSError, ValueError, KeyError, BadZipFile) as error:
+        parser.exit(1, f"{parser.prog}: {error}\n")
+    print(f"{YEARS[0]}–{YEARS[-1]}: {len(payloads)} station profiles (version {manifest['version']})")
+
+
+if __name__ == "__main__":
+    main()

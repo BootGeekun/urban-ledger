@@ -8,6 +8,7 @@
 | 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
 | 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2013年は全国・47都道府県・988市区、2018年・2023年は原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
+| 国土交通省「国土数値情報」の駅別乗降客数 | 鳳駅（堺市西区）、函館駅（函館市） | 2011〜2024年度の1日当たり乗降客数（人/日）。[地域別目録](data/published/station-passengers/current.json) |
 
 ## 地価公示
 
@@ -85,6 +86,18 @@ python3 -m venv /tmp/resident-registry-env
 ```
 
 `xlrd` は旧 `.xls` の読み取りに使います。インストール後は保存済み13原本からオフラインで再生成します。原本のサイズ・SHA-256と基準日の列、自治体・都道府県・全国の合計、政令指定都市と区の合計を照合します。原本の欠落や不一致があれば公開JSONを書き込む前に停止します。原本を復元する場合は目録の取得URLとSHA-256を照合してください。
+
+## 駅別乗降客数
+
+国土交通省「国土数値情報（駅別乗降客数）」2024年度版（2025年度整備、2026年4月24日提供開始）の `S12-25_GML.zip` を1冊保存しています。この版には2011〜2024年度のデータが含まれ、CC BY 4.0で利用できます。公開する地域別JSONは街模様が加工したものです。原本収録の10,534地物には、異なる地物で共有する駅コード92種と、駅コード・グループコードのない237地物が含まれます。[2024年度版の配布ページ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html)・[提供開始のお知らせ](https://nlftp.mlit.go.jp/ksj_news.html)・[原本目録](data/raw/station-passengers/manifest.json)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+`areas/<5桁地域コード>.json` の `stations` は、所在地を確認した鳳駅（西日本旅客鉄道・阪和線、堺市西区 `27144`）と函館駅（北海道旅客鉄道・函館線、函館市 `01202`）です。区域全体や駅勢圏の利用を推定するデータではありません。駅コード、グループコード、駅名、事業者、路線が一致する地物のうち、年度別の重複コードが1の代表行を1件確認します。データ有無コード1の場合だけ乗降客数を数値で載せ、その条件での公表値0も保持します。未公表の値には `null` を用い、原表の2つのコードと備考を保持します。代表行が一意に決まらない場合は生成を停止します。[JR西日本の鳳駅情報](https://eki.jr-odekake.net/top?id=0621913)・[JR北海道の函館駅情報](https://www.jrhokkaido.co.jp/network/station/station.html#104)・[函館市の函館駅構内案内](https://www.hakobura.jp/information-center)・[製品仕様書](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-S12-v3_3.pdf)
+
+公表値は事業者の資料に基づく1日当たりの乗降客数で、算出基準は事業者によって異なります。自治体などが公表する乗車のみの人員とは指標が異なります。標準ライブラリのみで原本のサイズ・SHA-256を確認し、オフラインで再生成できます。[地域別目録](data/published/station-passengers/current.json)
+
+```sh
+python3 -B scripts/publish_station_passengers.py --output /tmp/station-passengers
+```
 
 ## 家賃と地価の更新判定・取り込み
 
