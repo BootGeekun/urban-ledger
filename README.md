@@ -44,6 +44,8 @@ python3 -B scripts/publish_land_rollups.py --through 2026
 
 データ定義と表の応答原本をSHA-256で識別し、取得日時・範囲と以前の版への参照を記録します。`python3 scripts/extract_retail_rent.py` は都市コード・月ごとの数値と原本への参照をCSVに出力します。対象外と分かる期間は省き、値が得られないセルは原表の記号を保ちます。2026年10月版の対象は過去の掲載地域を含む95コードで、同月に価格が掲載されたのは81地域。堺市（27140）の初出値は2010年1月です。[原本目録](data/raw/rent/retail-prices/current.json)・[地域別の加工CSV](data/derived/rent/retail-prices/monthly.csv)
 
+地域別JSONの `changes` には、調査地区の変更月と出典を記録します。2009年1月の石巻市と2010年1月の浦安市・新潟市・静岡市・浜松市・岡山市・今治市の設定替えは `scope` が `city` です。総務省は変更前の家賃に乗じるリンク係数を公表しており、`linkFactor` に公表桁数のまま収録します。配信値にはリンク係数を適用していません。`hasPreChangeObservations` が `false` の系列は、変更前の掲載値がありません。[2009年の設定替え](https://www.stat.go.jp/data/kouri/doukou/2009np/pdf/6koutai.pdf)・[2010年の設定替え](https://www.stat.go.jp/data/kouri/doukou/2010np/pdf/6koutai.pdf)
+
 ## 家賃と地価の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
