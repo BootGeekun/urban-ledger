@@ -106,6 +106,30 @@ class LandRollupTest(unittest.TestCase):
             "unverifiedPreviousPointCount": 1,
         })
 
+    def test_historical_price_link_with_changed_address_requires_nearby_coordinates(self):
+        site = ("40231", "000", "001")
+        old = {site: HistoricalPoint("元の住所", (130.4, 33.5), None, None)}
+        for case, lat, expected in (("zero", 33.5, True), ("near", 33.5005, True), ("far", 33.5015, False)):
+            with self.subTest(distance=case):
+                new = {site: HistoricalPoint("変更後の住所", (130.4, lat), ("000", "001"), 100)}
+                comparisons, unchecked = historical_comparisons(new, {site: 102}, old, {site: 100})
+                self.assertEqual(comparisons, {site: (site, 20)} if expected else {})
+                self.assertEqual(unchecked, set() if expected else {site})
+
+    def test_historical_coordinate_precision_recovers_area_change_for_prefecture_only(self):
+        old_site, new_site = ("04423", "000", "001"), ("04216", "000", "001")
+        old = {old_site: HistoricalPoint("富谷町の住所", (140.86666472000013, 38.36282611), None, None)}
+        new = {new_site: HistoricalPoint("富谷市の住所", (140.86666472, 38.36282611), ("000", "001"), 100)}
+        comparisons, unchecked = historical_comparisons(new, {new_site: 102}, old, {old_site: 100})
+        self.assertEqual(comparisons, {new_site: (old_site, 20)})
+        self.assertEqual(unchecked, set())
+        annual = defaultdict(list)
+        rollups.summarize_year({new_site: 102}, comparisons, 2017, None, annual)
+        self.assertEqual(annual["04"][0]["matchedPointCount"], 1)
+        self.assertEqual(annual["04"][0]["medianChangePct"], 2)
+        self.assertEqual(annual["04216"][0]["matchedPointCount"], 0)
+        self.assertIsNone(annual["04216"][0]["medianChangePct"])
+
     def test_historical_comparison_rejects_multiple_claims_to_a_predecessor(self):
         old_site = ("22131", "000", "001")
         old = {old_site: HistoricalPoint("元の住所", (137.7, 34.7), None, None)}

@@ -12,6 +12,9 @@ from ingest_land_prices import USE_LABELS
 
 LAST_HISTORICAL_YEAR = 2021
 FIELD_REFERENCE = "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-v3_0.html"
+COORDINATE_DECIMAL_PLACES = 8
+MAX_DISTANCE_WITH_CHANGED_ADDRESS_M = 100
+MEAN_EARTH_RADIUS_M = 6_371_008.8
 
 
 @dataclass(frozen=True)
@@ -80,15 +83,34 @@ def historical_point(site, row, columns, coordinate, price):
     return HistoricalPoint(address, coordinate, prior_code, prior_price)
 
 
+def nearby_coordinates(current, previous):
+    lon, lat = map(math.radians, current)
+    old_lon, old_lat = map(math.radians, previous)
+    half_chord_squared = (
+        math.sin((lat - old_lat) / 2) ** 2
+        + math.cos(lat) * math.cos(old_lat) * math.sin((lon - old_lon) / 2) ** 2
+    )
+    distance = 2 * MEAN_EARTH_RADIUS_M * math.asin(min(1, math.sqrt(half_chord_squared)))
+    return distance <= MAX_DISTANCE_WITH_CHANGED_ADDRESS_M
+
+
+def coordinate_key(coordinate):
+    # Preserve GML coordinate precision while removing shapefile binary noise.
+    return tuple(round(value, COORDINATE_DECIMAL_PLACES) for value in coordinate)
+
+
 def candidate_predecessors(site, point, predecessor_index, previous_points, previous_prices):
     area = site[0]
     direct = (area, *point.prior_code)
-    candidates = set(predecessor_index.get((area[:2], *point.prior_code, point.coordinate), ()))
+    candidates = set(predecessor_index.get((area[:2], *point.prior_code, coordinate_key(point.coordinate)), ()))
     previous_point = previous_points.get(direct)
-    if previous_point and (point.recorded_prior_price is not None or (
-        point.address and point.address == previous_point.address
-    )):
-        candidates.add(direct)
+    if previous_point:
+        same_address = point.address and point.address == previous_point.address
+        nearby_with_recorded_price = point.recorded_prior_price is not None and nearby_coordinates(
+            point.coordinate, previous_point.coordinate,
+        )
+        if same_address or nearby_with_recorded_price:
+            candidates.add(direct)
 
     return {
         key for key in candidates
@@ -102,7 +124,7 @@ def historical_comparisons(points, prices, previous_points, previous_prices):
     predecessor_index = defaultdict(list)
     for site, point in previous_points.items():
         area, use, number = site
-        predecessor_index[area[:2], use, number, point.coordinate].append(site)
+        predecessor_index[area[:2], use, number, coordinate_key(point.coordinate)].append(site)
 
     proposed = defaultdict(list)
     unchecked = set()
