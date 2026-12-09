@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 from extract_housing_rent_2013 import extract_table84
+from extract_housing_rent_2013_geographies import SURVEY_RESULTS, extract_geographies
 from ingest_land_prices import sha256
 from publish_land_prices import package_release
 from publish_retail_rent import write_flat
@@ -211,24 +212,44 @@ def read_table(path, entry, layout):
     return areas, counts
 
 
-def legacy_edition(raw_dir, reference):
-    if reference["manifest"] != "2013/manifest.json":
-        raise ValueError("Unexpected location for the 2013 workbook manifest")
-    path = raw_dir / reference["manifest"]
+def legacy_manifest(raw_dir, reference, name):
+    if reference["manifest"] != name:
+        raise ValueError("Unexpected location for a 2013 workbook manifest")
+    path = raw_dir / name
     manifest_bytes = path.read_bytes()
     manifest_hash = digest_bytes(manifest_bytes).hexdigest()
     if manifest_hash != reference["manifestSha256"]:
         raise ValueError(f"{path}: SHA-256 differs from the housing survey manifest")
-    manifest = json.loads(manifest_bytes)
+    return path, json.loads(manifest_bytes)
+
+
+def legacy_edition(raw_dir, reference, geography_reference):
+    path, manifest = legacy_manifest(raw_dir, reference, "2013/manifest.json")
     if (manifest["year"] != 2013 or manifest["unit"] != UNIT
             or manifest["viewTableNumber"] != "203-1-2" or manifest["source"] != f"{ESTAT_VIEW}?sid=0003105143"):
         raise ValueError("Unexpected identity or unit for the 2013 rent table")
     records = extract_table84(path.parent, manifest)
+    geo_path, geography = legacy_manifest(raw_dir, geography_reference, "2013-geographies/manifest.json")
+    prefectures = {item["prefectureCode"]: item["prefectureName"] for item in manifest["archives"]}
+    aggregates, area_sources, city_comparisons = extract_geographies(geo_path.parent, geography, records, prefectures)
+    if records.keys() & aggregates.keys():
+        raise ValueError("2013 city and aggregate tables have overlapping area codes")
+    records.update(aggregates)
     counts = Counter(value for row in records.values() for floors in row["values"].values() for value in floors.values())
+    archives = manifest["archives"] + geography["archives"]
     verification = {
-        **{key: value for key, value in manifest.items() if key != "archives"},
-        "archiveManifest": f"data/raw/{DATASET}/{reference['manifest']}", "archiveManifestSha256": manifest_hash,
-        "archiveCount": len(manifest["archives"]), "archiveBytes": sum(item["archiveBytes"] for item in manifest["archives"]),
+        **{key: value for key, value in manifest.items() if key not in {"archives", "viewTableNumber"}},
+        "tableNumber": "84・96・113", "source": SURVEY_RESULTS,
+        "tableTitle": "建て方・延べ面積別の民営借家（専用住宅）と月額家賃（第84・96・113表）",
+        "scope": "全国・都道府県・市区（特別区部の合計を含む）。",
+        "defaultAreaSource": {key: manifest[key] for key in ("source", "tableNumber", "tableTitle", "viewTableNumber")},
+        "areaSources": area_sources,
+        "archiveManifest": f"data/raw/{DATASET}/{reference['manifest']}", "archiveManifestSha256": reference["manifestSha256"],
+        "aggregateArchiveManifest": f"data/raw/{DATASET}/{geography_reference['manifest']}",
+        "aggregateArchiveManifestSha256": geography_reference["manifestSha256"],
+        "archiveCount": len(archives), "archiveBytes": sum(item["archiveBytes"] for item in archives),
+        "geographyCountByAreaTypeCode": dict(Counter(row["areaTypeCode"] for row in records.values())),
+        "majorCityComparisonCount": city_comparisons,
         "areaCount": len(records), "meanColumn": "AF", "cellsPerArea": sum(map(len, COMBINATIONS.values())),
         "publishedValueCount": sum(count for value, count in counts.items() if type(value) is int),
         "zeroValueCount": counts[0], "blankValueCount": counts[None],
@@ -242,7 +263,7 @@ def build_release(raw_dir):
     entries = sorted(raw["sources"], key=lambda entry: entry["year"])
     if raw["dataset"] != DATASET or [entry["year"] for entry in entries] != list(LAYOUTS):
         raise ValueError("Expected exactly one source workbook per supported housing survey year")
-    legacy_records, legacy_verification = legacy_edition(raw_dir, raw["legacySource"])
+    legacy_records, legacy_verification = legacy_edition(raw_dir, raw["legacySource"], raw["legacyGeographySource"])
     annual = defaultdict(list, {code: [row] for code, row in legacy_records.items()})
     verification = [legacy_verification]
     for entry in entries:
@@ -267,7 +288,7 @@ def build_release(raw_dir):
             "price": "住宅・土地統計調査の民営借家（専用住宅）の1住戸当たり1か月の平均家賃。各原表の「家賃０円を含まない」平均列の値を使用。",
             "categories": "建て方と延べ面積のコード・表記は原表に従う。「その他」の建て方は延べ面積総数のみ掲載。",
             "geography": "原表の5桁地域コードと調査年ごとの地域名・地域識別コードを保持。",
-            "historicalGeography": "2013年は第84表掲載の988市区（特別区部の合計を含む）。第84表に掲載されない地域には2013年の年次行がない。",
+            "historicalGeography": "2013年は第113表の全国、第96表の47都道府県、第84表の988市区（特別区部の合計を含む）。原表に掲載のない地域には2013年の年次行がない。",
             "coverage": "平均の数値と原表の記号を区別し、空欄は null とする。数値0は原表の表章単位未満の集計値。原表に行がない組み合わせはキーを持たない。",
         },
     }, annual)
