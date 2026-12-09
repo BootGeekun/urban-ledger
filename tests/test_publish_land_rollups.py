@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from collections import defaultdict
@@ -10,6 +11,15 @@ import publish_land_rollups as rollups
 
 
 class LandRollupTest(unittest.TestCase):
+    def test_catalog_distinguishes_historical_survey_labels_from_directory_names(self):
+        rows = [{"year": 2007}]
+        codes = ["03305", "03216", "13100"]
+        catalog = json.loads(rollups.area_catalog(dict.fromkeys(codes, rows), {"03305": ["滝沢"]}))
+        names = {area["areaCode"]: (area["areaName"], area["nameSource"]) for area in catalog["areas"]}
+        self.assertEqual(names["03305"], ("滝沢", "mlit_survey"))
+        self.assertEqual(names["03216"], ("滝沢市", "mic_code_list"))
+        self.assertEqual(names["13100"], ("東京都特別区部", "estat_special_ward_area"))
+
     def test_same_area_and_use_requirements_apply_at_each_geography(self):
         joined_ward = ("22138", "000", "001")
         unchanged_ward = ("22138", "000", "002")

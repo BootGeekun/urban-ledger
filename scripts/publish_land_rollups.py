@@ -112,12 +112,17 @@ def area_catalog(annual, survey_labels):
     reference_bytes = AREA_NAMES.read_bytes()
     reference = json.loads(reference_bytes)
     names = reference.pop("names")
-    names[TOKYO_WARDS] = "東京都特別区部"
     entries = []
     for code, rows in sorted(annual.items()):
         labels = survey_labels.get(code, [])
+        if code == TOKYO_WARDS:
+            name, name_source = "東京都特別区部", "estat_special_ward_area"
+        elif code in names:
+            name, name_source = names[code], "mic_code_list"
+        else:
+            name, name_source = labels[-1], "mlit_survey"
         entry = {
-            "areaCode": code, "areaName": names[code] if code in names else labels[-1],
+            "areaCode": code, "areaName": name, "nameSource": name_source,
             "firstYear": rows[0]["year"], "lastYear": rows[-1]["year"],
         }
         entry["aliases"] = sorted(set(labels) - {entry["areaName"]})

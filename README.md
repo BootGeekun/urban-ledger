@@ -30,7 +30,7 @@ python scripts/publish_land_prices.py --through 2026
 
 初回公開の前年比は2022〜2026年です。当年のGeoJSONとDBFの全地点、当年に記録された前年比と前年価格、前年DBFの地点番号と価格を照合しています。3.1版は前年の市区町村コードを持たないため、用途コード・連番と当年の市区町村コードで前年DBFを照合しています。年次目録に当年・前年原本のSHA-256と全国の照合件数を記録します。2007年は前年原本が収録範囲外、2008〜2021年は公式値との照合方法の対象外です。これらの年の `rateUnavailableReason` は順に `previous_archive_unavailable` と `comparison_source_unavailable` です。
 
-検索用の `catalog.json` には地域コード・名称・別表記・分類・親地域・初年と終年を記録します。名称は総務省の2024年1月1日版コード一覧と浜松市の改正一覧を参照し、該当コードがない場合はL01の最終掲載年の調査上の名称を採用します。初年と終年の間に欠測年があり得るため、実際の掲載年・用途は地域別 `annual` を参照してください。目録の `catalog` にはカタログのファイル名とSHA-256を掲載します。[地域カタログ](data/published/land-rollups/catalog.json)・[総務省のコード一覧](https://www.soumu.go.jp/denshijiti/code.html)・[利用条件](https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html)
+検索用の `catalog.json` には地域コード・名称・別表記・分類・親地域・初年と終年を記録します。名称は総務省の2024年1月1日版コード一覧と浜松市の改正一覧を参照し、該当コードがない場合はL01の最終掲載年の調査上の名称を採用します。各項目の `nameSource` は総務省コード一覧（`mic_code_list`）、国土交通省調査の表記（`mlit_survey`）、e-Statの東京都特別区部（`estat_special_ward_area`）を区別します。初年と終年の間に欠測年があり得るため、実際の掲載年・用途は地域別 `annual` を参照してください。目録の `catalog` にはカタログのファイル名とSHA-256を掲載します。[地域カタログ](data/published/land-rollups/catalog.json)・[総務省のコード一覧](https://www.soumu.go.jp/denshijiti/code.html)・[利用条件](https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html)
 
 ```sh
 python3 -B scripts/publish_land_rollups.py --through 2026
