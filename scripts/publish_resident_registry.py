@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish January 1 population and household counts from the archived e-Stat books."""
+"""Publish January 1 population and households and prior-year movements from e-Stat."""
 
 import argparse
 import io
@@ -26,6 +26,14 @@ MARKER = "***"
 NATIONAL = "00000"
 TOKYO_WARDS = "13100"
 TOKYO_WARD_CODES = {f"131{number:02d}" for number in range(1, 24)}
+MOVEMENT_LABELS = (
+    "転入者数（国内）", "転入者数（国外）", "転入者数（計）", "出生者数", "その他（計）", "計（Ａ）",
+    "転出者数（国内）", "転出者数（国外）", "転出者数（計）", "死亡者数", "その他（計）", "計（Ｂ）",
+)
+MOVEMENT_COUNTS = (
+    "births", "deaths", "naturalChange", "inMoves", "outMoves",
+    "otherEntries", "otherRemovals", "socialChange", "totalChange",
+)
 
 
 def read_source(raw_dir, entry, year):
@@ -65,10 +73,18 @@ def xls_rows(data, entry):
             return [tuple(
                 None if cell.ctype in (xlrd.XL_CELL_EMPTY, xlrd.XL_CELL_BLANK)
                 else int(cell.value) if cell.ctype == xlrd.XL_CELL_NUMBER and cell.value.is_integer()
-                else cell.value for cell in row[:9]
+                else cell.value for cell in row
             ) for row in sheet.get_rows()]
     except xlrd.XLRDError as error:
         raise ValueError(f"{entry['file']}: {error}") from error
+
+
+def registry_cell_value(cell, strings, column):
+    if column in "TVX" and cell.get("t", "n") == "n" and cell.find(f"{XLSX_NS}f") is None:
+        raw = cell.findtext(f"{XLSX_NS}v")
+        if raw and re.fullmatch(r"-[0-9]+", raw):
+            return int(raw)
+    return cell_value(cell, strings)
 
 
 def xlsx_rows(data, entry):
@@ -89,7 +105,8 @@ def xlsx_rows(data, entry):
     length, width = entry["worksheet_max_row"], entry["worksheet_max_column"]
     if dim is None or width != 25 or dim.get("ref") != f"A1:Y{length}":
         raise ValueError("XLSX dimensions differ from the source manifest")
-    rows = [(None,) * 9 for _ in range(length)]
+    columns = "ABCDEFGHIJKLMNOPQRSTUVWXY"
+    rows = [(None,) * len(columns) for _ in range(length)]
     last_row = 0
     for row in sheet.findall(f"{XLSX_NS}sheetData/{XLSX_NS}row"):
         number = int(row.attrib["r"])
@@ -97,15 +114,14 @@ def xlsx_rows(data, entry):
             raise ValueError("Unexpected XLSX row number")
         last_row = number
         cells = {}
-        # H and I are needed only in the headers to verify the start of the prior-year columns.
-        columns = "ABCDEFGHI" if number <= 7 else "ABCDEFG"
         for cell in row.iterfind(f"{XLSX_NS}c"):
             reference = cell.attrib["r"]
-            if reference[1:] == str(number) and reference[0] in columns:
+            # The published counts do not use the three percentage columns.
+            if reference[1:] == str(number) and reference[0] in columns and (number <= 6 or reference[0] not in "UWY"):
                 if reference[0] in cells:
                     raise ValueError(f"Duplicate XLSX cell {reference}")
-                cells[reference[0]] = cell_value(cell, strings)
-        rows[number - 1] = tuple(cells.get(column) for column in "ABCDEFGHI")
+                cells[reference[0]] = registry_cell_value(cell, strings, reference[0])
+        rows[number - 1] = tuple(cells.get(column) for column in columns)
     return rows
 
 
@@ -124,6 +140,21 @@ def check_headers(rows, entry, year):
             or rows[details][3:6] != ("男", "女", "計") or rows[total_row][1] != "合計"
             or (not legacy and rows[2][3:9] != (f"{year}年",) * 4 + (f"{year - 1}年",) * 2)):
         raise ValueError(f"{year}: unexpected stock or prior-year table headers")
+    movement_era_year = rows[1][7]
+    prior = re.fullmatch(r"(平成|令和)([0-9]+|元)年", movement_era_year or "")
+    movement_period = "平成31年1月1日から令和元年12月31日まで" if year == 2020 else "1月1日から同年12月31日まで"
+    change_word = "増加" if year == 2014 else "増減"
+    change_labels = (
+        "増減数(Ａ)-(Ｂ)", f"{change_word}率", f"自然{change_word}数", f"自然{change_word}率",
+        f"社会{change_word}数", f"社会{change_word}率",
+    )
+    if (not prior or {"平成": 1988, "令和": 2018}[prior[1]] + (1 if prior[2] == "元" else int(prior[2])) != year - 1
+            or f"、{movement_era_year}（{movement_period}）人口動態" not in title
+            or rows[headers][7] != "住民票記載数" or rows[headers][13] != "住民票消除数"
+            or rows[details][7:19] != MOVEMENT_LABELS or rows[headers][19:25] != change_labels
+            or (not legacy and (rows[2][7:25] != (f"{year - 1}年",) * 18
+                or rows[details][19:25] != change_labels or units[7:25] != ("人",) * 13 + ("％", "人", "％", "人", "％")))):
+        raise ValueError(f"{year}: unexpected population movement columns or calendar year")
     return total_row
 
 
@@ -133,7 +164,26 @@ def counts(population, households, label):
     return population, households
 
 
-def stock_rows(rows, year):
+def movement_counts(row, year, label):
+    if row[7:20] + row[21:24:2] == (MARKER,) * 15:
+        return None
+    in_domestic, in_foreign, in_moves, births, other_entries, additions = row[7:13]
+    out_domestic, out_foreign, out_moves, deaths, other_removals, removals = row[13:19]
+    total, natural, social = row[19:24:2]
+    if (not all(type(value) is int and 0 <= value <= 2**53 - 1 for value in row[7:19])
+            or not all(type(value) is int and abs(value) <= 2**53 - 1 for value in (total, natural, social))):
+        raise ValueError(f"{label}: unexpected population movement count")
+    if (in_moves != in_domestic + in_foreign or out_moves != out_domestic + out_foreign
+            or additions != in_moves + births + other_entries or removals != out_moves + deaths + other_removals
+            or total != additions - removals or natural != births - deaths
+            or social != in_moves - out_moves + other_entries - other_removals or total != natural + social):
+        raise ValueError(f"{label}: population movement totals do not reconcile")
+    return {"year": year - 1, **dict(zip(MOVEMENT_COUNTS, (
+        births, deaths, natural, in_moves, out_moves, other_entries, other_removals, social, total,
+    )))}
+
+
+def authority_rows(rows, year):
     source_rows = {}
     prefectures = {}
     for row in rows:
@@ -145,7 +195,8 @@ def stock_rows(rows, year):
         weighted = sum(int(digit) * weight for digit, weight in zip(code[:5], (6, 5, 4, 3, 2)))
         if int(code[-1]) != (11 - weighted % 11) % 10 or code[:5] in source_rows:
             raise ValueError(f"{year}: invalid check digit or duplicate authority code {code}")
-        source_rows[code[:5]] = (code, prefecture, name, population, households)
+        movement = movement_counts(row, year, f"{year} {code}")
+        source_rows[code[:5]] = (code, prefecture, name, population, households, movement)
         if name in (None, "-"):
             if not prefecture or prefecture in prefectures or code[2:5] != "000":
                 raise ValueError(f"{year}: unexpected prefecture row {code}")
@@ -153,10 +204,10 @@ def stock_rows(rows, year):
     return source_rows, prefectures
 
 
-def row_payload(year, name, kind, population, households, source_kind="official", **provenance):
+def row_payload(year, name, kind, population, households, movement, source_kind="official", **provenance):
     return {
         "year": year, "referenceDate": f"{year}-01-01", "areaName": name, "geographyType": kind,
-        "population": population, "households": households, "sourceKind": source_kind, **provenance,
+        "population": population, "households": households, "sourceKind": source_kind, "movement": movement, **provenance,
     }
 
 
@@ -182,39 +233,46 @@ def totals(pairs):
     return sum(pair[0] for pair in pairs), sum(pair[1] for pair in pairs)
 
 
+def sum_movements(items, year):
+    if any(row is None for row in items):
+        return None
+    return {"year": year - 1, **{key: sum(row[key] for row in items) for key in MOVEMENT_COUNTS}}
+
+
 def summarize(data, entry, year):
     loader = xls_rows if entry["file"].endswith(".xls") else xlsx_rows
     rows = loader(data, entry)
     total_row = check_headers(rows, entry, year)
     national = counts(*rows[total_row][5:7], f"{year} national total")
-    source_rows, prefectures = stock_rows(rows[total_row + 1:], year)
+    national_movement = movement_counts(rows[total_row], year, f"{year} national total")
+    source_rows, prefectures = authority_rows(rows[total_row + 1:], year)
     if NATIONAL in source_rows or TOKYO_WARDS in source_rows:
         raise ValueError(f"{year}: unexpected source authority code for the national or Tokyo ward total")
-    cities = {(prefecture, name): code for code, (_, prefecture, name, _, _) in source_rows.items()
+    cities = {(prefecture, name): code for code, (_, prefecture, name, *_stock) in source_rows.items()
               if name and name.endswith("市")}
     ward_parents = {code: cities[prefecture, match[1]]
-                    for code, (_, prefecture, name, _, _) in source_rows.items()
+                    for code, (_, prefecture, name, *_stock) in source_rows.items()
                     if (match := WARD_NAME.fullmatch(name or "")) and (prefecture, match[1]) in cities}
     designated = set(ward_parents.values())
     if len(prefectures) != 47 or len(designated) != 20:
         raise ValueError(f"{year}: expected 47 prefectures and 20 designated cities")
 
-    areas = {NATIONAL: row_payload(year, "全国", "national", *national)}
+    areas = {NATIONAL: row_payload(year, "全国", "national", *national, national_movement)}
     prefecture_members = defaultdict(list)
     ward_members = defaultdict(list)
-    for code, (authority, prefecture, name, population, households) in source_rows.items():
+    for code, (authority, prefecture, name, population, households, movement) in source_rows.items():
         kind = geography_type(name, prefecture, code in ward_parents, code in designated)
         area_name = prefecture if kind == "prefecture" else name
         provenance = {"prefectureName": prefecture, "authorityCode": authority}
         if (population, households) == (MARKER, MARKER) and kind == "designated_city_ward" and name.endswith("（再編前）"):
-            areas[code] = row_payload(year, area_name, kind, None, None, **provenance, sourceMarker=MARKER)
+            areas[code] = row_payload(year, area_name, kind, None, None, movement, **provenance, sourceMarker=MARKER)
             continue
         values = counts(population, households, f"{year} {prefecture} {area_name}")
         if kind == "designated_city_ward":
             ward_members[ward_parents[code]].append(values)
         elif kind in ("designated_city", "special_ward", "municipality"):
             prefecture_members[prefecture].append(values)
-        areas[code] = row_payload(year, area_name, kind, *values, **provenance)
+        areas[code] = row_payload(year, area_name, kind, *values, movement, **provenance)
 
     if {name: totals(members) for name, members in prefecture_members.items()} != prefectures:
         raise ValueError(f"{year}: municipality sums differ from the official prefecture totals")
@@ -226,7 +284,8 @@ def summarize(data, entry, year):
     if {code for code, row in areas.items() if row["geographyType"] == "special_ward"} != TOKYO_WARD_CODES:
         raise ValueError(f"{year}: expected exactly the 23 official Tokyo ward rows")
     tokyo = totals([(areas[code]["population"], areas[code]["households"]) for code in TOKYO_WARD_CODES])
-    areas[TOKYO_WARDS] = row_payload(year, "東京都特別区部", "special_ward_area", *tokyo,
+    tokyo_movement = sum_movements([areas[code]["movement"] for code in TOKYO_WARD_CODES], year)
+    areas[TOKYO_WARDS] = row_payload(year, "東京都特別区部", "special_ward_area", *tokyo, tokyo_movement,
                                   source_kind="sum", prefectureName="東京都")
     return areas
 
@@ -260,6 +319,8 @@ def build_release(raw_dir):
             "areaCount": len(areas), "geographyCounts": dict(Counter(row["geographyType"] for row in areas.values())),
             "officialAreaCount": sum(row["sourceKind"] == "official" for row in areas.values()),
             "unpublishedAreaCount": sum("sourceMarker" in row for row in areas.values()),
+            "movementYear": year - 1, "movementAreaCount": sum(row["movement"] is not None for row in areas.values()),
+            "unpublishedMovementAreaCount": sum(row["movement"] is None for row in areas.values()),
         }
         if "retrieved_at" in entry:
             edition["retrievedAt"] = entry["retrieved_at"]
@@ -273,9 +334,10 @@ def build_release(raw_dir):
         "markers": {MARKER: "公表値なし"}, "yearlyVerification": verification,
         "methods": {
             "stock": "各年1月1日の総計（日本人住民・外国人住民）の人口と世帯数。人口は原表の「計」、世帯数は原表の当年欄を使用。数値0は住民基本台帳上の登録数。",
+            "movement": "各基準日の前年1月1日から12月31日までの総計。転入・転出は国内外の計。自然増減は出生－死亡、社会増減は転入－転出＋その他記載－その他消除。行政区域変更等により人口の基準日間の差と一致しない場合がある。",
             "geography": "団体コードのチェック数字を除いた5桁コードと各年の原表名称を保持。全国は00000。行政区域再編前後の異なるコードは別系列。",
             "coverage": "公表値のない原表行の数値は null。原表に行のない地域・年には年次行がない。",
-            "aggregation": "全国・都道府県・市区町村・郡・島しょは原表値。東京都特別区部（13100）は23特別区の原表値を合算。",
+            "aggregation": "全国・都道府県・市区町村・郡・島しょは原表値。東京都特別区部（13100）は23特別区の原表値を合算。合算した転入・転出は区相互の移動を含むため、特別区部の内外をまたいだ移動の件数とは異なる。",
         },
     }
     return (*package_release(index, annual), catalog)

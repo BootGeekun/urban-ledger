@@ -56,15 +56,68 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
         self.assertEqual((old["population"], old["households"], old["sourceMarker"]), (None, None, "***"))
         self.assertEqual(min(self.rows("22140")), 2024)
 
+    def test_movement_coverage_and_reported_counts(self):
+        verification = self.manifest["yearlyVerification"]
+        self.assertEqual(len(self.payloads), 2286)
+        self.assertEqual([edition["movementYear"] for edition in verification], list(range(2013, 2026)))
+        self.assertEqual(sum(edition["movementAreaCount"] for edition in verification), 29625)
+        self.assertEqual(sum(edition["unpublishedMovementAreaCount"] for edition in verification), 3)
+        samples = {
+            "01202": (865, 4430, -3565, 8206, 8421, 89, 64, -190, -3755),
+            "27144": (833, 1665, -832, 6362, 5658, 44, 116, 632, -200),
+            "12234": (86, 785, -699, 973, 934, 5, 20, 24, -675),
+            "01695": (0, 0, 0, 0, 0, 0, 0, 0, 0),
+        }
+        for code, expected in samples.items():
+            with self.subTest(code=code):
+                self.assertEqual(self.rows(code)[2026]["movement"], {
+                    "year": 2025, **dict(zip(registry.MOVEMENT_COUNTS, expected)),
+                })
+
+    def test_reorganization_does_not_fill_missing_values_or_derive_flow_from_stock(self):
+        for code in range(22131, 22138):
+            row = self.rows(str(code))[2024]
+            self.assertIsNone(row["population"])
+            self.assertEqual(row["movement"]["year"], 2023)
+        self.assertEqual(self.rows("22137")[2024]["movement"]["totalChange"], -737)
+        for code in range(22138, 22141):
+            row = self.rows(str(code))[2024]
+            self.assertIsNotNone(row["population"])
+            self.assertIsNone(row["movement"])
+        tochigi = self.rows("09203")
+        self.assertEqual(tochigi[2015]["population"] - tochigi[2014]["population"], 17522)
+        self.assertEqual(tochigi[2015]["movement"]["totalChange"], -426)
+
+    def test_tokyo_movement_sums_ward_values(self):
+        wards = [self.rows(code) for code in registry.TOKYO_WARD_CODES]
+        for year, row in self.rows("13100").items():
+            with self.subTest(year=year):
+                self.assertEqual(row["movement"], {
+                    "year": year - 1,
+                    **{key: sum(ward[year]["movement"][key] for ward in wards) for key in registry.MOVEMENT_COUNTS},
+                })
+
     def test_current_stock_columns_and_reported_total_are_verified_in_the_original_2026_book(self):
         entry = json.loads((self.raw / "manifest.json").read_bytes())["files"][-1]
         rows = registry.xlsx_rows(registry.read_source(self.raw, entry, 2026), entry)
         total = rows[registry.check_headers(rows, entry, 2026)]
         self.assertNotEqual(total[3] + total[4], total[5])
         self.assertEqual(self.rows("00000")[2026]["population"], total[5])
+        rows[4] = (*rows[4][:9], "転入者数（国内）", *rows[4][10:])
+        with self.assertRaisesRegex(ValueError, "population movement columns or calendar year"):
+            registry.check_headers(rows, entry, 2026)
         rows[2] = (*rows[2][:3], "2025年", *rows[2][4:])
         with self.assertRaisesRegex(ValueError, "stock or prior-year"):
             registry.check_headers(rows, entry, 2026)
+
+    def test_movement_requires_all_counts_and_checks_original_subtotals(self):
+        entry = json.loads((self.raw / "manifest.json").read_bytes())["files"][-1]
+        rows = registry.xlsx_rows(registry.read_source(self.raw, entry, 2026), entry)
+        total = rows[registry.check_headers(rows, entry, 2026)]
+        with self.assertRaisesRegex(ValueError, "movement totals do not reconcile"):
+            registry.movement_counts((*total[:7], total[7] + 1, *total[8:]), 2026, "changed domestic count")
+        with self.assertRaisesRegex(ValueError, "unexpected population movement count"):
+            registry.movement_counts((*total[:7], "***", *total[8:]), 2026, "partially suppressed count")
 
     def test_incomplete_or_corrupted_original_is_rejected(self):
         entry = json.loads((self.raw / "manifest.json").read_bytes())["files"][0]
