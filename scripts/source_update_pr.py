@@ -1,0 +1,353 @@
+"""Publish source data patches to a shared, manually reviewed branch per source."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+from urllib.parse import quote, urlparse
+
+
+SOURCE_PATHS = {
+    "land-prices": (
+        "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
+    ),
+    "retail-rent": (
+        "data/raw/rent/retail-prices/", "data/derived/rent/retail-prices/",
+        "data/published/retail-rent/",
+    ),
+}
+TITLES = {
+    "land-prices": "地価公示の全国データを更新",
+    "retail-rent": "民営家賃の全国データを更新",
+}
+BOT_NAME = "github-actions[bot]"
+BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+class UpdateError(Exception):
+    pass
+
+
+class RetryableUpdateError(UpdateError):
+    pass
+
+
+def retryable_remote_error(command, detail):
+    if command == "gh":
+        if re.search(r"^gh: .*\(HTTP (?:408|429|500|502|503|504)\)$", detail, re.M):
+            return True
+        if re.search(r"^gh: (?:API rate limit exceeded|You have exceeded a secondary rate limit)\b.*"
+                     r"\(HTTP 403\)$", detail, re.M):
+            return True
+        return bool(re.search(r'^(?:Get|Post) "https?://[^"]+": .*'
+                              r"(?:i/o timeout|TLS handshake timeout|context deadline exceeded|"
+                              r"connection (?:reset by peer|refused)|temporary failure in name resolution|"
+                              r"no such host|(?:unexpected )?EOF)"
+                              r"(?: \(Client.Timeout exceeded while awaiting headers\))?$", detail, re.M))
+    return bool(re.search(
+        r"^(?:"
+        r"fatal: unable to access '[^']+': (?:The requested URL returned error: (?:408|429|500|502|503|504)|"
+        r"Could not resolve (?:host|proxy): .+|Failed to connect to .+|"
+        r"Connection timed out.*|Operation timed out.*|"
+        r"(?:Recv|Send) failure: Connection reset by peer)"
+        r"|error: RPC failed; curl (?:6|7|18|28|52|55|56) .+"
+        r"|error: RPC failed; HTTP (?:408|429|500|502|503|504) curl 22 .+"
+        r")$", detail, re.M))
+
+
+def run(*args, env=None, input=None, remote=False):
+    result = subprocess.run(args, input=input, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+    if result.returncode:
+        detail = result.stderr.decode(errors="replace").strip()
+        error_type = RetryableUpdateError if remote and retryable_remote_error(args[0], detail) else UpdateError
+        raise error_type(detail or f"{args[0]} exited with status {result.returncode}")
+    return result.stdout
+
+
+def git(*args, env=None, input=None, remote=False):
+    return run("git", *args, env=env, input=input, remote=remote)
+
+
+def sha(output):
+    value = output.decode().strip()
+    if not SHA.fullmatch(value):
+        raise UpdateError("Expected a Git commit or tree SHA")
+    return value
+
+
+def patch_tree(source, base, patch):
+    """Apply the binary-capable patch to a disposable index rooted at base."""
+    with TemporaryDirectory() as temp:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(temp) / "index")}
+        git("read-tree", base, env=env)
+        git("apply", "--cached", "--binary", "--", str(patch.resolve()), env=env)
+        tree = sha(git("write-tree", env=env))
+    return tree, validate_paths(source, base, tree)
+
+
+def validate_paths(source, base, tree):
+    raw = git("diff-tree", "--raw", "--no-commit-id", "--no-renames", "-r", "-z", base, tree)
+    if not raw:
+        raise UpdateError("The data patch is empty")
+    entries = iter(raw.rstrip(b"\0").split(b"\0"))
+    paths = []
+    for info, path in zip(entries, entries):
+        old_mode, new_mode, *_ = info.removeprefix(b":").split()
+        decoded = os.fsdecode(path)
+        if (not decoded.startswith(SOURCE_PATHS[source]) or
+                {old_mode, new_mode} - {b"000000", b"100644"}):
+            raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
+        paths.append(decoded)
+    return paths
+
+
+def report(message):
+    print(message)
+    if target := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(target, "a", encoding="utf-8") as summary:
+            summary.write(f"{message}\n")
+
+
+class Review:
+    def __init__(self, source, revision):
+        self.source = source
+        self.revision = revision
+        self.digest = hashlib.sha256(revision.encode()).hexdigest()
+        self.repo = os.environ["GITHUB_REPOSITORY"]
+        self.base = os.environ["BASE_BRANCH"]
+        self.branch = f"automation/{source}-review"
+        self.ref = f"refs/heads/{self.branch}"
+        self.server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+        self.hostname = urlparse(self.server).netloc
+        git("check-ref-format", f"refs/heads/{self.base}")
+
+    def api(self, endpoint, *fields, method="GET", paginate=False):
+        args = ["gh", "api", "--hostname", self.hostname, "--method", method,
+                f"repos/{self.repo}/{endpoint}"]
+        if paginate:
+            args.extend(("--paginate", "-f", "per_page=100"))
+        for field in fields:
+            args.extend(("-f", field))
+        raw = run(*args, remote=True).decode()
+        if not paginate:
+            return json.loads(raw)
+        items = []
+        decoder = json.JSONDecoder()
+        while raw := raw.lstrip():
+            page, end = decoder.raw_decode(raw)
+            items.extend(page)
+            raw = raw[end:]
+        return items
+
+    def same_repo(self, pr):
+        return ((pr["head"]["repo"] or {}).get("full_name", "").casefold() == self.repo.casefold())
+
+    def open_pr(self):
+        prs = self.api("pulls", "state=open", paginate=True)
+        candidates = []
+        for pr in prs:
+            if not self.same_repo(pr):
+                continue
+            branch = pr["head"]["ref"]
+            if branch == self.branch:
+                candidates.append(pr)
+            elif self.source == "retail-rent" and branch.startswith("automation/retail-rent-"):
+                raise UpdateError(f"Resolve the legacy retail-rent review before publishing: {pr['html_url']}")
+        if len(candidates) > 1:
+            raise UpdateError(f"Multiple open pull requests use {self.branch}")
+        if candidates:
+            pr = candidates[0]
+            if pr["base"]["ref"] != self.base:
+                raise UpdateError(f"The review branch targets a different base: {pr['html_url']}")
+            return pr
+        return None
+
+    def details(self, base, tree, paths):
+        directory = f"data/published/{self.source}"
+        index = f"{directory}/current.json"
+        revision = json.dumps(self.revision)[1:-1].replace("`", r"\u0060")
+        details = [f"Revision: `{revision}`"]
+        changed = sum(path.startswith(f"{directory}/areas/") and path.endswith(".json")
+                      for path in paths)
+        areas = f"Changed area files: {changed}"
+        if git("ls-tree", "--name-only", tree, "--", index):
+            current = json.loads(git("show", f"{tree}:{index}"))
+            through = str(current.get("through"))
+            if re.fullmatch(r"[0-9]{4}(?:-(?:0[1-9]|1[0-2]))?", through):
+                details.append(f"Published through: {through}")
+            if isinstance(current.get("areas"), (dict, list)):
+                areas += f" ({len(current['areas'])} total in the updated release)"
+        details.extend((areas, f"Base commit: `{base}`"))
+        return details
+
+    def marker(self, message, parents, author):
+        lines = message.rstrip("\n").split("\n")
+        pattern = rf"Source-Update: {self.source} ([0-9a-f]{{64}}) ([0-9a-f]{{40}})"
+        match = re.fullmatch(pattern, lines[-1]) if lines[:2] == [TITLES[self.source], ""] else None
+        if (match and author == BOT_EMAIL and 1 <= len(parents) <= 2 and
+                match.group(2) == parents[0]):
+            return match.groups()
+        return None
+
+    def remote_marker(self, commit):
+        info = self.api(f"git/commits/{commit}")
+        return self.marker(info["message"], [parent["sha"] for parent in info["parents"]],
+                           info["author"]["email"])
+
+    def status(self):
+        pr = self.open_pr()
+        tip = pr["head"]["sha"] if pr else self.branch_tip()
+        marker = self.review_marker(tip)
+        if pr:
+            pending = marker[0] == self.digest
+            return {"pending": pending, "held": False, "url": pr["html_url"] if pending else None}
+        url = self.held_review()
+        return {"pending": False, "held": bool(url), "url": url}
+
+    def held_review(self):
+        owner = self.repo.split("/", 1)[0]
+        prs = self.api("pulls", "state=closed", f"head={owner}:{self.branch}",
+                       f"base={self.base}", "sort=created", "direction=desc", "per_page=1")
+        if prs:
+            pr = prs[0]
+            if self.same_repo(pr) and not pr["merged_at"]:
+                marker = self.remote_marker(pr["head"]["sha"])
+                if marker and marker[0] == self.digest:
+                    return pr["html_url"]
+        return None
+
+    def verify_base(self, base):
+        ref = quote(self.base, safe="/")
+        tip = self.api(f"git/ref/heads/{ref}")["object"]["sha"]
+        if tip != base:
+            raise RetryableUpdateError("The default branch advanced. The next check can use its current tip.")
+
+    def branch_tip(self):
+        ref = quote(self.branch, safe="/")
+        matches = self.api(f"git/matching-refs/heads/{ref}")
+        return next((item["object"]["sha"] for item in matches if item["ref"] == self.ref), None)
+
+    def review_marker(self, tip):
+        if tip:
+            marker = self.remote_marker(tip)
+            if not marker:
+                raise UpdateError(f"The review branch contains edits outside the automation: {self.branch}")
+            return marker
+        return None
+
+    def remote_git(self, action, *args):
+        return git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+                   "-c", "credential.interactive=false", action, *args, remote=True)
+
+    def commit(self, base, tree, details, tip=None):
+        parents = ["-p", base]
+        if tip and sha(git("merge-base", base, tip)) != tip:
+            parents.extend(("-p", tip))
+        env = {**os.environ, "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
+               "GIT_COMMITTER_NAME": BOT_NAME, "GIT_COMMITTER_EMAIL": BOT_EMAIL}
+        message = "\n".join((TITLES[self.source], "", *details, "",
+                             f"Source-Update: {self.source} {self.digest} {base}", ""))
+        return sha(git("commit-tree", tree, *parents, env=env, input=message.encode()))
+
+    def create_pr(self, commit):
+        body = ("公式統計の原本、集計データ、配信用JSONの更新案です。"
+                "最新版の収録期間、変更地域数、起点コミットは最新のコミットメッセージに記載しています。"
+                "内容を確認し、採用する場合はマージしてください。")
+        try:
+            return self.api("pulls", f"head={self.branch}", f"base={self.base}",
+                            f"title={TITLES[self.source]}", f"body={body}", method="POST")
+        except UpdateError as creation_error:
+            # The server may have opened the PR even if the response was lost.
+            try:
+                pr = self.open_pr()
+            except RetryableUpdateError:
+                raise creation_error
+            if pr and pr["head"]["sha"] == commit:
+                return pr
+            raise
+
+    def publish(self, base, patch):
+        if not SHA.fullmatch(base) or sha(git("rev-parse", "HEAD")) != base:
+            raise UpdateError("The patch base must match the review checkout's HEAD")
+        pr = self.open_pr()
+        tip = self.branch_tip()
+        if pr and pr["head"]["sha"] != tip:
+            raise UpdateError("The review branch changed during discovery. Run the workflow again.")
+        marker = self.review_marker(tip)
+        if pr and marker[0] == self.digest:
+            report(f"This revision is already awaiting review: {pr['html_url']}")
+            return
+        if not pr and (url := self.held_review()):
+            report(f"This revision's review was closed without merging: {url}")
+            return
+
+        self.verify_base(base)
+        tree, paths = patch_tree(self.source, base, patch)
+        details = self.details(base, tree, paths)
+        repository = f"{self.server}/{self.repo}.git"
+        commit = None
+        if tip:
+            self.remote_git("fetch", "--no-tags", "--no-write-fetch-head", repository, tip)
+            previous_base = marker[1]
+            if sha(git("merge-base", base, previous_base)) != previous_base:
+                raise UpdateError("The default branch history diverged from the review branch")
+            validate_paths(self.source, previous_base, tip)
+            if marker == (self.digest, base) and sha(git("rev-parse", f"{tip}^{{tree}}")) == tree:
+                commit = tip
+
+        current = self.open_pr()
+        if (current and (current["number"], current["head"]["sha"])) != (
+                pr and (pr["number"], pr["head"]["sha"])):
+            raise UpdateError("Pull request state changed during publication. Run the workflow again.")
+        self.verify_base(base)
+        if commit is None:
+            commit = self.commit(base, tree, details, tip)
+            # The lease also covers creation. Each new commit contains the previous tip.
+            self.remote_git("push", f"--force-with-lease={self.ref}:{tip or ''}",
+                            repository, f"{commit}:{self.ref}")
+        if self.branch_tip() != commit:
+            raise UpdateError("The review branch changed after publication. Run the workflow again.")
+        self.verify_base(base)
+        if pr:
+            current = self.open_pr()
+            if not current or current["number"] != pr["number"] or current["head"]["sha"] != commit:
+                raise UpdateError("The pull request changed after publication. Run the workflow again.")
+            report(f"Updated the existing review pull request: {current['html_url']}")
+        else:
+            created = self.create_pr(commit)
+            if created["head"]["sha"] != commit:
+                raise UpdateError("The review branch changed while opening the pull request.")
+            report(f"Opened a pull request for manual review: {created['html_url']}")
+        report("\n" + "\n".join(f"- {detail}" for detail in details))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for command in ("check", "publish"):
+        sub = subparsers.add_parser(command)
+        sub.add_argument("--source", choices=SOURCE_PATHS, required=True)
+        sub.add_argument("--revision", required=True)
+        if command == "publish":
+            sub.add_argument("--base", required=True)
+            sub.add_argument("--patch", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        review = Review(args.source, args.revision)
+        if args.command == "check":
+            print(json.dumps(review.status()))
+        else:
+            review.publish(args.base, args.patch)
+    except RetryableUpdateError as error:
+        parser.exit(75, f"Source update review can be retried: {error}\n")
+    except (KeyError, OSError, UpdateError, ValueError) as error:
+        parser.exit(1, f"Source update review failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

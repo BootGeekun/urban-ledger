@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "retrieved_at": "2026-12-09T02:21:22+00:00",
+  "previous_snapshot_id": null,
+  "publisher": "総務省統計局",
+  "survey": "小売物価統計調査（動向編）",
+  "table": "主要品目の都市別小売価格－都道府県庁所在市及び人口15万以上の市(2000年1月～)",
+  "source_url": "https://www.e-stat.go.jp/dbview?sid=0003421913",
+  "stat_data_id": "0003421913",
+  "item_code": "3001",
+  "item_name": "民営家賃",
+  "model": {
+    "path": "objects/70a75ab5d9abb4ffca47630a1f264d1291fecaec1daab800f59d81194b05dd4f.model.json",
+    "sha256": "70a75ab5d9abb4ffca47630a1f264d1291fecaec1daab800f59d81194b05dd4f",
+    "bytes": 350123,
+    "url": "https://www.e-stat.go.jp/dbview?sid=0003421913",
+    "download_url": "https://www.e-stat.go.jp/dbview/api_get_model?sid=0003421913",
+    "method": "POST",
+    "stat_data_id": "0003421913"
+  },
+  "sources": [
+    {
+      "path": "objects/06d2bb83121790403203f44befe10b65016a31af32ed7ef5ef075ce0d1eaffae.table.json",
+      "sha256": "06d2bb83121790403203f44befe10b65016a31af32ed7ef5ef075ce0d1eaffae",
+      "bytes": 2453011,
+      "url": "https://www.e-stat.go.jp/dbview?sid=0003421913",
+      "download_url": "https://www.e-stat.go.jp/dbview/api_get_result?sid=0003421913",
+      "method": "POST",
+      "stat_data_id": "0003421913",
+      "item_code": "3001",
+      "db_item_code": "03001",
+      "first_month": "2000-01",
+      "last_month": "2026-10",
+      "month_count": 322,
+      "area_count": 95,
+      "cell_count": 30590
+    }
+  ],
+  "snapshot_id": "7e69337527198acc1385d5047979201f34025d9622923767a1e7f821a3dd14d5"
+}

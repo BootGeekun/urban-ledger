@@ -1,0 +1,292 @@
+"""Exercise review publication with local Git and a fake GitHub API."""
+
+import io
+import json
+import os
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from subprocess import CompletedProcess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from source_update_pr import RetryableUpdateError, Review, UpdateError, git, main, sha
+
+
+class FakeGitHub:
+    def __init__(self, remote, base):
+        self.remote = remote
+        self.base = base
+        self.pr = None
+        self.closed = []
+        self.legacy = []
+        self.fail_creation = False
+        self.lose_creation_response = False
+        self.fail_open_pr = False
+        self.before_push = None
+        self.pushes = 0
+
+    def tip(self, ref):
+        try:
+            return sha(git('--git-dir', self.remote, 'rev-parse', '--verify', ref))
+        except UpdateError:
+            return None
+
+    def review(self, revision):
+        review = Review('retail-rent', revision)
+
+        def api(endpoint, *fields, method='GET', paginate=False):
+            if endpoint == 'pulls' and method == 'POST':
+                if self.fail_creation:
+                    raise UpdateError('Pull request creation failed')
+                self.pr = {
+                    'number': 1 + len(self.closed), 'html_url': 'https://example.invalid/review',
+                    'head': {'ref': review.branch, 'repo': {'full_name': review.repo},
+                             'sha': self.tip(review.ref)},
+                    'base': {'ref': review.base}, 'body': 'Review notes', 'merged_at': None,
+                }
+                if self.lose_creation_response:
+                    raise RetryableUpdateError('Connection reset while opening pull request')
+                return self.pr
+            if endpoint == 'pulls' and 'state=open' in fields:
+                if self.fail_open_pr:
+                    raise RetryableUpdateError('HTTP 503')
+                prs = self.legacy.copy()
+                if self.pr:
+                    prs.append({**self.pr, 'head': {**self.pr['head'], 'sha': self.tip(review.ref)}})
+                return prs
+            if endpoint == 'pulls' and 'state=closed' in fields:
+                if 'per_page=1' not in fields or paginate:
+                    raise AssertionError('Expected one closed pull request at most')
+                return self.closed[-1:]
+            if endpoint == 'git/ref/heads/main':
+                return {'object': {'sha': self.base}}
+            if endpoint == f'git/matching-refs/heads/{review.branch}':
+                tip = self.tip(review.ref)
+                return [{'ref': review.ref, 'object': {'sha': tip}}] if tip else []
+            if endpoint.startswith('git/commits/'):
+                commit = endpoint.rsplit('/', 1)[1]
+                parents, author, message = git('--git-dir', self.remote, 'show', '-s',
+                                               '--format=%P%x00%ae%x00%B', commit).decode().split('\0')
+                return {'parents': [{'sha': parent} for parent in parents.split()],
+                        'author': {'email': author}, 'message': message.rstrip('\n')}
+            raise AssertionError(endpoint)
+
+        def remote_git(action, *args):
+            if action == 'push' and self.before_push:
+                self.before_push()
+            git(action, *(self.remote if arg.endswith('.git') else arg for arg in args))
+            self.pushes += action == 'push'
+
+        review.api = api
+        review.remote_git = remote_git
+        return review
+
+
+class SourceUpdateTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        work = self.root / 'work'
+        work.mkdir()
+        previous = Path.cwd()
+        self.addCleanup(os.chdir, previous)
+        os.chdir(work)
+        self.summary = self.root / 'summary.md'
+        self.enterContext(patch.dict(os.environ, {
+            'GITHUB_REPOSITORY': 'own/data', 'BASE_BRANCH': 'main',
+            'GITHUB_STEP_SUMMARY': str(self.summary),
+        }))
+        git('init', '-b', 'main')
+        git('config', 'user.name', 'Reviewer')
+        git('config', 'user.email', 'reviewer@example.invalid')
+        self.data = Path('data/raw/rent/retail-prices')
+        self.data.mkdir(parents=True)
+        (self.data / 'old.json').write_text('{}\n')
+        self.published = Path('data/published/retail-rent')
+        (self.published / 'areas').mkdir(parents=True)
+        (self.published / 'current.json').write_text(json.dumps({
+            'through': '2026-10', 'areas': {'27127': 'versions/previous/27127.json'},
+        }))
+        (self.published / 'areas/27127.json').write_text('{}\n')
+        Path('README.md').write_text('base\n')
+        git('add', '.')
+        git('commit', '-m', 'Base')
+        self.base = sha(git('rev-parse', 'HEAD'))
+        remote = str(self.root / 'remote.git')
+        git('clone', '--bare', '.', remote)
+        self.host = FakeGitHub(remote, self.base)
+        self.out = self.enterContext(redirect_stdout(io.StringIO()))
+
+    def patch(self, name, *, unrelated=False):
+        (self.data / 'old.json').unlink()
+        # NUL ensures Git emits a binary patch.
+        (self.data / 'archive.zip').write_bytes(b'\0' + name.encode())
+        (self.published / 'current.json').write_text(json.dumps({
+            'through': '2026-11', 'areas': {'27127': 'versions/new/27127.json'},
+        }))
+        (self.published / 'areas/27127.json').write_text(json.dumps({'test': name}))
+        if unrelated:
+            Path('README.md').write_text('unexpected\n')
+        git('add', '-A')
+        target = self.root / f'{name}.patch'
+        target.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+        git('reset', '--hard', 'HEAD')
+        return target
+
+    def publish(self, revision, patch):
+        self.host.review(revision).publish(self.base, patch)
+
+    def test_refresh_advancing_base_preserves_review_and_appends_commit(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('a')
+        first = self.host.tip(review.ref)
+        self.assertEqual(review.status(), {'pending': True, 'held': False, 'url': self.host.pr['html_url']})
+        self.assertEqual(self.host.review('b').status(), {'pending': False, 'held': False, 'url': None})
+        self.assertEqual(git('show', f'{first}:{self.data}/archive.zip'), b'\0a')
+        self.assertFalse(git('ls-tree', '-r', first, '--', str(self.data / 'old.json')))
+        message = git('show', '-s', '--format=%B', first).decode()
+        self.assertIn('Revision: `a`', message)
+        self.assertIn('Published through: 2026-11', message)
+        self.assertIn('Changed area files: 1 (1 total in the updated release)', message)
+        self.assertIn(f'Base commit: `{self.base}`', message)
+        self.assertIn('Published through: 2026-11', self.out.getvalue())
+        self.assertIn('Published through: 2026-11', self.summary.read_text())
+
+        Path('README.md').write_text('advanced base\n')
+        git('commit', '-am', 'Advance main')
+        self.base = self.host.base = sha(git('rev-parse', 'HEAD'))
+        self.publish('b', self.patch('b'))
+        refreshed = self.host.tip(review.ref)
+        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [self.base, first])
+        self.assertEqual(git('show', f'{refreshed}:README.md'), b'advanced base\n')
+        self.assertEqual(self.host.pr['body'], 'Review notes')
+        self.assertEqual(self.host.pr['number'], 1)
+        self.assertTrue(self.host.review('b').status()['pending'])
+        self.assertFalse(review.status()['pending'])
+        self.publish('b', self.root / 'missing.patch')
+        self.assertEqual(self.host.pushes, 2)
+
+    def test_orphan_is_reused_and_closed_revision_is_not_reopened(self):
+        candidate = self.patch('a')
+        self.host.fail_creation = True
+        with self.assertRaisesRegex(UpdateError, 'creation failed'):
+            self.publish('a', candidate)
+        self.host.fail_creation = False
+        self.publish('a', candidate)
+        self.assertEqual(self.host.pushes, 1)
+        self.host.closed.append(self.host.pr)
+        self.host.pr = None
+        self.assertEqual(self.host.review('a').status(),
+                         {'pending': False, 'held': True, 'url': self.host.closed[-1]['html_url']})
+        self.assertEqual(self.host.review('b').status(), {'pending': False, 'held': False, 'url': None})
+        self.publish('a', candidate)
+        self.assertIsNone(self.host.pr)
+        self.assertEqual(self.host.pushes, 1)
+
+    def test_lost_creation_response_recovers_existing_review(self):
+        self.host.lose_creation_response = True
+        self.publish('a', self.patch('a'))
+        self.assertEqual(self.host.pushes, 1)
+        self.assertIn('Opened a pull request for manual review', self.out.getvalue())
+
+    def test_reconciliation_failure_does_not_mask_creation_permission_error(self):
+        self.host.fail_creation = True
+        self.host.fail_open_pr = True
+        with self.assertRaises(UpdateError) as outcome:
+            self.host.review('a').create_pr(self.base)
+        self.assertIs(type(outcome.exception), UpdateError)
+
+    def test_merged_revision_can_be_proposed_again_if_it_becomes_due(self):
+        candidate = self.patch('a')
+        self.publish('a', candidate)
+        self.host.closed.append({**self.host.pr, 'merged_at': '2026-12-09T00:00:00Z'})
+        self.host.pr = None
+        review = self.host.review('a')
+        git('--git-dir', self.host.remote, 'update-ref', '-d', review.ref)
+        self.assertEqual(review.status(), {'pending': False, 'held': False, 'url': None})
+        self.publish('a', candidate)
+        self.assertEqual(self.host.pr['number'], 2)
+
+    def test_cross_source_changes_and_advanced_base_are_refused(self):
+        with self.assertRaisesRegex(UpdateError, 'Unexpected path.*README'):
+            self.publish('a', self.patch('a', unrelated=True))
+        self.host.base = '1' * 40
+        with self.assertRaisesRegex(RetryableUpdateError, 'default branch advanced'):
+            self.publish('b', self.patch('b'))
+        self.assertEqual(self.host.pushes, 0)
+
+    def test_remote_git_distinguishes_transport_failures_and_branch_safeguards(self):
+        review = Review('retail-rent', 'a')
+        cases = [
+            ("fatal: unable to access 'https://github.com/own/data.git/': The requested URL returned error: 503",
+             RetryableUpdateError),
+            ("fatal: unable to access 'https://github.com/own/data.git/': Could not resolve host: github.com",
+             RetryableUpdateError),
+            ("fatal: unable to access 'https://github.com/own/data.git/': The requested URL returned error: 403",
+             UpdateError),
+            (' ! [rejected] HEAD -> automation/retail-rent-review (stale info)', UpdateError),
+            ('remote: error: GH013: Repository rule violations found', UpdateError),
+        ]
+        for detail, error_type in cases:
+            with self.subTest(detail=detail), patch('source_update_pr.subprocess.run',
+                    return_value=CompletedProcess([], 1, b'', detail.encode())):
+                with self.assertRaises(UpdateError) as outcome:
+                    review.remote_git('push', 'https://github.com/own/data.git')
+                self.assertIs(type(outcome.exception), error_type)
+
+    def test_cli_exit_codes_for_github_errors(self):
+        cases = [
+            ('gh: Service Unavailable (HTTP 503)', 75),
+            ('gh: API rate limit exceeded for this installation. (HTTP 403)', 75),
+            ('Get "https://api.github.com": context deadline exceeded (Client.Timeout exceeded while awaiting headers)',
+             75),
+            ('gh: Resource not accessible by integration (HTTP 403)', 1),
+            ('gh: Validation Failed (HTTP 422)', 1),
+            ('unexpected output', 1),
+        ]
+        args = ['source_update_pr.py', 'check', '--source', 'retail-rent', '--revision', 'a']
+        for detail, code in cases:
+            with self.subTest(detail=detail), patch.object(sys, 'argv', args), redirect_stderr(io.StringIO()):
+                git_result = CompletedProcess([], 0, b'', b'')
+                gh_result = CompletedProcess([], 1, b'', detail.encode())
+                with patch('source_update_pr.subprocess.run', side_effect=[git_result, gh_result]):
+                    with self.assertRaises(SystemExit) as outcome:
+                        main()
+                self.assertEqual(outcome.exception.code, code)
+
+    def test_reviewer_commit_and_branch_race_are_preserved(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('b')
+        candidate = self.patch('b')
+        reviewer = sha(git('commit-tree', 'HEAD^{tree}', '-p', self.host.tip(review.ref), '-m', 'Review edits'))
+
+        def writer():
+            git('push', self.host.remote, f'{reviewer}:{review.ref}')
+
+        self.host.before_push = writer
+        with self.assertRaisesRegex(UpdateError, 'stale info'):
+            self.publish('b', candidate)
+        self.assertEqual(self.host.tip(review.ref), reviewer)
+        with self.assertRaisesRegex(UpdateError, 'edits outside the automation'):
+            review.status()
+        with self.assertRaisesRegex(UpdateError, 'edits outside the automation'):
+            self.publish('b', candidate)
+        self.assertEqual(self.host.pushes, 1)
+
+    def test_legacy_pr_is_untouched(self):
+        self.host.legacy = [{'html_url': 'https://example.invalid/legacy',
+                             'head': {'ref': 'automation/retail-rent-123-1',
+                                      'repo': {'full_name': 'own/data'}}}]
+        with self.assertRaisesRegex(UpdateError, 'legacy retail-rent review'):
+            self.host.review('a').status()
+        with self.assertRaisesRegex(UpdateError, 'legacy retail-rent review'):
+            self.publish('a', self.patch('a'))
+        self.assertEqual(self.host.pushes, 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

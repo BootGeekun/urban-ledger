@@ -1,0 +1,69 @@
+{
+  "attribution": "「国土数値情報（地価公示データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html）をもとに街模様が作成",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_manifest_sha256": "81eb539e355cb704ee955387424929f93d667b21698038797605c49544cb0f87",
+  "methods": {
+    "point_count": "各年1月1日の公示価格が掲載された当年の標準地の件数。",
+    "point_number": "標準地の連番。年・市区町村コード・用途コード・連番で一意。",
+    "matched_point_count": "選定状況コード1（継続）または2（標準地番号変更）で、前年にも価格がある標準地の件数。コード4（新設・選定替え）・5（隔年調査）は変動率の集計対象外。",
+    "yoy_pct": "当年ZIPに収録された同一標準地の前年価格を使い、（当年価格－前年価格）×100÷前年価格を小数第2位で四捨五入し、公式値と照合。",
+    "median_yoy_pct": "照合済みの地点別変動率の中央値。該当地点がなければ空欄。",
+    "previous_municipality_code": "製品仕様書3.1版（2022・2023年）は前年の行政区域コードを持たないため空欄。2023年版の照合では当年の市区町村コードと公式の前年用途コード・連番を使用。2024年以降は公式の前年度標準地番号を使用。",
+    "use_label": "用途コード013（旧版の「市街化調整区域内の現況林地」）を「林地」と表記。"
+  },
+  "yearly_verification": [
+    {
+      "year": 2022,
+      "input_zip": "L01-22_GML.zip",
+      "input_zip_sha256": "7f698ec4144cb7c3a53bad4418522b80f79444bab480783b429bcfcc96a433b5",
+      "point_count": 25993,
+      "municipality_use_group_count": 3452,
+      "points_checked_against_official_yoy": 25679,
+      "points_checked_against_previous_zip": 0
+    },
+    {
+      "year": 2023,
+      "input_zip": "L01-23_GML.zip",
+      "input_zip_sha256": "fccc9713a8bec69474b849fdde51b0d41bac17fe8b457b83b2742edcdd7aa960",
+      "point_count": 25993,
+      "municipality_use_group_count": 3456,
+      "points_checked_against_official_yoy": 25641,
+      "points_checked_against_previous_zip": 25641
+    },
+    {
+      "year": 2024,
+      "input_zip": "L01-24_GML.zip",
+      "input_zip_sha256": "41b1d49d47bc65c4b2d95ea9c653bce449df3235cd62391987cb73bda030d686",
+      "point_count": 25994,
+      "municipality_use_group_count": 3448,
+      "points_checked_against_official_yoy": 25655,
+      "points_checked_against_previous_zip": 25655
+    },
+    {
+      "year": 2025,
+      "input_zip": "L01-25_GML.zip",
+      "input_zip_sha256": "eb74aa0d6368926b68b50f9bcdd8e753f884938aed87fc2aed5807a6eb50bf9a",
+      "point_count": 25563,
+      "municipality_use_group_count": 3443,
+      "points_checked_against_official_yoy": 25329,
+      "points_checked_against_previous_zip": 25329
+    },
+    {
+      "year": 2026,
+      "input_zip": "L01-26_GML.zip",
+      "input_zip_sha256": "fad8bbe76d25b682ccf761a492ddc2de001e0345569e044481d62ea84233faf8",
+      "point_count": 25565,
+      "municipality_use_group_count": 3447,
+      "points_checked_against_official_yoy": 24953,
+      "points_checked_against_previous_zip": 24953
+    }
+  ],
+  "outputs": {
+    "points.csv": {
+      "sha256": "b4e21557ac46baaf07d1f01f1759295b755c1cd1405e0a9b74754fcf48a42252"
+    },
+    "municipality-annual.csv": {
+      "sha256": "8aadcea098186cdfe2396df723b60f93df37d7ccefe90aff01ebbdfd0f83ed89"
+    }
+  }
+}
