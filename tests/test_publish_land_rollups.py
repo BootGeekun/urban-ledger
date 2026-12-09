@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import publish_land_rollups as rollups
+from historical_land_links import HistoricalPoint, historical_comparisons
 
 
 class LandRollupTest(unittest.TestCase):
@@ -71,6 +72,66 @@ class LandRollupTest(unittest.TestCase):
             for previous in ({}, {predecessor: 99}):
                 with self.subTest(previous=previous), self.assertRaisesRegex(ValueError, "previous ZIP price disagrees"):
                     rollups.verified_comparisons(None, entry, {site: 101}, previous)
+
+    def test_historical_links_use_coordinates_for_an_area_change_with_reused_serial(self):
+        continued = ("09201", "005", "001")
+        renumbered = ("09201", "005", "039")
+        predecessor = ("09306", "005", "001")
+        old = {
+            continued: HistoricalPoint("宇都宮市旧住所", (139.8, 36.6), None, None),
+            predecessor: HistoricalPoint("旧町の住所", (139.9, 36.6), None, None),
+        }
+        new = {
+            continued: HistoricalPoint("宇都宮市旧住所", (139.8, 36.6), ("005", "001"), None),
+            renumbered: HistoricalPoint("宇都宮市編入区域", (139.9, 36.6), ("005", "001"), None),
+        }
+        comparisons, unchecked = historical_comparisons(
+            new, {continued: 200_000, renumbered: 71_000}, old, {continued: 200_000, predecessor: 70_000},
+        )
+        self.assertEqual(comparisons, {continued: (continued, 0), renumbered: (predecessor, 14)})
+        self.assertEqual(unchecked, set())
+
+    def test_historical_summary_keeps_prices_when_no_predecessor_can_be_verified(self):
+        site = ("22130", "000", "001")
+        old = {site: HistoricalPoint("元の住所", (137.7, 34.7), None, None)}
+        new = {site: HistoricalPoint("元の住所", (137.7, 34.7), ("000", "001"), 100)}
+        comparisons, unchecked = historical_comparisons(new, {site: 102}, old, {site: 101})
+        self.assertEqual(comparisons, {})
+        self.assertEqual(unchecked, {site})
+        annual = defaultdict(list)
+        rollups.summarize_year({site: 102}, comparisons, 2015, None, annual, unverified=unchecked)
+        self.assertEqual(annual["22130"][0], {
+            "year": 2015, "useCode": "000", "pointCount": 1, "meanYenPerM2": 102,
+            "medianYenPerM2": 102, "matchedPointCount": 0, "medianChangePct": None,
+            "unverifiedPreviousPointCount": 1,
+        })
+
+    def test_historical_comparison_rejects_multiple_claims_to_a_predecessor(self):
+        old_site = ("22131", "000", "001")
+        old = {old_site: HistoricalPoint("元の住所", (137.7, 34.7), None, None)}
+        duplicate_site = ("22131", "000", "002")
+        point = HistoricalPoint("元の住所", (137.7, 34.7), ("000", "001"), None)
+        new = {old_site: point, duplicate_site: point}
+        comparisons, unchecked = historical_comparisons(new, {old_site: 102, duplicate_site: 120}, old, {old_site: 101})
+        self.assertEqual(comparisons, {})
+        self.assertEqual(unchecked, {old_site, duplicate_site})
+
+    def test_historical_comparison_does_not_reuse_predecessor_with_an_ambiguous_claim(self):
+        continued, alternate = ("22131", "000", "001"), ("22132", "000", "001")
+        competing = ("22131", "000", "002")
+        old = {
+            continued: HistoricalPoint("元の住所", (137.7, 34.7), None, None),
+            alternate: HistoricalPoint("別の住所", (137.8, 34.7), None, None),
+        }
+        new = {
+            continued: HistoricalPoint("元の住所", (137.7, 34.7), ("000", "001"), None),
+            competing: HistoricalPoint("元の住所", (137.8, 34.7), ("000", "001"), None),
+        }
+        comparisons, unchecked = historical_comparisons(
+            new, {continued: 102, competing: 120}, old, {continued: 101, alternate: 120},
+        )
+        self.assertEqual(comparisons, {})
+        self.assertEqual(unchecked, {continued, competing})
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 from statistics import mean, median
 
+from historical_land_links import FIELD_REFERENCE, LAST_HISTORICAL_YEAR, historical_comparisons
 from ingest_land_prices import USE_LABELS, features, normalize_point
 from publish_land_prices import (
     DATA, PREFECTURES, archive_verification, archived_sources, dbf_prices, package_release, release_index,
@@ -18,7 +19,6 @@ from publish_retail_rent import json_bytes, write_flat
 
 PUBLISHED = Path("data/published/land-rollups")
 AREA_NAMES = DATA / "reference/land-prices/area-names.json"
-FIRST_OFFICIAL_RATE = 2022
 RATE_SPECS = {"3.1", "3.2", "3.3", "4.0"}
 TOKYO_WARDS = "13100"
 # MIC municipal code list (2024-01-01) and its historical revisions. Hamamatsu's
@@ -77,9 +77,10 @@ def verified_comparisons(path, entry, prices, previous_prices):
     return comparisons
 
 
-def summarize_year(prices, comparisons, year, unavailable, annual):
+def summarize_year(prices, comparisons, year, unavailable, annual, *, unverified=()):
     prices_by_group = defaultdict(list)
     rates_by_group = defaultdict(list)
+    unmatched_by_group = defaultdict(int)
     for site, price in prices.items():
         if not price:
             continue
@@ -87,6 +88,8 @@ def summarize_year(prices, comparisons, year, unavailable, annual):
         area_regions = regions(area)
         for code in area_regions:
             prices_by_group[code, use].append(price)
+            if site in unverified:
+                unmatched_by_group[code, use] += 1
         if site in comparisons:
             (previous_area, previous_use, _), rate = comparisons[site]
             if previous_use == use:
@@ -104,6 +107,8 @@ def summarize_year(prices, comparisons, year, unavailable, annual):
             row["rateUnavailableReason"] = unavailable
         else:
             row.update(matchedPointCount=len(rates), medianChangePct=median(rates) / 10 if rates else None)
+        if unmatched := unmatched_by_group[area, use]:
+            row["unverifiedPreviousPointCount"] = unmatched
         annual[area].append(row)
     return prices_by_group
 
@@ -151,32 +156,43 @@ def build_release(raw_dir, through):
     verification = []
     previous_entry = None
     previous_prices = None
+    previous_history = None
     known_urban_codes = PARENT_BY_WARD.keys() | WARD_OFFSETS.keys()
     for path, entry in archives:
         year = entry["year"]
         labels = {}
-        prices = dbf_prices(path, entry, area_names=labels)
+        historical_points = {} if year <= LAST_HISTORICAL_YEAR else None
+        prices = dbf_prices(path, entry, area_names=labels, historical_points=historical_points)
         if unknown := {area for area in labels if area[2] == "1"} - known_urban_codes:
             raise ValueError(f"{year}: unknown designated-city or ward codes {', '.join(sorted(unknown))}")
         for area in {site[0] for site, price in prices.items() if price}:
             survey_labels[area].append(labels[area])
 
         comparisons = {}
-        comparison = {}
+        unverified = set()
         if previous_entry is None or previous_entry["year"] != year - 1:
             unavailable = "previous_archive_unavailable"
-        elif year < FIRST_OFFICIAL_RATE:
-            unavailable = "comparison_source_unavailable"
+            comparison = {"unavailableReason": unavailable}
         else:
             unavailable = None
-            comparisons = verified_comparisons(path, entry, prices, previous_prices)
-            comparison.update(previousArchiveSha256=previous_entry["sha256"],
-                              sourceComparablePointCount=len(comparisons), matchedPreviousPointCount=len(comparisons))
-        if unavailable:
-            comparison["unavailableReason"] = unavailable
-        groups = summarize_year(prices, comparisons, year, unavailable, annual)
+            if historical_points is not None:
+                comparisons, unverified = historical_comparisons(
+                    historical_points, prices, previous_history, previous_prices,
+                )
+                method = "historical_archive_match"
+            else:
+                comparisons = verified_comparisons(path, entry, prices, previous_prices)
+                method = "official_rate_and_archive_match"
+            comparison = {
+                "method": method, "previousArchiveSha256": previous_entry["sha256"],
+                "sourceComparablePointCount": len(comparisons) + len(unverified),
+                "matchedPreviousPointCount": len(comparisons), "unverifiedPreviousPointCount": len(unverified),
+            }
+        # A changed use already makes a link ineligible for the regional statistic.
+        unverified_same_use = {site for site in unverified if historical_points[site].prior_code[0] == site[1]}
+        groups = summarize_year(prices, comparisons, year, unavailable, annual, unverified=unverified_same_use)
         verification.append({**archive_verification(entry, prices, groups), "comparison": comparison})
-        previous_entry, previous_prices = entry, prices
+        previous_entry, previous_prices, previous_history = entry, prices, historical_points
 
     catalog = area_catalog(annual, survey_labels)
     index = {
@@ -186,8 +202,10 @@ def build_release(raw_dir, through):
         "methods": {
             "price": "各年1月1日の正の公示価格を地域・用途別に集計し、標準地数、中央値、算術平均を掲載。",
             "geography": "当年の原本の市区町村・区コードを採用。都道府県・政令指定都市・東京都特別区部は標準地をまとめて集計。旧区域の履歴を保持。",
-            "comparison": "選定状況1・2に限り、同じ地域集計範囲と用途に属する前年地点と比較。地点ごとの変動率を小数第1位に丸めて公式値と照合し、その中央値を集計。",
-            "verification": "当年DBFとGeoJSONの全地点および、当年に記録された比較対象の前年価格と前年DBFを照合。仕様3.1は当年の市区町村コードと公式の前年用途コード・連番を使用。",
+            "comparison": "選定状況1・2に限り、同じ地域集計範囲と用途に属する前年地点と比較。両年の公示価格から地点ごとの変動率を計算し、小数第1位に丸めた値の中央値を集計。",
+            "verification": "2022年以降は当年DBFとGeoJSONの全地点、計算した変動率と公式値、当年に記録された前年価格と前年DBFを照合。仕様3.1は当年の市区町村コードと公式の前年用途コード・連番を使用。",
+            "historicalVerification": "2008〜2021年は公式の前年用途コードと連番に加え、2008〜2013年は同一市区町村の地番・住居表示または同一座標、2014〜2021年は収録された前年価格を照合。市区町村コードが異なる場合は同一都道府県内の同一座標で確認。候補が一意に定まらない地点を除外。",
+            "historicalFieldReference": FIELD_REFERENCE,
         },
         "yearlyVerification": verification,
     }

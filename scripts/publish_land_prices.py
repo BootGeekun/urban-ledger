@@ -11,6 +11,7 @@ from pathlib import Path
 from statistics import median
 from zipfile import ZipFile
 
+from historical_land_links import historical_coordinates, historical_fields, historical_point
 from ingest_land_prices import USE_LABELS, verify_archive
 from publish_retail_rent import json_bytes, write_flat
 
@@ -47,7 +48,7 @@ def archived_years(raw_dir, manifests, through):
     return [archives[year] for year in years]
 
 
-def dbf_points(path, entry, *, area_names=None):
+def dbf_points(path, entry, *, area_names=None, historical_points=None):
     verify_archive(path, entry)
     year = entry["year"]
     edition = max(start for start in DBF_FIELDS if start <= year)
@@ -84,6 +85,9 @@ def dbf_points(path, entry, *, area_names=None):
                 raise ValueError(f"{path}: invalid DBF record layout")
             columns = tuple(offsets[f"L01_{field:03d}"] for field in fields)
             name_column = offsets[f"L01_{DBF_NAME_FIELDS[edition]:03d}"] if area_names is not None else None
+            if historical_points is not None:
+                history_columns = historical_fields(offsets, year)
+                coordinates = historical_coordinates(archive, count)
             for row_number in range(1, count + 1):
                 row = records.read(record_size)
                 if len(row) != record_size or row[:1] != b" ":
@@ -100,15 +104,18 @@ def dbf_points(path, entry, *, area_names=None):
                     name = row[name_column].decode("cp932").strip()
                     if not name or area_names.setdefault(area, name) != name:
                         raise ValueError(f"{year}: empty or inconsistent source area label for {area}")
-                yield (area, use, number), int(price)
+                site, price = (area, use, number), int(price)
+                if historical_points is not None:
+                    historical_points[site] = historical_point(site, row, history_columns, next(coordinates), price)
+                yield site, price
             if records.read() not in (b"", b"\x1a"):
                 raise ValueError(f"{path}: unexpected data after the declared DBF records")
 
 
-def dbf_prices(path, entry, *, area_names=None):
+def dbf_prices(path, entry, *, area_names=None, historical_points=None):
     year = entry["year"]
     points = {}
-    for site, price in dbf_points(path, entry, area_names=area_names):
+    for site, price in dbf_points(path, entry, area_names=area_names, historical_points=historical_points):
         if site in points:
             raise ValueError(f"{year}: duplicate standard site {site}")
         points[site] = price
