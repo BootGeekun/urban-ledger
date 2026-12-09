@@ -119,42 +119,46 @@ def publish(csv_path, targets):
     return manifest
 
 
-def flat_files(manifest, payloads):
+def flat_files(manifest, payloads, *, catalog=None):
     return {
+        **({Path("catalog.json"): catalog} if catalog is not None else {}),
         **{Path("areas") / f"{code}.json": data for code, data in payloads.items()},
         Path("current.json"): json_bytes(manifest),
     }
 
 
-def flat_area_files(target):
+def flat_area_files(target, *, include_prefectures=False):
     areas = target / "areas"
     if not areas.exists():
         return set()
+    pattern = r"(?:[0-9]{2}|[0-9]{5})\.json" if include_prefectures else r"[0-9]{5}\.json"
     return {
         path.relative_to(target) for path in areas.iterdir()
-        if path.is_file() and re.fullmatch(r"[0-9]{5}\.json", path.name)
+        if path.is_file() and re.fullmatch(pattern, path.name)
     }
 
 
-def verify_flat(target, manifest, payloads):
-    files = flat_files(manifest, payloads)
-    if flat_area_files(target) != files.keys() - {Path("current.json")}:
-        raise ValueError("Published area files differ from the current rent manifest")
+def verify_flat(target, manifest, payloads, *, catalog=None):
+    files = flat_files(manifest, payloads, catalog=catalog)
+    if flat_area_files(target, include_prefectures=catalog is not None) != {
+        path for path in files if path.parent == Path("areas")
+    }:
+        raise ValueError("Published area files differ from the current manifest")
     for name, data in files.items():
         if (target / name).read_bytes() != data:
-            raise ValueError(f"Published rent file differs from the derived CSV: {target / name}")
+            raise ValueError(f"Published file differs from the generated release: {target / name}")
 
 
-def write_flat(target, manifest, payloads):
-    files = flat_files(manifest, payloads)
+def write_flat(target, manifest, payloads, *, catalog=None):
+    files = flat_files(manifest, payloads, catalog=catalog)
     (target / "areas").mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         path = target / name
         if not path.exists() or path.read_bytes() != data:
             path.write_bytes(data)
-    for name in flat_area_files(target) - files.keys():
+    for name in flat_area_files(target, include_prefectures=catalog is not None) - files.keys():
         (target / name).unlink()
-    verify_flat(target, manifest, payloads)
+    verify_flat(target, manifest, payloads, catalog=catalog)
 
 
 if __name__ == "__main__":
