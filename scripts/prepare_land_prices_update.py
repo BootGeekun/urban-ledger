@@ -20,6 +20,7 @@ from zlib import error as DecompressionError
 
 from ingest_land_prices import build as build_recent, features, normalize_point, sha256
 from publish_land_prices import FIRST_YEAR, PREFECTURES, build_release, dbf_points
+from publish_land_rollups import PUBLISHED as ROLLUPS, build_release as build_rollups
 from publish_retail_rent import flat_area_files, flat_files, json_bytes, write_flat
 from source_update_errors import ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
 
@@ -307,7 +308,7 @@ def git(*args, env=None):
     return check_output(["git", *args], cwd=REPO, env=env)
 
 
-def read_published(manifest):
+def read_published(manifest, directory):
     version = manifest["version"]
     index = {key: value for key, value in manifest.items() if key not in ("version", "areas")}
     if version != digest_bytes(json_bytes(index)).hexdigest():
@@ -316,15 +317,25 @@ def read_published(manifest):
     if set(hashes) != set(manifest["areas"]):
         raise ValueError("The area lists in the previous published manifest differ")
     files = {Path("current.json"): json_bytes(manifest)}
+    if directory == ROLLUPS:
+        catalog = manifest["catalog"]
+        path = Path("catalog.json")
+        data = (REPO / directory / path).read_bytes()
+        if catalog["path"] != path.as_posix() or catalog["sha256"] != digest_bytes(data).hexdigest():
+            raise ValueError("Checksum or path mismatch for the previous land rollups catalog")
+        files[path] = data
     for code, expected in hashes.items():
-        if not re.fullmatch(r"[0-9]{5}", code) or manifest["areas"][code] != f"versions/{version}/{code}.json":
+        if ((not re.fullmatch(r"[0-9]{5}", code) and not (directory == ROLLUPS and code in PREFECTURES))
+                or manifest["areas"][code] != f"versions/{version}/{code}.json"):
             raise ValueError(f"Unexpected previous published area path for {code}")
         path = Path("areas") / f"{code}.json"
-        data = (REPO / PUBLISHED / path).read_bytes()
+        data = (REPO / directory / path).read_bytes()
         if digest_bytes(data).hexdigest() != expected:
             raise ValueError(f"Checksum mismatch for previous published area {code}")
         files[path] = data
-    if flat_area_files(REPO / PUBLISHED) != files.keys() - {Path("current.json")}:
+    if flat_area_files(REPO / directory, include_prefectures=directory == ROLLUPS) != {
+        path for path in files if path.parent == Path("areas")
+    }:
         raise ValueError("The previous published area files differ from the manifest")
     return files
 
@@ -352,6 +363,22 @@ def update_attribution(manifest, candidate):
     license_terms["source_terms"] = official_terms["source_terms"]
     license_terms["checked_on"] = datetime.now(JST).date().isoformat()
     license_terms["attribution"] = license_terms["attribution"].replace(previous_catalog, catalog)
+
+
+def stage_release(stage, directory, previous, release, *, catalog=None):
+    previous_files = read_published(previous, directory)
+    current_files = flat_files(*release, catalog=catalog)
+    for path, content in previous_files.items():
+        if path.parent != Path("areas"):
+            continue
+        if path not in current_files:
+            raise ManualReview(f"Published area {path.stem} disappeared; manual review required")
+        before = {(row["year"], row["useCode"]) for row in json.loads(content)["annual"]}
+        after = {(row["year"], row["useCode"]) for row in json.loads(current_files[path])["annual"]}
+        if not before.issubset(after):
+            raise ManualReview(f"Published annual rows disappeared for {path.stem}; manual review required")
+    write_flat(stage / directory, *release, catalog=catalog)
+    return [directory / path for path, data in current_files.items() if previous_files.get(path) != data]
 
 
 def prepare(plan, stage):
@@ -397,7 +424,6 @@ def prepare(plan, stage):
                 raise ManualReview(f"{year}: catalog product specification disagrees with the ZIP metadata")
 
     previous = read_json(REPO / PUBLISHED / "current.json")
-    previous_files = read_published(previous)
     through = max(manifests["current"])
     if through != plan["latest_year"] or through < int(previous["through"]):
         raise ValueError("The L01 plan does not cover the latest published year")
@@ -420,18 +446,10 @@ def prepare(plan, stage):
                      or sha256(stage / DERIVED / name) != sha256(REPO / DERIVED / name))
     with validate_source(BadZipFile, DecompressionError, struct.error):
         release = build_release(stage / RAW, through)
-        current_files = flat_files(*release)
-    for path, content in previous_files.items():
-        if path.name == "current.json":
-            continue
-        if path not in current_files:
-            raise ManualReview(f"Published area {path.stem} disappeared; manual review required")
-        before = {(row["year"], row["useCode"]) for row in json.loads(content)["annual"]}
-        after = {(row["year"], row["useCode"]) for row in json.loads(current_files[path])["annual"]}
-        if not before.issubset(after):
-            raise ManualReview(f"Published annual rows disappeared for {path.stem}; manual review required")
-    write_flat(stage / PUBLISHED, *release)
-    paths.extend(PUBLISHED / path for path, data in current_files.items() if previous_files.get(path) != data)
+        rollup_manifest, rollup_payloads, catalog = build_rollups(stage / RAW, through)
+    paths.extend(stage_release(stage, PUBLISHED, previous, release))
+    paths.extend(stage_release(stage, ROLLUPS, read_json(REPO / ROLLUPS / "current.json"),
+                               (rollup_manifest, rollup_payloads), catalog=catalog))
     return paths
 
 

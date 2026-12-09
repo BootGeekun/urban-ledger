@@ -13,7 +13,7 @@ from urllib.parse import quote, urlparse
 
 SOURCE_PATHS = {
     "land-prices": (
-        "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
+        "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/", "data/published/land-rollups/",
     ),
     "retail-rent": (
         "data/raw/rent/retail-prices/", "data/derived/rent/retail-prices/",

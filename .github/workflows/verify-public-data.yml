@@ -32,3 +32,5 @@ jobs:
           through=$(jq -er '.archives | map(.year) | max' data/raw/land-prices/manifest.json)
           python3 -B scripts/publish_land_prices.py --through "$through" --output "$RUNNER_TEMP/land-prices"
           diff -qr data/published/land-prices "$RUNNER_TEMP/land-prices"
+          python3 -B scripts/publish_land_rollups.py --through "$through" --output "$RUNNER_TEMP/land-rollups"
+          diff -qr data/published/land-rollups "$RUNNER_TEMP/land-rollups"
