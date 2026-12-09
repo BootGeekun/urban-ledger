@@ -1,0 +1,185 @@
+{
+  "dataset": "国土数値情報（地価公示データ）",
+  "publisher": "国土交通省",
+  "catalog_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html",
+  "scope": "2007–2021年の全国版の公式配布ZIP原本。2022年以降の原本は親ディレクトリに保管。",
+  "licenses": [
+    {
+      "years": "2007–2018",
+      "terms": "商用可",
+      "url": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html"
+    },
+    {
+      "years": "2019–2021",
+      "terms": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "archives": [
+    {
+      "year": 2007,
+      "valuation_date": "2007-01-01",
+      "file": "L01-07_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-07/L01-07_GML.zip",
+      "retrieved_on": "2026-12-09",
+      "size_bytes": 3755424,
+      "sha256": "2c8ad2aa93e2486163b9800f79d30b4f6cca98a4c97abc56f110053b9d181b7d",
+      "dbf_member": "L01-07-g_LandPrice.dbf",
+      "point_count": 30000
+    },
+    {
+      "year": 2008,
+      "valuation_date": "2008-01-01",
+      "file": "L01-08_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-08/L01-08_GML.zip",
+      "retrieved_on": "2026-12-09",
+      "size_bytes": 4102864,
+      "sha256": "be57177c6cd87cf2c6587f2725e26701989f7863a5fd04f7e4f11de856f77b9c",
+      "dbf_member": "L01-08-g_LandPrice.dbf",
+      "point_count": 29100
+    },
+    {
+      "year": 2009,
+      "valuation_date": "2009-01-01",
+      "file": "L01-09_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-09/L01-09_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 3985000,
+      "sha256": "7d550c6d48b7dc07e80951ad2e15374ce0a30bea71c8e50d6637b7ea821f0cc5",
+      "dbf_member": "L01-09-g_LandPrice.dbf",
+      "point_count": 28227
+    },
+    {
+      "year": 2010,
+      "valuation_date": "2010-01-01",
+      "file": "L01-10_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-10/L01-10_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 3936478,
+      "sha256": "f700c434573857297aca79fffffa1d2c0b77b19c5353c5a5a7c35f33602199e3",
+      "dbf_member": "L01-10-g_LandPrice.dbf",
+      "point_count": 27804
+    },
+    {
+      "year": 2011,
+      "valuation_date": "2011-01-01",
+      "file": "L01-11_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-11/L01-11_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 3695760,
+      "sha256": "d3d9bbf3b8e4c29c2088390f4359d216d3b3b8b064e60ae136151953c53ac5c3",
+      "dbf_member": "L01-11-g_LandPrice.dbf",
+      "point_count": 26000
+    },
+    {
+      "year": 2012,
+      "valuation_date": "2012-01-01",
+      "file": "L01-12_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-12/L01-12_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 3273620,
+      "sha256": "1f50e0876c3e8f4a0d131d29a5257bcdbf289df26273eb0ddb7fd0377a102656",
+      "dbf_member": "L01-12.dbf",
+      "point_count": 25983
+    },
+    {
+      "year": 2013,
+      "valuation_date": "2013-01-01",
+      "file": "L01-13_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-13/L01-13_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 3716463,
+      "sha256": "e248dbc4d8716615147af9f421f384dce1b97561ac373323dbd760bcd8795e61",
+      "dbf_member": "L01-13.dbf",
+      "point_count": 25983
+    },
+    {
+      "year": 2014,
+      "valuation_date": "2014-01-01",
+      "file": "L01-14_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-14/L01-14_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 10969952,
+      "sha256": "466df38f3090b63e527aec90ed37ad5352999cf2d89cf5a6a280087d73ea5eb6",
+      "dbf_member": "L01-14.dbf",
+      "point_count": 23363
+    },
+    {
+      "year": 2015,
+      "valuation_date": "2015-01-01",
+      "file": "L01-15_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-15/L01-15_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 11190383,
+      "sha256": "9fe8e987609e1ca1f9fa8e24bee82fe920afbb2e0a7b566da893407c75e4cfe9",
+      "dbf_member": "L01-15_GML/L01-15.dbf",
+      "point_count": 23363
+    },
+    {
+      "year": 2016,
+      "valuation_date": "2016-01-01",
+      "file": "L01-16_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-16/L01-16_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 12179368,
+      "sha256": "90d4de0a24b52f3c793c09d12523cc8125b9a18d8d04a5a8d48418b7b86312e3",
+      "dbf_member": "L01-16.dbf",
+      "point_count": 25255
+    },
+    {
+      "year": 2017,
+      "valuation_date": "2017-01-01",
+      "file": "L01-17_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-17/L01-17_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 12447957,
+      "sha256": "218f430b974722a3c06ecdc8353b26fbb5e7f412b0222c45a9472bc76b1425c0",
+      "dbf_member": "L01-17.dbf",
+      "point_count": 25988
+    },
+    {
+      "year": 2018,
+      "valuation_date": "2018-01-01",
+      "file": "L01-18_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-18/L01-18_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 16074319,
+      "sha256": "54920eebef400c100da02359379cbcf40f8ae859f671527d7c5a375868ea73ce",
+      "dbf_member": "L01-18_00_GML/L01-18.dbf",
+      "point_count": 25988
+    },
+    {
+      "year": 2019,
+      "valuation_date": "2019-01-01",
+      "file": "L01-19_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-19/L01-19_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 18281767,
+      "sha256": "15bbc0af415f29e22d66c2ba1dfd1725415b6d12a59c13a3ebddd7b453f326ae",
+      "dbf_member": "L01-19.dbf",
+      "point_count": 25993
+    },
+    {
+      "year": 2020,
+      "valuation_date": "2020-01-01",
+      "file": "L01-20_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-20/L01-20_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 18970925,
+      "sha256": "8cbe6b33a59e561030a85847174f740f28e447f42ed5621b355b6aa10a94e30a",
+      "dbf_member": "L01-20.dbf",
+      "point_count": 25993
+    },
+    {
+      "year": 2021,
+      "valuation_date": "2021-01-01",
+      "file": "L01-21_GML.zip",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-21/L01-21_GML.zip",
+      "retrieved_on": "2026-12-08",
+      "size_bytes": 18681553,
+      "sha256": "a89a66c7b6f09886406c25d3213fec7a10148425ca6655a1e9fdc83c701d8fe3",
+      "dbf_member": "L01-21.dbf",
+      "point_count": 25993
+    }
+  ]
+}

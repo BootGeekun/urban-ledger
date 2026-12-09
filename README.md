@@ -1,2 +1,65 @@
 # urban-ledger
-街の変化を記録する公開データ集。人口・地価・家賃の推移や、都市開発計画の変更履歴をまとめます。
+
+「街模様」で街の変化を時系列で読むための公開データ集です。公表元の原本を `data/raw/`、全国の加工CSVを `data/derived/`、地域別に配信するJSONを `data/published/` に保存します。
+
+| 系列 | 初回の収録範囲 | 地域別に読める値 |
+|---|---|---|
+| 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。[地域別目録](data/published/land-prices/current.json) |
+| 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
+
+## 地価公示
+
+地価の原本は国土交通省「国土数値情報（地価公示データ）」です。2007〜2018年の原本・加工データには国土数値情報の「商用可」の利用条件、2019年以降にはCC BY 4.0が適用されます。市区町村別集計と地域別JSONは街模様が作成しました。[出典](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html)・[旧版の利用条件](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)・[過去年の目録](data/raw/land-prices/historical/manifest.json)・[近年の目録](data/raw/land-prices/manifest.json)
+
+2007〜2026年の全国一括L01を使用し、各年1月1日の公示価格を市区町村・区コードと用途コードごとに集計します。公開用の地域別JSONは `areaCode` と `annual` を持ちます。各年次行には `year`、`useCode`、`pointCount`（正の価格が掲載された標準地の件数）、`medianYenPerM2`（その価格の中央値、円/㎡）が入ります。中央の2価格の平均に端数があれば0.5円単位で保持します。[最新版の目録](data/published/land-prices/current.json)
+
+各年の原本の5桁コードで集計し、合併・再編で使われなくなったコードの履歴も保持します。行政区域、標準地の選定、用途区分が変わるため、同じコードの中央値でも地点や区域の構成が年によって異なります。準工業地と市街化調整区域内の現況宅地は2013年版以降にその用途コードでの掲載がありません。価格0の地点や正の価格が掲載されていない年・用途は省き、過年度の価格欄による補完は行いません。2026年版までに集計した20個の原本では当年価格が0の行はありません。
+
+```sh
+python scripts/publish_land_prices.py --through 2025 --output /tmp/land-prices-2025
+python scripts/publish_land_prices.py --through 2026
+```
+
+標準ライブラリのみを使い、保管済みZIPのサイズ・SHA-256・行数を照合してオフラインで再生成できます。地域ファイルはローカルでは `areas/<5桁コード>.json` に保存し、`current.json` には出典、年別の利用条件、原本の照合結果、地域ファイルのSHA-256と配信用の `versions/<版>/<5桁コード>.json` を載せます。
+
+## 民営家賃
+
+**月次の民営家賃**は総務省「小売物価統計調査（動向編）」の品目3001、住宅の延べ面積3.3㎡当たりの月額です。`python3 scripts/fetch_retail_rent.py` はe-Statの公開統計表ビューから、当該品目について利用可能な全地域・全月を1表で取得します。公開画面のデータ形式に依存するため、地域・年月・品目・ページング・単位のいずれかが合わない応答は採用しません。`--offline` は保存済み原本を検証します。[出典表](https://www.e-stat.go.jp/dbview?sid=0003421913)・[統計局の調査概要](https://www.stat.go.jp/data/kouri/doukou/1.html)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+
+データ定義と表の応答原本をSHA-256で識別し、取得日時・範囲と以前の版への参照を記録します。`python3 scripts/extract_retail_rent.py` は都市コード・月ごとの数値と原本への参照をCSVに出力します。対象外と分かる期間は省き、値が得られないセルは原表の記号を保ちます。2026年10月版の対象は過去の掲載地域を含む95コードで、同月に価格が掲載されたのは81地域。堺市（27140）の初出値は2010年1月です。[原本目録](data/raw/rent/retail-prices/current.json)・[地域別の加工CSV](data/derived/rent/retail-prices/monthly.csv)
+
+## 家賃と地価の更新判定・取り込み
+
+既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
+
+| 出典 | 照会で読むもの | 更新を検知した後の処理 |
+|---|---|---|
+| 民営家賃 | e-Stat対象表の公表・更新日時、月・地域・品目の範囲 | 品目3001の全期間の表を取得し、原本・全国CSV・地域別JSONを照合。過去の公表値が消失した場合はエラーとしてレビューを求める |
+| 地価公示 | 国土数値情報の新着・正誤ページ。候補があるときに配布ページや全国ZIPのヘッダーを確認 | 新しく公表された年、抜けている年、訂正対象年の全国ZIPを取得し、原本・加工データを検証して地域別JSONを再生成する。訂正版では旧原本も保持する |
+
+手元の台帳と公表元を比較するには、リポジトリのルートで以下を実行します。結果は出典ごとのJSONで、`changed` が取得候補の有無、`revision` が検出した版です。公表日時やお知らせの更新を伴わない配布物の差し替えは、定期照会の対象外です。
+
+```sh
+python3 -B scripts/check_retail_rent_update.py
+python3 -B scripts/check_land_prices_update.py
+```
+
+変更があった出典だけ取り込み、検証後に手動マージ用のPRを作ります。同じ版がレビュー中なら取り込みを省き、新しい版なら同じPRの差分を更新します。同じ版のPRをマージせずに閉じた場合も再提案を抑止します。再検討するときは該当PRを再度開きます。更新がなければ照会時に、更新候補があれば原本の検証とPRの作成・更新が完了した時点で成功時刻を確定します。失敗した出典は次の起動枠で再試行します。版を判別できない場合は取得・公開を保留し、次の枠で軽量な照会を行います。原本の形式検証に失敗した版はキャッシュに記録し、記録がある間は定期実行で再取得を省きます。担当者がActionsのログを確認したうえで、手動実行で再検証できます。
+
+手動確認は **Actions → Check public data sources → Run workflow** で既定ブランチと出典を選びます。家賃の原本・CSV・公開JSONのオフライン照合には **Update nationwide retail rent** の `offline` を使います。GitHub上での運用には、組み込みの `GITHUB_TOKEN` でPRを作成できるように **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** を有効にします。GitHub上で手動起動からPR作成までの一連の動作は未検証です。導入時に更新候補のある出典で確認してください。公開リポジトリでは60日間活動がないと定期ワークフローが自動停止するため、長期停止後はActionsで有効化の状態を確認します。レビュー担当者は対象期間、地域の範囲、原本・加工値の差分を確認してマージします。[GitHub Actionsの定期イベント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+検証済みの更新パッチと起点コミットは `source-patch-v1-<出典>-<起点SHA>-<版識別子のSHA256>` の成果物に14日間保存します。PR提出だけが失敗したときは、出典・版・`main` の起点SHA・生成元の正規ワークフローを照合してパッチを再利用し、原本の再取得・再加工を省きます。期限切れや版・起点SHAの変更時はパッチを再生成します。パッチを手元で検算する場合は、成果物をリポジトリの外で展開し、別のチェックアウトで確認します。
+
+```sh
+git switch --detach "$(cat /path/to/base-commit.txt)"
+git apply --check --index /path/to/source-update.patch
+```
+
+家賃の更新PRを確認して `main` にマージすると、そのコミットが街模様の地域データAPIの配信対象になります。画面からリクエストを受けたWorkerは公開GitHubのコミットを一つに固定し、そこから `data/published/retail-rent/current.json` と必要な `areas/<地域コード>.json` を直接読みます。地域ファイルのSHA-256を目録の値と照合します。`main` の先頭を5分間キャッシュするため、マージ直後は前の版が表示される場合があります。
+
+```sh
+# 保存済みのCSVから、リポジトリで保管する公開JSONを生成
+python3 scripts/publish_retail_rent.py --flat data/derived/rent/retail-prices/monthly.csv data/published/retail-rent
+# 版別の静的ファイルを別途配信する場合
+python3 scripts/publish_retail_rent.py data/derived/rent/retail-prices/monthly.csv /path/to/public/data/retail-rent
+```

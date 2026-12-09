@@ -1,0 +1,291 @@
+name: Check and update one data source
+on:
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: data-update-${{ inputs.source }}
+  cancel-in-progress: false
+
+env:
+  SOURCE: ${{ inputs.source }}
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
+
+jobs:
+  check:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      collect: ${{ steps.compare.outputs.collect == 'true' && steps.hold.outputs.cache-hit != 'true' }}
+      revision: ${{ steps.compare.outputs.revision }}
+      hold_key: ${{ steps.compare.outputs.hold_key }}
+      artifact_name: ${{ steps.patch.outputs.name }}
+      artifact_id: ${{ steps.patch.outputs.artifact_id }}
+      run_id: ${{ steps.patch.outputs.run_id }}
+      checked_at: ${{ steps.compare.outputs.checked_at }}
+      attempt: ${{ steps.compare.outputs.attempt }}
+    steps:
+      - name: Read the last successful check for this source
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-check-time
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-check-v1-${{ inputs.source }}-
+      - name: Check whether 13 hours have elapsed
+        id: interval
+        run: |
+          due=true
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "$RUNNER_TEMP/source-check-time" ]]; then
+            last=$(cat "$RUNNER_TEMP/source-check-time")
+            now=$(date +%s)
+            if [[ "$last" =~ ^[1-9][0-9]{0,9}$ ]] && (( last <= now && now - last < 13 * 3600 )); then
+              due=false
+              echo "$SOURCE: checked successfully less than 13 hours ago; skipping source requests." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.interval.outputs.due == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/raw/rent/retail-prices/current.json
+            /data/raw/rent/retail-prices/snapshots/*.json
+            /data/raw/land-prices/manifest.json
+            /data/raw/land-prices/historical/manifest.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: steps.interval.outputs.due == 'true'
+        with:
+          python-version: "3.12"
+      - id: compare
+        name: Compare the official source with the accepted and proposed revisions
+        if: steps.interval.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          plan="$RUNNER_TEMP/plan.json"
+          case "$SOURCE" in
+            retail-rent) python3 -B scripts/check_retail_rent_update.py > "$plan" ;;
+            land-prices) python3 -B scripts/check_land_prices_update.py > "$plan" ;;
+            *) exit 1 ;;
+          esac || {
+            rc=$?
+            if [[ "$rc" == 65 ]]; then
+              echo "::error::Cannot identify a valid $SOURCE edition. Review the source metadata; ingestion is stopped."
+            fi
+            exit "$rc"
+          }
+          jq -e '(.changed | type == "boolean") and (.revision | type == "string" and test("^[a-zA-Z0-9._:+-]{1,160}$"))' "$plan" >/dev/null
+          revision=$(jq -r '.revision' "$plan")
+          collect=false
+          if jq -e .changed "$plan" >/dev/null; then
+            pending=$(python3 -B scripts/source_update_pr.py check --source "$SOURCE" --revision "$revision")
+            if jq -e '.pending == true' <<< "$pending" >/dev/null; then
+              echo "$SOURCE: this revision is already waiting for review." >> "$GITHUB_STEP_SUMMARY"
+            elif jq -e '.held == true' <<< "$pending" >/dev/null; then
+              echo "$SOURCE: the review for this revision was closed without merging." >> "$GITHUB_STEP_SUMMARY"
+            else
+              jq -e '.pending == false and .held == false' <<< "$pending" >/dev/null
+              collect=true
+              echo "$SOURCE: new source revision detected." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "$SOURCE: no new source revision detected." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf 'collect=%s\nrevision=%s\nattempt=%s\n' "$collect" "$revision" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          digest=$(printf '%s' "$revision" | sha256sum | cut -d' ' -f1)
+          echo "hold_key=source-needs-review-v1-$SOURCE-$digest" >> "$GITHUB_OUTPUT"
+          echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - name: Check for a validation failure in this source revision
+        id: hold
+        if: steps.compare.outputs.collect == 'true' && github.event_name == 'schedule'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-needs-review
+          key: ${{ steps.compare.outputs.hold_key }}
+      - name: Show the run that requires source review
+        if: steps.hold.outputs.cache-hit == 'true'
+        run: cat "$RUNNER_TEMP/source-needs-review" >> "$GITHUB_STEP_SUMMARY"
+      - name: Locate a previously verified patch
+        id: patch
+        if: steps.compare.outputs.collect == 'true' && steps.hold.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.compare.outputs.revision }}
+        run: |
+          patch=$(python3 -B scripts/find_source_patch.py --source "$SOURCE" --revision "$REVISION" --base "$GITHUB_SHA")
+          jq -r '"name=\(.name)\nrun_id=\(.run_id // "")\nartifact_id=\(.artifact_id // "")"' <<< "$patch" >> "$GITHUB_OUTPUT"
+      - name: Save the source plan
+        if: steps.patch.outcome == 'success' && steps.patch.outputs.artifact_id == ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: plan-${{ inputs.source }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/plan.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Set the next check interval
+        if: "!cancelled() && steps.interval.outputs.due == 'true'"
+        env:
+          COMPLETE: ${{ steps.compare.outcome == 'success' && (steps.compare.outputs.collect == 'false' || steps.hold.outputs.cache-hit == 'true') }}
+          CHECKED_AT: ${{ steps.compare.outputs.checked_at }}
+        run: |
+          if [[ "$COMPLETE" == true ]]; then
+            echo "$CHECKED_AT" > "$RUNNER_TEMP/source-check-time"
+          else
+            echo retry > "$RUNNER_TEMP/source-check-time"
+          fi
+      - name: Save this source's timing state
+        if: "!cancelled() && steps.interval.outputs.due == 'true'"
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-check-time
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial
+
+  prepare:
+    needs: check
+    if: needs.check.outputs.collect == 'true' && needs.check.outputs.artifact_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: plan-${{ inputs.source }}-${{ needs.check.outputs.attempt }}
+          path: ${{ runner.temp }}/source-plan
+      - id: prepare
+        env:
+          REVISION: ${{ needs.check.outputs.revision }}
+        run: |
+          set -euo pipefail
+          patch="$RUNNER_TEMP/source-update.patch"
+          case "$SOURCE" in
+            retail-rent) python3 -B scripts/prepare_retail_rent_update.py --expected-revision "$REVISION" --patch "$patch" ;;
+            land-prices) python3 -B scripts/prepare_land_prices_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
+            *) exit 1 ;;
+          esac || {
+            rc=$?
+            if [[ "$rc" == 65 ]]; then
+              echo "manual_review=true" >> "$GITHUB_OUTPUT"
+              echo "$SOURCE requires manual review: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/source-needs-review"
+              cat "$RUNNER_TEMP/source-needs-review" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit "$rc"
+          }
+          if [[ -s "$patch" ]]; then
+            git rev-parse HEAD > "$RUNNER_TEMP/base-commit.txt"
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            git apply --stat -- "$patch" | tail -1 >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Hold this invalid revision for manual review
+        if: failure() && steps.prepare.outputs.manual_review == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-needs-review
+          key: ${{ needs.check.outputs.hold_key }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload
+        if: steps.prepare.outputs.changed == 'true'
+        with:
+          name: ${{ needs.check.outputs.artifact_name }}
+          overwrite: true
+          path: |
+            ${{ runner.temp }}/source-update.patch
+            ${{ runner.temp }}/base-commit.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  review:
+    needs: [check, prepare]
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.check.outputs.collect == 'true' &&
+      (needs.prepare.result == 'success' || (needs.prepare.result == 'skipped' && needs.check.outputs.artifact_id != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    env:
+      PATCH_ID: ${{ needs.check.outputs.artifact_id || needs.prepare.outputs.artifact_id }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: env.PATCH_ID != ''
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm the source revision before rerunning an older review
+        if: env.PATCH_ID != '' && github.run_attempt != '1'
+        env:
+          REVISION: ${{ needs.check.outputs.revision }}
+        run: |
+          case "$SOURCE" in
+            retail-rent) plan=$(python3 -B scripts/check_retail_rent_update.py) ;;
+            land-prices) plan=$(python3 -B scripts/check_land_prices_update.py) ;;
+            *) exit 1 ;;
+          esac
+          if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then
+            echo "::error::The source edition changed. Start a fresh check on the default branch."
+            exit 75
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: env.PATCH_ID != ''
+        with:
+          artifact-ids: ${{ env.PATCH_ID }}
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.check.outputs.run_id || github.run_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/source-patch
+      - name: Submit the verified data for manual review
+        if: env.PATCH_ID != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.check.outputs.revision }}
+        run: |
+          if [[ "$(cat "$RUNNER_TEMP/source-patch/base-commit.txt")" != "$GITHUB_SHA" ]]; then
+            echo "::error::The recorded patch base does not match the current run."
+            exit 1
+          fi
+          python3 -B scripts/source_update_pr.py publish --source "$SOURCE" --revision "$REVISION" \
+            --base "$GITHUB_SHA" --patch "$RUNNER_TEMP/source-patch/source-update.patch" || {
+              rc=$?
+              if [[ "$rc" == 75 ]]; then
+                echo "$SOURCE: the next scheduled check can retry this patch if its base and revision still match." >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "$SOURCE: check the PR permissions and review branch. The verified patch is retained." >> "$GITHUB_STEP_SUMMARY"
+              fi
+              exit "$rc"
+            }
+      - name: Mark the completed update
+        env:
+          CHECKED_AT: ${{ needs.check.outputs.checked_at }}
+        run: echo "$CHECKED_AT" > "$RUNNER_TEMP/source-check-time"
+      - name: Resume the normal check interval
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-check-time
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-complete

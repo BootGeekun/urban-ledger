@@ -1,0 +1,127 @@
+{
+  "dataset": "国土数値情報（地価公示データ）",
+  "dataset_code": "L01",
+  "publisher": "国土交通省",
+  "scope": "全国一括 ZIP（47都道府県）",
+  "valuation_date": "各年1月1日",
+  "data_format": "公式 ZIP の原本（GML、Shapefile、GeoJSON、メタデータ）",
+  "catalog_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html",
+  "corrections_url": "https://nlftp.mlit.go.jp/ksj_error.html",
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "dataset_terms_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html",
+    "site_terms_url": "https://nlftp.mlit.go.jp/ksj/other/agreement.html",
+    "site_public_data_license_url": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+    "checked_on": "2026-12-08",
+    "permissions": "原本の複製・再配布、加工データの公開、商用利用可。出典を明記し、加工データには加工した旨を表示する。",
+    "attribution": "出典：国土交通省国土数値情報ダウンロードサイト「地価公示データ」（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html）"
+  },
+  "code_lists": {
+    "legacy_municipality": "https://nlftp.mlit.go.jp/ksj/gml/codelist/AdminAreaCd_R105.xlsx",
+    "legacy_use": "https://nlftp.mlit.go.jp/ksj/gml/codelist/IndexNumL01-v1_1.html",
+    "legacy_selection_status": "https://nlftp.mlit.go.jp/ksj/gml/codelist/SelectLandStatus-v2_4.html",
+    "municipality": "https://nlftp.mlit.go.jp/ksj/gml/codelist/AdminiBoundary_CD.xlsx",
+    "use": "https://nlftp.mlit.go.jp/ksj/gml/codelist/L01_v4_0_IndexNumberCodeType.html",
+    "selection_status": "https://nlftp.mlit.go.jp/ksj/gml/codelist/L01_v4_0_SelectLandStatusCodeType.html"
+  },
+  "archives": [
+    {
+      "year": 2022,
+      "valuation_date": "2022-01-01",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-22/L01-22_GML.zip",
+      "product_specification_version": "3.1",
+      "product_specification_url": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L01-v3_1.pdf",
+      "data_dictionary_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-v3_1.html",
+      "metadata_date": "2022-03-11",
+      "geojson_zip_timestamp": "2022-03-15T16:42:30",
+      "retrieved_on": "2026-12-08",
+      "file": "L01-22_GML.zip",
+      "size_bytes": 19422022,
+      "sha256": "7f698ec4144cb7c3a53bad4418522b80f79444bab480783b429bcfcc96a433b5",
+      "geojson_member": "L01-22.geojson",
+      "metadata_member": "KS-META-L01-22.xml",
+      "point_count": 25993
+    },
+    {
+      "year": 2023,
+      "valuation_date": "2023-01-01",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-23/L01-23_GML.zip",
+      "product_specification_version": "3.1",
+      "product_specification_url": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L01-v3_1.pdf",
+      "data_dictionary_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-v3_1.html",
+      "metadata_date": "2023-03-16",
+      "geojson_zip_timestamp": "2023-03-14T11:21:36",
+      "retrieved_on": "2026-12-08",
+      "file": "L01-23_GML.zip",
+      "size_bytes": 19915437,
+      "sha256": "fccc9713a8bec69474b849fdde51b0d41bac17fe8b457b83b2742edcdd7aa960",
+      "geojson_member": "L01-23_GML/L01-23.geojson",
+      "metadata_member": "L01-23_GML/KS-META-L01-23.xml",
+      "point_count": 25993
+    },
+    {
+      "year": 2024,
+      "valuation_date": "2024-01-01",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-24/L01-24_GML.zip",
+      "product_specification_version": "3.2",
+      "product_specification_url": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L01-v3_2.pdf",
+      "data_dictionary_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2024.html",
+      "metadata_date": "2024-03-29",
+      "geojson_zip_timestamp": "2024-10-30T09:14:52",
+      "retrieved_on": "2026-12-08",
+      "file": "L01-24_GML.zip",
+      "size_bytes": 20764739,
+      "sha256": "41b1d49d47bc65c4b2d95ea9c653bce449df3235cd62391987cb73bda030d686",
+      "geojson_member": "L01-24_GML/L01-24.geojson",
+      "metadata_member": "L01-24_GML/KS-META-L01-24.xml",
+      "point_count": 25994,
+      "official_revision": {
+        "published_on": "2024-10-30",
+        "description": "東京都・神奈川県の一部地点の座標値を修正。"
+      }
+    },
+    {
+      "year": 2025,
+      "valuation_date": "2025-01-01",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-25/L01-25_GML.zip",
+      "product_specification_version": "3.3",
+      "product_specification_url": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L01-v3_3.pdf",
+      "data_dictionary_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2025.html",
+      "metadata_date": "2025-03-14",
+      "geojson_zip_timestamp": "2026-04-23T20:31:54",
+      "retrieved_on": "2026-12-08",
+      "file": "L01-25_GML.zip",
+      "size_bytes": 20692512,
+      "sha256": "eb74aa0d6368926b68b50f9bcdd8e753f884938aed87fc2aed5807a6eb50bf9a",
+      "geojson_member": "L01-25_GML/L01-25.geojson",
+      "metadata_member": "L01-25_GML/KS-META-L01-25.xml",
+      "point_count": 25563,
+      "official_revision": {
+        "published_on": "2026-04-24",
+        "description": "東京都の一部地点の住居表示を修正。"
+      }
+    },
+    {
+      "year": 2026,
+      "valuation_date": "2026-01-01",
+      "source_url": "https://nlftp.mlit.go.jp/ksj/gml/data/L01/L01-26/L01-26_GML.zip",
+      "product_specification_version": "4.0",
+      "product_specification_url": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L01-v4_0.pdf",
+      "data_dictionary_url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html",
+      "metadata_date": "2026-03-13",
+      "geojson_zip_timestamp": "2026-04-23T20:23:10",
+      "retrieved_on": "2026-12-08",
+      "file": "L01-26_GML.zip",
+      "size_bytes": 20898568,
+      "sha256": "fad8bbe76d25b682ccf761a492ddc2de001e0345569e044481d62ea84233faf8",
+      "geojson_member": "L01-26_GML/L01-26.geojson",
+      "metadata_member": "L01-26_GML/KS-META-L01-26.xml",
+      "point_count": 25565,
+      "official_revision": {
+        "published_on": "2026-04-24",
+        "description": "東京都の一部地点の住居表示を修正。"
+      }
+    }
+  ]
+}
