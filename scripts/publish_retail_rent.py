@@ -15,15 +15,38 @@ from tempfile import TemporaryDirectory, NamedTemporaryFile
 FLAT = Path(__file__).resolve().parents[1] / "data/published/retail-rent"
 SOURCE = "https://www.e-stat.go.jp/dbview?sid=0003421913"
 UNIT = "円/月・3.3㎡"
-SURVEY_CHANGES = {
+NATIONAL_SURVEY_CHANGES = {
     "2014-01": "https://www.stat.go.jp/data/kouri/doukou/pdf/25yachin.pdf",
     "2019-01": "https://www.stat.go.jp/data/kouri/doukou/2019np/pdf/gaiyou2019.pdf",
     "2024-01": "https://www.stat.go.jp/data/kouri/doukou/2024np/pdf/gaiyou2024.pdf",
+}
+CITY_SURVEY_CHANGES = {
+    "2009-01": ("https://www.stat.go.jp/data/kouri/doukou/2009np/pdf/6koutai.pdf", {"04202": "1.0461"}),
+    "2010-01": ("https://www.stat.go.jp/data/kouri/doukou/2010np/pdf/6koutai.pdf", {
+        "12227": "1.0090",  # 浦安市
+        "15100": "0.9793",  # 新潟市
+        "22100": "1.0343",  # 静岡市
+        "22130": "0.9897",  # 浜松市
+        "33100": "1.0775",  # 岡山市
+        "38202": "0.9823",  # 今治市
+    }),
 }
 
 
 def json_bytes(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def survey_changes(code, first, last):
+    changes = [{"month": month, "source": source} for month, source in NATIONAL_SURVEY_CHANGES.items()
+               if first <= month <= last]
+    for month, (source, factors) in CITY_SURVEY_CHANGES.items():
+        if first <= month <= last and code in factors:
+            changes.append({
+                "month": month, "source": source, "scope": "city",
+                "linkFactor": factors[code], "hasPreChangeObservations": first < month,
+            })
+    return sorted(changes, key=lambda change: change["month"])
 
 
 def build_release(csv_path):
@@ -60,8 +83,7 @@ def build_release(csv_path):
         payloads[code] = json_bytes({
             "areaCode": code, "areaName": names[code], "source": SOURCE, "unit": UNIT,
             "months": months, "values": [monthly[month] for month in months],
-            "changes": [{"month": month, "source": url} for month, url in SURVEY_CHANGES.items()
-                        if months[0] <= month <= months[-1]],
+            "changes": survey_changes(code, months[0], months[-1]),
             "unavailableMonths": sorted(month for month, value in monthly.items()
                                         if value is None and month >= months[0]),
         })
