@@ -1,0 +1,45 @@
+{
+  "dataset": "housing-rent",
+  "publisher": "総務省統計局",
+  "survey": "住宅・土地統計調査",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "credit": "総務省統計局「住宅・土地統計調査」（e-Stat）をもとに街模様が加工",
+  "sources": [
+    {
+      "year": 2018,
+      "surveyDate": "2018-10-01",
+      "surveyTitle": "平成30年住宅・土地統計調査　住宅及び世帯に関する基本集計",
+      "tableNumber": "131",
+      "tableTitle": "第１３１表　住宅の建て方(5区分)，延べ面積(6区分)別住宅の１か月当たり家賃(19区分)別民営借家(専用住宅)数及び１か月当たり家賃－全国，都道府県，市区",
+      "source": "https://www.e-stat.go.jp/dbview?sid=0003356469",
+      "viewTableNumber": "131-2",
+      "glossary": "https://www.stat.go.jp/data/jyutaku/2018/pdf/yougo.pdf",
+      "usageNotes": "https://www.stat.go.jp/data/jyutaku/2018/pdf/riyou.pdf",
+      "statInfId": "000031865913",
+      "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031865913&fileKind=0",
+      "archive": "2018-table-131.xlsx",
+      "archiveBytes": 5434802,
+      "archiveSha256": "a518ec230bd216b09bbfc8d68fc04203590d3f72455bc9c84b0d9507421ba4bb",
+      "retrievedOn": "2026-12-09",
+      "areaCount": 1039
+    },
+    {
+      "year": 2023,
+      "surveyDate": "2023-10-01",
+      "surveyTitle": "令和５年住宅・土地統計調査　住宅及び世帯に関する基本集計",
+      "tableNumber": "130",
+      "tableTitle": "第１３０表　住宅の建て方(5区分)、延べ面積(6区分)別住宅の１か月当たり家賃(19区分)別民営借家(専用住宅)数及び１か月当たり家賃－全国、都道府県、市区",
+      "source": "https://www.e-stat.go.jp/dbview?sid=0004021532",
+      "viewTableNumber": "130-2",
+      "glossary": "https://www.stat.go.jp/data/jyutaku/2023/pdf/yougo.pdf",
+      "usageNotes": "https://www.stat.go.jp/data/jyutaku/2023/pdf/riyou.pdf",
+      "statInfId": "000040210078",
+      "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040210078&fileKind=0",
+      "archive": "2023-table-130.xlsx",
+      "archiveBytes": 4602301,
+      "archiveSha256": "9564ad5946d9e36c3dd0105f95ffdc0e8f58f9f6f99bdc24aeb03ee83aff73be",
+      "retrievedOn": "2026-12-09",
+      "areaCount": 1039
+    }
+  ]
+}
