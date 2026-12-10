@@ -4,6 +4,7 @@ import lzma
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -12,8 +13,8 @@ import xlrd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from housing_starts_source import RAW, original_bytes, read_workbook, retain_workbooks
 from publish_housing_starts import (
-    FIELDS, REGISTRY, UNIT_FIELDS, build_release, check_sheet, identify_area, read_count, read_geographies,
-    read_rows,
+    BUILDING_TYPE_FIELDS, FIELDS, REGISTRY, UNIT_FIELDS, build_release, check_sheet, identify_area,
+    read_building_type_counts, read_count, read_geographies, read_rows,
 )
 
 
@@ -72,6 +73,48 @@ class HousingStarts(unittest.TestCase):
                               else original(row, col)):
                 with self.assertRaisesRegex(ValueError, "floor area column"):
                     check_sheet(sheet, 2025)
+
+    def test_building_type_counts_cover_all_tenures_and_use_official_aggregates(self):
+        areas, checks = self.cases[2025]
+        for code, expected in (
+            ("00000", (740667, 322087, 70013, 348567)),
+            ("01304", (4, 4, 0, 0)),
+            ("01517", (13, 1, 0, 12)),
+            ("07545", (72, 22, 24, 26)),
+            ("27127", (2585, 36, 0, 2549)),
+            ("27144", (775, 378, 23, 374)),
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(areas[code]["buildingTypeCounts"], dict(zip(BUILDING_TYPE_FIELDS, expected)))
+        totals = checks["buildingTypeCounts"]
+        self.assertEqual(totals["checkedTotals"], {
+            "nationalPrefectures": list(BUILDING_TYPE_FIELDS), "tokyoSpecialWards": list(BUILDING_TYPE_FIELDS),
+        })
+        self.assertEqual(totals["fullyCheckedDesignatedCityCount"], 20)
+        self.assertEqual(totals["missingCounts"], dict.fromkeys(BUILDING_TYPE_FIELDS, 0))
+
+    def test_building_type_column_and_addition_checks_preserve_blank_and_marker(self):
+        with xlrd.open_workbook(file_contents=read_workbook(RAW, self.inputs[2025]), on_demand=True) as workbook:
+            sheet = workbook.sheet_by_index(0)
+            original = sheet.cell_value
+            with patch.object(sheet, "cell_value", side_effect=lambda row, col: "別の建て方" if (row, col) == (5, 7)
+                              else original(row, col)):
+                with self.assertRaisesRegex(ValueError, "building type unit columns"):
+                    check_sheet(sheet, 2025)
+        cells = {
+            3: xlrd.sheet.Cell(xlrd.XL_CELL_NUMBER, 1.0),
+            5: xlrd.sheet.Cell(xlrd.XL_CELL_EMPTY, ""),
+            7: xlrd.sheet.Cell(xlrd.XL_CELL_TEXT, "－"),
+            9: xlrd.sheet.Cell(xlrd.XL_CELL_NUMBER, 0.0),
+        }
+        sheet = SimpleNamespace(name="fixture", cell=lambda row, col: cells[col])
+        self.assertEqual(read_building_type_counts(sheet, 8, 2025, "01517", xlrd), {
+            "totalUnits": 1, "detachedUnits": None, "rowHouseUnits": None, "apartmentUnits": 0,
+            "sourceMarkers": {"rowHouseUnits": "－"},
+        })
+        cells[5] = cells[7] = cells[9]
+        with self.assertRaisesRegex(ValueError, "building type counts do not reconcile"):
+            read_building_type_counts(sheet, 8, 2025, "01517", xlrd)
 
     def test_preserves_historical_codes_and_same_name_wards(self):
         areas_2012, _ = self.cases[2012]
