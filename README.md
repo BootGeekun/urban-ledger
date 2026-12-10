@@ -304,6 +304,12 @@ python3 -B scripts/publish_urban_district_plans.py --output /tmp/urban-district-
 python3 -B scripts/publish_urban_district_plans.py --verify
 ```
 
+地区計画だけを手動で照合する場合は `--district-plans` を指定します。年別索引、採用年度のページ、そのページの№11（1）のXLSの計3件を取得します。現行XLSは約2.87 MBです。新年度の掲載、公式訂正表示、XLSのSHA-256を確認します。訂正表示がない場合はJSONで `null` です。終了コードは変更なしが0、要確認が1、取得失敗・表を特定できない場合が2です。表の構成変更や原本の差し替えは人が確認します。
+
+```sh
+python3 -B scripts/check_urban_redevelopment_sources.py --district-plans
+```
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
