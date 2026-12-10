@@ -70,7 +70,7 @@ def archive_path(raw_dir, entry, offline):
     return path
 
 
-def features(zip_path, member):
+def point_features(zip_path, member):
     """Read the official GeoJSON layout, which has one complete feature per line."""
     with ZipFile(zip_path) as archive, archive.open(member) as stream:
         for line in stream:
@@ -87,8 +87,13 @@ def features(zip_path, member):
             feature = json.loads(line.removesuffix(b","), parse_float=Decimal)
             if feature["type"] != "Feature" or feature["geometry"]["type"] != "Point":
                 raise ValueError(f"Expected a point feature in {member}")
-            yield feature["properties"]
+            yield feature
     raise ValueError(f"Missing end of features array in {member}")
+
+
+def features(zip_path, member):
+    for feature in point_features(zip_path, member):
+        yield feature["properties"]
 
 
 def normalize_point(properties, year, legacy):
