@@ -19,6 +19,7 @@ from prepare_land_prices_update import download
 from publish_land_points import PUBLISHED as LAND_POINTS
 from publish_land_station_context import PUBLISHED as STATION_CONTEXT, STATION_RAW, build_release as build_context
 from publish_retail_rent import flat_area_files, flat_files, json_bytes
+from publish_station_directory import PUBLISHED as STATION_DIRECTORY, build_release as build_directory
 from publish_station_passengers import DATASET, coverage, read_station_features, year_fields, build_release as build_stations
 from source_update_errors import LocalUpdateError, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
 
@@ -108,7 +109,7 @@ def inspect_archive(path, candidate, previous):
         raise ValueError(f"S12 FY{year}: changed nationwide extent or fields require manual review")
     check_gml(path, stem(year), features, entry["years"])
     entry["archiveCoverage"] = coverage(rows)
-    return entry
+    return entry, features
 
 
 def retain_previous(stage, active, path):
@@ -153,6 +154,42 @@ def stage_publication(stage, directory, publication):
     return paths
 
 
+def stage_directory(stage, publication):
+    target = REPO / STATION_DIRECTORY
+    current_path = Path("current.json")
+    current = (target / current_path).read_bytes()
+    previous = json.loads(current)
+    version = previous.pop("version")
+    descriptors = {"index.json": previous["index"], **{
+        f"shards/{prefix}.json": descriptor for prefix, descriptor in previous["shards"].items()
+    }}
+    if (previous["dataset"] != "station-directory" or previous["schemaVersion"] != 1
+            or sha256(json_bytes(previous)).hexdigest() != version
+            or any(not re.fullmatch(r"[0-9]{4}", prefix) for prefix in previous["shards"])
+            or {path.relative_to(target).as_posix() for path in (target / "shards").glob("*.json")}
+            != descriptors.keys() - {"index.json"}):
+        raise LocalUpdateError("The previous S12 station directory manifest is inconsistent")
+    previous_files = {current_path: current}
+    for name, descriptor in descriptors.items():
+        path = Path(name)
+        raw = (target / path).read_bytes()
+        if descriptor != {"path": name, "sha256": sha256(raw).hexdigest()}:
+            raise LocalUpdateError(f"The previous S12 station directory checksum differs for {name}")
+        previous_files[path] = raw
+
+    paths = []
+    for path in sorted(publication.keys() | previous_files.keys()):
+        after = publication.get(path)
+        if after == previous_files.get(path):
+            continue
+        destination = STATION_DIRECTORY / path
+        if after is not None:
+            (stage / destination).parent.mkdir(parents=True, exist_ok=True)
+            (stage / destination).write_bytes(after)
+        paths.append(destination)
+    return paths
+
+
 def prepare(plan, stage):
     raw = stage / STATION_RAW
     raw.mkdir(parents=True)
@@ -172,7 +209,7 @@ def prepare(plan, stage):
             if active["archive"] == source and file_sha256(archive) == active["archiveSha256"]:
                 continue
             with validate_source(BadZipFile, DecompressionError, ElementTree.ParseError, AttributeError):
-                next_active = inspect_archive(archive, candidate, active)
+                next_active, features = inspect_archive(archive, candidate, active)
             paths.extend(retain_previous(stage, active, source_path))
             active = next_active
             source_path = raw / source
@@ -184,10 +221,12 @@ def prepare(plan, stage):
         (stage / manifest_path).write_bytes(json_bytes(active))
         paths.append(manifest_path)
         with validate_source(BadZipFile, DecompressionError):
-            stations = build_stations(raw)
-            context = build_context(REPO / LAND_POINTS, raw)
+            stations = build_stations(raw, manifest=active, features=features)
+            context = build_context(REPO / LAND_POINTS, raw, station=active, features=features)
+            directory = build_directory(raw, station=active, features=features)
         paths.extend(stage_publication(stage, STATIONS, stations))
         paths.extend(stage_publication(stage, STATION_CONTEXT, context))
+        paths.extend(stage_directory(stage, directory))
     observation_path = STATION_RAW / OBSERVATION
     (stage / observation_path).write_bytes(json_bytes({
         "activeArchiveSha256": active["archiveSha256"], "archives": plan["observed"],

@@ -16,7 +16,9 @@ from publish_retail_rent import write_flat
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 DATASET = "station-passengers"
+LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 YEARS = list(range(2011, 2025))
+MISSING_AVAILABILITY = {2: "no_data", 3: "not_public", 4: "no_station"}
 IDENTITY = {
     "stationName": "S12_001", "stationCode": "S12_001c", "groupCode": "S12_001g",
     "operator": "S12_002", "line": "S12_003",
@@ -74,6 +76,43 @@ def year_fields(row, year):
     return tuple(row[f"S12_{offset + index:03d}"] for index in range(4))
 
 
+def reference_record(year, duplicate=None, availability=None, note=None, passengers=None, reason=None):
+    return {
+        "year": year, "duplicateCode": duplicate, "availabilityCode": availability,
+        "note": note, "passengersPerDay": passengers, "missingReason": reason,
+    }
+
+
+def station_observation(rows, year):
+    fields = [year_fields(row, year) for row in rows]
+    if any(type(duplicate) is not int or type(availability) is not int
+           or (note is not None and not isinstance(note, str))
+           for duplicate, availability, note, _ in fields):
+        return reference_record(year, reason="source_inconsistent")
+    representative = [field for field in fields if field[0] == 1]
+    if len(representative) > 1:
+        return reference_record(year, duplicate=1, reason="multiple_representatives")
+    if representative:
+        duplicate, availability, note, passengers = representative[0]
+        if availability == 1 and type(passengers) is int and 0 <= passengers <= 2**53 - 1:
+            return reference_record(year, duplicate, availability, note, passengers)
+        reason = MISSING_AVAILABILITY.get(availability) if passengers in (None, 0) else None
+        return reference_record(year, duplicate, availability, note, reason=reason or "source_inconsistent")
+
+    markers = {(duplicate, availability, note) for duplicate, availability, note, _ in fields}
+    if len(markers) == 1:
+        duplicate, availability, note = next(iter(markers))
+        if any(passengers not in (None, 0) for _, _, _, passengers in fields):
+            return reference_record(year, duplicate, availability, note, reason="source_inconsistent")
+        if duplicate == 2 and availability in (1, 2, 3):
+            return reference_record(year, duplicate, availability, note, reason="other_line")
+        if (duplicate, availability) == (3, 4):
+            return reference_record(year, duplicate, availability, note, reason="no_station")
+        if (duplicate, availability) == (0, 0):
+            return reference_record(year, duplicate, availability, note, reason="source_undefined")
+    return reference_record(year, reason="source_inconsistent")
+
+
 def source_year(row, year):
     duplicate, availability, note, passengers = year_fields(row, year)
     if (type(duplicate) is not int or duplicate not in (1, 2, 3) or type(availability) is not int
@@ -104,9 +143,12 @@ def station_profile(rows, station, years=YEARS):
     return {key: station[key] for key in (*IDENTITY, "stationSource")} | {"annual": annual}
 
 
-def build_release(raw_dir):
-    manifest = json.loads((raw_dir / "manifest.json").read_bytes())
-    rows = read_archive(raw_dir, manifest)
+def build_release(raw_dir, *, manifest=None, features=None):
+    if manifest is None:
+        manifest = json.loads((raw_dir / "manifest.json").read_bytes())
+    if features is None:
+        features = read_station_features(raw_dir, manifest)
+    rows = [feature["properties"] for feature in features]
     if coverage(rows) != manifest["archiveCoverage"]:
         raise ValueError("S12 original coverage differs from the pinned source manifest")
     stations = manifest["stations"]
