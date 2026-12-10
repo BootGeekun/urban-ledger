@@ -50,6 +50,7 @@ def read_manifest(raw_dir):
         raise ValueError("Expected exactly one Table 1-2 CSV per prefecture")
     if len({entry["statistical_table_id"] for entry in entries}) != len(PREFECTURES):
         raise ValueError("Duplicate e-Stat table ID")
+    file_ids = set()
     for entry in entries:
         prefix = entry["prefecture_code"]
         table_id = entry["statistical_table_id"]
@@ -61,6 +62,13 @@ def read_manifest(raw_dir):
                 or not 0 < entry["size_bytes"] <= MAX_SOURCE_BYTES
                 or not re.fullmatch(r"[a-f0-9]{64}", entry["sha256"])):
             raise ValueError(f"{prefix}: invalid source metadata for Table {TABLE}")
+        if "catalog_file_id" in entry or "catalog_release_count" in entry:
+            file_id = entry.get("catalog_file_id")
+            release_count = entry.get("catalog_release_count")
+            if (not isinstance(file_id, str) or not re.fullmatch(r"[0-9]{12}", file_id) or file_id in file_ids
+                    or type(release_count) is not int or release_count < 1):
+                raise ValueError(f"{prefix}: invalid or duplicate e-Stat download revision metadata")
+            file_ids.add(file_id)
     return manifest
 
 
@@ -209,7 +217,7 @@ def main():
     action.add_argument("--check-source", choices=["all", *sorted(PREFECTURES)],
                         help="Explicitly compare the retained CSV bytes with e-Stat; never overwrite them")
     action.add_argument("--check-catalog", nargs="?", const="all", choices=["all", *sorted(PREFECTURES)],
-                        help="Compare official e-Stat listing IDs and dates without downloading CSVs")
+                        help="Compare official e-Stat listing table/file IDs, dates, and revision counts without downloading CSVs")
     args = parser.parse_args()
     try:
         if args.check_catalog:

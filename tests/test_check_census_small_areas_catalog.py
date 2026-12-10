@@ -3,23 +3,28 @@ from html import escape
 from pathlib import Path
 import sys
 import unittest
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from check_census_small_areas_catalog import QUERY, TITLE, check_catalog
-from source_update_errors import ManualReview
+from source_update_errors import ManualReview, RetrySource
 
 
 OSAKA = {"prefecture_code": "27", "prefecture_name": "大阪府",
-         "statistical_table_id": "000040527992", "catalog_release_or_updated_date": "2026-12-01"}
+         "statistical_table_id": "000040527992", "catalog_release_or_updated_date": "2026-12-01",
+         "catalog_file_id": "000011034454", "catalog_release_count": 1}
 KANAGAWA = {"prefecture_code": "14", "prefecture_name": "神奈川県",
-            "statistical_table_id": "000040527784", "catalog_release_or_updated_date": "2026-12-01"}
+            "statistical_table_id": "000040527784", "catalog_release_or_updated_date": "2026-12-01",
+            "catalog_file_id": "000011034441", "catalog_release_count": 1}
 
 
-def card(entry, *, table="1-2", stat_id=None, published=None, download_id=None):
+def card(entry, *, table="1-2", stat_id=None, published=None, download_id=None, file_id=None, release_count=None):
     stat_id = stat_id or entry["statistical_table_id"]
     published = published or entry["catalog_release_or_updated_date"]
     download_id = download_id or stat_id
+    file_id = entry["catalog_file_id"] if file_id is None else file_id
+    release_count = entry["catalog_release_count"] if release_count is None else release_count
     detail = escape(urlencode({**QUERY, "stat_infid": stat_id}))
     return f"""
 <article class="stat-resource_list-item stat-resource_list-item-dataset">
@@ -33,7 +38,7 @@ def card(entry, *, table="1-2", stat_id=None, published=None, download_id=None):
     <li class="stat-resource_list-detail-item"><span>公開（更新）日</span> {published}</li>
     <li class="stat-resource_list-detail-item">
       <a data-file_type="CSV" href="/stat-search/file-download?statInfId={download_id}&amp;fileKind=1"
-        data-file_id="000011034454" data-release_count="1">CSV</a>
+        data-file_id="{file_id}" data-release_count="{release_count}">CSV</a>
     </li>
   </ul>
   <span class="stat-separator">人口等基本集計に関する集計</span>
@@ -45,7 +50,7 @@ def card(entry, *, table="1-2", stat_id=None, published=None, download_id=None):
 
 
 class CensusSmallAreaCatalogueTest(unittest.TestCase):
-    def check(self, cards, *, scope="all", total=None, pager=""):
+    def check(self, cards, *, scope="all", total=None, pager="", entries=(OSAKA, KANAGAWA)):
         seen = []
         doc = f'<span class="js-total_resource">{len(cards) if total is None else total}</span>' + pager + "".join(cards)
 
@@ -53,7 +58,7 @@ class CensusSmallAreaCatalogueTest(unittest.TestCase):
             seen.append((page, parse_qs(urlsplit(url).query)))
             return doc
 
-        report = check_catalog([OSAKA, KANAGAWA], scope, fetch=fetch, today=date(2026, 12, 10))
+        report = check_catalog(entries, scope, fetch=fetch, today=date(2026, 12, 10))
         self.assertEqual(len(seen), 1)
         self.assertEqual(seen[0][0], 1)
         self.assertEqual(seen[0][1]["query"], [f'"{TITLE}"' + (' "大阪府"' if scope == "27" else "")])
@@ -67,6 +72,7 @@ class CensusSmallAreaCatalogueTest(unittest.TestCase):
         for result in (nationwide, local):
             self.assertFalse(result["changed"])
             self.assertFalse(result["needsReview"])
+        self.assertEqual(nationwide, self.check([card(OSAKA), card(KANAGAWA)]))
 
     def test_detects_new_id_at_same_date_and_new_date_at_same_id(self):
         report = self.check([card(KANAGAWA, published="2026-12-04"), card(OSAKA, stat_id="000040529999")])
@@ -77,6 +83,27 @@ class CensusSmallAreaCatalogueTest(unittest.TestCase):
         self.assertEqual(replaced["retained"]["statisticalTableId"], OSAKA["statistical_table_id"])
         self.assertEqual(replaced["listed"][0]["statisticalTableId"], "000040529999")
 
+    def test_detects_republished_file_and_count_when_the_table_and_date_stay_the_same(self):
+        report = self.check([card(OSAKA, release_count=2), card(KANAGAWA, file_id="000011034999")])
+        self.assertTrue(report["changed"])
+        self.assertFalse(report["needsReview"])
+        kanagawa, osaka = report["changes"]
+        self.assertEqual(kanagawa["listed"], [{**kanagawa["retained"], "fileId": "000011034999"}])
+        self.assertEqual(osaka["listed"], [{**osaka["retained"], "releaseCount": 2}])
+
+    def test_keeps_an_older_retained_manifest_unverified_without_guessing_a_baseline(self):
+        old = {key: value for key, value in OSAKA.items() if key not in ("catalog_file_id", "catalog_release_count")}
+        report = self.check([card(OSAKA)], entries=(old,), scope="27")
+        self.assertFalse(report["changed"])
+        self.assertTrue(report["needsReview"])
+        issue, = report["issues"]
+        self.assertEqual(issue["kind"], "unrecorded_revision")
+        self.assertNotIn("releaseCount", issue["retained"])
+        self.assertEqual(issue["listed"][0]["releaseCount"], 1)
+        replaced = self.check([card(OSAKA, stat_id="000040529999")], entries=(old,), scope="27")
+        self.assertTrue(replaced["changed"])
+        self.assertTrue(replaced["needsReview"])
+
     def test_reports_missing_and_multiple_records_without_selecting_old_or_new(self):
         report = self.check([card(OSAKA), card(OSAKA, stat_id="000040529999")])
         self.assertTrue(report["needsReview"])
@@ -85,6 +112,8 @@ class CensusSmallAreaCatalogueTest(unittest.TestCase):
         self.assertEqual((missing["kind"], missing["prefectureCode"]), ("missing", "14"))
         self.assertEqual((duplicate["kind"], duplicate["prefectureCode"]), ("multiple_records", "27"))
         self.assertEqual(len(duplicate["listed"]), 2)
+        reversed_report = self.check([card(OSAKA, stat_id="000040529999"), card(OSAKA)])
+        self.assertEqual(reversed_report, report)
 
     def test_rejects_another_table_or_mismatched_download_even_for_a_matching_title(self):
         report = self.check([card(KANAGAWA, table="2"), card(OSAKA, download_id="000040529999")])
@@ -99,3 +128,26 @@ class CensusSmallAreaCatalogueTest(unittest.TestCase):
             self.check([card(OSAKA)], total=2)
         with self.assertRaisesRegex(ManualReview, "one complete"):
             self.check([card(OSAKA)], pager='<span class="stat-paginate-index">1/2ページ</span>')
+
+    def test_reports_repeated_file_ids_and_invalid_revision_metadata(self):
+        report = self.check([card(KANAGAWA, file_id=OSAKA["catalog_file_id"]), card(OSAKA)])
+        self.assertFalse(report["changed"])
+        self.assertEqual([issue["kind"] for issue in report["issues"]], ["duplicate_file_id", "duplicate_file_id"])
+        malformed = card(KANAGAWA, release_count=0)
+        missing = card(OSAKA).replace(' data-file_id="000011034454"', "")
+        report = self.check([malformed, missing])
+        self.assertFalse(report["changed"])
+        self.assertEqual([issue["kind"] for issue in report["issues"]], ["unverified_record", "unverified_record"])
+
+    def test_reports_transport_failure_separately_from_a_successful_listing(self):
+        def fetch_failure(error):
+            def fetch(_page, *, url):
+                raise error(url)
+            return fetch
+
+        for error in (lambda _: URLError("not available"), lambda url: HTTPError(url, 503, "unavailable", {}, None)):
+            with self.assertRaises(RetrySource):
+                check_catalog([OSAKA], fetch=fetch_failure(error), today=date(2026, 12, 10))
+        with self.assertRaises(ManualReview):
+            check_catalog([OSAKA], fetch=fetch_failure(lambda url: HTTPError(url, 404, "missing", {}, None)),
+                          today=date(2026, 12, 10))
