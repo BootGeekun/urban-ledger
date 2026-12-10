@@ -54,13 +54,16 @@ def read_manifest(raw_dir):
     for entry in entries:
         prefix = entry["prefecture_code"]
         table_id = entry["statistical_table_id"]
+        digest = entry["sha256"]
+        filename = f"2025-{prefix}.csv"
         published = date.fromisoformat(entry["catalog_release_or_updated_date"])
-        if (entry["file"] != f"2025-{prefix}.csv" or not re.fullmatch(r"[0-9]{12}", table_id)
+        if (entry["file"] not in (filename, f"revisions/{prefix}/{digest}/{filename}")
+                or not re.fullmatch(r"[0-9]{12}", table_id)
                 or entry["source_url"] != f"{ESTAT}file-download?statInfId={table_id}&fileKind=1"
                 or entry["catalog_url"] != f"{ESTAT}files?stat_infid={table_id}"
                 or published < date.fromisoformat(FIRST_PUBLISHED)
                 or not 0 < entry["size_bytes"] <= MAX_SOURCE_BYTES
-                or not re.fullmatch(r"[a-f0-9]{64}", entry["sha256"])):
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)):
             raise ValueError(f"{prefix}: invalid source metadata for Table {TABLE}")
         if "catalog_file_id" in entry or "catalog_release_count" in entry:
             file_id = entry.get("catalog_file_id")
@@ -174,6 +177,17 @@ def build_release(raw_dir):
     return package_area_release(manifest, areas)
 
 
+def download_source(entry):
+    with urlopen(entry["source_url"], timeout=30) as response:
+        url = urlsplit(response.geturl())
+        if (response.status != 200 or url.scheme != "https" or url.hostname != "www.e-stat.go.jp"):
+            raise ValueError(f"Unexpected remote response for {entry['statistical_table_id']}")
+        latest = response.read(MAX_SOURCE_BYTES + 1)
+    if not 0 < len(latest) <= MAX_SOURCE_BYTES:
+        raise ValueError(f"Invalid remote CSV size for {entry['statistical_table_id']}")
+    return latest
+
+
 def check_sources(raw_dir, scope):
     """Manually compare the retained bytes with the same official IDs today."""
     manifest = read_manifest(raw_dir)
@@ -183,13 +197,7 @@ def check_sources(raw_dir, scope):
         if index:
             time.sleep(0.6)
         read_source(raw_dir, entry)
-        with urlopen(entry["source_url"], timeout=30) as response:
-            url = urlsplit(response.geturl())
-            if (response.status != 200 or url.scheme != "https" or url.hostname != "www.e-stat.go.jp"):
-                raise ValueError(f"Unexpected remote response for {entry['statistical_table_id']}")
-            latest = response.read(MAX_SOURCE_BYTES + 1)
-        if not 0 < len(latest) <= MAX_SOURCE_BYTES:
-            raise ValueError(f"Invalid remote CSV size for {entry['statistical_table_id']}")
+        latest = download_source(entry)
         read_areas(latest, entry)
         digest = sha256(latest).hexdigest()
         if digest != entry["sha256"] or len(latest) != entry["size_bytes"]:
