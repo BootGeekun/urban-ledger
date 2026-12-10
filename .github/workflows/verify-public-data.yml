@@ -46,6 +46,10 @@ jobs:
         run: |
           python3 -B scripts/publish_construction_period_rent.py --output "$RUNNER_TEMP/construction-period-rent"
           diff -qr data/published/construction-period-rent "$RUNNER_TEMP/construction-period-rent"
+      - name: Rebuild housing stock and vacancy from retained workbooks
+        run: |
+          python3 -B scripts/publish_housing_stock.py --output "$RUNNER_TEMP/housing-stock"
+          diff -qr data/published/housing-stock "$RUNNER_TEMP/housing-stock"
       - name: Rebuild nationwide housing starts from retained workbooks
         run: |
           python3 -B scripts/publish_housing_starts.py --output "$RUNNER_TEMP/housing-starts"
