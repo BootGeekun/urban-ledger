@@ -75,10 +75,19 @@ jobs:
             /data/raw/resident-ages/manifest.json
             /data/raw/resident-ages/listing-observation.json
             /data/raw/census-small-areas/2025/manifest.json
+            /data/raw/residential-condo-price-index/manifest.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.interval.outputs.due == 'true'
         with:
           python-version: "3.12"
+      - name: Restore the residential Excel observation
+        if: steps.interval.outputs.due == 'true' && inputs.source == 'residential-condo-price-index'
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/residential-excel-observation.json
+          key: residential-excel-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: residential-excel-v1-
       - id: compare
         name: Compare the official source with the accepted and proposed revisions
         if: steps.interval.outputs.due == 'true'
@@ -95,6 +104,9 @@ jobs:
             resident-registry) python3 -B scripts/check_resident_registry_update.py > "$plan" ;;
             resident-ages) python3 -B scripts/check_resident_ages_update.py > "$plan" ;;
             census-small-areas) python3 -B scripts/prepare_census_small_areas_update.py --check > "$plan" ;;
+            residential-condo-price-index)
+              python3 -B scripts/update_residential_condo_price_index.py --check \
+                --observation "$RUNNER_TEMP/residential-excel-observation.json" > "$plan" ;;
             *) exit 1 ;;
           esac || {
             rc=$?
@@ -127,6 +139,13 @@ jobs:
           digest=$(printf '%s' "$revision" | sha256sum | cut -d' ' -f1)
           echo "hold_key=source-needs-review-v1-$SOURCE-$digest" >> "$GITHUB_OUTPUT"
           echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - name: Retain the residential Excel observation
+        if: steps.compare.outcome == 'success' && inputs.source == 'residential-condo-price-index'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/residential-excel-observation.json
+          key: residential-excel-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Check for a validation failure in this source revision
         id: hold
         if: steps.compare.outputs.collect == 'true' && github.event_name == 'schedule'
@@ -211,6 +230,7 @@ jobs:
             resident-registry) python3 -B scripts/prepare_resident_registry_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             resident-ages) python3 -B scripts/prepare_resident_ages_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             census-small-areas) python3 -B scripts/prepare_census_small_areas_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
+            residential-condo-price-index) python3 -B scripts/update_residential_condo_price_index.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             *) exit 1 ;;
           esac || {
             rc=$?
@@ -276,6 +296,7 @@ jobs:
             resident-registry) plan=$(python3 -B scripts/check_resident_registry_update.py) ;;
             resident-ages) plan=$(python3 -B scripts/check_resident_ages_update.py) ;;
             census-small-areas) plan=$(python3 -B scripts/prepare_census_small_areas_update.py --check) ;;
+            residential-condo-price-index) plan=$(python3 -B scripts/update_residential_condo_price_index.py --check) ;;
             *) exit 1 ;;
           esac
           if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then

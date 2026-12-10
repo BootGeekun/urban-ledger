@@ -14,6 +14,8 @@ from urllib.parse import quote, urlparse
 SOURCE_PATHS = {
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
+    "residential-condo-price-index": (
+        "data/raw/residential-condo-price-index/", "data/published/residential-condo-price-index/"),
     "census-small-areas": ("data/raw/census-small-areas/2025/", "data/published/census-small-areas/"),
     "station-passengers": ("data/raw/station-passengers/", "data/published/station-passengers/",
                            "data/published/land-station-context/", "data/published/station-directory/",
@@ -32,6 +34,7 @@ SOURCE_PATHS = {
 TITLES = {
     "resident-registry": "住民基本台帳の全国データを更新",
     "resident-ages": "住民基本台帳の年齢別人口を更新",
+    "residential-condo-price-index": "マンション（区分所有）の住宅価格指数を更新",
     "census-small-areas": "国勢調査の町丁・字別人口と世帯数を更新",
     "station-passengers": "駅別乗降客数の公表状況を更新",
     "housing-starts": "新設共同住宅の全国着工データを更新",
@@ -72,6 +75,13 @@ CENSUS_SMALL_AREA_PATH = re.compile(
     r"(?P<prefecture>0[1-9]|[1-3][0-9]|4[0-7])/[0-9a-f]{64}/2025-(?P=prefecture)\.csv)"
     r"|published/census-small-areas/(?:current\.json|areas/[0-9]{5}\.json))"
 )
+RESIDENTIAL_INDEX_ARCHIVE = re.compile(
+    r"data/raw/residential-condo-price-index/residential-[0-9]{4}-(?:0[1-9]|1[0-2])-[0-9a-f]{12}\.xlsx"
+)
+RESIDENTIAL_INDEX_METADATA = {
+    "data/raw/residential-condo-price-index/manifest.json",
+    "data/published/residential-condo-price-index/current.json",
+}
 LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
 
 
@@ -166,6 +176,11 @@ def validate_paths(source, base, tree):
             if (not CENSUS_SMALL_AREA_PATH.fullmatch(decoded) or new_mode == b"000000"
                     or (archive and old_mode != b"000000")):
                 raise UpdateError(f"Unexpected census small-area update path: {decoded!r}")
+        if source == "residential-condo-price-index":
+            archive = decoded not in RESIDENTIAL_INDEX_METADATA
+            if new_mode == b"000000" or (archive and (
+                    not RESIDENTIAL_INDEX_ARCHIVE.fullmatch(decoded) or old_mode != b"000000")):
+                raise UpdateError(f"Unexpected residential index update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")
@@ -253,7 +268,14 @@ class Review:
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):
                 areas += f" ({len(current['areas'])} total in the updated release)"
-        details.extend((areas, f"Base commit: `{base}`"))
+        if self.source == "residential-condo-price-index":
+            from publish_residential_condo_price_index import compare_series
+            previous = json.loads(git("show", f"{base}:{index}"))
+            diff = compare_series(previous["series"], current["series"])
+            details.append(f"Monthly rows added: {diff['addedRows']}; revised: {diff['revisedRows']}")
+        else:
+            details.append(areas)
+        details.append(f"Base commit: `{base}`")
         return details
 
     def marker(self, message, parents, author):
@@ -326,8 +348,9 @@ class Review:
         return sha(git("commit-tree", tree, *parents, env=env, input=message.encode()))
 
     def create_pr(self, commit):
+        change = "追加・訂正された月次行数" if self.source == "residential-condo-price-index" else "変更地域数"
         body = ("公式統計の原本、集計データ、配信用JSONの更新案です。"
-                "最新版の収録期間、変更地域数、起点コミットは最新のコミットメッセージに記載しています。"
+                f"最新版の収録期間、{change}、起点コミットは最新のコミットメッセージに記載しています。"
                 "内容を確認し、採用する場合はマージしてください。")
         try:
             return self.api("pulls", f"head={self.branch}", f"base={self.base}",
