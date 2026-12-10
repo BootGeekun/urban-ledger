@@ -310,6 +310,22 @@ python3 -B scripts/publish_urban_district_plans.py --verify
 python3 -B scripts/check_urban_redevelopment_sources.py --district-plans
 ```
 
+### 地区計画の前回調査との比較
+
+`urban-district-plans-comparison` は2024年3月31日と2025年3月31日基準の公表版の記載差です。両版の都道府県・原表都市名・地区名の文字列と、照合した地域コードの範囲が一致する場合に、現行原表行と前回原表行を対応付けます。現行版の地域データと版ハッシュは維持し、比較目録の `districtPlansVersion` で対応する現行版を示します。調査基準日は公表・訂正の日付と別です。2024年基準の公開XLSにも後年の日付や注記があり、調査基準日時点で住民が閲覧できた内容は特定できません。[2024年の公式調査](https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000206.html)・[2024年原本目録](data/raw/urban-district-plans/2024-03-31/manifest.json)・[比較目録](data/published/urban-district-plans-comparison/current.json)
+
+2024年の9,028地区と2025年の9,023地区は、各版の全国計と47都道府県計に照合しています。同じ原表名称で対応した9,023行のうち、面積・ねらい・決定年月日・建築物等に関する事項のいずれかが異なる行は363です。うち166行では、旧版の3種の面積がすべて0で、比較する文字欄が空欄でした。比較には原表の0と空文字を保持し、該当する行に `detailsMissing` を付けます。前回原表だけにある5行は、該当地域の `previousOnly` に地区名・前回原表行とともに示します。原表の記載差から区域の拡大縮小、新規決定、廃止を判定しません。[難波千日前地区の比較](data/published/urban-district-plans-comparison/areas/27100.json)・[新宿区の比較](data/published/urban-district-plans-comparison/areas/13104.json)
+
+```sh
+python3 -B scripts/publish_urban_district_plans_comparison.py --verify
+```
+
+比較元も手動監査する場合は `--district-plans-comparison` を指定します。年別索引1件と、2024年・2025年のページとXLS各2件の計5件を取得します。両XLSの合計は約6.06 MBです。各年度の公式訂正表示とSHA-256を採用済み原本の目録と照合します。
+
+```sh
+python3 -B scripts/check_urban_redevelopment_sources.py --district-plans-comparison
+```
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
