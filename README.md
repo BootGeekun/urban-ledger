@@ -10,7 +10,7 @@
 | 総務省「住宅・土地統計調査」の建築時期別家賃 | 全国・47都道府県・21大都市。全構造は2018年・2023年、木造・非木造は2013年も掲載 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
 | 総務省「住宅・土地統計調査」の住宅数と空き家 | 2013年・2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
-| 国土交通省「国土数値情報」の駅別乗降客数 | 鳳駅（堺市西区）、函館駅（函館市） | 2011〜2024年度の1日当たり乗降客数（人/日）。[地域別目録](data/published/station-passengers/current.json) |
+| 国土交通省「国土数値情報」の駅別乗降客数 | 全国の駅コード付き系列と、鳳駅（堺市西区）・函館駅（函館市）の個別系列 | 2011〜2024年度の1日当たり乗降客数（人/日）。[全国駅データ](data/published/station-directory/current.json)・[地域別目録](data/published/station-passengers/current.json) |
 
 ## 地価公示
 
@@ -33,9 +33,9 @@ python scripts/publish_land_prices.py --through 2026
 
 `areas/<5桁コード>.json` は `areaCode`、基準日 `asOf`、年の配列 `years`、標準地の配列 `points` を持ちます。同じ地域の標準地は用途コード `useCode` と3桁の連番 `pointNumber` の組で識別します。所在・地番と住居表示、座標（経度・緯度）、用途、周辺の土地利用（L01_047）、最寄りの交通施設（駅・バス停等）、道路距離・近接区分はすべて最新年の記載です。道路距離0 mは近接区分と併記される原本値です。例えば堺市西区の商業地 `005`・`003` は鳳駅前広場に面し、2026年の公示価格は435,000円/㎡です。[堺市西区の標準地](data/published/land-points/areas/27144.json)
 
-`pricesYenPerM2` と `historyChanges` はともに `years` と同じ順です。価格は最新年版にある直近5年の欄を選定年次フラグと照合し、未選定・休止の年を `null` で表します。`historyChanges` の14桁は原表どおりの属性移動で、先頭桁が選定状況を表します。全桁0は未選定、全桁9は休止です。例えば堺西の商業地 `005`・`003` は2025年に標準地番号が変わり、その年の先頭桁は2です。現在の地番・住居表示・用途・交通条件を過去の値として使用することはできません。廃止された地点は最新年版の一覧の対象外です。[項目と属性移動の定義](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html)
+`pricesYenPerM2` と `historyChanges` はともに `years` と同じ順です。価格は最新年版にある直近5年の欄を選定年次フラグと照合し、未選定・休止の年を `null` で表します。これは同じ原本のより古い `earlierHistory` と重複しない範囲です。どちらも最新年版に掲載された地点だけが対象で、廃止地点や旧版原本だけにある地点は含みません。`historyChanges` の14桁は原表どおりの属性移動で、先頭桁が選定状況を表します。全桁0は未選定、全桁9は休止です。例えば堺西の商業地 `005`・`003` は2025年に標準地番号が変わり、その年の先頭桁は2です。現在の地番・住居表示・用途・交通条件を過去の値として使用することはできません。[項目と属性移動の定義](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html)
 
-直近5年より前に公示価格がある地点では、同じ地域ファイルの地点に `earlierHistory` が入ります。`firstYear` は最新年版原本に価格が収録された最初の年です。`pricesYenPerM2` と `historyChanges` はその年から `years[0]` の前年まで1年ずつ並び、価格と属性移動の位置が一致します。1983年の属性移動は原本に欄がないため `null` です。2026年版の収録範囲は最長で1983〜2026年で、`earlierHistory` は24,461地点にあります。1983年から2026年まで毎年の価格があるのは3,309地点です。[標準地の目録](data/published/land-points/current.json)
+直近5年より前に公示価格がある地点では、同じ地域ファイルの地点に `earlierHistory` が入ります。`firstYear` は最新年版原本に価格が収録された最初の年です。`pricesYenPerM2` と `historyChanges` はその年から `years[0]` の前年まで1年ずつ並び、価格と属性移動の位置が一致します。1983年の属性移動は原本に欄がないため `null` です。これは過去の各年版を束ねた完全な地点台帳ではなく、最新年版原本に残る地点について同じ原本から読み取れる履歴です。2026年版では最長1983〜2026年、`earlierHistory` は24,461地点、1983年の価格があるものは3,365地点、そのうち1983〜2026年の44年すべてに価格があるものは3,309地点です。[標準地の目録](data/published/land-points/current.json)
 
 ```sh
 python3 -B scripts/publish_land_points.py --output /tmp/land-points
@@ -55,7 +55,7 @@ python3 -B scripts/publish_land_points.py --output /tmp/land-points
 
 ### 全国の駅名検索と年度別乗降客数
 
-`station-directory` は同じS12原本の駅コード付き10,187系列を収録します。2024年度版は2011〜2024年度を収録し、2024年度に公表値があるのは7,770系列です。駅コードがない237地物は対象外で、そのうち186地物に過年度の公表値があります。[全国駅データの目録](data/published/station-directory/current.json)・[国土交通省の原表](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html)
+`station-directory` は同じS12原本を使った版付きの全国索引・年度系列です。目録の `current.json` と版が一致する `index.json`、駅コード先頭4桁ごとの `shards/*.json` を取得し、目録のSHA-256で検証します。2024年度版は2011〜2024年度の駅コード付き10,187系列を収録し、当年度に公表値がある系列は7,770件です。原本の10,534地物には駅コードなしが237件あり、当年度の公表値は0件、過年度に公表値があるものは186件です。既存の `station-passengers` は所在地を確認した鳳・函館の2駅だけ、`land-station-context` は地価公示標準地の周辺候補を収録します。全国索引は駅・事業者・路線別に検索するためのもので、グループ別に値を合算しません。[全国駅データの目録](data/published/station-directory/current.json)・[国土交通省の原表](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html)
 
 `index.json` の検索行は `[駅コード, 駅名の位置, グループコード, 事業者の位置, 路線の位置, 最新収録年度の状態の位置]` です。数値の駅・グループコードは6桁に戻し、位置は `names`、`operators`、`lines`、`statuses` の0始まりの添字として使います。駅コードの先頭4桁に対応する `shards/<4桁>.json` に、事業者・路線別の年度系列と原表備考があります。コードは `current.json` の版と組にして扱い、目録に記録したSHA-256で索引と年度系列を検証します。公表値0と欠測を区別し、別路線計上や駅なしも年度別に記録します。
 
@@ -63,7 +63,7 @@ python3 -B scripts/publish_land_points.py --output /tmp/land-points
 python3 -B scripts/publish_station_directory.py --output /tmp/station-directory
 ```
 
-S12の新年度・採用版の訂正では、全国版・既存2駅・標準地周辺駅を同じZIPから生成し、同じレビュー用PRに差分を含めます。
+S12の新年度・採用版の訂正では、全国索引・既存2駅・標準地周辺駅を同じZIPから生成し、同じレビュー用PRに差分を含めます。
 
 ```sh
 python3 -B scripts/publish_station_passengers.py
