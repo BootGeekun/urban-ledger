@@ -32,10 +32,10 @@ AREA_FIELDS = ("areaHa", "districtImprovementAreaHa", "redevelopmentPromotionAre
 TOTAL_FIELDS = ("cityCount", "districtCount", *AREA_FIELDS)
 
 
-def read_edition(raw_dir):
+def read_edition(raw_dir, as_of=AS_OF):
     entry = json.loads((raw_dir / "manifest.json").read_bytes())
     digest = entry["archiveSha256"]
-    if (entry["dataset"] != DATASET or entry["schemaVersion"] != 1 or entry["asOf"] != AS_OF
+    if (entry["dataset"] != DATASET or entry["schemaVersion"] != 1 or entry["asOf"] != as_of
             or entry["table"] != TABLE or entry["worksheet"] != "地区計画"
             or entry["terms"] != TERMS or entry["license"] != LICENSE or not entry["credit"].strip()
             or not re.fullmatch(re.escape(MLIT) + r"toshi_tosiko_tk_[0-9]+\.html", entry["source"])
@@ -72,9 +72,10 @@ def sum_columns(values):
     return tuple(map(sum, zip(*values)))
 
 
-def read_totals(rows, prefectures):
+def read_totals(rows, prefectures, as_of=AS_OF):
+    date_label = f"{int(as_of[:4]) - 2018}.3.31現在"
     if (rows[0][4] != "§11　地区計画等" or rows[1][4] != "（１）地区計画"
-            or rows[2][18] != "7.3.31現在"
+            or rows[2][18] != date_label
             or any(rows[3][i] != label for i, label in HEADINGS.items())
             or rows[4][14:17] != ("1号施設", "地区施設", "建築物等に\n関する事項")
             or rows[6][10:13] != ("ha", "ha", "ha") or rows[7][4] != "全国計"):
@@ -126,7 +127,7 @@ def area_codes(prefecture, city, number, records, names, short_names):
     return sorted(candidates)
 
 
-def read_details(rows, records, names, prefecture_totals):
+def read_details(rows, records, names, prefecture_totals, *, allow_empty_dates=False):
     short_names = county_short_names(records)
     seen = set()
     cities = defaultdict(set)
@@ -137,7 +138,8 @@ def read_details(rows, records, names, prefecture_totals):
         prefecture, planning_area, city, name, dates = (row[i] for i in (4, 5, 6, 8, 17))
         goal, building_matters = row[13], row[16]
         if (prefecture not in prefecture_totals or any(not isinstance(s, str) or not s.strip()
-                for s in (planning_area, city, name, dates)) or row[9] not in (1, None)
+                for s in (planning_area, city, name)) or row[9] not in (1, None)
+                or not (isinstance(dates, str) and dates.strip() or allow_empty_dates and dates in (None, ""))
                 or any(value is not None and not isinstance(value, str) for value in (goal, building_matters))
                 or any(cell not in (None, "") for cell in row[:4])):
             raise ValueError(f"Unexpected district-plan detail in row {number}")
@@ -150,7 +152,7 @@ def read_details(rows, records, names, prefecture_totals):
         counted_city = "東京都区部" if prefecture == "東京都" and city.endswith("区") else city
         cities[prefecture].add(counted_city)
         detail = {"sourceRow": number, "name": name, "areaHa": row[10], "goal": goal or "",
-                  "decisionDateText": dates, "buildingMatters": building_matters or ""}
+                  "decisionDateText": dates or "", "buildingMatters": building_matters or ""}
         if len(codes) > 1:
             joint_count += 1
             detail.update(sourceCity=city, areaCodes=codes)
@@ -172,9 +174,14 @@ def totals_json(totals):
 
 def build_release(raw_dir=RAW, registry_dir=REGISTRY):
     entry, rows = read_edition(raw_dir)
+    index, areas = survey(entry, rows, registry_dir)
+    return package_area_release(index, areas)
+
+
+def survey(entry, rows, registry_dir, *, allow_empty_dates=False):
     records, prefectures, names, geography = read_geography(registry_dir, entry["asOf"])
-    national, totals = read_totals(rows, prefectures)
-    regional_rows, joint_count = read_details(rows, records, names, totals)
+    national, totals = read_totals(rows, prefectures, entry["asOf"])
+    regional_rows, joint_count = read_details(rows, records, names, totals, allow_empty_dates=allow_empty_dates)
     areas = {code: {"areaCode": code, "areaName": records[code]["areaName"], "rows": regional_rows[code]}
              for code in sorted(regional_rows)}
     manifest = {
@@ -192,7 +199,7 @@ def build_release(raw_dir=RAW, registry_dir=REGISTRY):
             "政令指定都市は市全体の掲載です。原表の都市名に行政区はありません。",
         ],
     }
-    return package_area_release(manifest, areas)
+    return manifest, areas
 
 
 def main():
