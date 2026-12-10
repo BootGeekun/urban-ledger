@@ -185,7 +185,11 @@ def release_index(historical, recent, through):
 
 
 def package_release(index, annual):
-    payloads = {code: json_bytes({"areaCode": code, "annual": rows}) for code, rows in annual.items()}
+    return package_area_release(index, {code: {"areaCode": code, "annual": rows} for code, rows in annual.items()})
+
+
+def package_area_release(index, areas):
+    payloads = {code: json_bytes(area) for code, area in areas.items()}
     index = {**index, "sha256": {code: sha256(data).hexdigest() for code, data in payloads.items()}}
     version = sha256(json_bytes(index)).hexdigest()
     manifest = {**index, "version": version,
