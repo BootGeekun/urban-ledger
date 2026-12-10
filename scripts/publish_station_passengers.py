@@ -16,7 +16,6 @@ from publish_retail_rent import write_flat
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 DATASET = "station-passengers"
-ARCHIVE = "S12-25_GML.zip"
 YEARS = list(range(2011, 2025))
 IDENTITY = {
     "stationName": "S12_001", "stationCode": "S12_001c", "groupCode": "S12_001g",

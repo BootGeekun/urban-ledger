@@ -12,6 +12,8 @@ from urllib.parse import quote, urlparse
 
 
 SOURCE_PATHS = {
+    "station-passengers": ("data/raw/station-passengers/", "data/published/station-passengers/",
+                           "data/published/land-station-context/"),
     "housing-starts": ("data/raw/housing-starts/estat-table18/", "data/published/housing-starts/"),
     "land-prices": (
         "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
@@ -23,6 +25,7 @@ SOURCE_PATHS = {
     ),
 }
 TITLES = {
+    "station-passengers": "駅別乗降客数の公表状況を更新",
     "housing-starts": "新設共同住宅の全国着工データを更新",
     "land-prices": "地価公示の全国データを更新",
     "retail-rent": "民営家賃の全国データを更新",
@@ -36,6 +39,12 @@ HOUSING_STARTS_PATH = re.compile(
 )
 
 
+STATION_PATH = re.compile(
+    r"data/(?:raw/station-passengers/(?:manifest\.json|source-observation\.json|S12-[0-9]{2}_GML\.zip"
+    r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|S12-[0-9]{2}_GML\.zip))"
+    r"|published/station-passengers/(?:current\.json|areas/(?:01202|27144)\.json)"
+    r"|published/land-station-context/(?:current\.json|areas/[0-9]{5}\.json))"
+)
 LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
 
 
@@ -114,6 +123,8 @@ def validate_paths(source, base, tree):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
         if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
+        if source == "station-passengers" and (new_mode == b"000000" or not STATION_PATH.fullmatch(decoded)):
+            raise UpdateError(f"Unexpected S12 update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")
