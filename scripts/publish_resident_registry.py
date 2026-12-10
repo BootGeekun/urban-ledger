@@ -56,6 +56,28 @@ def read_source(raw_dir, entry, year):
     return data
 
 
+def read_pinned_source(raw_dir, year, digest):
+    """Read the exact approved edition, including editions moved aside by a correction."""
+    if type(year) is not int or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Invalid resident registry edition pin")
+    reference = f"{year}-01-01"
+    catalog = json.loads((raw_dir / "manifest.json").read_bytes())
+    current = [entry for entry in catalog["files"] if entry["reference_date"] == reference]
+    if len(current) > 1:
+        raise ValueError(f"{year}: ambiguous current resident registry edition")
+    if current and current[0]["sha256"] == digest:
+        return current[0], read_source(raw_dir, current[0], year)
+
+    revision = raw_dir / "revisions" / str(year) / digest
+    revision_manifest = revision / "manifest.json"
+    if not revision_manifest.is_file():
+        raise ValueError(f"{year}: pinned resident registry edition {digest} is missing")
+    entry = json.loads(revision_manifest.read_bytes())
+    if entry["sha256"] != digest or entry["reference_date"] != reference:
+        raise ValueError(f"{year}: retained revision manifest does not match the resident registry edition pin")
+    return entry, read_source(revision, entry, year)
+
+
 def xls_rows(data, entry):
     try:
         import xlrd
