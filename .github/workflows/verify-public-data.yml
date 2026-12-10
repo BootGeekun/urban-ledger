@@ -101,3 +101,7 @@ jobs:
         run: |
           python3 -B scripts/publish_prefecture_land_price_survey.py --output "$RUNNER_TEMP/prefecture-land-price-survey"
           diff -qr data/published/prefecture-land-price-survey "$RUNNER_TEMP/prefecture-land-price-survey"
+      - name: Rebuild prefecture land price history from the retained annual L02 archives
+        run: |
+          python3 -B scripts/publish_prefecture_land_price_survey_history.py --output "$RUNNER_TEMP/prefecture-land-price-survey-history"
+          diff -qr data/published/prefecture-land-price-survey-history "$RUNNER_TEMP/prefecture-land-price-survey-history"

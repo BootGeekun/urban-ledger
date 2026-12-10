@@ -356,6 +356,19 @@ python3 -B scripts/publish_prefecture_land_price_survey.py --output /tmp/prefect
 
 次の公表版を確認するときは、公式配布ページから当年の全国L02を特定し、基準日、製品仕様、修正情報と原本のSHA-256を照合します。2026年11月30日の修正情報では資料名は都道府県地価調査ですが、ファイル名欄にL01と書かれています。採用原本はL02の配布ページとZIP本体で識別し、この食い違いを目録に記録しています。同じ年度・URLでもハッシュが変わった場合は、既存ZIPを保持し、新しい原本を `L02-YY_GML-<SHA-256先頭12桁>.zip` として別に保存します。目録は版の出典と件数を確認してから変更します。新年度の候補は一時作業ディレクトリに目録と基準日ディレクトリを置き、同年の住民基本台帳を指定して `--raw` と `--output` で確認します。採用時に基準日ディレクトリを追加し、既定の原本目録を更新します。[修正情報](https://nlftp.mlit.go.jp/ksj_error.html)
 
+### 都道府県地価調査の年次履歴
+
+`prefecture-land-price-survey-history` は、2017〜2026年の各年7月1日現在の全国L02を、その年の市区町村・用途ごとに集計します。各年の地点数と価格中央値（円/㎡）は、当該年の原本に収録された正の価格から求めます。例えば北海道礼文町の2018年住宅地は2地点で3,950円/㎡です。地点の入れ替わりや行政区域の変更があるため、年ごとの中央値の差から同一地点の変動率は求められません。原本の市区町村コードを保持し、廃止されたコードを現行地域へ移し替えません。掲載のない地域・年度・用途はキーを省略します。林地は原本と件数検査に含めます。
+
+`areas/<都道府県コード>000.json` の `rows[市区町村コード][年][用途コード]` に `pointCount` と `medianYenPerM2` が入ります。公開目録に各年の基準日、出典、ZIPのSHA-256と件数を収録しています。国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工しています。2017年の配布ページは「商用可」と表示し、当時の利用約款は複製物の再配布を認め、出典・加工者等の表示を求めています。2018年以降の採用原本は CC BY 4.0 です。[公開目録](data/published/prefecture-land-price-survey-history/current.json)・[原本目録](data/raw/prefecture-land-price-survey/history-manifest.json)・[2017年の公式配布](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L02-2017.html)・[2017年の利用約款](https://nlftp.mlit.go.jp/ksj/other/agreement_02.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+```sh
+python3 -B scripts/publish_prefecture_land_price_survey_history.py --verify
+python3 -B scripts/publish_prefecture_land_price_survey_history.py --output /tmp/prefecture-land-price-survey-history
+```
+
+公式配布ページから取得できた各年の版を保存しています。過年度に公開後の訂正が入った場合も、目録が指すのは保存版です。採用時は基準日・利用条件・訂正情報・ハッシュ・件数を確認し、同年度の訂正版は別名で保存してから履歴用目録を更新します。当年のZIPは単年台帳と共有できます。集計にはZIP内のDBFだけを読みます。市区町村コードは2017〜2020年が `L02_021`、2021年以降が `L02_020` です。2017年のGMLは `administrativeAreaCode` に真偽値が入っており、そのタグは市区町村コードの取得に使えません。次の年度の採用前にも列と用途コードを確認します。
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
