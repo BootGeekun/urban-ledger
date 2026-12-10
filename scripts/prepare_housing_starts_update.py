@@ -149,14 +149,14 @@ def git(repo, *args, env=None):
     return check_output(["git", *args], cwd=repo, env=env)
 
 
-def make_patch(repo, plan, path, **sources):
+def make_patch(repo, plan, path, *, prepare_source=prepare, **sources):
     if path.resolve().is_relative_to(repo) or path.exists():
         raise ValueError("Use a new patch path outside the checkout")
     if git(repo, "status", "--porcelain=v1", "-z", "--untracked-files=all"):
         raise ValueError("A clean checkout is required")
     with TemporaryDirectory(dir=repo.parent) as temp:
         stage = Path(temp)
-        paths = prepare(repo, stage, plan, **sources)
+        paths = prepare_source(repo, stage, plan, **sources)
         if not paths:
             return
         env = {**os.environ, "GIT_INDEX_FILE": str(stage / "index"), "GIT_WORK_TREE": str(stage)}

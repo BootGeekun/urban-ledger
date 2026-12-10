@@ -13,6 +13,7 @@ PRODUCERS = {
     'housing-starts': {'.github/workflows/check-data-updates.yml'},
     'land-prices': {'.github/workflows/check-data-updates.yml'},
     'station-passengers': {'.github/workflows/check-data-updates.yml'},
+    'resident-registry': {'.github/workflows/check-data-updates.yml'},
     'retail-rent': {
         '.github/workflows/check-data-updates.yml',
         '.github/workflows/update-retail-rent.yml',

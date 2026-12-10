@@ -9,11 +9,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import publish_resident_registry as registry
 
 
+INITIAL_ARCHIVES_SHA = "0291d1b192ae3db9f49ad16dedd440cadb90aab75bb7f7de4a4a20ca2c6703bc"
+INITIAL_2024_SHA = "f76c54a5f59f1e78a53910a649d96fa24001bfd2efc5d91ecef66b4849bb246b"
+INITIAL_2026_SHA = "76378bfa269f3b3c5681eeb895929f2078a25d719bf5d3428d1394831e95df17"
+
+
 class ResidentRegistryPublicationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.raw = registry.DATA / "raw" / registry.DATASET
         cls.manifest, cls.payloads, cls.catalog = registry.build_release(cls.raw)
+        raw = json.loads((cls.raw / "manifest.json").read_bytes())
+        cls.entries = {int(entry["reference_date"][:4]): entry for entry in raw["files"]}
+        initial_shas = "".join(cls.entries[year]["sha256"] for year in range(2014, 2027))
+        cls.initial_archives = hashlib.sha256(initial_shas.encode()).hexdigest() == INITIAL_ARCHIVES_SHA
 
     def rows(self, code):
         payload = self.payloads[code]
@@ -23,12 +32,16 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
         return {row["year"]: row for row in area["annual"]}
 
     def test_source_totals_and_tokyo_sum_cover_nationwide_areas(self):
-        self.assertEqual(self.manifest["years"], list(range(2014, 2027)))
+        self.assertEqual(self.manifest["years"], list(range(2014, max(self.entries) + 1)))
         verification = self.manifest["yearlyVerification"]
-        self.assertEqual(sum(edition["officialAreaCount"] for edition in verification), 29615)
-        self.assertEqual(sum(edition["unpublishedAreaCount"] for edition in verification), 7)
-        self.assertEqual(verification[-1]["referenceDate"], "2026-01-01")
-        self.assertNotIn("retrievedAt", verification[-1])
+        original_years = [edition for edition in verification if edition["year"] <= 2026]
+        if self.initial_archives:
+            self.assertEqual(sum(edition["officialAreaCount"] for edition in original_years), 29615)
+            self.assertEqual(sum(edition["unpublishedAreaCount"] for edition in original_years), 7)
+        self.assertEqual(verification[-1]["referenceDate"], f"{max(self.entries)}-01-01")
+        if self.entries[2026]["sha256"] != INITIAL_2026_SHA:
+            return
+        self.assertNotIn("retrievedAt", original_years[-1])
         samples = {
             "00000": (123767642, 61747140, "official"), "27000": (8775326, 4618574, "official"),
             "13100": (9796723, 5600989, "sum"), "27127": (143711, 91702, "official"),
@@ -45,23 +58,28 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.catalog).hexdigest(), self.manifest["catalog"]["sha256"])
         entries = {area["areaCode"]: area for area in json.loads(self.catalog)["areas"]}
         self.assertEqual(entries.keys(), self.payloads.keys())
+        self.assertTrue({"county", "islands"}.issubset({area["geographyType"] for area in entries.values()}))
+        if self.entries[2024]["sha256"] != INITIAL_2024_SHA:
+            return
         self.assertEqual(entries["22137"], {
             "areaCode": "22137", "areaName": "浜松市天竜区（再編前）", "prefectureName": "静岡県",
             "geographyType": "designated_city_ward", "firstYear": 2014, "lastYear": 2024,
         })
         self.assertEqual(entries["22140"]["firstYear"], 2024)
-        self.assertEqual(entries["22140"]["areaName"], "浜松市天竜区")
-        self.assertTrue({"county", "islands"}.issubset({area["geographyType"] for area in entries.values()}))
+        self.assertEqual(self.rows("22140")[2024]["areaName"], "浜松市天竜区（再編後）")
         old = self.rows("22137")[2024]
         self.assertEqual((old["population"], old["households"], old["sourceMarker"]), (None, None, "***"))
         self.assertEqual(min(self.rows("22140")), 2024)
 
     def test_movement_coverage_and_reported_counts(self):
         verification = self.manifest["yearlyVerification"]
-        self.assertEqual(len(self.payloads), 2286)
-        self.assertEqual([edition["movementYear"] for edition in verification], list(range(2013, 2026)))
-        self.assertEqual(sum(edition["movementAreaCount"] for edition in verification), 29625)
-        self.assertEqual(sum(edition["unpublishedMovementAreaCount"] for edition in verification), 3)
+        self.assertEqual([edition["movementYear"] for edition in verification], list(range(2013, max(self.entries))))
+        if self.initial_archives:
+            original_years = [edition for edition in verification if edition["year"] <= 2026]
+            self.assertEqual(sum(edition["movementAreaCount"] for edition in original_years), 29625)
+            self.assertEqual(sum(edition["unpublishedMovementAreaCount"] for edition in original_years), 3)
+        if self.entries[2026]["sha256"] != INITIAL_2026_SHA:
+            return
         samples = {
             "01202": (865, 4430, -3565, 8206, 8421, 89, 64, -190, -3755),
             "27144": (833, 1665, -832, 6362, 5658, 44, 116, 632, -200),
@@ -75,6 +93,8 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
                 })
 
     def test_reorganization_does_not_fill_missing_values_or_derive_flow_from_stock(self):
+        if self.entries[2024]["sha256"] != INITIAL_2024_SHA:
+            return
         for code in range(22131, 22138):
             row = self.rows(str(code))[2024]
             self.assertIsNone(row["population"])
@@ -85,8 +105,9 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
             self.assertIsNotNone(row["population"])
             self.assertIsNone(row["movement"])
         tochigi = self.rows("09203")
-        self.assertEqual(tochigi[2015]["population"] - tochigi[2014]["population"], 17522)
-        self.assertEqual(tochigi[2015]["movement"]["totalChange"], -426)
+        if self.initial_archives:
+            self.assertEqual(tochigi[2015]["population"] - tochigi[2014]["population"], 17522)
+            self.assertEqual(tochigi[2015]["movement"]["totalChange"], -426)
 
     def test_tokyo_movement_sums_ward_values(self):
         wards = [self.rows(code) for code in registry.TOKYO_WARD_CODES]
@@ -98,10 +119,11 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
                 })
 
     def test_current_stock_columns_and_reported_total_are_verified_in_the_original_2026_book(self):
-        entry = json.loads((self.raw / "manifest.json").read_bytes())["files"][-1]
+        entry = self.entries[2026]
         rows = registry.xlsx_rows(registry.read_source(self.raw, entry, 2026), entry)
         total = rows[registry.check_headers(rows, entry, 2026)]
-        self.assertNotEqual(total[3] + total[4], total[5])
+        if entry["sha256"] == INITIAL_2026_SHA:
+            self.assertNotEqual(total[3] + total[4], total[5])
         self.assertEqual(self.rows("00000")[2026]["population"], total[5])
         rows[4] = (*rows[4][:9], "転入者数（国内）", *rows[4][10:])
         with self.assertRaisesRegex(ValueError, "population movement columns or calendar year"):
@@ -111,7 +133,7 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
             registry.check_headers(rows, entry, 2026)
 
     def test_movement_requires_all_counts_and_checks_original_subtotals(self):
-        entry = json.loads((self.raw / "manifest.json").read_bytes())["files"][-1]
+        entry = self.entries[2026]
         rows = registry.xlsx_rows(registry.read_source(self.raw, entry, 2026), entry)
         total = rows[registry.check_headers(rows, entry, 2026)]
         with self.assertRaisesRegex(ValueError, "movement totals do not reconcile"):
