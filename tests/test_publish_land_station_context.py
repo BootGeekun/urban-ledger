@@ -67,7 +67,9 @@ class StationContextPublicationTest(unittest.TestCase):
         update.check_station_context_pins(self.manifest, land, station)
         self.assertEqual(self.payloads.keys(), land["areas"].keys())
         self.assertEqual(self.manifest["verification"]["pointCount"], land["pointCount"])
-        if (self.manifest["landAsOf"], self.manifest["through"]) != ("2026-01-01", 2024):
+        if (self.manifest["landAsOf"] != "2026-01-01"
+                or self.manifest["landArchiveSha256"] != "fad8bbe76d25b682ccf761a492ddc2de001e0345569e044481d62ea84233faf8"
+                or self.manifest["archiveSha256"] != "0785e932a32b3ec15e1a1345537ae145eafe1c07bf38d5c16c11ee2b391e7a28"):
             return
         verification = self.manifest["verification"]
         self.assertEqual([verification[key] for key in ("pointsWithCandidate", "pointsWithGeometry", "candidateLinks")],
@@ -99,31 +101,37 @@ class StationContextPublicationTest(unittest.TestCase):
 
     def test_next_s12_fiscal_edition_can_keep_pinned_land_same_year(self):
         previous_station = json.loads((self.station_dir / "manifest.json").read_bytes())
+        year = previous_station["years"][-1]
+        stem = previous_station["archive"].removesuffix("_GML.zip")
         with ZipFile(self.station_dir / previous_station["archive"]) as archive:
-            collection = json.loads(archive.read("S12-25_GML/UTF-8/S12-25_NumberOfPassengers.geojson"))
+            collection = json.loads(archive.read(f"{stem}_GML/UTF-8/{stem}_NumberOfPassengers.geojson"))
+        offset = 6 + 4 * (year - 2011)
         feature = next(feature for feature in collection["features"] if
-                       (feature["properties"]["S12_001c"], feature["properties"]["S12_058"]) == ("007773", 1))
-        feature["properties"].update(S12_062=1, S12_063=1, S12_064="試験用", S12_065=40000)
+                       (feature["properties"]["S12_001c"], feature["properties"][f"S12_{offset:03d}"]) == ("007773", 1))
+        previous_value = feature["properties"][f"S12_{offset + 3:03d}"]
+        feature["properties"].update({f"S12_{offset + 4 + i:03d}": value
+                                      for i, value in enumerate((1, 1, "試験用", 40000))})
         collection["features"] = [feature]
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
-            name = "S12-26_GML.zip"
+            next_stem = f"S12-{(year + 2) % 100:02d}"
+            name = f"{next_stem}_GML.zip"
             with ZipFile(temp / name, "w") as archive:
-                archive.writestr("S12-26_GML/UTF-8/S12-26_NumberOfPassengers.geojson", json.dumps(collection))
+                archive.writestr(f"{next_stem}_GML/UTF-8/{next_stem}_NumberOfPassengers.geojson", json.dumps(collection))
             hypothetical = (temp / name).read_bytes()
-            station = {**previous_station, "archive": name, "years": list(range(2011, 2026)),
-                "source": previous_station["source"].replace("2024", "2025"),
-                "archiveSource": previous_station["archiveSource"].replace("S12-25", "S12-26"),
+            station = {**previous_station, "archive": name, "years": list(range(2011, year + 2)),
+                "source": previous_station["source"].replace(str(year), str(year + 1)),
+                "archiveSource": previous_station["archiveSource"].replace(stem, next_stem),
                 "archiveBytes": len(hypothetical), "archiveSha256": sha256(hypothetical).hexdigest(),
                 "archiveCoverage": {"featureCount": 1, "stationCodeCount": 1, "groupCodeCount": 1,
                                     "uncodedFeatureCount": 0, "repeatedStationCodeCount": 0}}
             (temp / "manifest.json").write_text(json.dumps(station), encoding="utf-8")
             index, payloads = context.build_release(self.land_dir, temp)
-        self.assertEqual(index["through"], 2025)
+        self.assertEqual(index["through"], year + 1)
         self.assertEqual(index["landPointsVersion"], self.manifest["landPointsVersion"])
         annual = json.loads(payloads["27144"])["profiles"]["007773"]["annual"]
         self.assertEqual([(row["year"], row["passengersPerDay"]) for row in annual[-2:]],
-                         [(2024, 37072), (2025, 40000)])
+                         [(year, previous_value), (year + 1, 40000)])
 
     def test_tampered_land_point_shard_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
