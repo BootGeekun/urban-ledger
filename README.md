@@ -71,6 +71,20 @@ python3 -B scripts/publish_station_passengers.py
 python3 -B scripts/publish_land_station_context.py
 ```
 
+### 駅の近くに標準地がある地域
+
+`station-land-areas` は、駅・事業者・路線ごとに、そのS12代表線形の1,000 m以内に地価公示の標準地がある地域を収録します。地域ごとの `pointCount` は標準地の数、`nearestDistanceM` は最も近い標準地までの概算直線距離です。`areaCode` は標準地の所在地域を示します。駅の所在地は推定していません。地域名は地価公示の地域カタログで確認できます。[駅別目録](data/published/station-land-areas/current.json)・[地域カタログ](data/published/land-rollups/catalog.json)
+
+2026年1月1日の地価公示と2024年度までのS12を使った版では、全国の10,187駅系列のうち5,867系列に近傍の標準地があり、複数の地域にまたがるのは1,458系列です。集計は `land-station-context` の候補を使うため、S12の最新収録年度に公表値と代表線形を一意に対応付けられる系列が対象です。その条件を満たさない系列や圏内に標準地がない系列には空配列が入ります。最新年度の公表状態は `station-directory` で確認できます。[標準地別の候補](data/published/land-station-context/current.json)・[全国駅データ](data/published/station-directory/current.json)
+
+例えば駅コード `000227`（札幌・JR北海道・函館線）は先頭4桁が `0002` です。`current.json` の `shards["0002"]` にあるパスとSHA-256で同じGitコミットのファイルを検証し、キー `000227` を確認します。配列は `nearestDistanceM`、次いで `areaCode` の昇順です。先頭の `01102` には5地点あり、最も近い地点は概算116 mです。目録にはS12の原本SHA-256と `stationDirectoryVersion`、`landPointsVersion`、`landStationContextVersion` があり、併用する各データの版を照合できます。[札幌駅を含むファイル](data/published/station-land-areas/shards/0002.json)
+
+```sh
+python3 -B scripts/publish_station_land_areas.py --output /tmp/station-land-areas
+```
+
+最新の地価公示または採用中のS12が変わると、既存の更新PRに同じ版の集計差分が入ります。駅索引の仕様や目録を変更するときも、同じS12原本を使う場合を含め、索引と集計を同じコミットで再生成します。オフラインで別の生成結果を使うときは `--context` と `--directory` を指定します。
+
 ### 平均値と同一地点の前年比
 
 `land-rollups` は地価公示の拡張版です。市区町村・区のほか、47都道府県、20政令指定都市、東京都特別区部を収録します。都道府県は2桁、その他は5桁の地域コードを使います。市全体は当年に属する区の標準地をまとめて集計します。指定都市への移行前に使われた市のコードや廃止された区のコードも、それぞれの掲載年で参照できます。[拡張版目録](data/published/land-rollups/current.json)

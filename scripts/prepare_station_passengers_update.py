@@ -15,11 +15,15 @@ from zlib import error as DecompressionError
 
 from check_station_passengers_update import NEWS, OBSERVATION, archive_url, catalog_url, check, revision_for, stem
 from ingest_land_prices import sha256 as file_sha256
-from prepare_land_prices_update import download
+from prepare_land_prices_update import check_station_context_pins, download
 from publish_land_points import PUBLISHED as LAND_POINTS
 from publish_land_station_context import PUBLISHED as STATION_CONTEXT, STATION_RAW, build_release as build_context
 from publish_retail_rent import flat_area_files, flat_files, json_bytes
 from publish_station_directory import PUBLISHED as STATION_DIRECTORY, build_release as build_directory
+from publish_station_land_areas import (
+    PUBLISHED as STATION_LAND_AREAS, build_release as build_station_land_areas,
+    read_release as read_station_land_areas, stage_release as stage_station_land_areas,
+)
 from publish_station_passengers import DATASET, coverage, read_station_features, year_fields, build_release as build_stations
 from source_update_errors import LocalUpdateError, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
 
@@ -217,6 +221,11 @@ def prepare(plan, stage):
             paths.append(STATION_RAW / source)
 
     if active != accepted:
+        previous_context = read_json(REPO / STATION_CONTEXT / "current.json")
+        check_station_context_pins(previous_context, read_json(REPO / LAND_POINTS / "current.json"), accepted)
+        previous_directory = read_json(REPO / STATION_DIRECTORY / "current.json")
+        previous_station_land_areas = read_station_land_areas(REPO / STATION_LAND_AREAS, previous_context,
+                                                             previous_directory)
         manifest_path = STATION_RAW / "manifest.json"
         (stage / manifest_path).write_bytes(json_bytes(active))
         paths.append(manifest_path)
@@ -224,9 +233,12 @@ def prepare(plan, stage):
             stations = build_stations(raw, manifest=active, features=features)
             context = build_context(REPO / LAND_POINTS, raw, station=active, features=features)
             directory = build_directory(raw, station=active, features=features)
+            station_land_areas = build_station_land_areas(*context, json.loads(directory[Path("current.json")]),
+                                                         directory[Path("index.json")])
         paths.extend(stage_publication(stage, STATIONS, stations))
         paths.extend(stage_publication(stage, STATION_CONTEXT, context))
         paths.extend(stage_directory(stage, directory))
+        paths.extend(stage_station_land_areas(stage, previous_station_land_areas, station_land_areas))
     observation_path = STATION_RAW / OBSERVATION
     (stage / observation_path).write_bytes(json_bytes({
         "activeArchiveSha256": active["archiveSha256"], "archives": plan["observed"],

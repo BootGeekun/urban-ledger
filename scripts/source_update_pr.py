@@ -15,11 +15,13 @@ SOURCE_PATHS = {
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "station-passengers": ("data/raw/station-passengers/", "data/published/station-passengers/",
-                           "data/published/land-station-context/", "data/published/station-directory/"),
+                           "data/published/land-station-context/", "data/published/station-directory/",
+                           "data/published/station-land-areas/"),
     "housing-starts": ("data/raw/housing-starts/estat-table18/", "data/published/housing-starts/"),
     "land-prices": (
         "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
         "data/published/land-rollups/", "data/published/land-points/", "data/published/land-station-context/",
+        "data/published/station-land-areas/",
     ),
     "retail-rent": (
         "data/raw/rent/retail-prices/", "data/derived/rent/retail-prices/",
@@ -48,9 +50,11 @@ STATION_PATH = re.compile(
     r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|S12-[0-9]{2}_GML\.zip))"
     r"|published/station-passengers/(?:current\.json|areas/(?:01202|27144)\.json)"
     r"|published/land-station-context/(?:current\.json|areas/[0-9]{5}\.json)"
-    r"|published/station-directory/(?:current\.json|index\.json|shards/[0-9]{4}\.json))"
+    r"|published/station-directory/(?:current\.json|index\.json|shards/[0-9]{4}\.json)"
+    r"|published/station-land-areas/(?:current\.json|shards/[0-9]{4}\.json))"
 )
-STATION_DIRECTORY_SHARD = re.compile(r"data/published/station-directory/shards/[0-9]{4}\.json")
+STATION_SHARD = re.compile(r"data/published/(?:station-directory|station-land-areas)/shards/[0-9]{4}\.json")
+STATION_LAND_PATH = re.compile(r"data/published/station-land-areas/(?:current\.json|shards/[0-9]{4}\.json)")
 REGISTRY_PATH = re.compile(
     r"data/(?:raw/resident-registry/(?:manifest\.json|listing-observation\.json|juki[0-9]{4}\.xlsx?"
     r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|juki[0-9]{4}\.xlsx?))"
@@ -140,7 +144,7 @@ def validate_paths(source, base, tree):
         if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
         if source == "station-passengers":
-            can_delete = STATION_DIRECTORY_SHARD.fullmatch(decoded)
+            can_delete = STATION_SHARD.fullmatch(decoded)
             if not STATION_PATH.fullmatch(decoded) or (new_mode == b"000000" and not can_delete):
                 raise UpdateError(f"Unexpected S12 update path: {decoded!r}")
         if source == "resident-registry" and (new_mode == b"000000" or not REGISTRY_PATH.fullmatch(decoded)):
@@ -153,6 +157,10 @@ def validate_paths(source, base, tree):
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")
+        if source == "land-prices" and decoded.startswith("data/published/station-land-areas/") and (
+                not STATION_LAND_PATH.fullmatch(decoded)
+                or (new_mode == b"000000" and not STATION_SHARD.fullmatch(decoded))):
+            raise UpdateError(f"Unexpected station land areas update path: {decoded!r}")
         paths.append(decoded)
     return paths
 
