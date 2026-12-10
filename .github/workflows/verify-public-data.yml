@@ -31,8 +31,8 @@ jobs:
         run: python3 -B scripts/prepare_retail_rent_update.py --offline --patch "$RUNNER_TEMP/unused.patch"
       - name: Rebuild land prices from retained source files
         run: |
-          python3 -B scripts/ingest_land_prices.py --offline
-          git diff --exit-code -- data/derived/land-prices
+          python3 -B scripts/ingest_land_prices.py --offline --output "$RUNNER_TEMP/derived-land-prices"
+          diff -qr data/derived/land-prices "$RUNNER_TEMP/derived-land-prices"
           through=$(jq -er '.archives | map(.year) | max' data/raw/land-prices/manifest.json)
           python3 -B scripts/publish_land_prices.py --through "$through" --output "$RUNNER_TEMP/land-prices"
           diff -qr data/published/land-prices "$RUNNER_TEMP/land-prices"
