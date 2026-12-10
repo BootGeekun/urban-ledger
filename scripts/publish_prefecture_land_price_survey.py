@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish regional medians from an approved, retained MLIT L02 national release."""
+"""Publish regional medians and basis sites from a retained national MLIT L02 release."""
 
 import argparse
 from collections import defaultdict
@@ -12,6 +12,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 from ingest_land_prices import point_features, sha256
+from publish_land_points import text
 from publish_land_prices import package_area_release
 from publish_resident_registry import ESTAT, read_pinned_source, summarize
 from publish_retail_rent import verify_flat, write_flat
@@ -28,6 +29,7 @@ LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 SPECIFICATION = SOURCE + "/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf"
 USE_LABELS = {"000": "住宅地", "003": "宅地見込地", "005": "商業地", "009": "工業地"}
 GEOGRAPHY_TYPES = {"municipality", "designated_city", "designated_city_ward", "special_ward"}
+MAX_SHARD_BYTES = 512 * 1024
 
 
 def reviewed_source(raw_dir):
@@ -71,6 +73,9 @@ def reviewed_source(raw_dir):
                    for element in metadata.findall("./{*}identificationInfo//{*}beginEnd")]
         if (date_label, date_label) not in periods:
             raise ValueError("L02 archive does not have the approved July 1 reference date")
+        coordinate_system = metadata.findtext("./{*}referenceSystemInfo//{*}referenceSystemIdentifier/{*}code")
+        if coordinate_system != "JGD2011 / (B,L)":
+            raise ValueError("L02 archive does not declare the approved JGD2011 coordinate system")
     return entry, path
 
 
@@ -122,9 +127,27 @@ def same_site_rate_tenths(point, year, key):
     return int(official_rate * 10)
 
 
+def site_details(feature, key, price):
+    _, use, serial = key
+    properties = feature["properties"]
+    location = text(properties["L02_022"], f"L02 location for {key}")
+    address = text(properties["L02_023"], f"L02 address for {key}", optional=True)
+    coordinates = feature["geometry"]["coordinates"]
+    if not isinstance(coordinates, list) or len(coordinates) != 2 or not all(
+        type(value) in (int, Decimal) and -limit <= value <= limit
+        for value, limit in zip(coordinates, (180, 90))
+    ):
+        raise ValueError(f"Invalid L02 longitude or latitude for {key}")
+    return {
+        "useCode": use, "serial": serial, "priceYenPerM2": price,
+        "location": location, "address": address, "coordinates": [float(value) for value in coordinates],
+    }
+
+
 def summarize_points(features, year, municipalities, prefectures):
     prices = defaultdict(lambda: defaultdict(list))
     rates = defaultdict(list)
+    sites = defaultdict(list)
     forest = 0
     seen = set()
     previous_sites = set()
@@ -155,6 +178,7 @@ def summarize_points(features, year, municipalities, prefectures):
                 raise ValueError(f"Duplicate L02 previous site {previous_key}")
             previous_sites.add(previous_key)
             rates[code, use].append(rate)
+        sites[code].append(site_details(feature, key, price))
     results = {}
     for code, groups in prices.items():
         results[code] = {}
@@ -168,20 +192,24 @@ def summarize_points(features, year, municipalities, prefectures):
                     "medianPercent": median_value(changes) / 10 if changes else None,
                 },
             }
-    return results, forest, len(seen)
+    for observations in sites.values():
+        observations.sort(key=lambda site: (site["useCode"], site["serial"]))
+    return results, sites, forest, len(seen)
 
 
 def build_release(raw_dir=RAW, registry_dir=REGISTRY):
     entry, path = reviewed_source(raw_dir)
     municipalities, prefectures, geography = registry_codes(registry_dir, entry["year"], entry["registryArchiveSha256"],
                                                          entry["registrySource"])
-    rows, forest, total = summarize_points(point_features(path, entry["geojson"]), entry["year"],
-                                           municipalities, prefectures)
+    rows, sites, forest, total = summarize_points(point_features(path, entry["geojson"]), entry["year"],
+                                                  municipalities, prefectures)
     if (forest, total) != (entry["forestPointCount"], entry["sourcePointCount"]):
         raise ValueError("Source point totals differ from the approved national file")
-    grouped = {code: {"areaCode": code, "rows": {}} for code in sorted(prefectures)}
+    grouped = {code: {"areaCode": code, "rows": {}, "sites": {}} for code in sorted(prefectures)}
     for code, entry_rows in rows.items():
-        grouped[code[:2] + "000"]["rows"][code] = entry_rows
+        shard = grouped[code[:2] + "000"]
+        shard["rows"][code] = entry_rows
+        shard["sites"][code] = sites[code]
     published = {key: entry[key] for key in (
         "dataset", "schemaVersion", "year", "asOf", "source", "specification", "archiveSource", "archiveBytes",
         "archiveSha256", "terms", "license", "credit")}
@@ -189,6 +217,9 @@ def build_release(raw_dir=RAW, registry_dir=REGISTRY):
         published["correctionNotice"] = entry["correctionNotice"]
     published.update(unit="円/㎡", useLabels=USE_LABELS, registry=geography, sameSiteChange={
         "from": f"{entry['year'] - 1}-07-01", "through": entry["asOf"], "unit": "%", "sourceField": "L02_007",
+    }, sites={
+        "locationField": "L02_022", "addressField": "L02_023", "coordinates": "geojson-lon-lat",
+        "coordinateReferenceSystem": "JGD2011",
     }, counts={
         "pointCount": total - forest, "publishedAreaCount": len(rows), "forestPointCount": forest, "sourcePointCount": total,
     }, methods={
@@ -197,8 +228,14 @@ def build_release(raw_dir=RAW, registry_dir=REGISTRY):
         "公表対前年変動率（小数1桁）の中央値と比較地点数を市区町村・用途ごとに掲載。番号変更は前年番号を使い、"
         "新設・選定替えや隔年調査で前年と比較できない地点、用途区分が変わった地点、林地を除きます。0地点の率はnullです。",
         "forest": "林地は円/10aで都道府県別の独自コードを使うため、原本と検査の件数にのみ含めます。",
+        "sites": "当年の基準地の所在並びに地番、住居表示、用途、番号、調査価格とGeoJSONの座標を掲載。"
+        "住居表示が未記載の地点はnullです。座標はJGD2011の経度・緯度で、地図で位置を確認するためのものであり、敷地の境界を示すものではありません。",
     })
-    return package_area_release(published, grouped)
+    index, payloads = package_area_release(published, grouped)
+    for code, payload in payloads.items():
+        if len(payload) >= MAX_SHARD_BYTES:
+            raise ValueError(f"{code}: L02 prefecture file must fit below {MAX_SHARD_BYTES} bytes")
+    return index, payloads
 
 
 def main():

@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from decimal import Decimal
 from hashlib import file_digest, sha256
 import json
@@ -19,10 +19,11 @@ AUDITED_2026_ARCHIVE = survey.RAW / "2026-07-01" / f"L02-26_GML-{AUDITED_2026_SH
 
 def point(code, use, number, price, status=4, previous_price=0, previous_use=None, previous_number=None,
           previous_selected=False, rate=0):
-    return {"properties": {
+    return {"geometry": {"type": "Point", "coordinates": [141, 43]}, "properties": {
         "L02_020": code, "L02_001": use, "L02_002": number,
         "L02_003": previous_use or use, "L02_004": previous_number or number,
         "L02_005": 2026, "L02_006": price, "L02_007": Decimal(str(rate)), "L02_008": status,
+        "L02_022": "標準地　1番2", "L02_023": "_",
         "L02_055": "0" * 42 + ("1" if previous_selected else "0") + "1",
         "L02_098": previous_price, "L02_099": price,
     }}
@@ -50,10 +51,22 @@ class PrefectureLandPriceSurvey(unittest.TestCase):
         municipalities = set()
         for code, prefecture in self.prefectures.items():
             self.assertEqual(prefecture["areaCode"], code)
+            self.assertLess(len(self.payloads[code]), survey.MAX_SHARD_BYTES)
+            self.assertEqual(prefecture["rows"].keys(), prefecture["sites"].keys())
             for municipality, uses in prefecture["rows"].items():
                 self.assertEqual(municipality[:2] + "000", code)
                 self.assertNotIn(municipality, municipalities)
                 municipalities.add(municipality)
+                sites = prefecture["sites"][municipality]
+                keys = [(site["useCode"], site["serial"]) for site in sites]
+                self.assertEqual(keys, sorted(set(keys)))
+                prices = defaultdict(list)
+                for site in sites:
+                    prices[site["useCode"]].append(site["priceYenPerM2"])
+                self.assertEqual(prices.keys(), uses.keys())
+                for use, values in prices.items():
+                    self.assertEqual(uses[use]["pointCount"], len(values))
+                    self.assertEqual(uses[use]["medianYenPerM2"], survey.median_value(values))
                 counts.update({use: summary["pointCount"] for use, summary in uses.items()})
                 for summary in uses.values():
                     change = summary["sameSiteChange"]
@@ -74,10 +87,11 @@ class PrefectureLandPriceSurvey(unittest.TestCase):
             self.assertEqual(file_digest(stream, "sha256").hexdigest(), AUDITED_2026_SHA)
         if self.source["archiveSha256"] == AUDITED_2026_SHA:
             rows = {code: stats for values in self.prefectures.values() for code, stats in values["rows"].items()}
+            sites = {code: points for values in self.prefectures.values() for code, points in values["sites"].items()}
         else:
             registry_sha = "76378bfa269f3b3c5681eeb895929f2078a25d719bf5d3428d1394831e95df17"
             municipalities, prefectures, _ = survey.registry_codes(survey.REGISTRY, 2026, registry_sha, "")
-            rows, _, _ = survey.summarize_points(
+            rows, sites, _, _ = survey.summarize_points(
                 survey.point_features(AUDITED_2026_ARCHIVE, "L02-26.geojson"), 2026, municipalities, prefectures)
         self.assertEqual(len(rows), 1888)
         self.assertEqual(sum(v["sameSiteChange"]["pointCount"] for groups in rows.values() for v in groups.values()), 20828)
@@ -94,23 +108,46 @@ class PrefectureLandPriceSurvey(unittest.TestCase):
                 })
                 self.assertNotIn("020", rows[code])
         self.assertNotIn("005", rows["01304"])
+        self.assertEqual(sites["01517"][0], {
+            "useCode": "000", "serial": "001", "priceYenPerM2": 3800,
+            "location": "北海道　礼文郡礼文町大字香深村字ヘウケトンナイ３０番１６", "address": None,
+            "coordinates": [141.05231, 45.31150389000004],
+        })
+        self.assertEqual(sites["27127"][0]["address"], "長柄中１－６－５")
+
+    def test_preserves_source_text_and_rejects_invalid_site_fields(self):
+        feature = point("01304", "000", "001", 500)
+        key = ("01304", "000", "001")
+        self.assertEqual(survey.site_details(feature, key, 500)["location"], "標準地　1番2")
+        for missing in ("_", "", None):
+            feature["properties"]["L02_023"] = missing
+            self.assertIsNone(survey.site_details(feature, key, 500)["address"])
+        feature["geometry"]["coordinates"] = [43, 141]
+        with self.assertRaisesRegex(ValueError, "longitude or latitude"):
+            survey.site_details(feature, key, 500)
+        feature["geometry"]["coordinates"] = [141, 43]
+        feature["properties"]["L02_022"] = "_"
+        with self.assertRaisesRegex(ValueError, "location"):
+            survey.site_details(feature, key, 500)
 
     def test_does_not_round_a_half_yen_or_fill_a_missing_use(self):
-        rows, forest, total = survey.summarize_points(
+        rows, sites, forest, total = survey.summarize_points(
             [point("01304", "000", "001", 1), point("01304", "000", "002", 2), point("01900", "020", "001", 100)],
             2026, {"01304"}, {"01000"})
         self.assertEqual(rows, {"01304": {"000": {"pointCount": 2, "medianYenPerM2": 1.5,
                                                "sameSiteChange": {"pointCount": 0, "medianPercent": None}}}})
         self.assertEqual((forest, total), (1, 3))
+        self.assertEqual(set(sites), {"01304"})
         self.assertIs(type(survey.median_value([1, 3])), int)
 
     def test_rejects_duplicate_nonpositive_and_unknown_points(self):
-        first = point("01304", "000", "001", 500)["properties"]
-        for invalid, error in ((first, "Duplicate"), ({**first, "L02_006": 0}, "point or price"),
-                               ({**first, "L02_020": "01999"}, "geography"),
-                               ({**first, "L02_001": "020"}, "forest code")):
+        first = point("01304", "000", "001", 500)
+        properties = first["properties"]
+        for invalid, error in ((properties, "Duplicate"), ({**properties, "L02_006": 0}, "point or price"),
+                               ({**properties, "L02_020": "01999"}, "geography"),
+                               ({**properties, "L02_001": "020"}, "forest code")):
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
-                survey.summarize_points([{"properties": p} for p in (first, invalid)], 2026, {"01304"}, {"01000"})
+                survey.summarize_points([first, {**first, "properties": invalid}], 2026, {"01304"}, {"01000"})
 
     def test_same_site_change_uses_signed_tenths_and_keeps_midpoints_and_zero(self):
         observations = [
@@ -125,7 +162,7 @@ class PrefectureLandPriceSurvey(unittest.TestCase):
             point("01304", "009", "001", 999, 1, 1000, previous_selected=True, rate=-0.1),
             point("01304", "009", "002", 1001, 1, 1000, previous_selected=True, rate=0.1),
         ]
-        rows, _, _ = survey.summarize_points(observations, 2026, {"01304"}, {"01000"})
+        rows, _, _, _ = survey.summarize_points(observations, 2026, {"01304"}, {"01000"})
         result = rows["01304"]
         self.assertEqual(result["000"]["pointCount"], 6)
         self.assertEqual({use: stats["sameSiteChange"] for use, stats in result.items()}, {

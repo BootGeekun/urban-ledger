@@ -199,6 +199,11 @@ class PrefectureLandPriceSurveyUpdates(unittest.TestCase):
             self.assertIn(update.LATEST, outputs)
             for dataset in (update.latest.DATASET, update.history.DATASET):
                 self.assertIn(Path("data/published") / dataset / "current.json", outputs)
+            latest_published = stage / "data/published" / update.latest.DATASET
+            published_manifest = json.loads((latest_published / "current.json").read_bytes())
+            self.assertEqual(published_manifest["sites"]["coordinateReferenceSystem"], "JGD2011")
+            shard = json.loads((latest_published / "areas" / "01000.json").read_bytes())
+            self.assertEqual(shard["rows"].keys(), shard["sites"].keys())
             staged = {entry["year"]: entry for entry in json.loads((stage / update.HISTORY).read_bytes())["sources"]}
             for year in changed:
                 old = self.by_year[year]
