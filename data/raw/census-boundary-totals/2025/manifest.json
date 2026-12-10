@@ -1,0 +1,16 @@
+{
+  "dataset": "census-boundary-totals",
+  "statisticalTableId": "000040506423",
+  "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040506423",
+  "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040506423&fileKind=0",
+  "archiveSha256": "c1ff781e05af6fce6510ee9cfbeba856106c97ae780ca030a549466b0074d856",
+  "archiveBytes": 809971,
+  "file": "table-1-1.xlsx",
+  "worksheet": "b01_01",
+  "dimensions": "A1:Y4097",
+  "table": "1-1",
+  "published": "2026-09-29",
+  "boundaryAsOf": "2025-10-01",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "credit": "総務省統計局「令和7年国勢調査 人口等基本集計 第1-1表」（e-Stat）をもとに街模様が加工"
+}
