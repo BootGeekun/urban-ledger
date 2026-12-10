@@ -10,6 +10,7 @@
 | 総務省「住宅・土地統計調査」の建築時期別家賃 | 全国・47都道府県・21大都市。全構造は2018年・2023年、木造・非木造は2013年も掲載 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
 | 総務省「住宅・土地統計調査」の住宅数と空き家 | 2013年・2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
+| 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」の年齢階級別人口 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の1月1日現在の登録人口、0〜14歳・15〜64歳・65歳以上の公表内訳、総数との差。[地域別目録](data/published/resident-ages/current.json) |
 | 国土交通省「国土数値情報」の駅別乗降客数 | 全国の駅コード付き系列と、鳳駅（堺市西区）・函館駅（函館市）の個別系列 | 2011〜2024年度の1日当たり乗降客数（人/日）。[全国駅データ](data/published/station-directory/current.json)・[地域別目録](data/published/station-passengers/current.json) |
 
 ## 地価公示
@@ -156,6 +157,18 @@ diff -qr data/published/housing-stock /tmp/housing-stock-rebuilt
 python3 -m venv /tmp/resident-registry-env
 /tmp/resident-registry-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
 /tmp/resident-registry-env/bin/python -B scripts/publish_resident_registry.py --output /tmp/resident-registry
+```
+
+### 住民基本台帳の年齢階級別人口
+
+`resident-ages` は、全国の年齢別原表13冊から各年1月1日の総計（日本人住民・外国人住民）の男女計を抽出します。`areas/<地域コード>.json` の年次行に `population` と `age0To14`、`age15To64`、`age65Plus` が入ります。同じ年次行の年齢区分の合計を総数で割ると、登録人口に対する公表内訳の割合になります。[年次出典と地域目録](data/published/resident-ages/current.json)・[原本目録](data/raw/resident-ages/manifest.json)
+
+年齢内訳は公表された階級の合計です。原表の注記によると、少数の外国人住民の年齢内訳が非公表の場合や年齢不詳者がいる場合、年齢階級の合計は総数と一致しないことがあります。`unallocatedPopulation` に同じ行の総数と公表階級合計の差を収録します。欠測セルは `missingAgeBandCount` で数え、公表数値がない区分と算出できない差は `null` です。年齢階級の記載が異なる年も、2014年の80歳以上と2015年以降の80歳以上の各階級をそれぞれ65歳以上の内訳に含めます。
+
+原表の団体コード末尾のチェック数字を除いた5桁で地域を識別します。東京都の23特別区は各区を収録します。原表にない特別区部の合算値と、2024年に再編した浜松市の旧7区の当年値は年齢系列に含めません。新3区は原表の新コードで収録します。旧版の地名に付く `*` は `sourceLabelMarker` に記録します。[地域カタログ](data/published/resident-ages/catalog.json)
+
+```sh
+/tmp/resident-registry-env/bin/python -B scripts/publish_resident_ages.py --output /tmp/resident-ages
 ```
 
 `xlrd` は旧 `.xls` の読み取りに使います。インストール後は保存済み13原本からオフラインで再生成します。原本のサイズ・SHA-256と基準日の列、自治体・都道府県・全国の合計、政令指定都市と区の合計を照合します。原本の欠落や不一致があれば公開JSONを書き込む前に停止します。原本を復元する場合は目録の取得URLとSHA-256を照合してください。
