@@ -7,7 +7,7 @@ on:
       source:
         description: Source to check
         type: choice
-        options: [all, retail-rent, land-prices, housing-starts, station-passengers, resident-registry, resident-ages]
+        options: [all, retail-rent, land-prices, housing-starts, station-passengers, resident-registry, resident-ages, residential-condo-price-index]
         default: all
 
 permissions: {}
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: ${{ fromJSON(inputs.source == 'retail-rent' && '["retail-rent"]' || inputs.source == 'land-prices' && '["land-prices"]' || inputs.source == 'housing-starts' && '["housing-starts"]' || inputs.source == 'station-passengers' && '["station-passengers"]' || inputs.source == 'resident-registry' && '["resident-registry"]' || inputs.source == 'resident-ages' && '["resident-ages"]' || '["retail-rent","land-prices","housing-starts","station-passengers","resident-registry","resident-ages"]') }}
+        source: ${{ fromJSON(inputs.source == 'retail-rent' && '["retail-rent"]' || inputs.source == 'land-prices' && '["land-prices"]' || inputs.source == 'housing-starts' && '["housing-starts"]' || inputs.source == 'station-passengers' && '["station-passengers"]' || inputs.source == 'resident-registry' && '["resident-registry"]' || inputs.source == 'resident-ages' && '["resident-ages"]' || inputs.source == 'residential-condo-price-index' && '["residential-condo-price-index"]' || '["retail-rent","land-prices","housing-starts","station-passengers","resident-registry","resident-ages","residential-condo-price-index"]') }}
     permissions:
       actions: read
       contents: write

@@ -11,19 +11,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import publish_residential_condo_price_index as prices
 
 
+INITIAL_ARCHIVE = "residential-2026-04-c9e579bcb91a.xlsx"
+
+
 class CondoPriceIndex(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.release = prices.build_release(prices.RAW)
-        cls.series = {series["code"]: series for series in cls.release["series"]}
-        archive_source = json.loads((prices.RAW / "manifest.json").read_bytes())
-        cls.archive = (prices.RAW / archive_source["file"]).read_bytes()
+        cls.archive = (prices.RAW / INITIAL_ARCHIVE).read_bytes()
+        cls.series = {series["code"]: series for series in prices.read_workbook(cls.archive)}
 
     def test_real_publication_preserves_the_original_index_and_samples(self):
         self.assertEqual(prices.PUBLISHED.read_bytes(), prices.json_bytes(self.release))
         self.assertEqual(self.release["baseYear"], 2010)
-        self.assertEqual(self.release["releasedOn"], "2026-11-30")
-        self.assertEqual(self.release["through"], "2026-04")
         self.assertEqual(len(self.series), 16)
         rows = [row for series in self.series.values() for row in series["rows"]]
         self.assertEqual(len(rows), 3508)
@@ -75,13 +75,15 @@ class CondoPriceIndex(unittest.TestCase):
                     self.assertIn(before, data)
                     data = data.replace(before, before.replace(b"102.01", b"102.02"), 1)
                 output.writestr(name, data)
-        url = self.release["archiveSource"]
-        self.assertEqual(prices.audit_release(self.release, url, self.archive)["status"], "unchanged")
-        report = prices.audit_release(self.release, url, changed.getvalue())
+        url = "https://www.mlit.go.jp/totikensangyo/content/001473668.xlsx"
+        accepted = {"archiveSource": url, "archiveSha256": sha256(self.archive).hexdigest(),
+                    "through": "2026-04", "series": list(self.series.values())}
+        self.assertEqual(prices.audit_release(accepted, url, self.archive)["status"], "unchanged")
+        report = prices.audit_release(accepted, url, changed.getvalue())
         self.assertEqual(report["status"], "review")
         self.assertTrue(report["archiveChanged"])
         self.assertFalse(report["locatorChanged"])
-        self.assertEqual(report["observedThrough"], self.release["through"])
+        self.assertEqual(report["observedThrough"], accepted["through"])
         self.assertEqual((report["revisedRows"], report["addedRows"], report["removedRows"]), (1, 0, 0))
 
     def test_source_hash_is_checked_before_publishing(self):
@@ -89,6 +91,7 @@ class CondoPriceIndex(unittest.TestCase):
             target = Path(directory)
             entry = json.loads((prices.RAW / "manifest.json").read_bytes())
             (target / "manifest.json").write_bytes(prices.json_bytes(entry))
-            (target / entry["file"]).write_bytes(b"x" + self.archive[1:])
+            archive = (prices.RAW / entry["file"]).read_bytes()
+            (target / entry["file"]).write_bytes(b"x" + archive[1:])
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 prices.build_release(target)

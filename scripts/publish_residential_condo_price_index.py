@@ -27,7 +27,7 @@ MLIT = "https://www.mlit.go.jp"
 SOURCE = MLIT + "/totikensangyo/totikensangyo_tk5_000085.html"
 METHODOLOGY = MLIT + "/common/001360416.pdf"
 ARCHIVE_URL = re.compile(re.escape(MLIT) + r"/(?:totikensangyo/content|common)/[0-9]{9}\.xlsx")
-RELEASE_URL = re.compile(re.escape(MLIT) + r"/totikensangyo/content/[0-9]{9}\.pdf")
+RELEASE_URL = re.compile(re.escape(MLIT) + r"/(?:totikensangyo/content|common)/[0-9]{9}\.pdf")
 SOURCE_LIMIT = 4 * 1024 * 1024
 # The three metropolitan areas and nine blocks follow the table on methodology p. 3.
 SERIES = {
@@ -219,6 +219,19 @@ def fetch_workbook(url):
         return body
 
 
+def compare_series(accepted, observed):
+    before = {(region["code"], row["month"]): row for region in accepted for row in region["rows"]}
+    after = {(region["code"], row["month"]): row for region in observed for row in region["rows"]}
+    common = before.keys() & after.keys()
+    return {
+        "revisedRows": sum(before[key] != after[key] for key in common),
+        "addedRows": len(after.keys() - before.keys()),
+        "removedRows": len(before.keys() - after.keys()),
+        "clearedRows": sum(any(before[key][field] is not None and after[key][field] is None
+                               for field in ("index", "sampleCount")) for key in common),
+    }
+
+
 def audit_release(accepted, remote_url, archive):
     digest = sha256(archive).hexdigest()
     locator_changed = remote_url != accepted["archiveSource"]
@@ -228,11 +241,8 @@ def audit_release(accepted, remote_url, archive):
               "locatorChanged": locator_changed, "acceptedThrough": accepted["through"]}
     if changed:
         observed = read_workbook(archive)
-        before = {(region["code"], row["month"]): row for region in accepted["series"] for row in region["rows"]}
-        after = {(region["code"], row["month"]): row for region in observed for row in region["rows"]}
         report.update(observedThrough=observed[0]["rows"][-1]["month"],
-                      revisedRows=sum(before[key] != after[key] for key in before.keys() & after.keys()),
-                      addedRows=len(after.keys() - before.keys()), removedRows=len(before.keys() - after.keys()))
+                      **compare_series(accepted["series"], observed))
     return report
 
 
