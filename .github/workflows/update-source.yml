@@ -76,6 +76,8 @@ jobs:
             /data/raw/resident-ages/listing-observation.json
             /data/raw/census-small-areas/2025/manifest.json
             /data/raw/residential-condo-price-index/manifest.json
+            /data/raw/prefecture-land-price-survey/manifest.json
+            /data/raw/prefecture-land-price-survey/history-manifest.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.interval.outputs.due == 'true'
         with:
@@ -99,6 +101,7 @@ jobs:
           case "$SOURCE" in
             retail-rent) python3 -B scripts/check_retail_rent_update.py > "$plan" ;;
             land-prices) python3 -B scripts/check_land_prices_update.py > "$plan" ;;
+            prefecture-land-price-survey) python3 -B scripts/update_prefecture_land_price_survey.py --check > "$plan" ;;
             housing-starts) python3 -B scripts/check_housing_starts_update.py > "$plan" ;;
             station-passengers) python3 -B scripts/check_station_passengers_update.py > "$plan" ;;
             resident-registry) python3 -B scripts/check_resident_registry_update.py > "$plan" ;;
@@ -213,7 +216,7 @@ jobs:
           name: plan-${{ inputs.source }}-${{ needs.check.outputs.attempt }}
           path: ${{ runner.temp }}/source-plan
       - name: Install the pinned XLS reader
-        if: inputs.source == 'housing-starts' || inputs.source == 'resident-registry' || inputs.source == 'resident-ages'
+        if: inputs.source == 'housing-starts' || inputs.source == 'resident-registry' || inputs.source == 'resident-ages' || inputs.source == 'prefecture-land-price-survey'
         run: |
           python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
       - id: prepare
@@ -225,6 +228,7 @@ jobs:
           case "$SOURCE" in
             retail-rent) python3 -B scripts/prepare_retail_rent_update.py --expected-revision "$REVISION" --patch "$patch" ;;
             land-prices) python3 -B scripts/prepare_land_prices_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
+            prefecture-land-price-survey) python3 -B scripts/update_prefecture_land_price_survey.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             housing-starts) python3 -B scripts/prepare_housing_starts_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             station-passengers) python3 -B scripts/prepare_station_passengers_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             resident-registry) python3 -B scripts/prepare_resident_registry_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
@@ -291,6 +295,7 @@ jobs:
           case "$SOURCE" in
             retail-rent) plan=$(python3 -B scripts/check_retail_rent_update.py) ;;
             land-prices) plan=$(python3 -B scripts/check_land_prices_update.py) ;;
+            prefecture-land-price-survey) plan=$(python3 -B scripts/update_prefecture_land_price_survey.py --check) ;;
             housing-starts) plan=$(python3 -B scripts/check_housing_starts_update.py) ;;
             station-passengers) plan=$(python3 -B scripts/check_station_passengers_update.py) ;;
             resident-registry) plan=$(python3 -B scripts/check_resident_registry_update.py) ;;

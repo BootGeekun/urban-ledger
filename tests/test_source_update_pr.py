@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from source_update_pr import RetryableUpdateError, Review, UpdateError, git, main, sha
+from source_update_pr import RetryableUpdateError, Review, UpdateError, git, main, patch_tree, sha
 
 
 class FakeGitHub:
@@ -141,6 +141,32 @@ class SourceUpdateTests(unittest.TestCase):
 
     def publish(self, revision, patch):
         self.host.review(revision).publish(self.base, patch)
+
+    def test_l02_patch_accepts_both_releases_and_keeps_archives_immutable(self):
+        source = 'prefecture-land-price-survey'
+        raw = Path('data/raw') / source
+        first = raw / '2026-07-01/L02-26_GML-aaaaaaaaaaaa.zip'
+        first.parent.mkdir(parents=True)
+        first.write_bytes(b'\0retained')
+        git('add', str(first))
+        git('commit', '-m', 'Adopted L02 archive')
+        base = sha(git('rev-parse', 'HEAD'))
+        next_zip = first.with_name('L02-26_GML-bbbbbbbbbbbb.zip')
+        next_zip.write_bytes(b'\0corrected')
+        manifests = [raw / 'history-manifest.json', raw / 'manifest.json']
+        manifests.extend(Path('data/published') / dataset / 'current.json' for dataset in (source, source + '-history'))
+        for path in manifests:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('{}\n')
+        git('add', 'data')
+        patch_path = self.root / 'l02.patch'
+        patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+        self.assertEqual(set(patch_tree(source, base, patch_path)[1]), {str(path) for path in [next_zip, *manifests]})
+        first.write_bytes(b'\0overwritten')
+        git('add', str(first))
+        patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+        with self.assertRaisesRegex(UpdateError, 'Unexpected L02 update path'):
+            patch_tree(source, base, patch_path)
 
     def test_refresh_advancing_base_preserves_review_and_appends_commit(self):
         self.publish('a', self.patch('a'))

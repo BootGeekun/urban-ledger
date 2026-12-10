@@ -16,7 +16,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_02.html",
       "license": "https://nlftp.mlit.go.jp/ksj/other/agreement_02.html",
       "licenseLabel": "商用可",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"b6bcaa-63b948abb6740\""
     },
     {
       "year": 2018,
@@ -32,7 +33,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"10b53b5-63b948d5aca40\""
     },
     {
       "year": 2019,
@@ -48,7 +50,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"f8abf9-65b2dd6b36180\""
     },
     {
       "year": 2020,
@@ -64,7 +67,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"107a96b-63b94923e02c0\""
     },
     {
       "year": 2021,
@@ -80,7 +84,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"ff4848-5dadbce46e940\""
     },
     {
       "year": 2022,
@@ -96,7 +101,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"105997f-5e88b57a3bd00\""
     },
     {
       "year": 2023,
@@ -112,7 +118,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"10c89a6-625a7823bfec0\""
     },
     {
       "year": 2024,
@@ -128,7 +135,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"1116bb0-62b3ba8a95b40\""
     },
     {
       "year": 2025,
@@ -144,7 +152,8 @@
       "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
       "license": "https://creativecommons.org/licenses/by/4.0/",
       "licenseLabel": "CC BY 4.0",
-      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工"
+      "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+      "archiveEtag": "\"112722f-63e849e239080\""
     },
     {
       "year": 2026,
@@ -165,7 +174,8 @@
         "date": "2026-11-30",
         "source": "https://nlftp.mlit.go.jp/ksj_error.html",
         "note": "令和8年度都道府県地価調査の全国・福島県・神奈川県・高知県・熊本県の一部修正が掲載されています。修正情報のファイル名欄はL01表記です。"
-      }
+      },
+      "archiveEtag": "\"10d46ab-66178016aa500\""
     }
   ]
 }
