@@ -258,6 +258,21 @@ diff -qr data/published/housing-starts /tmp/housing-starts-rebuilt
 
 新しい暦年の第18表が公表されたときは、その年のXLSを一度取得して年次原本として保存します。公表訂正が確認された場合は、該当年のXLS・出典・SHA-256を更新し、公開ファイルを再生成します。掲載値の修正は対象地域ファイルと目録の版に反映されます。変更する年の `YYYY.xls` と元XLSのサイズ・SHA-256、原表URLなどを含む取得目録 `manifest.json` を作業ディレクトリにそろえ、`python3 -B scripts/housing_starts_source.py <取得済みディレクトリ>` を実行します。対象年だけを追加または置換できます。検査と再生成は全て保存済みデータで実行します。
 
+## 都市計画現況調査の市街地再開発事業
+
+`urban-redevelopment` は国土交通省「令和７年都市計画現況調査」の市街地再開発事業・都市別内訳表です。基準日は2025年3月31日、保存したXLSは2026年8月13日訂正版です。全国計1,146地区は公式概要の「市街地開発事業の決定状況」とも一致します。配布CSVの別版より26地区少ない訂正版のXLSを用います。[公式調査ページ](https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000217.html)・[公式概要](https://www.mlit.go.jp/toshi/tosiko/content/001756758.pdf)・[保存原本目録](data/raw/urban-redevelopment/2025-03-31/manifest.json)・[公開目録](data/published/urban-redevelopment/current.json)
+
+全国版は `areas/00000.json`、公表地域別は `areas/<5桁コード>.json` です。1月1日基準の総務省住民基本台帳から都道府県名と都市名を照合し、郡名が省略された6町は原表と台帳の名称・コードを照合しています。政令指定都市の明細は市全体に収録します。江東区と江戸川区の共同掲載の亀戸・大島・小松川地区は、両区のファイルに原表583行と両区のコードを示します。全国版では1行です。[江東区の地域ファイル](data/published/urban-redevelopment/areas/13108.json)・[江戸川区の地域ファイル](data/published/urban-redevelopment/areas/13123.json)・[地理照合の総務省原表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040306653)
+
+目録の `prefectureCounts` は地区数と原表の都市名の数を持ちます。共同表記は1都市に数えます。45都道府県の計は原表の `sourceRow` と明細を照合済みです。鳥取県と高知県には原表の県計行と事業掲載行がなく、`sourceRow` は `null`、掲載行数は0です。各地区の当初決定・最終変更・完了（予定）・摘要は原表の文字列と空欄を保持します。完了（予定）欄は、実績と予定の記載が混在する原表の欄です。
+
+保存原本のサイズ・SHA-256、表題、原表の基準日、列と公式計を検証し、同じ公開版を再生成できます。同じ基準日の訂正を採用する場合は、公式調査ページの訂正日を確認して、新しい原本を `districts-corrected-YYYY-MM-DD.xls` に保存します。採用をレビューした時点で、原本目録の訂正日、ファイル名、ダウンロードURL、サイズ、SHA-256、シートの行数を更新します。CLIは目録にある原本だけを読み、全国計と県計を明細から照合します。原表の出典は国土交通省、地域コードとの対応とJSONへの加工は街模様です。[国土交通省の利用条件](https://www.mlit.go.jp/link.html)・[公共データ利用規約](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)
+
+```sh
+python3 -B scripts/publish_urban_redevelopment.py --output /tmp/urban-redevelopment
+python3 -B scripts/publish_urban_redevelopment.py --verify
+```
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
