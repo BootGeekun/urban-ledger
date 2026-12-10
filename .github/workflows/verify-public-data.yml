@@ -46,6 +46,9 @@ jobs:
           diff -qr data/published/land-station-context "$RUNNER_TEMP/land-station-context"
           diff -qr data/published/station-passengers "$RUNNER_TEMP/station-passengers"
           diff -qr data/published/station-directory "$RUNNER_TEMP/station-directory"
+          python3 -B scripts/publish_station_land_areas.py --context "$RUNNER_TEMP/land-station-context" \
+            --directory "$RUNNER_TEMP/station-directory" --output "$RUNNER_TEMP/station-land-areas"
+          diff -qr data/published/station-land-areas "$RUNNER_TEMP/station-land-areas"
       - name: Rebuild housing survey rents from retained workbooks
         run: |
           python3 -B scripts/publish_housing_rent.py --output "$RUNNER_TEMP/housing-rent"

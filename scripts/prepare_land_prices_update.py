@@ -26,6 +26,11 @@ from publish_land_station_context import (
     PUBLISHED as LAND_STATION_CONTEXT, STATION_RAW, build_release as build_land_station_context,
 )
 from publish_retail_rent import flat_area_files, flat_files, json_bytes, write_flat
+from publish_station_directory import PUBLISHED as STATION_DIRECTORY
+from publish_station_land_areas import (
+    PUBLISHED as STATION_LAND_AREAS, build_release as build_station_land_areas,
+    read_release as read_station_land_areas, stage_release as stage_station_land_areas,
+)
 from source_update_errors import ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
 
 
@@ -481,13 +486,20 @@ def prepare(plan, stage):
     paths.extend(stage_release(stage, ROLLUPS, read_json(REPO / ROLLUPS / "current.json"),
                                (rollup_manifest, rollup_payloads), catalog=catalog))
     if through in candidates:
+        directory = REPO / STATION_DIRECTORY
+        station_directory = read_json(directory / "current.json")
+        previous_station_land_areas = read_station_land_areas(REPO / STATION_LAND_AREAS, previous_context,
+                                                             station_directory)
         with validate_source(BadZipFile, DecompressionError, struct.error):
             point_release = build_land_points(stage / RAW)
         paths.extend(stage_land_snapshot(stage, previous_points, point_release))
         with validate_source(BadZipFile, DecompressionError, struct.error):
             station_context = build_land_station_context(stage / LAND_POINTS, REPO / STATION_RAW)
+            station_land_areas = build_station_land_areas(*station_context, station_directory,
+                                                         (directory / "index.json").read_bytes())
         paths.extend(stage_land_snapshot(stage, previous_context, station_context,
                                          directory=LAND_STATION_CONTEXT, date_key="landAsOf"))
+        paths.extend(stage_station_land_areas(stage, previous_station_land_areas, station_land_areas))
     return paths
 
 
