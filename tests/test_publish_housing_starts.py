@@ -11,7 +11,10 @@ import xlrd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from housing_starts_source import RAW, original_bytes, read_workbook, retain_workbooks
-from publish_housing_starts import FIELDS, REGISTRY, build_release, identify_area, read_count, read_geographies, read_rows
+from publish_housing_starts import (
+    FIELDS, REGISTRY, UNIT_FIELDS, build_release, check_sheet, identify_area, read_count, read_geographies,
+    read_rows,
+)
 
 
 class HousingStarts(unittest.TestCase):
@@ -22,7 +25,7 @@ class HousingStarts(unittest.TestCase):
         cls.inputs = {entry["year"]: entry for entry in cls.archived["files"]}
         cls.cases = {
             year: read_rows(read_workbook(RAW, cls.inputs[year]), year, cls.geographies)
-            for year in (2012, 2024, 2025)
+            for year in (2012, 2016, 2022, 2024, 2025)
         }
 
     def test_source_counts_and_area_scope(self):
@@ -43,11 +46,32 @@ class HousingStarts(unittest.TestCase):
             with self.subTest(code=code):
                 row = areas[code]
                 self.assertEqual((row["sourceAreaName"], row["geographyType"]), (name, kind))
-                self.assertEqual(tuple(row[field] for field in FIELDS), values)
+                self.assertEqual(tuple(row[field] for field in UNIT_FIELDS), values)
         self.assertEqual(checks["checkedTotals"], {"nationalPrefectures": list(FIELDS), "tokyoSpecialWards": list(FIELDS)})
         self.assertEqual(checks["excludedAreaCounts"]["city_subtotal"], 48)
         for code in ("02300", "01300", "13360", "13380", "01695"):
             self.assertNotIn(code, areas)
+
+    def test_floor_area_matches_original_cells_including_zero_and_extremes(self):
+        for year, code, units, area in (
+            (2025, "27127", (974, 1575), (96077, 63348)),
+            (2025, "14103", (413, 595), (21749, 19517)),
+            (2025, "01202", (0, 129), (0, 7178)),
+            (2016, "13221", (8, 87), (78, 3092)),
+            (2022, "01401", (0, 1), (0, 1256)),
+        ):
+            with self.subTest(year=year, code=code):
+                areas, _ = self.cases[year]
+                self.assertEqual(tuple(areas[code][field] for field in FIELDS), units + area)
+
+    def test_rejects_an_unrecognized_floor_area_column(self):
+        with xlrd.open_workbook(file_contents=read_workbook(RAW, self.inputs[2025]), on_demand=True) as workbook:
+            sheet = workbook.sheet_by_index(0)
+            original = sheet.cell_value
+            with patch.object(sheet, "cell_value", side_effect=lambda row, col: "誤った列" if (row, col) == (6, 10)
+                              else original(row, col)):
+                with self.assertRaisesRegex(ValueError, "floor area column"):
+                    check_sheet(sheet, 2025)
 
     def test_preserves_historical_codes_and_same_name_wards(self):
         areas_2012, _ = self.cases[2012]
@@ -133,7 +157,7 @@ class HousingStarts(unittest.TestCase):
         dataset = {**self.archived, "files": [original]}
         areas, verification = self.cases[2012]
         code = "27127"
-        revised = {**areas, code: {**areas[code], "condoForSaleUnits": areas[code]["condoForSaleUnits"] + 1}}
+        revised = {**areas, code: {**areas[code], "condoForSaleFloorAreaM2": areas[code]["condoForSaleFloorAreaM2"] + 1}}
         with TemporaryDirectory() as directory:
             raw = Path(directory)
             (raw / "manifest.json").write_text(json.dumps(dataset))
@@ -146,6 +170,9 @@ class HousingStarts(unittest.TestCase):
             with patch("publish_housing_starts.read_workbook", return_value=b"corrected source"), \
                     patch("publish_housing_starts.read_rows", return_value=(revised, verification)):
                 current, after = build_release(raw)
+            self.assertEqual(current["unit"], "戸")
+            self.assertEqual(current["floorAreaUnit"], "㎡")
+            self.assertIn("床面積の合計", current["methods"]["floorArea"])
             self.assertNotEqual(previous["version"], current["version"])
             self.assertEqual(set(before), set(after))
             self.assertEqual([code for code in before if before[code] != after[code]], ["27127"])

@@ -234,9 +234,9 @@ python3 scripts/publish_census_small_areas.py --check-source 27
 python3 -B scripts/publish_station_passengers.py --output /tmp/station-passengers
 ```
 
-## 新設共同住宅の着工戸数
+## 新設共同住宅の着工戸数と床面積
 
-国土交通省「建築着工統計調査 住宅着工統計」の暦年の第18表から、構造の総計・建て方の共同住宅について、利用関係が分譲住宅と貸家の着工戸数を抽出しています。着工した時点の住戸数です。初回収録は2012〜2025年の14年です。[原表の案内](https://www.e-stat.go.jp/stat-search/files?page=1&toukei=00600120&tstat=000001016966&cycle=7&layout=datalist&tclass1val=0) · [e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+国土交通省「建築着工統計調査 住宅着工統計」の暦年の第18表から、構造の総計・建て方の共同住宅について、分譲住宅と貸家それぞれの着工戸数（戸）と床面積の合計（㎡）を同じ行から抽出しています。床面積は建築工事届に基づく住宅部分の合計で、住宅と一体の車庫などを含む場合があります。初回収録は2012〜2025年の14年です。[原表の案内](https://www.e-stat.go.jp/stat-search/files?page=1&toukei=00600120&tstat=000001016966&cycle=7&layout=datalist&tclass1val=0) · [e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 収録する地域は全国 `00000`、47都道府県、東京都特別区部 `13100`、市町村、政令指定都市の親市と行政区、東京都の各特別区です。初版は1,974地域、延べ26,952地域年。原表の数値0は分譲20,993セル、貸家10,991セルです。初版収録の値に空欄・記号はありません。読み取りでは数値0と空欄・記号を区別し、後者は `null` とし、記号のある場合は原表の記号も収録します。原表に掲載行がない地域・年は年次行がありません。
 
@@ -245,7 +245,7 @@ python3 -B scripts/publish_station_passengers.py --output /tmp/station-passenger
 ### 公開ファイルと再現
 
 - [目録](data/published/housing-starts/current.json)には版、地域別SHA-256、年ごとの原表と原本ダウンロード先、XLSの元SHA-256、掲載地域数、0戸・欠測数を記載します。
-- [地域別JSON](data/published/housing-starts/areas)は5桁コードごとの `annual` を含み、`condoForSaleUnits` が分譲住宅、`rentalApartmentUnits` が貸家の着工戸数です。
+- [地域別JSON](data/published/housing-starts/areas)は5桁コードごとの `annual` を含み、`condoForSaleUnits` が分譲住宅、`rentalApartmentUnits` が貸家の着工戸数です。対応する床面積の合計は `condoForSaleFloorAreaM2` と `rentalApartmentFloorAreaM2` です。戸数のみの旧版では床面積のキーを省略しています。
 - [保存原本](data/raw/housing-starts/estat-table18)は各年1ファイルの可逆圧縮XLSです。14冊のXLS合計74,999,808バイトを4,457,484バイトのXZとして保管し、圧縮後と復元したXLSの両方をSHA-256で照合します。
 
 ```sh
