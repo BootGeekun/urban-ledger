@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the two reviewed MLIT redevelopment sources without adopting updates."""
+"""Audit the retained MLIT redevelopment or district-plan sources."""
 
 import argparse
 from datetime import date
@@ -17,6 +17,7 @@ from urllib.parse import urljoin
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zlib import error as CompressionError
 
+from publish_urban_district_plans import DATASET as DISTRICT_DATASET, RAW as DISTRICT_RAW
 from publish_urban_redevelopment import DATASET, MLIT, RAW
 
 
@@ -116,21 +117,26 @@ def section(lines, heading, ends):
     return lines[start + 1:end]
 
 
-def parse_edition(body, page_url, as_of):
+def parse_edition(body, page_url, as_of, *, district_plans=False):
     lines = Listing(body).lines
     reference = date.fromisoformat(as_of)
     era = reference.year - 2018
     unique_position(lines, f"○令和{era}年調査結果(令和{era}年{reference.month}月{reference.day}日現在)")
-    chapter = section(lines, "No9市街地開発事業", re.compile(r"No[0-9]+"))
-    table = section(chapter, "(4)市街地再開発事業", re.compile(r"\([0-9]+\)"))
-    title = "[1]市街地再開発事業"
-    candidates = [(text, links) for text, links in table if text.startswith(title)]
+    if district_plans:
+        table = section(lines, "No11地区計画等", re.compile(r"No[0-9]+"))
+        title, number, chapter_number, table_name = "(1)地区計画", "(1)", 11, "district-plan"
+    else:
+        chapter = section(lines, "No9市街地開発事業", re.compile(r"No[0-9]+"))
+        table = section(chapter, "(4)市街地再開発事業", re.compile(r"\([0-9]+\)"))
+        title, number, chapter_number, table_name = "[1]市街地再開発事業", "(4) [1]", 9, "redevelopment"
+    candidates = [(text, links) for text, links in table if text.startswith(title)
+                  or (district_plans and any(label == title for label, _ in links))]
     if len(candidates) != 1:
-        raise ValueError("Expected one (4) [1] redevelopment table within chapter No.9")
+        raise ValueError(f"Expected one {number} {table_name} table within chapter No.{chapter_number}")
     text, links = candidates[0]
     url = urljoin(page_url, links[0][1]) if len(links) == 1 and links[0][0] == title else ""
-    if not XLS_URL.fullmatch(url):
-        raise ValueError("The official (4) [1] table has no recognized individual XLS link")
+    if not text.startswith(title) or not XLS_URL.fullmatch(url):
+        raise ValueError(f"The official {number} table has no recognized individual XLS link")
     note = text[len(title):]
     label = re.fullmatch(r"\(R([0-9]+)\.([0-9]+)\.([0-9]+)(?:修正|訂正)\)", note)
     if note and not label:
@@ -172,12 +178,15 @@ def fetch(url, *, xls=False):
         return body
 
 
-def read_accepted(directory):
+def read_accepted(directory, dataset=DATASET):
     entry = json.loads((directory / "manifest.json").read_bytes())
     as_of = entry["asOf"]
-    if (entry["dataset"] != DATASET or date.fromisoformat(as_of).isoformat() != as_of
-            or not as_of.endswith("-03-31") or date.fromisoformat(entry["correctedOn"]).isoformat() != entry["correctedOn"]
-            or entry["correctedOn"] < as_of or not YEAR_PAGE.fullmatch(entry["source"])
+    corrected_on = entry.get("correctedOn")
+    if (entry["dataset"] != dataset or date.fromisoformat(as_of).isoformat() != as_of
+            or not as_of.endswith("-03-31") or not YEAR_PAGE.fullmatch(entry["source"])
+            or (corrected_on is None and dataset != DISTRICT_DATASET)
+            or (corrected_on is not None and (date.fromisoformat(corrected_on).isoformat() != corrected_on
+                                              or corrected_on < as_of))
             or not XLS_URL.fullmatch(entry["archiveSource"]) or not SHA256.fullmatch(entry["archiveSha256"])
             or Path(entry["file"]).name != entry["file"] or not entry["file"].endswith(".xls")
             or type(entry["archiveBytes"]) is not int or not 0 < entry["archiveBytes"] <= XLS_LIMIT):
@@ -186,7 +195,7 @@ def read_accepted(directory):
     if (archive.stat().st_size != entry["archiveBytes"]
             or sha256(archive.read_bytes()).hexdigest() != entry["archiveSha256"]):
         raise ValueError(f"Retained archive differs from the accepted manifest: {archive}")
-    return entry
+    return {**entry, "correctedOn": corrected_on}
 
 
 def accepted_editions(raw):
@@ -231,7 +240,7 @@ def audit(entries, request=fetch):
                   ("source", "archiveSource", "correctedOn", "archiveSha256")}}
         results.append(result)
         try:
-            table = parse_edition(request(page), page, as_of)
+            table = parse_edition(request(page), page, as_of, district_plans=entry.get("dataset") == DISTRICT_DATASET)
         except TRANSPORT_FAILURES as error:
             result.update(status="http_failed", stage="catalogue", detail=error_details(error))
             continue
@@ -262,10 +271,15 @@ def audit(entries, request=fetch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw", type=Path, default=RAW, help="Directory of the accepted latest survey manifest")
+    parser.add_argument("--district-plans", action="store_true", help="Audit the single retained district-plan survey instead")
+    parser.add_argument("--raw", type=Path, help="Directory of the accepted latest survey manifest")
     args = parser.parse_args()
     try:
-        report = audit(accepted_editions(args.raw))
+        if args.district_plans:
+            entries = (read_accepted(args.raw or DISTRICT_RAW, DISTRICT_DATASET),)
+        else:
+            entries = accepted_editions(args.raw or RAW)
+        report = audit(entries)
     except (OSError, KeyError, TypeError, ValueError) as error:
         parser.exit(2, f"{parser.prog}: {error}\n")
     print(json.dumps(report, ensure_ascii=False, indent=2))

@@ -119,3 +119,90 @@ class AuditRedevelopmentSources(unittest.TestCase):
         self.assertEqual(report["editions"][0]["stage"], "archive")
         self.assertEqual(report["editions"][0]["detail"], "HTTP 404")
         self.assertEqual(report["editions"][1]["status"], "same_sha256")
+
+
+DISTRICT = {**CURRENT, "dataset": checker.DISTRICT_DATASET, "correctedOn": None}
+DISTRICT_TABLE = "（1）地区計画"
+
+
+def district_catalogue(*, url=DISTRICT["archiveSource"], heading="・№11 地区計画等", table=True, ambiguous=False,
+                       label=""):
+    row = f'<a href="{url}">{DISTRICT_TABLE}</a>{label}<br>'
+    distractor = f'<a href="content/999999999.xls">{DISTRICT_TABLE}</a><br>'
+    return (f'<p>○令和７年調査結果（令和７年３月３１日現在）<br>・№10 その他<br>{distractor}'
+            f'{heading}<br>{row if table else ""}{"別リンク" + distractor if ambiguous else ""}'
+            '<a href="content/123456789.xls">（2）防災街区整備地区計画</a><br>'
+            f'・№12 その他<br>{distractor}</p>').encode()
+
+
+class AuditDistrictPlanSources(unittest.TestCase):
+    def setUp(self):
+        self.responses = {
+            checker.INDEX: index(),
+            DISTRICT["source"]: district_catalogue(),
+            DISTRICT["archiveSource"]: ARCHIVE,
+        }
+        self.request = Mock(side_effect=lambda url, xls=False: self.responses[url])
+
+    def run_audit(self):
+        return checker.audit((DISTRICT,), self.request)
+
+    def test_current_edition_has_no_official_correction_and_needs_three_requests(self):
+        report = self.run_audit()
+        self.assertEqual(report["status"], "unchanged")
+        row, = report["editions"]
+        self.assertEqual(row["status"], "same_sha256")
+        self.assertIsNone(row["accepted"]["correctedOn"])
+        self.assertIsNone(row["correctedOn"])
+        self.assertEqual(row["observedArchiveSha256"], DISTRICT["archiveSha256"])
+        self.assertEqual(self.request.call_count, 3)
+        self.request.assert_any_call(DISTRICT["archiveSource"], xls=True)
+
+    def test_reports_new_year_and_first_correction_independently(self):
+        self.responses[checker.INDEX] = index((2026, 2025, 2024))
+        self.responses[DISTRICT["source"]] = district_catalogue(label=CORRECTION)
+        report = self.run_audit()
+        self.assertEqual(report["status"], "review")
+        self.assertEqual(report["index"]["status"], "new_year")
+        self.assertEqual([entry["year"] for entry in report["index"]["newYears"]], [2026])
+        row, = report["editions"]
+        self.assertEqual(row["correctedOn"], "2026-08-13")
+        self.assertEqual(row["status"], "correction_date_only")
+        self.assertEqual(self.request.call_count, 3)
+
+    def test_requires_one_matching_xls_anchor_in_the_official_chapter(self):
+        for options in ({"table": False}, {"ambiguous": True}, {"heading": "・№11 別表"},
+                        {"url": "content/123456789.zip"}, {"url": "https://example.org/content/123456789.xls"}):
+            with self.subTest(options=options):
+                self.request.reset_mock()
+                self.responses[DISTRICT["source"]] = district_catalogue(**options)
+                report = self.run_audit()
+                self.assertEqual(report["status"], "incomplete")
+                self.assertEqual(report["editions"][0]["status"], "table_unknown")
+                self.assertEqual(self.request.call_count, 2)
+
+    def test_distinguishes_changed_url_from_changed_undated_content(self):
+        self.responses[DISTRICT["archiveSource"]] = b"changed workbook"
+        report = self.run_audit()
+        row, = report["editions"]
+        self.assertEqual(report["status"], "review")
+        self.assertEqual(row["status"], "content_change")
+        self.assertIsNone(row["correctedOn"])
+        self.assertEqual(row["observedArchiveSha256"], sha256(b"changed workbook").hexdigest())
+        replacement = checker.MLIT + "content/777777777.xls"
+        self.responses[DISTRICT["source"]] = district_catalogue(url=replacement)
+        self.responses[replacement] = ARCHIVE
+        report = self.run_audit()
+        row, = report["editions"]
+        self.assertEqual(report["status"], "review")
+        self.assertEqual(row["status"], "locator_changed")
+        self.request.assert_any_call(replacement, xls=True)
+
+    def test_incomplete_http_response_does_not_report_a_content_change(self):
+        self.request.side_effect = (index(), district_catalogue(),
+                                    checker.SourceReadError("Response body length differs from Content-Length"))
+        report = self.run_audit()
+        row, = report["editions"]
+        self.assertEqual(report["status"], "incomplete")
+        self.assertEqual((row["status"], row["stage"]), ("http_failed", "archive"))
+        self.assertNotIn("observedArchiveSha256", row)
