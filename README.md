@@ -158,6 +158,20 @@ python3 -B scripts/publish_housing_stock.py --output /tmp/housing-stock-rebuilt
 diff -qr data/published/housing-stock /tmp/housing-stock-rebuilt
 ```
 
+## 国勢調査の同じ境域で比べる人口と全世帯
+
+`census-boundary-totals` は2025年国勢調査の人口等基本集計・第1-1表の人口総数・世帯総数を、2025年10月1日の市区町村境域にそろえて比較します。2020年は組替値、2025年は当年値です。世帯総数には一般世帯と施設等の世帯を含みます。原表の旧2000年境域の行は除き、市や東京都特別区部の合計と配下の区はそれぞれ原表から収録します。[原表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040506423)・[公開目録](data/published/census-boundary-totals/current.json)
+
+全国は `areas/00000.json`、都道府県とその自治体・区は県コード2桁に `000` を付けた地域ファイルから読みます。`rows` のキーは対象の5桁コードで、各配列の順番は目録の `rowFields` に従います。例えば浜松市中央区 `22138` は静岡県 `areas/22000.json` にあります。国勢調査人口は組替2020年の607,937人から2025年の591,034人、全世帯数は254,516世帯から264,399世帯です。[静岡県の地域ファイル](data/published/census-boundary-totals/areas/22000.json)
+
+増減数と率は公表値を収録します。率の整数を `changePercentScale` の100,000で割ると百分率に戻ります。`-` は原表で当該数値がないことを示します。双葉町は2020年の組替値と増減率が `-` で、2025年値と原表掲載の増減数が残ります。人口・世帯のどちらも、比較表示で両年の数値が得られた場合に増減を読み取れます。[福島県の地域ファイル](data/published/census-boundary-totals/areas/07000.json)・[公式DB凡例](https://www.e-stat.go.jp/dbview?sid=0004065882)
+
+保存したXLSXのサイズとSHA-256、表題、境域の脚注、総数欄、増減数と率を照合して再生成できます。出典は総務省統計局の国勢調査（e-Stat）です。[保存原本目録](data/raw/census-boundary-totals/2025/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+
+```sh
+python3 -B scripts/publish_census_boundary_totals.py --output /tmp/census-boundary-totals
+```
+
 ## 住民基本台帳の人口と世帯数
 
 2014〜2026年の各年1月1日の登録人口と世帯数を、総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」の市区町村別（総計）から抽出します。人口には日本人住民と外国人住民が含まれます。当年のF列の人口「計」とG列の世帯数を使用します。例えば2026年の原表注2では、性別欄が空欄の該当住民を男女内訳に含めず人口「計」だけに含めています。台帳上の登録人口0はそのまま収録します。[e-Statの調査表一覧](https://www.e-stat.go.jp/stat-search/files?toukei=00200241&tstat=000001039591)・[2026年の原表案内](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040479049)
