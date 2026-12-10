@@ -25,10 +25,13 @@ class LandPointHistoryTest(unittest.TestCase):
             fields = feature["properties"]
             code = tuple(fields[f"L01_{field:03}"] for field in (1, 2, 3))
             if code in {("27144", "000", "002"), ("27144", "005", "003"), ("01202", "005", "004"),
-                        ("14103", "000", "009"), ("01101", "000", "001"), ("01204", "005", "014")}:
+                        ("14103", "000", "007"), ("14103", "000", "009"), ("01103", "000", "015"),
+                        ("01101", "000", "001"), ("01204", "005", "014")}:
                 cls.features[code] = feature
             if fields["L01_010"] == 5:
                 cls.features.setdefault("biennial", feature)
+            if fields["L01_051"] == "_":
+                cls.features.setdefault("no_zoning", feature)
 
     def test_station_frontage_and_site_renumbering_preserve_official_values(self):
         site = ("27144", "005", "003")
@@ -80,6 +83,33 @@ class LandPointHistoryTest(unittest.TestCase):
         self.assertEqual(history["firstYear"], 1995)
         self.assertEqual(history["pricesYenPerM2"][-2:], [43500, None])
         self.assertEqual(history["historyChanges"][-1], "9" * 14)
+
+    def test_latest_site_area_and_zoning_preserve_distinct_source_values(self):
+        _, yokohama = site_details(self.features[("14103", "000", "007")], 2026)
+        _, sapporo = site_details(self.features[("01103", "000", "015")], 2026)
+        self.assertEqual(yokohama["useCode"], sapporo["useCode"])
+        self.assertEqual((yokohama["siteAreaM2"], yokohama["zoning"]), (96, "第一種住居地域"))
+        self.assertEqual((sapporo["siteAreaM2"], sapporo["zoning"]), (1763, "近隣商業地域"))
+        self.assertIsNone(site_details(self.features["no_zoning"], 2026)[1]["zoning"])
+        self.assertNotIn("siteAreaM2", sapporo["earlierHistory"])
+        self.assertNotIn("zoning", sapporo["earlierHistory"])
+
+    def test_known_future_zoning_code_and_invalid_source_values(self):
+        feature = copy.deepcopy(self.features[("14103", "000", "007")])
+        feature["properties"]["L01_051"] = "田園住"
+        self.assertEqual(site_details(feature, 2026)[1]["zoning"], "田園住居地域")
+
+        for field, value, error in (
+            ("L01_027", 0, "invalid standard-site area"),
+            ("L01_027", True, "invalid standard-site area"),
+            ("L01_051", "新用途", "unknown urban-planning zoning code"),
+            ("L01_051", "", "unknown urban-planning zoning code"),
+        ):
+            with self.subTest(field=field, value=value):
+                feature = copy.deepcopy(self.features[("14103", "000", "007")])
+                feature["properties"][field] = value
+                with self.assertRaisesRegex(ValueError, error):
+                    site_details(feature, 2026)
 
     def test_next_edition_shifts_history_fields_to_its_five_year_window(self):
         feature = copy.deepcopy(self.features[("27144", "005", "003")])
