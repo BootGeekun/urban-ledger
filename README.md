@@ -366,7 +366,11 @@ python3 -B scripts/update_residential_condo_price_index.py --check
 
 変更があった出典だけ取り込み、検証後に手動マージ用のPRを作ります。同じ版がレビュー中なら取り込みを省き、新しい版なら同じPRの差分を更新します。同じ版のPRをマージせずに閉じた場合も再提案を抑止します。再検討するときは該当PRを再度開きます。更新がなければ照会時に、更新候補があれば原本の検証とPRの作成・更新が完了した時点で成功時刻を確定します。失敗した出典は次の起動枠で再試行します。版を判別できない場合は取得・公開を保留し、次の枠で軽量な照会を行います。原本の形式検証に失敗した版はキャッシュに記録し、記録がある間は定期実行で再取得を省きます。担当者がActionsのログを確認したうえで、手動実行で再検証できます。
 
-手動確認は **Actions → Check public data sources → Run workflow** で既定ブランチと出典を選びます。家賃の原本・CSV・公開JSONのオフライン照合には **Update nationwide retail rent** の `offline` を使います。GitHub上での運用には、組み込みの `GITHUB_TOKEN` でPRを作成できるように **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** を有効にします。GitHub上で手動起動からPR作成までの一連の動作は未検証です。導入時に更新候補のある出典で確認してください。公開リポジトリでは60日間活動がないと定期ワークフローが自動停止するため、長期停止後はActionsで有効化の状態を確認します。レビュー担当者は対象期間、地域の範囲、原本・加工値の差分を確認してマージします。[GitHub Actionsの定期イベント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+手動確認は **Actions → Check public data sources → Run workflow** で既定ブランチと出典を選びます。家賃の原本・CSV・公開JSONのオフライン照合には **Update nationwide retail rent** の `offline` を使います。GitHub上での運用には、組み込みの `GITHUB_TOKEN` でPRを作成できるように **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests** を有効にします。公開リポジトリでは60日間活動がないと定期ワークフローが自動停止するため、長期停止後はActionsで有効化の状態を確認します。[GitHub Actionsの定期イベント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+組み込みの `GITHUB_TOKEN` が更新PRを作成・更新した場合、`pull_request` の検証は実行の承認待ちになります。書き込み権限のある人は、PRのマージ欄に表示される **Approve workflows to run** を選びます。**Checks** で最新の差分に対する必須の **Verify public data** が成功したことを確認します。**Files changed** と最新のコミットメッセージで、収録期間、対象地域、原本・加工値の差分を確認し、採用する場合は人がマージします。[GitHubのGITHUB_TOKENによる実行条件](https://docs.github.com/en/actions/concepts/security/github_token)
+
+実更新を使った起票から必須CIまでの通し確認は未実施です。公式の更新候補がある出典を手動で1件選び、検証済みパッチから更新PRが作成または更新され、PR画面で実行を承認した後に最新差分の **Verify public data** が成功するところまで確認します。変更がない回は検出経路の確認までです。
 
 検証済みの更新パッチと起点コミットは `source-patch-v1-<出典>-<起点SHA>-<版識別子のSHA256>` の成果物に14日間保存します。PR提出だけが失敗したときは、出典・版・`main` の起点SHA・生成元の正規ワークフローを照合してパッチを再利用し、原本の再取得・再加工を省きます。期限切れや版・起点SHAの変更時はパッチを再生成します。パッチを手元で検算する場合は、成果物をリポジトリの外で展開し、別のチェックアウトで確認します。
 

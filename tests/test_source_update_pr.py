@@ -27,6 +27,7 @@ class FakeGitHub:
         self.fail_open_pr = False
         self.before_push = None
         self.pushes = 0
+        self.created_body = None
 
     def tip(self, ref):
         try:
@@ -41,6 +42,7 @@ class FakeGitHub:
             if endpoint == 'pulls' and method == 'POST':
                 if self.fail_creation:
                     raise UpdateError('Pull request creation failed')
+                self.created_body = next(field.removeprefix('body=') for field in fields if field.startswith('body='))
                 self.pr = {
                     'number': 1 + len(self.closed), 'html_url': 'https://example.invalid/review',
                     'head': {'ref': review.branch, 'repo': {'full_name': review.repo},
@@ -142,6 +144,8 @@ class SourceUpdateTests(unittest.TestCase):
 
     def test_refresh_advancing_base_preserves_review_and_appends_commit(self):
         self.publish('a', self.patch('a'))
+        for label in ('Approve workflows to run', 'Checks', 'Verify public data', 'Files changed'):
+            self.assertIn(label, self.host.created_body)
         review = self.host.review('a')
         first = self.host.tip(review.ref)
         self.assertEqual(review.status(), {'pending': True, 'held': False, 'url': self.host.pr['html_url']})
