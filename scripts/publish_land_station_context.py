@@ -11,7 +11,9 @@ import re
 
 from publish_land_prices import package_area_release
 from publish_retail_rent import flat_area_files, json_bytes, write_flat
-from publish_station_passengers import IDENTITY, coverage, read_station_features, year_fields
+from publish_station_passengers import IDENTITY, LICENSE, build_release as build_pilots
+from publish_station_passengers import coverage, read_station_features, station_observation, year_fields
+from publish_station_directory import build_release as build_directory, write_release as write_directory
 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -20,47 +22,8 @@ STATION_RAW = Path("data/raw/station-passengers")
 RADIUS_M = 1000
 EARTH_RADIUS_M = 6_371_008.8
 CELLS_PER_DEGREE = 20
-MISSING_AVAILABILITY = {2: "no_data", 3: "not_public", 4: "no_station"}
-LICENSE = "https://creativecommons.org/licenses/by/4.0/"
 AREA_CODE = re.compile(r"[0-9]{5}")
 POINT_KEY = re.compile(r"[0-9]{3}-[0-9]{3}")
-
-
-def reference_record(year, duplicate=None, availability=None, note=None, passengers=None, reason=None):
-    return {
-        "year": year, "duplicateCode": duplicate, "availabilityCode": availability,
-        "note": note, "passengersPerDay": passengers, "missingReason": reason,
-    }
-
-
-def station_observation(rows, year):
-    fields = [year_fields(row, year) for row in rows]
-    if any(type(duplicate) is not int or type(availability) is not int
-           or (note is not None and not isinstance(note, str))
-           for duplicate, availability, note, _ in fields):
-        return reference_record(year, reason="source_inconsistent")
-    representative = [field for field in fields if field[0] == 1]
-    if len(representative) > 1:
-        return reference_record(year, duplicate=1, reason="multiple_representatives")
-    if representative:
-        duplicate, availability, note, passengers = representative[0]
-        if availability == 1 and type(passengers) is int and 0 <= passengers <= 2**53 - 1:
-            return reference_record(year, duplicate, availability, note, passengers)
-        reason = MISSING_AVAILABILITY.get(availability) if passengers in (None, 0) else None
-        return reference_record(year, duplicate, availability, note, reason=reason or "source_inconsistent")
-
-    markers = {(duplicate, availability, note) for duplicate, availability, note, _ in fields}
-    if len(markers) == 1:
-        duplicate, availability, note = next(iter(markers))
-        if any(passengers not in (None, 0) for _, _, _, passengers in fields):
-            return reference_record(year, duplicate, availability, note, reason="source_inconsistent")
-        if duplicate == 2 and availability in (1, 2, 3):
-            return reference_record(year, duplicate, availability, note, reason="other_line")
-        if (duplicate, availability) == (3, 4):
-            return reference_record(year, duplicate, availability, note, reason="no_station")
-        if (duplicate, availability) == (0, 0):
-            return reference_record(year, duplicate, availability, note, reason="source_undefined")
-    return reference_record(year, reason="source_inconsistent")
 
 
 def coordinate_pair(coordinates):
@@ -173,14 +136,16 @@ def land_manifest(land_dir):
     return manifest
 
 
-def build_release(land_dir, raw_dir):
+def build_release(land_dir, raw_dir, *, station=None, features=None):
     land = land_manifest(land_dir)
-    station = json.loads((raw_dir / "manifest.json").read_bytes())
+    if station is None:
+        station = json.loads((raw_dir / "manifest.json").read_bytes())
     if land["license"]["url"] != LICENSE or station["license"] != LICENSE:
         raise ValueError("The L01 and S12 companion requires the reviewed CC BY 4.0 source terms")
     if station["unit"] != "人/日":
         raise ValueError("The S12 indicator must be passengers per day")
-    features = read_station_features(raw_dir, station)
+    if features is None:
+        features = read_station_features(raw_dir, station)
     shapes, cells, profiles, representatives, verification = index_stations(features, station)
 
     areas = {}
@@ -239,9 +204,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--land", type=Path, default=DATA / "published/land-points")
     parser.add_argument("--output", type=Path, default=DATA.parent / PUBLISHED)
+    parser.add_argument("--pilot-output", type=Path)
+    parser.add_argument("--directory-output", type=Path)
     args = parser.parse_args()
-    manifest, payloads = build_release(args.land, DATA.parent / STATION_RAW)
+    raw = DATA.parent / STATION_RAW
+    station = json.loads((raw / "manifest.json").read_bytes())
+    features = read_station_features(raw, station)
+    manifest, payloads = build_release(args.land, raw, station=station, features=features)
     write_flat(args.output, manifest, payloads)
+    if args.pilot_output:
+        write_flat(args.pilot_output, *build_pilots(raw, manifest=station, features=features))
+    if args.directory_output:
+        write_directory(args.directory_output, build_directory(raw, station=station, features=features))
     print(f"{manifest['landAsOf']} / FY{manifest['through']}: "
           f"{manifest['verification']['pointCount']} points in {len(payloads)} areas (version {manifest['version']})")
 

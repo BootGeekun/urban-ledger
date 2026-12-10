@@ -153,21 +153,33 @@ class StationObservationTests(unittest.TestCase):
 
     def test_real_pinned_archive_validates_schema_coverage_and_provenance(self):
         candidate = self.observed["archives"][-1]
-        checked = preparation.inspect_archive(observer.RAW / self.active["archive"], candidate, self.active)
+        checked, features = preparation.inspect_archive(observer.RAW / self.active["archive"], candidate, self.active)
         self.assertEqual(checked, self.active)
+        self.assertEqual(len(features), self.active["archiveCoverage"]["featureCount"])
 
-    def test_patch_scope_accepts_both_s12_outputs_and_keeps_other_sources_out(self):
+    def test_patch_scope_accepts_all_s12_outputs_and_keeps_other_sources_out(self):
         paths = (b"data/raw/station-passengers/source-observation.json\0"
                  b"data/published/station-passengers/areas/27144.json\0"
-                 b"data/published/land-station-context/areas/01202.json\0")
+                 b"data/published/land-station-context/areas/01202.json\0"
+                 b"data/published/station-directory/current.json\0"
+                 b"data/published/station-directory/index.json\0"
+                 b"data/published/station-directory/shards/0001.json\0")
         entries = [b":100644 100644 abc def M\0" + path + b"\0" for path in paths.rstrip(b"\0").split(b"\0")]
         with patch("source_update_pr.git", return_value=b"".join(entries)):
-            self.assertEqual(len(validate_paths("station-passengers", "base", "tree")), 3)
+            self.assertEqual(len(validate_paths("station-passengers", "base", "tree")), 6)
             with self.assertRaises(UpdateError):
                 validate_paths("land-prices", "base", "tree")
         invalid = b":100644 100644 abc def M\0data/published/land-station-context/other.json\0"
         with patch("source_update_pr.git", return_value=invalid), self.assertRaises(UpdateError):
             validate_paths("station-passengers", "base", "tree")
+
+    def test_s12_can_remove_only_a_station_directory_shard(self):
+        deleted = b":100644 000000 abc def D\0data/published/station-directory/"
+        with patch("source_update_pr.git", return_value=deleted + b"shards/0001.json\0"):
+            self.assertEqual(len(validate_paths("station-passengers", "base", "tree")), 1)
+        for path in (b"current.json", b"index.json", b"shards/001.json"):
+            with patch("source_update_pr.git", return_value=deleted + path + b"\0"), self.assertRaises(UpdateError):
+                validate_paths("station-passengers", "base", "tree")
 
 
 if __name__ == "__main__":

@@ -53,6 +53,18 @@ python3 -B scripts/publish_land_points.py --output /tmp/land-points
 
 `current.json` に両原本のSHA-256と `landPointsVersion` を記録します。地点番号が同じまま選定替えされる年もあるため、照会先の `land-points` と `landPointsVersion` が一致する組み合わせで参照します。L01の新年版・最新年訂正では、関係する成果物を同じ地価の更新PRに含めます。S12の新年度・採用版の訂正を検知した場合は、既存2駅の掲載版と周辺駅を同じレビュー用PRで再生成します。S12の製品仕様、年度別のコード、選定ルールに変更があった場合は原本の定義を確認します。
 
+### 全国の駅名検索と年度別乗降客数
+
+`station-directory` は同じS12原本の駅コード付き10,187系列を収録します。2024年度版は2011〜2024年度を収録し、2024年度に公表値があるのは7,770系列です。駅コードがない237地物は対象外で、そのうち186地物に過年度の公表値があります。[全国駅データの目録](data/published/station-directory/current.json)・[国土交通省の原表](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html)
+
+`index.json` の検索行は `[駅コード, 駅名の位置, グループコード, 事業者の位置, 路線の位置, 最新収録年度の状態の位置]` です。数値の駅・グループコードは6桁に戻し、位置は `names`、`operators`、`lines`、`statuses` の0始まりの添字として使います。駅コードの先頭4桁に対応する `shards/<4桁>.json` に、事業者・路線別の年度系列と原表備考があります。コードは `current.json` の版と組にして扱い、目録に記録したSHA-256で索引と年度系列を検証します。公表値0と欠測を区別し、別路線計上や駅なしも年度別に記録します。
+
+```sh
+python3 -B scripts/publish_station_directory.py --output /tmp/station-directory
+```
+
+S12の新年度・採用版の訂正では、全国版・既存2駅・標準地周辺駅を同じZIPから生成し、同じレビュー用PRに差分を含めます。
+
 ```sh
 python3 -B scripts/publish_station_passengers.py
 python3 -B scripts/publish_land_station_context.py

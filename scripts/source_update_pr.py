@@ -14,7 +14,7 @@ from urllib.parse import quote, urlparse
 SOURCE_PATHS = {
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "station-passengers": ("data/raw/station-passengers/", "data/published/station-passengers/",
-                           "data/published/land-station-context/"),
+                           "data/published/land-station-context/", "data/published/station-directory/"),
     "housing-starts": ("data/raw/housing-starts/estat-table18/", "data/published/housing-starts/"),
     "land-prices": (
         "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
@@ -45,8 +45,10 @@ STATION_PATH = re.compile(
     r"data/(?:raw/station-passengers/(?:manifest\.json|source-observation\.json|S12-[0-9]{2}_GML\.zip"
     r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|S12-[0-9]{2}_GML\.zip))"
     r"|published/station-passengers/(?:current\.json|areas/(?:01202|27144)\.json)"
-    r"|published/land-station-context/(?:current\.json|areas/[0-9]{5}\.json))"
+    r"|published/land-station-context/(?:current\.json|areas/[0-9]{5}\.json)"
+    r"|published/station-directory/(?:current\.json|index\.json|shards/[0-9]{4}\.json))"
 )
+STATION_DIRECTORY_SHARD = re.compile(r"data/published/station-directory/shards/[0-9]{4}\.json")
 REGISTRY_PATH = re.compile(
     r"data/(?:raw/resident-registry/(?:manifest\.json|listing-observation\.json|juki[0-9]{4}\.xlsx?"
     r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|juki[0-9]{4}\.xlsx?))"
@@ -130,8 +132,10 @@ def validate_paths(source, base, tree):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
         if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
-        if source == "station-passengers" and (new_mode == b"000000" or not STATION_PATH.fullmatch(decoded)):
-            raise UpdateError(f"Unexpected S12 update path: {decoded!r}")
+        if source == "station-passengers":
+            can_delete = STATION_DIRECTORY_SHARD.fullmatch(decoded)
+            if not STATION_PATH.fullmatch(decoded) or (new_mode == b"000000" and not can_delete):
+                raise UpdateError(f"Unexpected S12 update path: {decoded!r}")
         if source == "resident-registry" and (new_mode == b"000000" or not REGISTRY_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected resident registry update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
