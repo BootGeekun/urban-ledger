@@ -15,6 +15,7 @@ PRODUCERS = {
     'station-passengers': {'.github/workflows/check-data-updates.yml'},
     'resident-registry': {'.github/workflows/check-data-updates.yml'},
     'resident-ages': {'.github/workflows/check-data-updates.yml'},
+    'census-small-areas': {'.github/workflows/check-census-small-areas.yml'},
     'retail-rent': {
         '.github/workflows/check-data-updates.yml',
         '.github/workflows/update-retail-rent.yml',

@@ -14,6 +14,7 @@ from urllib.parse import quote, urlparse
 SOURCE_PATHS = {
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
+    "census-small-areas": ("data/raw/census-small-areas/2025/", "data/published/census-small-areas/"),
     "station-passengers": ("data/raw/station-passengers/", "data/published/station-passengers/",
                            "data/published/land-station-context/", "data/published/station-directory/",
                            "data/published/station-land-areas/"),
@@ -31,6 +32,7 @@ SOURCE_PATHS = {
 TITLES = {
     "resident-registry": "住民基本台帳の全国データを更新",
     "resident-ages": "住民基本台帳の年齢別人口を更新",
+    "census-small-areas": "国勢調査の町丁・字別人口と世帯数を更新",
     "station-passengers": "駅別乗降客数の公表状況を更新",
     "housing-starts": "新設共同住宅の全国着工データを更新",
     "land-prices": "地価公示の全国データを更新",
@@ -64,6 +66,11 @@ AGES_PATH = re.compile(
     r"data/(?:raw/resident-ages/(?:manifest\.json|listing-observation\.json|age-[0-9]{4}\.xlsx?"
     r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|age-[0-9]{4}\.xlsx?))"
     r"|published/resident-ages/(?:current\.json|catalog\.json|areas/[0-9]{5}\.json))"
+)
+CENSUS_SMALL_AREA_PATH = re.compile(
+    r"data/(?:raw/census-small-areas/2025/(?:manifest\.json|revisions/"
+    r"(?P<prefecture>0[1-9]|[1-3][0-9]|4[0-7])/[0-9a-f]{64}/2025-(?P=prefecture)\.csv)"
+    r"|published/census-small-areas/(?:current\.json|areas/[0-9]{5}\.json))"
 )
 LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
 
@@ -154,6 +161,11 @@ def validate_paths(source, base, tree):
             if (not AGES_PATH.fullmatch(decoded) or new_mode == b"000000"
                     or (archive and old_mode != b"000000")):
                 raise UpdateError(f"Unexpected resident ages update path: {decoded!r}")
+        if source == "census-small-areas":
+            archive = decoded.startswith("data/raw/census-small-areas/2025/revisions/")
+            if (not CENSUS_SMALL_AREA_PATH.fullmatch(decoded) or new_mode == b"000000"
+                    or (archive and old_mode != b"000000")):
+                raise UpdateError(f"Unexpected census small-area update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")

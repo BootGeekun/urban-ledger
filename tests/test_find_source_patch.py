@@ -98,6 +98,14 @@ class FindSourcePatchTests(unittest.TestCase):
         result = find_source_patch('land-prices', REVISION, BASE, REPO)
         self.assertIsNone(result['artifact_id'])
 
+    def test_census_accepts_patches_only_from_its_own_weekly_workflow(self):
+        self.name = artifact_name('census-small-areas', REVISION, BASE)
+        self.pages = [{'artifacts': [self.artifact(11, 20), self.artifact(12, 21)]}]
+        self.workflow_run(20, path='.github/workflows/check-census-small-areas.yml', event='schedule')
+        self.workflow_run(21, path='.github/workflows/check-data-updates.yml')
+        result = find_source_patch('census-small-areas', REVISION, BASE, REPO)
+        self.assertEqual(result['artifact_id'], 11)
+
     def test_api_failure_during_run_verification_propagates(self):
         self.pages = [{'artifacts': [self.artifact(11, 20)]}]
         self.api.side_effect = [

@@ -34,8 +34,8 @@ class FakeGitHub:
         except UpdateError:
             return None
 
-    def review(self, revision):
-        review = Review('retail-rent', revision)
+    def review(self, revision, source='retail-rent'):
+        review = Review(source, revision)
 
         def api(endpoint, *fields, method='GET', paginate=False):
             if endpoint == 'pulls' and method == 'POST':
