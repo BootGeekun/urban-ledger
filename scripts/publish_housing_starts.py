@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish calendar-year apartment housing starts from the retained nationwide table 18."""
+"""Publish calendar-year housing starts from the retained nationwide table 18."""
 
 import argparse
 import json
@@ -40,6 +40,11 @@ HISTORICAL = {
 UNIT_FIELDS = ("condoForSaleUnits", "rentalApartmentUnits")
 FLOOR_AREA_FIELDS = ("condoForSaleFloorAreaM2", "rentalApartmentFloorAreaM2")
 FIELDS = UNIT_FIELDS + FLOOR_AREA_FIELDS
+BUILDING_TYPE_COLUMNS = (
+    (3, "totalUnits", "小計"), (5, "detachedUnits", "一戸建"),
+    (7, "rowHouseUnits", "長屋建"), (9, "apartmentUnits", "共同住宅"),
+)
+BUILDING_TYPE_FIELDS = tuple(field for _, field, _ in BUILDING_TYPE_COLUMNS)
 TENURES = ("計", "持家", "貸家", "給与住宅", "分譲住宅")
 MARKERS = {"X": "原表の記号", "x": "原表の記号", "…": "原表の記号", "...": "原表の記号",
            "-": "原表の記号", "－": "原表の記号"}
@@ -89,6 +94,9 @@ def check_sheet(sheet, year):
             or tuple(label(sheet.cell_value(row, col)) for row, col in ((4, 3), (5, 9), (6, 9), (6, 10)))
             != ("総計", "共同住宅", "戸数(戸)", "床面積の合計(m2)") or (sheet.nrows - 7) % 6 or sheet.nrows <= 7):
         raise ValueError(f"{year} {sheet.name}: unexpected calendar year, table 18 layout or apartment units or floor area column")
+    if any((label(sheet.cell_value(5, column)), label(sheet.cell_value(6, column))) != (heading, "戸数(戸)")
+           for column, _, heading in BUILDING_TYPE_COLUMNS):
+        raise ValueError(f"{year} {sheet.name}: unexpected building type unit columns")
 
 
 def read_count(cell, xlrd):
@@ -100,6 +108,63 @@ def read_count(cell, xlrd):
     if cell.ctype != xlrd.XL_CELL_NUMBER or not 0 <= value <= 2**53 - 1 or value != int(value):
         raise ValueError(f"Expected nonnegative whole number, found {value!r}")
     return int(value), None
+
+
+def read_building_type_counts(sheet, row, year, code, xlrd):
+    counts = {}
+    markers = {}
+    for column, field, _ in BUILDING_TYPE_COLUMNS:
+        try:
+            counts[field], marker = read_count(sheet.cell(row, column), xlrd)
+        except ValueError as error:
+            raise ValueError(f"{year} {sheet.name}: {xlrd.cellname(row, column)} {code}: {error}") from error
+        if marker is not None:
+            markers[field] = marker
+    total, detached, row_houses, apartments = counts.values()
+    if None not in (total, detached, row_houses, apartments) and total != detached + row_houses + apartments:
+        raise ValueError(f"{year} {sheet.name}:{row + 1} {code}: building type counts do not reconcile")
+    return {**counts, **({"sourceMarkers": markers} if markers else {})}
+
+
+def check_aggregate(areas, year, name, parent, members, fields, nested=None):
+    rows = [areas[code][nested] if nested else areas[code] for code in (parent, *members)]
+    checked = []
+    for field in fields:
+        total, *parts = (row[field] for row in rows)
+        if total is not None and None not in parts:
+            if total != sum(parts):
+                raise ValueError(f"{year}: {name} does not reconcile for {field}")
+            checked.append(field)
+    return checked
+
+
+def check_building_type_totals(areas, year, geographies, aggregates):
+    nested = "buildingTypeCounts"
+    cities = {label(geographies[code]["areaName"]): code for code, row in areas.items()
+              if row["geographyType"] == "designated_city"}
+    wards_by_city = defaultdict(list)
+    for code, row in areas.items():
+        if row["geographyType"] == "designated_city_ward":
+            official_name = label(geographies[code]["areaName"])
+            matches = [city for name, city in cities.items() if official_name.startswith(name)]
+            if len(matches) != 1:
+                raise ValueError(f"{year}: unverified designated city for ward {code}")
+            wards_by_city[matches[0]].append(code)
+    if set(wards_by_city) != set(cities.values()):
+        raise ValueError(f"{year}: missing ward rows for a designated city")
+    counts = [row[nested] for row in areas.values()]
+    return {
+        "zeroCounts": {field: sum(row[field] == 0 for row in counts) for field in BUILDING_TYPE_FIELDS},
+        "missingCounts": {field: sum(row[field] is None for row in counts) for field in BUILDING_TYPE_FIELDS},
+        "checkedTotals": {
+            name: check_aggregate(areas, year, name, parent, members, BUILDING_TYPE_FIELDS, nested)
+            for name, parent, members in aggregates
+        },
+        "fullyCheckedDesignatedCityCount": sum(
+            check_aggregate(areas, year, city, city, wards, BUILDING_TYPE_FIELDS, nested) == list(BUILDING_TYPE_FIELDS)
+            for city, wards in wards_by_city.items()
+        ),
+    }
 
 
 def read_rows(data, year, geographies):
@@ -168,29 +233,24 @@ def read_rows(data, year, geographies):
                             markers[field] = marker
                 if markers:
                     record["sourceMarkers"] = markers
+                record["buildingTypeCounts"] = read_building_type_counts(sheet, row + 1, year, code, xlrd)
                 areas[code] = record
             workbook.unload_sheet(sheet_index)
     if city_totals != expected_city_totals or not {"00000", "13100", *PREFECTURES, *SPECIAL_WARDS} <= areas.keys():
         raise ValueError(f"{year}: incomplete national, prefecture, special ward or source subtotal coverage")
     excluded["city_subtotal"] = len(city_totals)
-    checks = {}
-    for name, parent, members in (("nationalPrefectures", "00000", PREFECTURES), ("tokyoSpecialWards", "13100", SPECIAL_WARDS)):
-        checked = []
-        for field in FIELDS:
-            total = areas[parent][field]
-            parts = [areas[code][field] for code in members]
-            if total is not None and None not in parts:
-                if total != sum(parts):
-                    raise ValueError(f"{year}: {name} does not reconcile for {field}")
-                checked.append(field)
-        checks[name] = checked
+    aggregates = (("nationalPrefectures", "00000", PREFECTURES), ("tokyoSpecialWards", "13100", SPECIAL_WARDS))
     verification = {
         "worksheetCount": len(sheet_names), "areaCount": len(areas), "sourceAreaCount": len(seen_codes) + len(city_totals),
         "geographyCounts": dict(Counter(row["geographyType"] for row in areas.values())),
         "excludedAreaCounts": dict(excluded),
         "zeroCounts": {field: sum(row[field] == 0 for row in areas.values()) for field in FIELDS},
         "missingCounts": {field: sum(row[field] is None for row in areas.values()) for field in FIELDS},
-        "checkedTotals": checks,
+        "checkedTotals": {
+            name: check_aggregate(areas, year, name, parent, members, FIELDS)
+            for name, parent, members in aggregates
+        },
+        "buildingTypeCounts": check_building_type_totals(areas, year, geographies, aggregates),
     }
     return areas, verification
 
@@ -229,6 +289,7 @@ def build_release(raw, registry=REGISTRY):
         "methods": {
             "counts": "暦年の着工新設住宅の戸数。構造は総計、建て方は共同住宅。利用関係が分譲住宅と貸家の行から戸数を抽出。",
             "floorArea": "第18表の同じ利用関係・構造・建て方に掲載された床面積の合計（㎡）。住宅の工事部分の床面積を集計した公表値で、建物と一体の車庫などを含む場合がある。",
+            "buildingTypeCounts": "第18表の利用関係「計」・構造「総計」の新設住宅着工戸数（戸）。小計と一戸建・長屋建・共同住宅の戸数を原表から抽出。全国計と47都道府県、特別区部と23特別区、政令指定都市と各行政区は別々に照合。",
             "meaning": "建築を始めた時点の供給戸数。分譲住宅と貸家は着工時点の利用関係の区分。",
             "geography": "原表の5桁コードと名称を使用。全国計は00000、東京都の特別区部は13100。政令指定都市と行政区は別々に掲載し、郡・市部計・振興局・支庁は対象外。",
             "coverage": "数値0は原表の0戸または0㎡。空欄や記号のセルはnullとし、記号の場合は原表表記も収録。原表に該当行がない地域・年は年次行なし。",
