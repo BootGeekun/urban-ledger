@@ -85,3 +85,7 @@ jobs:
         run: |
           python3 -B scripts/publish_urban_redevelopment.py --output "$RUNNER_TEMP/urban-redevelopment"
           diff -qr data/published/urban-redevelopment "$RUNNER_TEMP/urban-redevelopment"
+      - name: Rebuild municipal district plans from the retained workbook
+        run: |
+          python3 -B scripts/publish_urban_district_plans.py --output "$RUNNER_TEMP/urban-district-plans"
+          diff -qr data/published/urban-district-plans "$RUNNER_TEMP/urban-district-plans"
