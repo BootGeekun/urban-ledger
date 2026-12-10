@@ -98,27 +98,29 @@ def inspect_workbook(candidate, filename, data, prototype, suffix):
     return entry
 
 
-def stage_outputs(repo, stage, publication):
+def stage_outputs(repo, stage, publication, *, published=PUBLISHED,
+                  required_values=("population", "households", "movement")):
     manifest, payloads, catalog = publication
-    directory = repo / PUBLISHED
+    directory = repo / published
+    label = published.name.replace("-", " ")
     previous = read_json(directory / "current.json")
     if (flat_area_files(directory) != {Path("areas") / f"{code}.json" for code in previous["sha256"]}
             or sha256((directory / "catalog.json").read_bytes()).hexdigest() != previous["catalog"]["sha256"]):
-        raise LocalUpdateError("The previous resident registry release has inconsistent area coverage or catalog")
+        raise LocalUpdateError(f"The previous {label} release has inconsistent area coverage or catalog")
     if removed := previous["sha256"].keys() - payloads.keys():
-        raise ManualReview(f"Previously published resident registry areas disappeared: {sorted(removed)}")
+        raise ManualReview(f"Previously published {label} areas disappeared: {sorted(removed)}")
     for code, expected in previous["sha256"].items():
         raw = (directory / "areas" / f"{code}.json").read_bytes()
         if sha256(raw).hexdigest() != expected:
-            raise LocalUpdateError(f"Resident registry area {code} fails the retained checksum")
+            raise LocalUpdateError(f"{label.capitalize()} area {code} fails the retained checksum")
         before = json.loads(raw)["annual"]
         after = {row["year"]: row for row in json.loads(payloads[code])["annual"]}
         if any(row["year"] not in after or any(row[key] is not None and after[row["year"]][key] is None
-                                               for key in ("population", "households", "movement")) for row in before):
-            raise ManualReview(f"Previously published resident registry data disappeared for area {code}")
+                                               for key in required_values) for row in before):
+            raise ManualReview(f"Previously published {label} data disappeared for area {code}")
     paths = []
     for relative, data in flat_files(manifest, payloads, catalog=catalog).items():
-        path = PUBLISHED / relative
+        path = published / relative
         if not (repo / path).exists() or (repo / path).read_bytes() != data:
             target = stage / path
             target.parent.mkdir(parents=True, exist_ok=True)
