@@ -103,10 +103,10 @@ class StageLandPointsTest(unittest.TestCase):
             write_flat(repo / update.LAND_POINTS, *original)
             with (patch.object(update, "REPO", repo),
                   self.assertRaisesRegex(update.ManualReview, "same-year correction")):
-                update.stage_land_points(stage, original[0], package_area_release({"through": "2026"}, replacement))
+                update.stage_land_snapshot(stage, original[0], package_area_release({"through": "2026"}, replacement))
             self.assertFalse((stage / update.LAND_POINTS).exists())
             with patch.object(update, "REPO", repo):
-                changes = update.stage_land_points(stage, original[0],
+                changes = update.stage_land_snapshot(stage, original[0],
                                                    package_area_release({"through": "2027"}, replacement))
             self.assertEqual(changes, [update.LAND_POINTS / file for file in
                                        ("areas/22137.json", "areas/22140.json", "current.json")])
@@ -120,6 +120,6 @@ class StageLandPointsTest(unittest.TestCase):
             path = Path(directory)
             write_flat(path / "repo" / update.LAND_POINTS, *original)
             with patch.object(update, "REPO", path / "repo"):
-                self.assertEqual(update.stage_land_points(path / "same", original[0], original), [])
-                changed = update.stage_land_points(path / "updated", original[0], corrected)
+                self.assertEqual(update.stage_land_snapshot(path / "same", original[0], original), [])
+                changed = update.stage_land_snapshot(path / "updated", original[0], corrected)
         self.assertEqual(changed, [update.LAND_POINTS / "areas/27144.json", update.LAND_POINTS / "current.json"])

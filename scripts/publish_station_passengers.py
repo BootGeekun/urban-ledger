@@ -16,10 +16,7 @@ from publish_retail_rent import write_flat
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 DATASET = "station-passengers"
-SOURCE = "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html"
 ARCHIVE = "S12-25_GML.zip"
-ARCHIVE_SOURCE = f"https://nlftp.mlit.go.jp/ksj/gml/data/S12/S12-25/{ARCHIVE}"
-GEOJSON = "S12-25_GML/UTF-8/S12-25_NumberOfPassengers.geojson"
 YEARS = list(range(2011, 2025))
 IDENTITY = {
     "stationName": "S12_001", "stationCode": "S12_001c", "groupCode": "S12_001g",
@@ -27,23 +24,38 @@ IDENTITY = {
 }
 
 
-def read_archive(raw_dir, manifest):
-    if (manifest["archive"] != ARCHIVE or manifest["archiveSource"] != ARCHIVE_SOURCE
-            or manifest["source"] != SOURCE or manifest["years"] != YEARS):
-        raise ValueError("Unexpected S12 2024 release metadata")
-    data = (raw_dir / ARCHIVE).read_bytes()
+def read_station_features(raw_dir, manifest):
+    years = manifest["years"]
+    if (not years or type(years[-1]) is not int or not YEARS[-1] <= years[-1] <= 9998
+            or years != list(range(YEARS[0], years[-1] + 1))):
+        raise ValueError("Expected consecutive S12 reporting years from 2011")
+    year = years[-1]
+    stem = f"S12-{(year + 1) % 100:02d}"
+    archive_name = f"{stem}_GML.zip"
+    archive_url = f"https://nlftp.mlit.go.jp/ksj/gml/data/S12/{stem}/{archive_name}"
+    source_url = f"https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-{year}.html"
+    if (manifest["archive"] != archive_name or manifest["archiveSource"] != archive_url
+            or manifest["source"] != source_url
+            or manifest["specification"] != "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-S12-v3_3.pdf"):
+        raise ValueError(f"Unexpected S12 {year} release metadata")
+    data = (raw_dir / archive_name).read_bytes()
     if len(data) != manifest["archiveBytes"] or sha256(data).hexdigest() != manifest["archiveSha256"]:
-        raise ValueError(f"{ARCHIVE}: size or SHA-256 differs from the source manifest")
+        raise ValueError(f"{archive_name}: size or SHA-256 differs from the source manifest")
+    member = f"{stem}_GML/UTF-8/{stem}_NumberOfPassengers.geojson"
     with ZipFile(BytesIO(data)) as archive:
-        if archive.namelist().count(GEOJSON) != 1:
+        if archive.namelist().count(member) != 1:
             raise ValueError("Expected one UTF-8 S12 GeoJSON member")
-        geojson = json.loads(archive.read(GEOJSON))
+        geojson = json.loads(archive.read(member))
     if geojson["type"] != "FeatureCollection" or geojson["crs"]["properties"]["name"] != "urn:ogc:def:crs:EPSG::6668":
         raise ValueError("Unexpected S12 geometry or CRS")
     features = geojson["features"]
     if any(feature["geometry"]["type"] != "LineString" for feature in features):
         raise ValueError("Unexpected S12 geometry type")
-    return [feature["properties"] for feature in features]
+    return features
+
+
+def read_archive(raw_dir, manifest):
+    return [feature["properties"] for feature in read_station_features(raw_dir, manifest)]
 
 
 def coverage(rows):
@@ -58,9 +70,13 @@ def coverage(rows):
             "uncodedFeatureCount": missing, "repeatedStationCodeCount": sum(count > 1 for count in codes.values())}
 
 
-def source_year(row, year):
+def year_fields(row, year):
     offset = 6 + 4 * (year - YEARS[0])
-    duplicate, availability, note, passengers = (row[f"S12_{offset + index:03d}"] for index in range(4))
+    return tuple(row[f"S12_{offset + index:03d}"] for index in range(4))
+
+
+def source_year(row, year):
+    duplicate, availability, note, passengers = year_fields(row, year)
     if (type(duplicate) is not int or duplicate not in (1, 2, 3) or type(availability) is not int
             or availability not in (1, 2, 3, 4) or (note is not None and not isinstance(note, str))
             or (passengers is not None and (type(passengers) is not int or not 0 <= passengers <= 2**53 - 1))):
@@ -75,12 +91,12 @@ def source_year(row, year):
             "passengersPerDay": passengers, "note": note}
 
 
-def station_profile(rows, station):
+def station_profile(rows, station, years=YEARS):
     selected = [row for row in rows if all(row[field] == station[key] for key, field in IDENTITY.items())]
     if len(selected) != station["sourceFeatureCount"]:
         raise ValueError(f"{station['stationName']}: unexpected number of matching source features")
     annual = []
-    for year in YEARS:
+    for year in years:
         observations = [source_year(row, year) for row in selected]
         representatives = [observation for observation in observations if observation["duplicateCode"] == 1]
         if len(representatives) != 1:
@@ -97,10 +113,10 @@ def build_release(raw_dir):
     stations = manifest["stations"]
     if {item["areaCode"] for item in stations} != {"01202", "27144"} or len(stations) != 2:
         raise ValueError("Expected the two verified pilot station profiles")
-    areas = {station["areaCode"]: {"areaCode": station["areaCode"], "stations": [station_profile(rows, station)]}
+    areas = {station["areaCode"]: {"areaCode": station["areaCode"], "stations": [station_profile(rows, station, manifest["years"])]}
              for station in stations}
     index = {key: value for key, value in manifest.items() if key != "stations"}
-    index["through"] = YEARS[-1]
+    index["through"] = manifest["years"][-1]
     return package_area_release(index, areas)
 
 
@@ -114,7 +130,7 @@ def main():
         write_flat(args.output, manifest, payloads)
     except (OSError, ValueError, KeyError, BadZipFile) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
-    print(f"{YEARS[0]}–{YEARS[-1]}: {len(payloads)} station profiles (version {manifest['version']})")
+    print(f"{manifest['years'][0]}–{manifest['through']}: {len(payloads)} station profiles (version {manifest['version']})")
 
 
 if __name__ == "__main__":

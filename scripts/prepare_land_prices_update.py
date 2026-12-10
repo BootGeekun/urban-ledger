@@ -22,6 +22,9 @@ from ingest_land_prices import build as build_recent, features, normalize_point,
 from publish_land_prices import FIRST_YEAR, PREFECTURES, build_release, dbf_points
 from publish_land_points import PUBLISHED as LAND_POINTS, build_release as build_land_points
 from publish_land_rollups import PUBLISHED as ROLLUPS, build_release as build_rollups
+from publish_land_station_context import (
+    PUBLISHED as LAND_STATION_CONTEXT, STATION_RAW, build_release as build_land_station_context,
+)
 from publish_retail_rent import flat_area_files, flat_files, json_bytes, write_flat
 from source_update_errors import ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
 
@@ -382,15 +385,22 @@ def stage_release(stage, directory, previous, release, *, catalog=None):
     return [directory / path for path, data in current_files.items() if previous_files.get(path) != data]
 
 
-def stage_land_points(stage, previous, release):
-    previous_files = read_published(previous, LAND_POINTS)
+def stage_land_snapshot(stage, previous, release, *, directory=LAND_POINTS, date_key="through"):
+    previous_files = read_published(previous, directory)
     current_files = flat_files(*release)
     removed = previous_files.keys() - current_files.keys()
-    if removed and previous["through"] == release[0]["through"]:
+    if removed and previous[date_key] == release[0][date_key]:
         raise ManualReview("Published standard-site areas disappeared in a same-year correction")
-    write_flat(stage / LAND_POINTS, *release)
+    write_flat(stage / directory, *release)
     changed = {path for path, data in current_files.items() if previous_files.get(path) != data}
-    return [LAND_POINTS / path for path in sorted(changed | removed)]
+    return [directory / path for path in sorted(changed | removed)]
+
+
+def check_station_context_pins(context, points, station):
+    if (context["landPointsVersion"] != points["version"] or context["landArchiveSha256"] != points["archiveSha256"]
+            or context["landAsOf"] != points["asOf"] or context["archiveSha256"] != station["archiveSha256"]
+            or context["through"] != station["years"][-1]):
+        raise ValueError("The published station context has out-of-date land-point or S12 inputs")
 
 
 def prepare(plan, stage):
@@ -421,6 +431,8 @@ def prepare(plan, stage):
     if (previous_points["through"] != previous["through"]
             or previous_points["archiveSha256"] != manifests["current"][previous_year]["sha256"]):
         raise ValueError("The published standard sites do not match the current L01 edition")
+    previous_context = read_json(REPO / LAND_STATION_CONTEXT / "current.json")
+    check_station_context_pins(previous_context, previous_points, read_json(REPO / STATION_RAW / "manifest.json"))
 
     candidates = {}
     for candidate in plan["candidates"]:
@@ -471,7 +483,11 @@ def prepare(plan, stage):
     if through in candidates:
         with validate_source(BadZipFile, DecompressionError, struct.error):
             point_release = build_land_points(stage / RAW)
-        paths.extend(stage_land_points(stage, previous_points, point_release))
+        paths.extend(stage_land_snapshot(stage, previous_points, point_release))
+        with validate_source(BadZipFile, DecompressionError, struct.error):
+            station_context = build_land_station_context(stage / LAND_POINTS, REPO / STATION_RAW)
+        paths.extend(stage_land_snapshot(stage, previous_context, station_context,
+                                         directory=LAND_STATION_CONTEXT, date_key="landAsOf"))
     return paths
 
 
