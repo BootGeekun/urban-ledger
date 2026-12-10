@@ -1,0 +1,44 @@
+{
+  "dataset": "housing-stock",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "archives": [
+    {
+      "year": 2018,
+      "archive": "2018-table-1-2.xlsx",
+      "archiveBytes": 148344,
+      "archiveSha256": "57e6ace5cc226d0ae690cdba128efd4474ecffcc217cd6437f16c9cb3c245a83",
+      "statInfId": "000031865669",
+      "source": "https://www.e-stat.go.jp/dbview?sid=0003355290",
+      "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031865669&fileKind=0",
+      "tableNumber": "1-2",
+      "viewTableNumber": "1-2-1",
+      "referenceDate": "2018-10-01",
+      "referenceTime": "00:00",
+      "surveyOutline": "https://www.stat.go.jp/data/jyutaku/2018/tyougai.html",
+      "methodSource": "https://www.stat.go.jp/data/jyutaku/2018/pdf/riyou.pdf",
+      "definitionSource": "https://www.stat.go.jp/data/jyutaku/2018/pdf/yougo.pdf",
+      "coverageNote": "福島県の大熊町・双葉町は全域、南相馬市・富岡町・浪江町・葛尾村・飯舘村は一部の避難地域等を調査の抽出対象から除外しました。",
+      "coverageSource": "https://www.stat.go.jp/data/jyutaku/2018/pdf/sui_00.pdf",
+      "areaCount": 1310
+    },
+    {
+      "year": 2023,
+      "archive": "2023-table-1-2.xlsx",
+      "archiveBytes": 131488,
+      "archiveSha256": "088f1223bb19852414873e5f3a68e7d7cc0423340674f9fd50f42a7536cf959f",
+      "statInfId": "000040209842",
+      "source": "https://www.e-stat.go.jp/dbview?sid=0004021421",
+      "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040209842&fileKind=0",
+      "tableNumber": "1-2",
+      "viewTableNumber": "1-2-1",
+      "referenceDate": "2023-10-01",
+      "referenceTime": "00:00",
+      "surveyOutline": "https://www.stat.go.jp/data/jyutaku/2023/tyougai.html",
+      "methodSource": "https://www.stat.go.jp/data/jyutaku/2023/pdf/riyou.pdf",
+      "definitionSource": "https://www.stat.go.jp/data/jyutaku/2023/pdf/yougo.pdf",
+      "coverageNote": "福島県内では南相馬市に原表の掲載行があり、大熊町・双葉町・富岡町・浪江町・葛尾村・飯舘村はこの表に掲載行がありません。",
+      "coverageSource": "https://www.e-stat.go.jp/dbview?sid=0004021421",
+      "areaCount": 1283
+    }
+  ]
+}
