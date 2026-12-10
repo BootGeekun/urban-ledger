@@ -37,7 +37,9 @@ HISTORICAL = {
     (2012, "11445"): "白岡町", (2012, "12402"): "大網白里町", (2012, "43201"): "熊本市",
     (2016, "04216"): "富谷市", (2018, "40231"): "那珂川市",
 }
-FIELDS = ("condoForSaleUnits", "rentalApartmentUnits")
+UNIT_FIELDS = ("condoForSaleUnits", "rentalApartmentUnits")
+FLOOR_AREA_FIELDS = ("condoForSaleFloorAreaM2", "rentalApartmentFloorAreaM2")
+FIELDS = UNIT_FIELDS + FLOOR_AREA_FIELDS
 TENURES = ("計", "持家", "貸家", "給与住宅", "分譲住宅")
 MARKERS = {"X": "原表の記号", "x": "原表の記号", "…": "原表の記号", "...": "原表の記号",
            "-": "原表の記号", "－": "原表の記号"}
@@ -84,9 +86,9 @@ def check_sheet(sheet, year):
     period = re.fullmatch(r"(平成|令和)(元|[0-9]+)年計分", label(sheet.cell_value(3, 1)))
     if (not period or {"平成": 1988, "令和": 2018}[period[1]] + (1 if period[2] == "元" else int(period[2])) != year
             or label(sheet.cell_value(1, 1)) != "第18表" or label(sheet.cell_value(1, 3)) != label(TABLE.split("　", 1)[1])
-            or tuple(label(sheet.cell_value(row, col)) for row, col in ((4, 3), (5, 9), (6, 9)))
-            != ("総計", "共同住宅", "戸数(戸)") or (sheet.nrows - 7) % 6 or sheet.nrows <= 7):
-        raise ValueError(f"{year} {sheet.name}: unexpected calendar year, table 18 layout or apartment units column")
+            or tuple(label(sheet.cell_value(row, col)) for row, col in ((4, 3), (5, 9), (6, 9), (6, 10)))
+            != ("総計", "共同住宅", "戸数(戸)", "床面積の合計(m2)") or (sheet.nrows - 7) % 6 or sheet.nrows <= 7):
+        raise ValueError(f"{year} {sheet.name}: unexpected calendar year, table 18 layout or apartment units or floor area column")
 
 
 def read_count(cell, xlrd):
@@ -96,7 +98,7 @@ def read_count(cell, xlrd):
     if cell.ctype == xlrd.XL_CELL_TEXT and (marker := value.strip()) in MARKERS:
         return None, marker
     if cell.ctype != xlrd.XL_CELL_NUMBER or not 0 <= value <= 2**53 - 1 or value != int(value):
-        raise ValueError(f"Expected nonnegative whole dwellings, found {value!r}")
+        raise ValueError(f"Expected nonnegative whole number, found {value!r}")
     return int(value), None
 
 
@@ -156,13 +158,14 @@ def read_rows(data, year, geographies):
                     raise ValueError(f"{year}: unexpected name for aggregate {code}: {name!r}")
                 record = {"year": year, "sourceAreaName": name, "geographyType": kind}
                 markers = {}
-                for field, offset in zip(FIELDS, (5, 3)):
-                    try:
-                        record[field], marker = read_count(sheet.cell(row + offset, 9), xlrd)
-                    except ValueError as error:
-                        raise ValueError(f"{year} {sheet.name}: J{row + offset + 1} {code}: {error}") from error
-                    if marker is not None:
-                        markers[field] = marker
+                for offset, units_field, area_field in zip((5, 3), UNIT_FIELDS, FLOOR_AREA_FIELDS):
+                    for column, letter, field in ((9, "J", units_field), (10, "K", area_field)):
+                        try:
+                            record[field], marker = read_count(sheet.cell(row + offset, column), xlrd)
+                        except ValueError as error:
+                            raise ValueError(f"{year} {sheet.name}: {letter}{row + offset + 1} {code}: {error}") from error
+                        if marker is not None:
+                            markers[field] = marker
                 if markers:
                     record["sourceMarkers"] = markers
                 areas[code] = record
@@ -215,7 +218,7 @@ def build_release(raw, registry=REGISTRY):
         })
     verified_types = {code: sorted({row["geographyType"] for row in rows}) for code, rows in annual.items()}
     index = {
-        "dataset": DATASET, "years": years, "unit": "戸", "calendar": archive["calendar"],
+        "dataset": DATASET, "years": years, "unit": "戸", "floorAreaUnit": "㎡", "calendar": archive["calendar"],
         "source": FILE_LIST, "terms": TERMS, "survey": SURVEY, "table": TABLE,
         "credit": f"国土交通省「{SURVEY}」{TABLE}（e-Stat）の原表をもとに街模様が加工",
         "regionCodeReference": {
@@ -225,9 +228,10 @@ def build_release(raw, registry=REGISTRY):
         "markers": MARKERS, "yearlyVerification": verification,
         "methods": {
             "counts": "暦年の着工新設住宅の戸数。構造は総計、建て方は共同住宅。利用関係が分譲住宅と貸家の行から戸数を抽出。",
+            "floorArea": "第18表の同じ利用関係・構造・建て方に掲載された床面積の合計（㎡）。住宅の工事部分の床面積を集計した公表値で、建物と一体の車庫などを含む場合がある。",
             "meaning": "建築を始めた時点の供給戸数。分譲住宅と貸家は着工時点の利用関係の区分。",
             "geography": "原表の5桁コードと名称を使用。全国計は00000、東京都の特別区部は13100。政令指定都市と行政区は別々に掲載し、郡・市部計・振興局・支庁は対象外。",
-            "coverage": "数値0は原表の0戸。空欄や記号のセルはnullとし、記号の場合は原表表記も収録。原表に該当行がない地域・年は年次行なし。",
+            "coverage": "数値0は原表の0戸または0㎡。空欄や記号のセルはnullとし、記号の場合は原表表記も収録。原表に該当行がない地域・年は年次行なし。",
             "comparability": "各年の原表の区域を採用。合併・市制・区再編をまたいだコードの接続や過年度の組み替えは行わない。",
             "verification": "全国計と47都道府県、特別区部と23特別区を検算。掲載値はいずれも原表の行から抽出。",
         },
