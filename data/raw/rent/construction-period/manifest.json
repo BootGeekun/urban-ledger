@@ -1,0 +1,38 @@
+{
+  "dataset": "construction-period-rent",
+  "publisher": "総務省統計局",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "includesCommonAndManagementFees": false,
+  "archives": [
+    {
+      "year": 2018,
+      "surveyDate": "2018-10-01",
+      "tableNumber": "108-2",
+      "tableTitle": "第１０８－２表　住宅の種類(2区分)，住宅の所有の関係(5区分)，建築の時期(10区分)別借家の１畳当たり家賃(住宅に同居する普通世帯の１畳当たり間代―特掲)－全国，都道府県, 21大都市",
+      "statInfId": "000031865869",
+      "source": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200522&tstat=000001127155&tclass1=000001129435&tclass2=000001129436&tclass3val=0&stat_infid=000031865869",
+      "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031865869&fileKind=0",
+      "definitionSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031824089&fileKind=2",
+      "publishedOn": "2019-09-30",
+      "retrievedOn": "2026-12-10",
+      "archive": "2018-table-108-2-rent-per-tatami.xlsx",
+      "archiveBytes": 80281,
+      "archiveSha256": "63ef7e5f3317e5b6f02bdd82314af54e51c31bfa1ed0addb9eb5968a7533e115"
+    },
+    {
+      "year": 2023,
+      "surveyDate": "2023-10-01",
+      "tableNumber": "107-2",
+      "tableTitle": "第１０７－２表　住宅の種類(2区分)、住宅の所有の関係(5区分)、建築の時期(10区分)別借家の１畳当たり家賃－全国、都道府県、21大都市",
+      "statInfId": "000040210035",
+      "source": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=0&toukei=00200522&tstat=000001207800&tclass1=000001207808&tclass2=000001207809&tclass3val=0&stat_infid=000040210035",
+      "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040210035&fileKind=0",
+      "definitionSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040178341&fileKind=2",
+      "publishedOn": "2024-09-25",
+      "retrievedOn": "2026-12-10",
+      "archive": "2023-table-107-2-rent-per-tatami.xlsx",
+      "archiveBytes": 65570,
+      "archiveSha256": "8dc03ae099a41b29467b646c8bf13d3ca989d40f8a41463649f4b281ba76ef2f"
+    }
+  ]
+}
