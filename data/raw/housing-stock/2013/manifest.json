@@ -1,0 +1,344 @@
+{
+  "year": 2013,
+  "referenceDate": "2013-10-01",
+  "referenceTime": "00:00",
+  "retrievedOn": "2026-12-10",
+  "archives": [
+    {
+      "areaCode": "00000",
+      "statInfId": "000028248852",
+      "archive": "table-1-00000-000028248852.xls",
+      "archiveBytes": 52736,
+      "archiveSha256": "31da7b2570b09b1d93833be3f7072a6fc042e6d913518c41e0ac9fab80fee575"
+    },
+    {
+      "areaCode": "01000",
+      "statInfId": "000028111400",
+      "archive": "table-1-01000-000028111400.xls",
+      "archiveBytes": 57344,
+      "archiveSha256": "4f13269ba371d0211e1b3fa1ab51fa07bb58420a9048b6eceb2a9c0754f9d417"
+    },
+    {
+      "areaCode": "02000",
+      "statInfId": "000027334484",
+      "archive": "table-1-02000-000027334484.xls",
+      "archiveBytes": 37888,
+      "archiveSha256": "35e64753decde48132d19e7351568027b73bd1acaee4105d62c84861d4a02927"
+    },
+    {
+      "areaCode": "03000",
+      "statInfId": "000027243976",
+      "archive": "table-1-03000-000027243976.xls",
+      "archiveBytes": 38400,
+      "archiveSha256": "fcbe346fc6a7733c50967dcc1aa1df8e4872ef4427f37e54fc06350e1ef683e4"
+    },
+    {
+      "areaCode": "04000",
+      "statInfId": "000027244088",
+      "archive": "table-1-04000-000027244088.xls",
+      "archiveBytes": 41984,
+      "archiveSha256": "dec561c920079132f1c3d8c756cb5850594229e7a978c303b6bc5dbee1ed1ed9"
+    },
+    {
+      "areaCode": "05000",
+      "statInfId": "000027334066",
+      "archive": "table-1-05000-000027334066.xls",
+      "archiveBytes": 37376,
+      "archiveSha256": "e0c04e7c46099007979a8f6347b78a7e01ed345af3eba9f04d66d01a12f28bc6"
+    },
+    {
+      "areaCode": "06000",
+      "statInfId": "000027245786",
+      "archive": "table-1-06000-000027245786.xls",
+      "archiveBytes": 38400,
+      "archiveSha256": "c241965c016eb23712e4399f5a44b858d486a73ac6ab23d1e8439769d800a155"
+    },
+    {
+      "areaCode": "07000",
+      "statInfId": "000027244200",
+      "archive": "table-1-07000-000027244200.xls",
+      "archiveBytes": 39424,
+      "archiveSha256": "897d2c55deb8cf8227bf7c10f280693ba1bbc8baec463be77d5f903a31fe66fb"
+    },
+    {
+      "areaCode": "08000",
+      "statInfId": "000027867646",
+      "archive": "table-1-08000-000027867646.xls",
+      "archiveBytes": 53248,
+      "archiveSha256": "4496ead8b8ca9d94ff539753bbba034d8ea333255d152b57b5e20740481e958a"
+    },
+    {
+      "areaCode": "09000",
+      "statInfId": "000027335239",
+      "archive": "table-1-09000-000027335239.xls",
+      "archiveBytes": 39424,
+      "archiveSha256": "edd609abdf8aff78d3fa0808a2a7d5a556fabe060923aa5d2e8c560535aaee29"
+    },
+    {
+      "areaCode": "10000",
+      "statInfId": "000027868003",
+      "archive": "table-1-10000-000027868003.xls",
+      "archiveBytes": 47616,
+      "archiveSha256": "4d9cc7710a2aab0013c16526c88329cbf35c6334d867c2111adc818eb9e48a21"
+    },
+    {
+      "areaCode": "11000",
+      "statInfId": "000028111672",
+      "archive": "table-1-11000-000028111672.xls",
+      "archiveBytes": 57856,
+      "archiveSha256": "61fd793638e0d83aeba614a84b28d62afa91586e3b6eb8f8d81bd310e430fde0"
+    },
+    {
+      "areaCode": "12000",
+      "statInfId": "000028111981",
+      "archive": "table-1-12000-000028111981.xls",
+      "archiveBytes": 54272,
+      "archiveSha256": "ce6f13e97b69c20de2811450fd742a2c0743a3a20d6b19a222547fc38734a564"
+    },
+    {
+      "areaCode": "13000",
+      "statInfId": "000028111878",
+      "archive": "table-1-13000-000028111878.xls",
+      "archiveBytes": 54272,
+      "archiveSha256": "6d4fbde7cb577e0f8f533ffa7c4aa4518ac4490ef1b0bcca6cad260cc9ae95cf"
+    },
+    {
+      "areaCode": "14000",
+      "statInfId": "000028112110",
+      "archive": "table-1-14000-000028112110.xls",
+      "archiveBytes": 55296,
+      "archiveSha256": "33ea22800e0353de1181b8fc86514872f82187eb3c62a7d4a9d949bfd08388e2"
+    },
+    {
+      "areaCode": "15000",
+      "statInfId": "000027868118",
+      "archive": "table-1-15000-000027868118.xls",
+      "archiveBytes": 49664,
+      "archiveSha256": "8b5a17790b721ce9beffc69412b04b7f3db68aca463d9ea25e0d13e265ee5519"
+    },
+    {
+      "areaCode": "16000",
+      "statInfId": "000027245598",
+      "archive": "table-1-16000-000027245598.xls",
+      "archiveBytes": 36352,
+      "archiveSha256": "f033cf471828ab875353345cab9c531f4ae862a3e6b22d3400328257a2072820"
+    },
+    {
+      "areaCode": "17000",
+      "statInfId": "000027246063",
+      "archive": "table-1-17000-000027246063.xls",
+      "archiveBytes": 37376,
+      "archiveSha256": "d07061b76e5a607dc3af2e6bccd18aa7f56cb3f7d68b3131b8a8c7f8b6f31d73"
+    },
+    {
+      "areaCode": "18000",
+      "statInfId": "000027240794",
+      "archive": "table-1-18000-000027240794.xls",
+      "archiveBytes": 45056,
+      "archiveSha256": "1daa43e0581943ef71136d5543cafb362754f827accd2c030487586e705268dc"
+    },
+    {
+      "areaCode": "19000",
+      "statInfId": "000027246333",
+      "archive": "table-1-19000-000027246333.xls",
+      "archiveBytes": 37376,
+      "archiveSha256": "550e6276f95b717bc8355d23d195c1ba828ede2f7f0b6c0499dae5abc13f9b5c"
+    },
+    {
+      "areaCode": "20000",
+      "statInfId": "000027868235",
+      "archive": "table-1-20000-000027868235.xls",
+      "archiveBytes": 48640,
+      "archiveSha256": "d0bbd9f20ee7de6534007e8515e14e73d0d46333f8ffed24846e776061579364"
+    },
+    {
+      "areaCode": "21000",
+      "statInfId": "000027868326",
+      "archive": "table-1-21000-000027868326.xls",
+      "archiveBytes": 50688,
+      "archiveSha256": "550d6223f1d2c181e48a6d3912796227013ebac6f8aeb2a7b2ecb73471681b95"
+    },
+    {
+      "areaCode": "22000",
+      "statInfId": "000027868427",
+      "archive": "table-1-22000-000027868427.xls",
+      "archiveBytes": 52224,
+      "archiveSha256": "96059aaf54031c56727861031bb1329080a1a721390497e97f7aef4148448767"
+    },
+    {
+      "areaCode": "23000",
+      "statInfId": "000028113104",
+      "archive": "table-1-23000-000028113104.xls",
+      "archiveBytes": 57856,
+      "archiveSha256": "c8fb148fc3e59303b037d51e572ccc8eb7d336212d242b45549d88f936ee1e00"
+    },
+    {
+      "areaCode": "24000",
+      "statInfId": "000027867321",
+      "archive": "table-1-24000-000027867321.xls",
+      "archiveBytes": 47616,
+      "archiveSha256": "3c9998d28eec0e08df9edf409068639749752349009bff8b8e843f71935fbf45"
+    },
+    {
+      "areaCode": "25000",
+      "statInfId": "000027338496",
+      "archive": "table-1-25000-000027338496.xls",
+      "archiveBytes": 36864,
+      "archiveSha256": "2a7f1107ecd5d793059124e4096bc561f9f824a52ef5d9547a86190c0f017503"
+    },
+    {
+      "areaCode": "26000",
+      "statInfId": "000027868659",
+      "archive": "table-1-26000-000027868659.xls",
+      "archiveBytes": 50176,
+      "archiveSha256": "e0fc63162f6a8e30b1ede3312dd8af09e722007b7a591d12ac89826b0c061409"
+    },
+    {
+      "areaCode": "27000",
+      "statInfId": "000028113071",
+      "archive": "table-1-27000-000028113071.xls",
+      "archiveBytes": 59392,
+      "archiveSha256": "af77eaa51bd8426fc5162bcaed6f8fe00a4a3ea5701d83dc16e229692962cf69"
+    },
+    {
+      "areaCode": "28000",
+      "statInfId": "000028113256",
+      "archive": "table-1-28000-000028113256.xls",
+      "archiveBytes": 53760,
+      "archiveSha256": "c52061a3fb92d9955cf3ee253308bb4c53fa984f3c42a595b87e968062333ab7"
+    },
+    {
+      "areaCode": "29000",
+      "statInfId": "000027338666",
+      "archive": "table-1-29000-000027338666.xls",
+      "archiveBytes": 38912,
+      "archiveSha256": "33a1faf6f7be0e0c53c19967d82ee73692af0f7630404b79887a8fd887296c7a"
+    },
+    {
+      "areaCode": "30000",
+      "statInfId": "000027245565",
+      "archive": "table-1-30000-000027245565.xls",
+      "archiveBytes": 36864,
+      "archiveSha256": "56cc4f5a48857f8fe914c84a1f3028675535bddf61f23e5a024d34e8470f7fbe"
+    },
+    {
+      "areaCode": "31000",
+      "statInfId": "000027247181",
+      "archive": "table-1-31000-000027247181.xls",
+      "archiveBytes": 35840,
+      "archiveSha256": "ea31484b8afe7b2738b0407a849bc70c7a5e23439aac6c200396cf15691f3e84"
+    },
+    {
+      "areaCode": "32000",
+      "statInfId": "000027240575",
+      "archive": "table-1-32000-000027240575.xls",
+      "archiveBytes": 35328,
+      "archiveSha256": "e10638fcaf111cd41ee136a133a75843d069b58ab43160b4f87f968c002d71de"
+    },
+    {
+      "areaCode": "33000",
+      "statInfId": "000027867149",
+      "archive": "table-1-33000-000027867149.xls",
+      "archiveBytes": 48128,
+      "archiveSha256": "dc5fc574cfec45276b1872876c274e22ec9a091cacec9828d72319020d831a7e"
+    },
+    {
+      "areaCode": "34000",
+      "statInfId": "000027869179",
+      "archive": "table-1-34000-000027869179.xls",
+      "archiveBytes": 49152,
+      "archiveSha256": "d40abc36eabc7dd193b71bc6f301a1dd507b200436f5097c91491a1532eecf8c"
+    },
+    {
+      "areaCode": "35000",
+      "statInfId": "000027339038",
+      "archive": "table-1-35000-000027339038.xls",
+      "archiveBytes": 36864,
+      "archiveSha256": "57d8824be3ae8c3191f3ce08159924a9d5f6e04bfd245715e905959adba6defb"
+    },
+    {
+      "areaCode": "36000",
+      "statInfId": "000027241132",
+      "archive": "table-1-36000-000027241132.xls",
+      "archiveBytes": 36352,
+      "archiveSha256": "ff6eb1115df11c1f0005f2321795ec1a00d864307e30df37cfe5e76b942c6656"
+    },
+    {
+      "areaCode": "37000",
+      "statInfId": "000027247293",
+      "archive": "table-1-37000-000027247293.xls",
+      "archiveBytes": 36864,
+      "archiveSha256": "5394cc296511423d0e7cebda14cc6b850dbb2cba26813463420c5fdcef365f5d"
+    },
+    {
+      "areaCode": "38000",
+      "statInfId": "000027339440",
+      "archive": "table-1-38000-000027339440.xls",
+      "archiveBytes": 36864,
+      "archiveSha256": "9a7743b88373f01772b2bc39b8d639d6a37d153810f8d6a49e7c27a091f16476"
+    },
+    {
+      "areaCode": "39000",
+      "statInfId": "000027247027",
+      "archive": "table-1-39000-000027247027.xls",
+      "archiveBytes": 36352,
+      "archiveSha256": "3a30d5a4adbcb5936e128ff2a74958bc3e78f61421e3df827daa27dbd55cbc98"
+    },
+    {
+      "areaCode": "40000",
+      "statInfId": "000028113679",
+      "archive": "table-1-40000-000028113679.xls",
+      "archiveBytes": 57344,
+      "archiveSha256": "0e984e9a7680fcddbeefa15e8670f569f597be5ed7968d26261e4c42511aada2"
+    },
+    {
+      "areaCode": "41000",
+      "statInfId": "000027247722",
+      "archive": "table-1-41000-000027247722.xls",
+      "archiveBytes": 37376,
+      "archiveSha256": "53a525a8ba54e78a9be12b717f5d2f3b030eb154b1238f9d08fc2b04d1abc9c7"
+    },
+    {
+      "areaCode": "42000",
+      "statInfId": "000027339476",
+      "archive": "table-1-42000-000027339476.xls",
+      "archiveBytes": 37376,
+      "archiveSha256": "3f507bf67487bd3638bb4c36bede5ca77cb126d70594d40bcf71d4d39c068ee7"
+    },
+    {
+      "areaCode": "43000",
+      "statInfId": "000027340068",
+      "archive": "table-1-43000-000027340068.xls",
+      "archiveBytes": 49152,
+      "archiveSha256": "82c5250b9972164c4e546f9ea6aa0812b8524890e6f69673fb440f72daf2ddd1"
+    },
+    {
+      "areaCode": "44000",
+      "statInfId": "000027340560",
+      "archive": "table-1-44000-000027340560.xls",
+      "archiveBytes": 43520,
+      "archiveSha256": "4f4e9c6c46035c1e015936e94400661c04dd8fbe3c8cf1d6f1413451fcdaf6c3"
+    },
+    {
+      "areaCode": "45000",
+      "statInfId": "000027248277",
+      "archive": "table-1-45000-000027248277.xls",
+      "archiveBytes": 36864,
+      "archiveSha256": "a6ae749c4b6abc9bc4a94b8d87f9abdbd8369e2d091e41d523768be8de4cc794"
+    },
+    {
+      "areaCode": "46000",
+      "statInfId": "000027868746",
+      "archive": "table-1-46000-000027868746.xls",
+      "archiveBytes": 48128,
+      "archiveSha256": "e714c097240777756aed959ec461626a792c8fd761fef9471f6139ffc78e0e22"
+    },
+    {
+      "areaCode": "47000",
+      "statInfId": "000027340438",
+      "archive": "table-1-47000-000027340438.xls",
+      "archiveBytes": 37888,
+      "archiveSha256": "a5f67faaa40007decab8f96603fbcc3f6e34c45b0de736414242693374bf5601"
+    }
+  ]
+}

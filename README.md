@@ -8,7 +8,7 @@
 | 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
 | 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2013年は全国・47都道府県・988市区、2018年・2023年は原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
 | 総務省「住宅・土地統計調査」の建築時期別家賃 | 全国・47都道府県・21大都市。全構造は2018年・2023年、木造・非木造は2013年も掲載 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
-| 総務省「住宅・土地統計調査」の住宅数と空き家 | 2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
+| 総務省「住宅・土地統計調査」の住宅数と空き家 | 2013年・2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
 | 国土交通省「国土数値情報」の駅別乗降客数 | 鳳駅（堺市西区）、函館駅（函館市） | 2011〜2024年度の1日当たり乗降客数（人/日）。[地域別目録](data/published/station-passengers/current.json) |
 
@@ -96,15 +96,15 @@ python3 -m venv /tmp/housing-rent-env
 
 ## 住宅・土地統計調査の住宅数と空き家
 
-2018年・2023年の各10月1日午前零時現在の住宅数の推計を、住宅及び世帯に関する基本集計の第1-2表から抽出します。住宅の種類を限定しない調査時点の住宅ストックです。各暦年に始まった工事は着工統計で扱います。[2018年の第1-2-1表](https://www.e-stat.go.jp/dbview?sid=0003355290)・[2023年の第1-2-1表](https://www.e-stat.go.jp/dbview?sid=0004021421)
+2013年・2018年・2023年の各10月1日午前零時現在の住宅数の推計を収録します。2013年は確報第1表、2018年・2023年は住宅及び世帯に関する基本集計第1-2表から抽出します。住宅の種類を限定しない調査時点の住宅ストックです。各暦年に始まった工事は着工統計で扱います。[2013年の全国・都道府県等](https://www.e-stat.go.jp/dbview?sid=0003099761)・[2013年の市区町村](https://www.e-stat.go.jp/dbview?sid=0003099766)・[2018年の第1-2-1表](https://www.e-stat.go.jp/dbview?sid=0003355290)・[2023年の第1-2-1表](https://www.e-stat.go.jp/dbview?sid=0004021421)
 
-地域別の `annual` 行は総住宅数 `totalDwellings`、居住世帯あり `occupiedDwellings`、居住世帯なし `unoccupiedDwellings`、空き家全体 `vacantDwellings`、そのうち賃貸用 `rentalVacantDwellings` を持ちます。居住世帯なしには一時現在者のみの住宅、空き家、建築中の住宅が含まれます。賃貸用は新築・中古を問わず、賃貸のために空き家になっている住宅です。2018年の「賃貸用の住宅」と2023年の「賃貸用の空き家」は両年の用語解説でこの定義を確認しています。[2018年の用語解説](https://www.stat.go.jp/data/jyutaku/2018/pdf/yougo.pdf)・[2023年の用語解説](https://www.stat.go.jp/data/jyutaku/2023/pdf/yougo.pdf)
+地域別の `annual` 行は総住宅数 `totalDwellings`、居住世帯あり `occupiedDwellings`、居住世帯なし `unoccupiedDwellings`、空き家全体 `vacantDwellings`、そのうち賃貸用 `rentalVacantDwellings` を持ちます。居住世帯なしには一時現在者のみの住宅、空き家、建築中の住宅が含まれます。賃貸用は新築・中古を問わず、賃貸のために空き家になっている住宅です。2013年・2018年の「賃貸用の住宅」と2023年の「賃貸用の空き家」は各年の用語解説でこの定義を確認しています。[2013年の用語解説](https://www.stat.go.jp/data/jyutaku/2013/pdf/giy14_1.pdf)・[2018年の用語解説](https://www.stat.go.jp/data/jyutaku/2018/pdf/yougo.pdf)・[2023年の用語解説](https://www.stat.go.jp/data/jyutaku/2023/pdf/yougo.pdf)
 
-全国・47都道府県と、原表に掲載された市区・人口1万5千人以上の町村を収録します。2018年は1,310地域、2023年は1,283地域、両年で1,312コードです。原表の地域名と調査時点の区域を保ち、掲載のない地域・年は `annual` に行がありません。2018年の福島県では大熊町・双葉町全域と南相馬市・富岡町・浪江町・葛尾村・飯舘村の一部の避難地域等を調査の抽出対象から除外しています。2023年の目録には原表の掲載状況を記載します。[2018年の標本抽出方法](https://www.stat.go.jp/data/jyutaku/2018/pdf/sui_00.pdf)・[2018年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2018/pdf/riyou.pdf)・[2023年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2023/pdf/riyou.pdf)
+全国・47都道府県と、原表に掲載された市区・人口1万5千人以上の町村を収録します。2013年は1,340地域、2018年は1,310地域、2023年は1,283地域で、計1,348コードです。同じコードで3回の掲載があるのは1,275地域です。コードが同じでも区域や調査範囲が異なる場合があります。原表の地域名と調査時点の区域を保ち、掲載のない地域・年は `annual` に行がありません。福島県の避難地域等は各年で抽出対象外の範囲が異なります。年別の `coverageExclusions` に、全域または一部を除いた市町村コード、影響を受ける全国・福島県、方法資料を記載します。[2013年の標本抽出方法](https://www.stat.go.jp/data/jyutaku/2013/pdf/sui_01.pdf)・[2018年の標本抽出方法](https://www.stat.go.jp/data/jyutaku/2018/pdf/sui_00.pdf)・[2023年の標本抽出方法](https://www.stat.go.jp/data/jyutaku/2023/pdf/sui.pdf)・[2018年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2018/pdf/riyou.pdf)・[2023年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2023/pdf/riyou.pdf)
 
-公表値は標本誤差を含む推計値です。全国・都道府県・21大都市は100戸単位、それ以外の市区町村は10戸単位に四捨五入し、総数の不詳の扱いも含め内訳と総数が一致しない場合があります。例えば大阪市北区の2023年の総住宅数は103,050戸、居住世帯あり89,710戸、居住世帯なし13,350戸です。各項目を原表どおり収録します。数値0は表章単位に満たない値を示します。空欄は `null`、原表の `-` は `null` に `sourceMarkers` を併記します。初版の `-` は賃貸用の2018年3件、2023年2件にあり、対象5項目に数値0と空欄はありません。[地域別目録](data/published/housing-stock/current.json)
+公表値は標本誤差を含む推計値です。2013年は全国・都道府県が100戸単位、市区町村が10戸単位です。2018年・2023年は全国・都道府県・21大都市が100戸単位、それ以外の市区町村は10戸単位に四捨五入し、総数の不詳の扱いも含め内訳と総数が一致しない場合があります。例えば大阪市北区の2023年の総住宅数は103,050戸、居住世帯あり89,710戸、居住世帯なし13,350戸です。各項目を原表どおり収録します。数値0は表章単位に満たない値を示します。空欄は `null`、原表の `-` は `null` に `sourceMarkers` を併記します。`-` は賃貸用の2013年8件、2018年3件、2023年2件にあり、対象5項目に数値0と空欄はありません。[地域別目録](data/published/housing-stock/current.json)
 
-e-StatのXLSX原本2冊を保存しています。標準ライブラリで原本のサイズとSHA-256、原表の項目・単位・地域数を照合して再生成できます。[原本目録](data/raw/housing-stock/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+2013年は全国・都道府県を収録するXLS1冊と、市区町村の府県別XLS47冊を保存しています。2018年・2023年はXLSX各1冊を保存しています。原本のサイズとSHA-256、原表の項目・単位・地域数を照合し、固定版のXLS読み取り依存を用意して再生成できます。2013年の各地域には、その地域の原本とセル番地を記載します。[2013年の原本目録](data/raw/housing-stock/2013/manifest.json)・[2018年・2023年の原本目録](data/raw/housing-stock/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 ```sh
 python3 -B scripts/publish_housing_stock.py --output /tmp/housing-stock-rebuilt

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish housing stock and vacancy from the retained e-Stat Table 1-2 workbooks."""
+"""Publish housing stock and vacancy from the retained official survey tables."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -11,6 +11,7 @@ import re
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
+from extract_housing_stock_2013 import ESTIMATION_2013, SURVEY_2013, read_2013
 from publish_housing_rent import MARKERS, shared_strings, worksheet_rows
 from publish_land_prices import package_release
 from publish_retail_rent import write_flat
@@ -25,6 +26,23 @@ FIELDS = ("totalDwellings", "occupiedDwellings", "unoccupiedDwellings", "vacantD
 CATEGORIES = ("0_総数", "1_居住世帯あり", "2_居住世帯なし", "22_空き家")
 PREFECTURES = {f"{code:02}000" for code in range(1, 48)}
 SPECIAL_WARDS = {f"{code:05}" for code in range(13101, 13124)}
+# Sampling exclusions from the Statistics Bureau's methods for each survey.
+FUKUSHIMA_EXCLUSIONS = {
+    2013: (("07542", "07543", "07545", "07546", "07547", "07548", "07564"),
+           ("07211", "07212", "07308", "07541", "07544"), ESTIMATION_2013),
+    2018: (("07545", "07546"), ("07212", "07543", "07547", "07548", "07564"),
+           f"{SURVEY}2018/pdf/sui_00.pdf"),
+    2023: ((), ("07212", "07543", "07545", "07546", "07547", "07548", "07564"),
+           f"{SURVEY}2023/pdf/sui.pdf"),
+}
+
+
+def coverage_exclusions(year):
+    whole, partial, source = FUKUSHIMA_EXCLUSIONS[year]
+    return {
+        "wholeAreaCodes": whole, "partialAreaCodes": partial,
+        "affectedAreaCodes": sorted({"00000", "07000", *whole, *partial}), "source": source,
+    }
 
 
 @dataclass(frozen=True)
@@ -176,8 +194,17 @@ def build_release(raw):
     if (source["dataset"] != DATASET or source["terms"] != TERMS
             or [entry["year"] for entry in archives] != list(LAYOUTS)):
         raise ValueError("Unexpected housing stock archive inventory")
-    annual = defaultdict(list)
-    verification = []
+    legacy, national_source = read_2013(raw / "2013", FIELDS, project_counts)
+    annual = defaultdict(list, {code: [row] for code, row in legacy.items()})
+    verification = [{
+        **national_source, "year": 2013, "referenceDate": "2013-10-01", "referenceTime": "00:00",
+        "surveyOutline": f"{SURVEY_2013}2.html", "methodSource": f"{SURVEY_2013}riyou.html",
+        "definitionSource": f"{SURVEY_2013}pdf/giy14_1.pdf", "coverageSource": ESTIMATION_2013,
+        "coverageNote": "福島県の楢葉町・富岡町・大熊町・双葉町・浪江町・葛尾村・飯舘村は全域、"
+                        "田村市・南相馬市・川俣町・広野町・川内村は一部の避難地域等を抽出対象から除外しました。",
+        "coverageExclusions": coverage_exclusions(2013),
+        "areaCount": len(legacy), **edition_counts(legacy),
+    }]
     for entry in archives:
         year = entry["year"]
         layout = LAYOUTS[year]
@@ -185,17 +212,17 @@ def build_release(raw):
         areas = read_table(path, year, layout)
         for code, row in areas.items():
             annual[code].append(row)
-        verification.append({**entry, **edition_counts(areas)})
+        verification.append({**entry, "coverageExclusions": coverage_exclusions(year), **edition_counts(areas)})
     return package_release({
-        "dataset": DATASET, "years": list(LAYOUTS), "unit": "戸", "source": SURVEY, "terms": TERMS,
-        "credit": "総務省統計局「住宅・土地統計調査」住宅及び世帯に関する基本集計 第1-2表（e-Stat）の原表をもとに街模様が加工",
+        "dataset": DATASET, "years": [2013, *LAYOUTS], "unit": "戸", "source": SURVEY, "terms": TERMS,
+        "credit": "総務省統計局「住宅・土地統計調査」確報集計第1表、住宅及び世帯に関する基本集計第1-2表（e-Stat）の原表をもとに街模様が加工",
         "markers": MARKERS,
         "methods": {
             "counts": "各調査年10月1日午前零時現在の住宅数の推計。原表から住宅の種類を限定せず、総住宅数、居住世帯あり、居住世帯なし、空き家、空き家のうち賃貸用の各戸数を掲載。",
             "vacancy": "居住世帯なしの住宅には、一時現在者のみの住宅、空き家、建築中の住宅が含まれる。空き家は原表の空き家全体。",
-            "rentalVacancy": "空き家のうち新築・中古を問わず賃貸のために空き家になっている住宅。原表では2018年「賃貸用の住宅」、2023年「賃貸用の空き家」。",
-            "precision": "標本誤差を含む推計値。全国・都道府県・21大都市は100戸単位、その他の市区町村は10戸単位に四捨五入。総数に不詳を含む場合もあり、各項目を原表の掲載値で保持する。",
-            "geography": "全国・都道府県と、市区・人口1万5千人以上の町村の原表掲載行を収録。調査年ごとに原表の地域コードと名称を保持し、区域の組み替えや未掲載地域・年の補完は行わない。",
+            "rentalVacancy": "空き家のうち新築・中古を問わず賃貸のために空き家になっている住宅。原表では2013年・2018年「賃貸用の住宅」、2023年「賃貸用の空き家」。",
+            "precision": "標本誤差を含む推計値。2013年は全国・都道府県が100戸単位、市区町村が10戸単位。2018年・2023年は全国・都道府県・21大都市が100戸単位、その他の市区町村が10戸単位に四捨五入。総数に不詳を含む場合もあり、各項目を原表の掲載値で保持する。",
+            "geography": "全国・都道府県と、市区・人口1万5千人以上の町村の原表掲載行を収録。調査年ごとに原表の地域コードと名称を保持し、区域の組み替えや未掲載地域・年の補完は行わない。同じ地域コードでも区域や調査範囲が年によって異なる場合がある。",
             "missing": "原表の数値0は集計した数値が表章単位に満たないことを示す。記号のセルは値nullに原表記号を併記し、空欄は値nullとする。地域の行なしと区別する。",
         },
         "yearlyVerification": verification,
@@ -210,7 +237,7 @@ def main():
     try:
         manifest, payloads = build_release(args.raw)
         write_flat(args.output, manifest, payloads)
-    except (OSError, ValueError, KeyError, ParseError, BadZipFile) as error:
+    except (OSError, ValueError, KeyError, TypeError, ParseError, BadZipFile) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"{len(payloads)} areas, {sum(year['areaCount'] for year in manifest['yearlyVerification'])} area-years (version {manifest['version']})")
 
