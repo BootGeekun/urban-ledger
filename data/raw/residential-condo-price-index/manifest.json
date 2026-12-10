@@ -1,0 +1,16 @@
+{
+  "dataset": "residential-condo-price-index",
+  "schemaVersion": 1,
+  "through": "2026-04",
+  "releasedOn": "2026-11-30",
+  "releaseSource": "https://www.mlit.go.jp/totikensangyo/content/002048358.pdf",
+  "source": "https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000085.html",
+  "archiveSource": "https://www.mlit.go.jp/totikensangyo/content/001473668.xlsx",
+  "archiveBytes": 874506,
+  "archiveSha256": "c9e579bcb91ad4ff328f3212923defc0741ee4b820281e11e23b5e99e3e8d7c1",
+  "file": "residential-2026-04-c9e579bcb91a.xlsx",
+  "methodology": "https://www.mlit.go.jp/common/001360416.pdf",
+  "terms": "https://www.mlit.go.jp/link.html",
+  "license": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+  "credit": "国土交通省「不動産価格指数（住宅）」のマンション（区分所有）原系列を街模様が抽出"
+}
