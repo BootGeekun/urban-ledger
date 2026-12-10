@@ -326,6 +326,19 @@ python3 -B scripts/publish_urban_district_plans_comparison.py --verify
 python3 -B scripts/check_urban_redevelopment_sources.py --district-plans-comparison
 ```
 
+## 不動産価格指数（住宅・マンション区分所有）
+
+`residential-condo-price-index` は国土交通省「不動産価格指数（住宅）」のマンション（区分所有）原系列です。2010年の月別指数の算術平均を100とする指数で、全国・9地方・3都市圏・3都府県の16系列を一つのJSONに収録します。各月のサンプル数は指数の算出に使った標本数です。括弧表示の参考値には `referenceOnly` を付けます。都道府県の対応は作成方法の3頁に従い、新潟県は東北、山梨県は関東、長野県は中部です。京阪神圏は京都府・大阪府・兵庫県です。指数と市区町村別の売買価格は単位が異なります。[公開データ](data/published/residential-condo-price-index/current.json)・[国土交通省の掲載ページ](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000085.html)・[作成方法](https://www.mlit.go.jp/common/001360416.pdf)
+
+保存した現行版は2026年4月までで、同月分の公式公表日は2026年11月30日です。東京都・愛知県・大阪府は2007年4月から、その他は2008年4月からです。東京都の2007年4月～2008年3月分の追加出典は（公社）東京都不動産鑑定士協会です。愛知県・大阪府の追加出典注記が対象とする2006年11月以前には、マンションの指数はありません。新しい対象月の公表予定と、保存済みの対象月は別です。[公式の4月公表資料](https://www.mlit.go.jp/totikensangyo/content/002048358.pdf)・[保存原本目録](data/raw/residential-condo-price-index/manifest.json)・[国土交通省の利用条件](https://www.mlit.go.jp/link.html)
+
+```sh
+python3 -B scripts/publish_residential_condo_price_index.py --verify
+python3 -B scripts/publish_residential_condo_price_index.py --check-source
+```
+
+公式資料では初回公表後3か月間に指数を改訂します。手動監査は掲載ページから住宅Excelを特定し、同じURLもSHA-256を照合します。変更時は追加・削除・既存月の記載差を報告し、要確認は終了コード1、取得や形式の問題は2です。採用は公表資料と対象月を人が照合してから行い、過去の公刊版はGitの履歴で確認できます。
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。

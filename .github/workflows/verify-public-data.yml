@@ -93,3 +93,7 @@ jobs:
         run: |
           python3 -B scripts/publish_urban_district_plans_comparison.py --output "$RUNNER_TEMP/urban-district-plans-comparison"
           diff -qr data/published/urban-district-plans-comparison "$RUNNER_TEMP/urban-district-plans-comparison"
+      - name: Rebuild the condominium price index from the retained workbook
+        run: |
+          python3 -B scripts/publish_residential_condo_price_index.py --output "$RUNNER_TEMP/residential-condo-price-index.json"
+          cmp data/published/residential-condo-price-index/current.json "$RUNNER_TEMP/residential-condo-price-index.json"
