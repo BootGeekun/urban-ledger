@@ -350,6 +350,8 @@ python3 -B scripts/publish_residential_condo_price_index.py --check-source
 
 `areas/<都道府県コード>000.json` に県内の地域別集計を収録します。各地域のキーは2026年1月1日の住民基本台帳に照合した原表の5桁コードです。住民基本台帳が後日訂正された場合も、採用時のSHA-256で保存版を照合します。県・政令指定都市全体への補完集計は行いません。国土交通省の国土数値情報（都道府県地価調査）を街模様が加工したデータで、採用原本はCC BY 4.0です。[原本目録](data/raw/prefecture-land-price-survey/manifest.json)・[国土数値情報の利用条件](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
+公開目録の `sites` は基準地一覧の収録を示します。各県ファイルの `sites[市区町村コード]` に、集計対象と同じ地点の用途コード、基準地番号（3桁）、当年の調査価格（円/㎡）、所在並びに地番（`L02_022`）、住居表示（`L02_023`）、GeoJSONの座標を収録します。地点は用途コードと基準地番号の順です。住居表示が空欄または原表の `_` の場合は `null` です。座標はJGD2011を使用し、経度、緯度の順で収録します。地図で基準地の位置を確認するための座標で、敷地の境界は示しません。[製品仕様書 §5.1](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf)
+
 用途別の `sameSiteChange` は、前年7月1日から当年7月1日までの比較地点数 `pointCount` と、公表対前年変動率（%）の中央値 `medianPercent` です。選定状況1・2のうち、前年に選定され、当年と同じ用途で両年の価格が正の基準地が対象です。基準地番号変更は原本の前年番号を使います。比較地点が0の場合の率は `null` で、比較結果の0%は数値の0です。原本の公表率は小数1桁で、偶数地点の中央値は小数2桁を取ることがあります。各年の価格中央値はそれぞれの掲載地点で計算し、変動率の中央値は継続した地点の公表率から計算します。対象期間・単位・原典のフィールドは公開目録の `sameSiteChange` にあります。[製品仕様書](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf)
 
 ```sh
