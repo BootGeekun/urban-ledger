@@ -341,6 +341,19 @@ python3 -B scripts/publish_residential_condo_price_index.py --check-source
 
 **Check public data sources** の定期実行と手動選択 `residential-condo-price-index` で、公表日と対象月を公式一覧で確認します。初回はExcelの本文とSHA-256を照合し、以後は同じURLで最後に確認した強いETagを使います。一覧が同じでもExcelを条件付きで照会するため、同URL・同期間の訂正も検出します。公表日はHTTP時刻から推定しません。差し替わったExcelは原系列の新規・訂正行数を記したレビュー用PRにし、原系列の差がゼロでも原本の差は確認できます。掲載表を特定できない、旧版より対象月が後退した、公開済みの行・値が欠けた、Excelの構造が変わった場合は取り込みを保留します。
 
+## 都道府県地価調査
+
+`prefecture-land-price-survey` は、国土数値情報L02の2026年7月1日現在の都道府県地価調査です。地価公示は毎年1月1日現在の別の調査で、両調査の地点や価格は合算しません。市区町村・用途ごとに、その年の正の調査価格の地点数と中央値（円/㎡）を掲載します。対象は住宅地・宅地見込地・商業地・工業地の4区分です。掲載がない地域・用途はキーがありません。林地415地点は円/10aで地域コード体系も異なるため、原本と件数の検査に含めます。集計対象は21,041地点、1,888地域です。[公式配布](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L02-2026.html)・[製品仕様書](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf)・[公開目録](data/published/prefecture-land-price-survey/current.json)
+
+`areas/<都道府県コード>000.json` に県内の地域別集計を収録します。各地域のキーは2026年1月1日の住民基本台帳に照合した原表の5桁コードです。住民基本台帳が後日訂正された場合も、採用時のSHA-256で保存版を照合します。県・政令指定都市全体への補完集計は行いません。国土交通省の国土数値情報（都道府県地価調査）を街模様が加工したデータで、採用原本はCC BY 4.0です。[原本目録](data/raw/prefecture-land-price-survey/manifest.json)・[国土数値情報の利用条件](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+```sh
+python3 -B scripts/publish_prefecture_land_price_survey.py --verify
+python3 -B scripts/publish_prefecture_land_price_survey.py --output /tmp/prefecture-land-price-survey
+```
+
+次の公表版を確認するときは、公式配布ページから当年の全国L02を特定し、基準日、製品仕様、修正情報と原本のSHA-256を照合します。2026年11月30日の修正情報では資料名は都道府県地価調査ですが、ファイル名欄にL01と書かれています。採用原本はL02の配布ページとZIP本体で識別し、この食い違いを目録に記録しています。同じ年度・URLでもハッシュが変わった場合は、既存ZIPを保持し、新しい原本を `L02-YY_GML-<SHA-256先頭12桁>.zip` として別に保存します。目録は版の出典と件数を確認してから変更します。新年度の候補は一時作業ディレクトリに目録と基準日ディレクトリを置き、同年の住民基本台帳を指定して `--raw` と `--output` で確認します。採用時に基準日ディレクトリを追加し、既定の原本目録を更新します。[修正情報](https://nlftp.mlit.go.jp/ksj_error.html)
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。

@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Publish regional medians from an approved, retained MLIT L02 national release."""
+
+import argparse
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+import json
+import re
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
+
+from ingest_land_prices import point_features, sha256
+from publish_land_prices import package_area_release
+from publish_resident_registry import ESTAT, read_pinned_source, summarize
+from publish_retail_rent import verify_flat, write_flat
+
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+DATASET = "prefecture-land-price-survey"
+RAW = DATA / "raw" / DATASET
+PUBLISHED = DATA / "published" / DATASET
+REGISTRY = DATA / "raw" / "resident-registry"
+SOURCE = "https://nlftp.mlit.go.jp"
+TERMS = SOURCE + "/ksj/other/agreement_01.html"
+LICENSE = "https://creativecommons.org/licenses/by/4.0/"
+SPECIFICATION = SOURCE + "/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf"
+USE_LABELS = {"000": "住宅地", "003": "宅地見込地", "005": "商業地", "009": "工業地"}
+GEOGRAPHY_TYPES = {"municipality", "designated_city", "designated_city_ward", "special_ward"}
+
+
+def reviewed_source(raw_dir):
+    entry = json.loads((raw_dir / "manifest.json").read_bytes())
+    year = entry["year"]
+    if type(year) is not int or not 2026 <= year < 2100:
+        raise ValueError("Unexpected L02 survey year")
+    date_label = f"{year}-07-01"
+    archive_id = f"L02-{year % 100:02}"
+    digest = entry["archiveSha256"]
+    if (entry["dataset"] != DATASET or entry["schemaVersion"] != 1
+            or entry["asOf"] != date_label or entry["source"] != f"{SOURCE}/ksj/gml/datalist/KsjTmplt-L02-{year}.html"
+            or entry["archiveSource"] != f"{SOURCE}/ksj/gml/data/L02/{archive_id}/{archive_id}_GML.zip"
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or entry["file"] != f"{archive_id}_GML-{digest[:12]}.zip"
+            or entry["geojson"] not in {f"{archive_id}.geojson", f"{archive_id}_GML/{archive_id}.geojson"}
+            or entry["terms"] != TERMS or entry["license"] != LICENSE or entry["specification"] != SPECIFICATION
+            or not entry["registrySource"].startswith(ESTAT + "files?")
+            or not entry["credit"].strip() or type(entry["archiveBytes"]) is not int
+            or not 0 < entry["archiveBytes"] <= 50 * 1024 * 1024
+            or type(entry["sourcePointCount"]) is not int or type(entry["forestPointCount"]) is not int
+            or not 0 <= entry["forestPointCount"] < entry["sourcePointCount"]):
+        raise ValueError("Invalid reviewed L02 source manifest")
+    if "correctionNotice" in entry:
+        notice = entry["correctionNotice"]
+        corrected = date.fromisoformat(notice["date"])
+        if (corrected.isoformat() != notice["date"] or notice["date"] < date_label
+                or notice["source"] != SOURCE + "/ksj_error.html" or not notice["note"].strip()):
+            raise ValueError("Invalid official correction notice in the L02 source manifest")
+    path = raw_dir / date_label / entry["file"]
+    if path.stat().st_size != entry["archiveBytes"] or sha256(path) != digest:
+        raise ValueError("L02 archive size or SHA-256 differs from the reviewed source")
+    # Verify the official reference date and disallow an unexpected GEOJSON layout or expansion size.
+    with ZipFile(path) as archive:
+        member = entry["geojson"]
+        metadata_name = str(Path(member).with_name(f"KS-META-{archive_id}.xml"))
+        if archive.getinfo(member).file_size > 160 * 1024 * 1024 or archive.getinfo(metadata_name).file_size > 1024 * 1024:
+            raise ValueError("Unexpected expanded L02 metadata or GeoJSON size")
+        metadata = ElementTree.fromstring(archive.read(metadata_name).decode("cp932"))
+        periods = [(element.findtext("{*}begin"), element.findtext("{*}end"))
+                   for element in metadata.findall("./{*}identificationInfo//{*}beginEnd")]
+        if (date_label, date_label) not in periods:
+            raise ValueError("L02 archive does not have the approved July 1 reference date")
+    return entry, path
+
+
+def registry_codes(directory, year, digest, source):
+    reference_date = f"{year}-01-01"
+    entry, workbook = read_pinned_source(directory, year, digest)
+    areas = summarize(workbook, entry, year)
+    municipalities = {code for code, row in areas.items() if row["geographyType"] in GEOGRAPHY_TYPES}
+    prefectures = {code for code, row in areas.items() if row["geographyType"] == "prefecture"}
+    return municipalities, prefectures, {"asOf": reference_date, "archiveSha256": digest, "source": source}
+
+
+def median_price(prices):
+    ordered = sorted(prices)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    total = ordered[middle - 1] + ordered[middle]
+    return total / 2 if total % 2 else total // 2
+
+
+def summarize_points(features, year, municipalities, prefectures):
+    prices = defaultdict(lambda: defaultdict(list))
+    forest = 0
+    seen = set()
+    for feature in features:
+        p = feature["properties"]
+        code, use, serial = p["L02_020"], p["L02_001"], p["L02_002"]
+        price = p["L02_006"]
+        key = code, use, serial
+        if (not re.fullmatch(r"[0-9]{5}", code) or not re.fullmatch(r"[0-9]{3}", serial) or serial == "000"
+                or p["L02_005"] != year or type(price) is not int or price <= 0
+                or price != p[f"L02_{year - 1927:03}"]):
+            raise ValueError(f"Invalid L02 point or price for {key}")
+        if key in seen:
+            raise ValueError(f"Duplicate L02 point {key}")
+        seen.add(key)
+        if use == "020":
+            if not code.endswith("900") or code[:2] + "000" not in prefectures:
+                raise ValueError(f"Invalid survey forest code for {key}")
+            forest += 1
+            continue
+        if use not in USE_LABELS or code not in municipalities:
+            raise ValueError(f"Unexpected survey geography or use for {key}")
+        prices[code][use].append(price)
+    results = {code: {use: {"pointCount": len(values), "medianYenPerM2": median_price(values)}
+                      for use, values in groups.items()} for code, groups in prices.items()}
+    return results, forest, len(seen)
+
+
+def build_release(raw_dir=RAW, registry_dir=REGISTRY):
+    entry, path = reviewed_source(raw_dir)
+    municipalities, prefectures, geography = registry_codes(registry_dir, entry["year"], entry["registryArchiveSha256"],
+                                                         entry["registrySource"])
+    rows, forest, total = summarize_points(point_features(path, entry["geojson"]), entry["year"],
+                                           municipalities, prefectures)
+    if (forest, total) != (entry["forestPointCount"], entry["sourcePointCount"]):
+        raise ValueError("Source point totals differ from the approved national file")
+    grouped = {code: {"areaCode": code, "rows": {}} for code in sorted(prefectures)}
+    for code, entry_rows in rows.items():
+        grouped[code[:2] + "000"]["rows"][code] = entry_rows
+    published = {key: entry[key] for key in (
+        "dataset", "schemaVersion", "year", "asOf", "source", "specification", "archiveSource", "archiveBytes",
+        "archiveSha256", "terms", "license", "credit")}
+    if "correctionNotice" in entry:
+        published["correctionNotice"] = entry["correctionNotice"]
+    published.update(unit="円/㎡", useLabels=USE_LABELS, registry=geography, counts={
+        "pointCount": total - forest, "publishedAreaCount": len(rows), "forestPointCount": forest, "sourcePointCount": total,
+    }, methods={
+        "price": "当年7月1日現在の基準地の正の調査価格を市区町村・用途ごとに集計し、地点数と価格中央値を掲載。",
+        "forest": "林地は円/10aで都道府県別の独自コードを使うため、原本と検査の件数にのみ含めます。",
+    })
+    return package_area_release(published, grouped)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw", type=Path, default=RAW)
+    parser.add_argument("--registry", type=Path, default=REGISTRY)
+    parser.add_argument("--output", type=Path, default=PUBLISHED)
+    parser.add_argument("--verify", action="store_true")
+    args = parser.parse_args()
+    try:
+        index, payloads = build_release(args.raw, args.registry)
+        (verify_flat if args.verify else write_flat)(args.output, index, payloads)
+    except (BadZipFile, ElementTree.ParseError, KeyError, OSError, TypeError, ValueError) as exc:
+        parser.exit(1, f"{parser.prog}: {exc}\n")
+    print(f"{index['asOf']}: {index['counts']['pointCount']} non-forest points in {len(payloads)} prefecture files")
+
+
+if __name__ == "__main__":
+    main()

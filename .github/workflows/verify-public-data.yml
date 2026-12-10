@@ -97,3 +97,7 @@ jobs:
         run: |
           python3 -B scripts/publish_residential_condo_price_index.py --output "$RUNNER_TEMP/residential-condo-price-index.json"
           cmp data/published/residential-condo-price-index/current.json "$RUNNER_TEMP/residential-condo-price-index.json"
+      - name: Rebuild the prefecture land price survey from the retained L02 archive
+        run: |
+          python3 -B scripts/publish_prefecture_land_price_survey.py --output "$RUNNER_TEMP/prefecture-land-price-survey"
+          diff -qr data/published/prefecture-land-price-survey "$RUNNER_TEMP/prefecture-land-price-survey"

@@ -11,7 +11,7 @@ import re
 import unicodedata
 
 from publish_land_prices import package_area_release
-from publish_resident_registry import read_source as read_registry_source, summarize, xls_rows
+from publish_resident_registry import read_pinned_source, summarize, xls_rows
 from publish_retail_rent import verify_flat, write_flat
 
 
@@ -27,8 +27,16 @@ MLIT = "https://www.mlit.go.jp/toshi/tosiko/"
 TERMS = "https://www.mlit.go.jp/link.html"
 LICENSE = "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0"
 REGISTRY_EDITION = {
-    "2024-01-01": "f76c54a5f59f1e78a53910a649d96fa24001bfd2efc5d91ecef66b4849bb246b",
-    "2025-01-01": "5e6c474d2b0c89e6006b8ccca844b7422c3d867e2444e3f5ef14627b2bc06f8a",
+    "2024-01-01": (
+        "f76c54a5f59f1e78a53910a649d96fa24001bfd2efc5d91ecef66b4849bb246b",
+        "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=7&year=20240"
+        "&toukei=00200241&tstat=000001039591&tclass1=000001039601&tclass2val=0&stat_infid=000040306672",
+    ),
+    "2025-01-01": (
+        "5e6c474d2b0c89e6006b8ccca844b7422c3d867e2444e3f5ef14627b2bc06f8a",
+        "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=7&year=20250"
+        "&toukei=00200241&tstat=000001039591&tclass1=000001039601&tclass2val=0&stat_infid=000040306653",
+    ),
 }
 AREA_TYPES = {"municipality", "designated_city", "special_ward"}
 ALIASES = {
@@ -96,13 +104,9 @@ def geography_key(prefecture, city):
 def read_geography(registry_dir, as_of):
     year = date.fromisoformat(as_of).year
     reference_date = f"{year}-01-01"
-    digest = REGISTRY_EDITION[reference_date]
-    catalog = json.loads((registry_dir / "manifest.json").read_bytes())
-    editions = [entry for entry in catalog["files"] if entry["reference_date"] == reference_date]
-    if len(editions) != 1 or editions[0]["sha256"] != digest:
-        raise ValueError(f"Expected the pinned {year} resident registry geography source")
-    entry = editions[0]
-    records = summarize(read_registry_source(registry_dir, entry, year), entry, year)
+    digest, catalogue = REGISTRY_EDITION[reference_date]
+    entry, workbook = read_pinned_source(registry_dir, year, digest)
+    records = summarize(workbook, entry, year)
     prefectures = {row["areaName"]: code for code, row in records.items() if row["geographyType"] == "prefecture"}
     names = defaultdict(list)
     for code, row in records.items():
@@ -117,7 +121,7 @@ def read_geography(registry_dir, as_of):
     if any(names[geography_key(JOINT_PREFECTURE, name)] != [code] for name, code in JOINT_CODES.items()):
         raise ValueError("The jointly listed Tokyo wards differ from the pinned geography")
     return records, prefectures, names, {
-        "dataset": "resident-registry", "asOf": reference_date, "source": entry["catalog_url"], "archiveSha256": digest,
+        "dataset": "resident-registry", "asOf": reference_date, "source": catalogue, "archiveSha256": digest,
     }
 
 

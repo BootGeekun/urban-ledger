@@ -1,0 +1,26 @@
+{
+  "dataset": "prefecture-land-price-survey",
+  "schemaVersion": 1,
+  "year": 2026,
+  "asOf": "2026-07-01",
+  "source": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L02-2026.html",
+  "specification": "https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf",
+  "archiveSource": "https://nlftp.mlit.go.jp/ksj/gml/data/L02/L02-26/L02-26_GML.zip",
+  "archiveBytes": 17647275,
+  "archiveSha256": "224c3251e287a5b806702659bc3ae649d2e670ac305306d7367302c140390e6b",
+  "archiveLastModified": "Mon, 30 Nov 2026 05:51:48 GMT",
+  "file": "L02-26_GML-224c3251e287.zip",
+  "geojson": "L02-26.geojson",
+  "sourcePointCount": 21456,
+  "forestPointCount": 415,
+  "registryArchiveSha256": "76378bfa269f3b3c5681eeb895929f2078a25d719bf5d3428d1394831e95df17",
+  "registrySource": "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=7&year=20260&toukei=00200241&tstat=000001039591&tclass1=000001039601&tclass2val=0&stat_infid=000040479049",
+  "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "credit": "国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工",
+  "correctionNotice": {
+    "date": "2026-11-30",
+    "source": "https://nlftp.mlit.go.jp/ksj_error.html",
+    "note": "令和8年度都道府県地価調査の全国・福島県・神奈川県・高知県・熊本県の一部修正が掲載されています。修正情報のファイル名欄はL01表記です。"
+  }
+}
