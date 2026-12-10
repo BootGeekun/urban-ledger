@@ -11,6 +11,7 @@
 | 総務省「住宅・土地統計調査」の住宅数と空き家 | 2013年・2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」の年齢階級別人口 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の1月1日現在の登録人口、0〜14歳・15〜64歳・65歳以上の公表内訳、総数との差。[地域別目録](data/published/resident-ages/current.json) |
+| 総務省統計局「令和7年国勢調査」の町丁・字別人口と世帯数 | 全国47都道府県の2025年10月1日現在。原数値の小地域集計 第1-2表 | 市区町村・区別の地域ファイルに町丁・字の人口総数と世帯数を掲載。[地域別目録](data/published/census-small-areas/current.json) |
 | 国土交通省「国土数値情報」の駅別乗降客数 | 全国の駅コード付き系列と、鳳駅（堺市西区）・函館駅（函館市）の個別系列 | 2011〜2024年度の1日当たり乗降客数（人/日）。[全国駅データ](data/published/station-directory/current.json)・[地域別目録](data/published/station-passengers/current.json) |
 
 ## 地価公示
@@ -186,6 +187,20 @@ python3 -m venv /tmp/resident-registry-env
 ```sh
 /tmp/resident-registry-env/bin/python -B scripts/publish_resident_ages.py --output /tmp/resident-ages
 ```
+
+## 国勢調査の町丁・字別人口と世帯数
+
+2025年10月1日現在の「令和7年国勢調査 小地域集計（原数値）第1-2表 男女別人口及び世帯数－町丁・字等」を使用します。2026年12月1日公表の47都道府県別CSVを、取得したCP932のバイト列で保存しています。原本目録に個別の公表ページ、統計表ID、公表日、取得日、サイズ、SHA-256を記録しています。[統計局の結果](https://www.stat.go.jp/data/kokusei/2025/kekka.html)・[原本目録](data/raw/census-small-areas/2025/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+
+地域別JSONは、原表の5桁の市区町村・区コードで分けています。政令指定都市と東京都特別区部は各区単位です。各行の `townCode` は原表の文字列で、名称の空欄もそのまま保持します。地域階層レベルは、1が市区町村・区、2が字・丁目に分けて掲載されない大字・町、3が字・丁目を含む大字・町、4がその字・丁目です。レベル4の親は6桁コードの先頭4桁が一致するレベル3の行です。人口総数と世帯数は小計も含めて原表欄から取得し、原表の `-`（該当数値がないもの）と数値の0を区別します。同名の町丁・字の合算や、他表との組み合わせによる欠測の補完は行いません。[地域別目録](data/published/census-small-areas/current.json)・[統計表の見方](https://www.stat.go.jp/data/kokusei/2025/kekka/pdf/ug_02.pdf)
+
+```sh
+python3 scripts/publish_census_small_areas.py
+python3 scripts/publish_census_small_areas.py --verify
+python3 scripts/publish_census_small_areas.py --check-source 27
+```
+
+再生成と `--verify` は保存原本だけを読みます。保存原本の復元時は、目録の `source_url` から一時ファイルに取得し、記載のサイズ・SHA-256に一致することを確かめます。`--check-source` に都道府県コードまたは `all` を指定すると、e-Statの同じ統計表IDを保存原本と比較して、同じ版の差し替えも検出できます。差がある場合は保存済みの原本を保ち、公表ページと新旧のCSVを確認してから原本目録と地域JSONを更新します。
 
 ## 駅別乗降客数
 
