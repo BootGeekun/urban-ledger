@@ -26,6 +26,10 @@ SOURCE_PATHS = {
         "data/published/land-rollups/", "data/published/land-points/", "data/published/land-station-context/",
         "data/published/station-land-areas/",
     ),
+    "prefecture-land-price-survey": (
+        "data/raw/prefecture-land-price-survey/", "data/published/prefecture-land-price-survey/",
+        "data/published/prefecture-land-price-survey-history/",
+    ),
     "retail-rent": (
         "data/raw/rent/retail-prices/", "data/derived/rent/retail-prices/",
         "data/published/retail-rent/",
@@ -39,6 +43,7 @@ TITLES = {
     "station-passengers": "駅別乗降客数の公表状況を更新",
     "housing-starts": "新設共同住宅の全国着工データを更新",
     "land-prices": "地価公示の全国データを更新",
+    "prefecture-land-price-survey": "都道府県地価調査の全国データを更新",
     "retail-rent": "民営家賃の全国データを更新",
 }
 BOT_NAME = "github-actions[bot]"
@@ -83,6 +88,13 @@ RESIDENTIAL_INDEX_METADATA = {
     "data/published/residential-condo-price-index/current.json",
 }
 LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
+L02_ARCHIVE = re.compile(
+    r"data/raw/prefecture-land-price-survey/20(?P<year>[0-9]{2})-07-01/L02-(?P=year)_GML-[0-9a-f]{12}\.zip"
+)
+L02_METADATA = re.compile(
+    r"data/(?:raw/prefecture-land-price-survey/(?:history-)?manifest\.json"
+    r"|published/prefecture-land-price-survey(?:-history)?/(?:current\.json|areas/[0-9]{5}\.json))"
+)
 
 
 class UpdateError(Exception):
@@ -181,6 +193,9 @@ def validate_paths(source, base, tree):
             if new_mode == b"000000" or (archive and (
                     not RESIDENTIAL_INDEX_ARCHIVE.fullmatch(decoded) or old_mode != b"000000")):
                 raise UpdateError(f"Unexpected residential index update path: {decoded!r}")
+        if source == "prefecture-land-price-survey" and (new_mode == b"000000" or not (
+                L02_METADATA.fullmatch(decoded) or (L02_ARCHIVE.fullmatch(decoded) and old_mode == b"000000"))):
+            raise UpdateError(f"Unexpected L02 update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")

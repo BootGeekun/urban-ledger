@@ -34,8 +34,10 @@ class OfficialPage(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.rows = []
+        self.row_links = []
         self.links = []
         self.row = None
+        self.row_link_start = 0
         self.cell = None
         self.feed(html)
         self.close()
@@ -44,6 +46,7 @@ class OfficialPage(HTMLParser):
         attrs = dict(attributes)
         if tag == "tr":
             self.row, self.cell = [], None
+            self.row_link_start = len(self.links)
         elif tag in {"td", "th"} and self.row is not None:
             self.cell = []
         elif tag == "br" and self.cell is not None:
@@ -62,6 +65,7 @@ class OfficialPage(HTMLParser):
         elif tag == "tr" and self.row is not None:
             if self.row:
                 self.rows.append(self.row)
+                self.row_links.append(self.links[self.row_link_start:])
             self.row, self.cell = None, None
 
     def handle_data(self, data):
