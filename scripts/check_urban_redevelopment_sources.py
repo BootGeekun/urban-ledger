@@ -18,6 +18,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zlib import error as CompressionError
 
 from publish_urban_district_plans import DATASET as DISTRICT_DATASET, RAW as DISTRICT_RAW
+from publish_urban_district_plans_comparison import PREVIOUS_AS_OF as PREVIOUS_DISTRICT_AS_OF
 from publish_urban_redevelopment import DATASET, MLIT, RAW
 
 
@@ -209,6 +210,16 @@ def accepted_editions(raw):
     return current, previous
 
 
+def accepted_district_editions(raw, include_previous):
+    current = read_accepted(raw, DISTRICT_DATASET)
+    if not include_previous:
+        return (current,)
+    previous = read_accepted(raw.parent / PREVIOUS_DISTRICT_AS_OF, DISTRICT_DATASET)
+    if previous["asOf"] != PREVIOUS_DISTRICT_AS_OF or previous["asOf"] >= current["asOf"]:
+        raise ValueError("The previous district-plan manifest does not match the comparison dates")
+    return current, previous
+
+
 def error_details(error):
     if isinstance(error, HTTPError):
         return f"HTTP {error.code}"
@@ -271,12 +282,14 @@ def audit(entries, request=fetch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--district-plans", action="store_true", help="Audit the single retained district-plan survey instead")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--district-plans", action="store_true", help="Audit the current district-plan survey")
+    modes.add_argument("--district-plans-comparison", action="store_true", help="Audit both district-plan comparison surveys")
     parser.add_argument("--raw", type=Path, help="Directory of the accepted latest survey manifest")
     args = parser.parse_args()
     try:
-        if args.district_plans:
-            entries = (read_accepted(args.raw or DISTRICT_RAW, DISTRICT_DATASET),)
+        if args.district_plans or args.district_plans_comparison:
+            entries = accepted_district_editions(args.raw or DISTRICT_RAW, args.district_plans_comparison)
         else:
             entries = accepted_editions(args.raw or RAW)
         report = audit(entries)

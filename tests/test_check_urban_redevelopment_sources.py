@@ -126,10 +126,10 @@ DISTRICT_TABLE = "（1）地区計画"
 
 
 def district_catalogue(*, url=DISTRICT["archiveSource"], heading="・№11 地区計画等", table=True, ambiguous=False,
-                       label=""):
+                       label="", era=7):
     row = f'<a href="{url}">{DISTRICT_TABLE}</a>{label}<br>'
     distractor = f'<a href="content/999999999.xls">{DISTRICT_TABLE}</a><br>'
-    return (f'<p>○令和７年調査結果（令和７年３月３１日現在）<br>・№10 その他<br>{distractor}'
+    return (f'<p>○令和{era}年調査結果（令和{era}年３月３１日現在）<br>・№10 その他<br>{distractor}'
             f'{heading}<br>{row if table else ""}{"別リンク" + distractor if ambiguous else ""}'
             '<a href="content/123456789.xls">（2）防災街区整備地区計画</a><br>'
             f'・№12 その他<br>{distractor}</p>').encode()
@@ -206,3 +206,25 @@ class AuditDistrictPlanSources(unittest.TestCase):
         self.assertEqual(report["status"], "incomplete")
         self.assertEqual((row["status"], row["stage"]), ("http_failed", "archive"))
         self.assertNotIn("observedArchiveSha256", row)
+
+
+    def test_previous_district_workbook_change_is_detected_with_one_index_request(self):
+        current, previous = checker.accepted_district_editions(checker.DISTRICT_RAW, True)
+        self.assertEqual(previous["asOf"], "2024-03-31")
+        self.assertIsNone(previous["correctedOn"])
+        self.assertEqual(checker.accepted_district_editions(checker.DISTRICT_RAW, False), (current,))
+        self.responses = {
+            checker.INDEX: (f'<p>【調査結果】<br><a href="{current["source"]}">令和7年調査結果</a><br>'
+                            f'<a href="{previous["source"]}">令和6年調査結果</a></p>').encode(),
+            current["source"]: district_catalogue(url=current["archiveSource"]),
+            previous["source"]: district_catalogue(url=previous["archiveSource"], era=6),
+            current["archiveSource"]: (checker.DISTRICT_RAW / current["file"]).read_bytes(),
+            previous["archiveSource"]: b"changed previous workbook",
+        }
+        report = checker.audit((current, previous), self.request)
+        self.assertEqual(report["status"], "review")
+        self.assertEqual([row["status"] for row in report["editions"]], ["same_sha256", "content_change"])
+        self.assertEqual(report["editions"][1]["observedArchiveSha256"],
+                         sha256(b"changed previous workbook").hexdigest())
+        self.assertEqual(self.request.call_count, 5)
+        self.assertEqual(sum(call.args == (checker.INDEX,) for call in self.request.call_args_list), 1)
