@@ -283,9 +283,11 @@ def build(raw_dir, derived_dir, offline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path(__file__).resolve().parents[1] / "data")
+    parser.add_argument("--output", type=Path, help="Write the rebuilt files here (default: DATA_DIR/derived/land-prices)")
     parser.add_argument("--offline", action="store_true", help="Use only archived ZIPs, with no network")
     args = parser.parse_args()
-    build(args.data_dir / "raw/land-prices", args.data_dir / "derived/land-prices", args.offline)
+    output = args.output if args.output is not None else args.data_dir / "derived/land-prices"
+    build(args.data_dir / "raw/land-prices", output, args.offline)
 
 
 if __name__ == "__main__":
