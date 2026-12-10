@@ -10,6 +10,7 @@ import subprocess
 
 
 PRODUCERS = {
+    'housing-starts': {'.github/workflows/check-data-updates.yml'},
     'land-prices': {'.github/workflows/check-data-updates.yml'},
     'retail-rent': {
         '.github/workflows/check-data-updates.yml',

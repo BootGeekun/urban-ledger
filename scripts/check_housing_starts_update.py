@@ -4,6 +4,7 @@
 import argparse
 from datetime import date
 from gzip import GzipFile
+from hashlib import sha256
 from html.parser import HTMLParser
 from io import BytesIO
 import json
@@ -175,6 +176,10 @@ def from_listing(fetch=read_page):
     return observed, unknown, pages
 
 
+def revision_for(candidates):
+    return sha256(json.dumps(candidates, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def compare(retained, baseline, listing, expect_through=None):
     years = validate_years(retained)
     observed, unknown, pages = listing
@@ -213,6 +218,7 @@ def compare(retained, baseline, listing, expect_through=None):
         elif any(row[key] != before[year][key] for key in ("fileId", "releaseCount")):
             candidates.append({"kind": "corrected", **row})
     return {"changed": bool(candidates), "needsReview": bool(unknown), "retainedThrough": years[-1],
+            "revision": revision_for(candidates),
             "pages": pages, "candidates": candidates, "unknown": unknown,
             "observation": {"observedOn": date.today().isoformat(), "source": page_url(1), "files": confirmed}}
 
