@@ -14,8 +14,10 @@ import time
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
+from check_census_small_areas_catalog import check_catalog
 from publish_land_prices import DATA, json_bytes, package_area_release
 from publish_retail_rent import verify_flat, write_flat
+from source_update_errors import ManualReview, TRANSPORT_ERRORS, fail
 
 
 DATASET = "census-small-areas"
@@ -206,8 +208,16 @@ def main():
     action.add_argument("--verify", action="store_true", help="Check the published files without rewriting them")
     action.add_argument("--check-source", choices=["all", *sorted(PREFECTURES)],
                         help="Explicitly compare the retained CSV bytes with e-Stat; never overwrite them")
+    action.add_argument("--check-catalog", nargs="?", const="all", choices=["all", *sorted(PREFECTURES)],
+                        help="Compare official e-Stat listing IDs and dates without downloading CSVs")
     args = parser.parse_args()
     try:
+        if args.check_catalog:
+            report = check_catalog(read_manifest(args.raw)["archives"], args.check_catalog)
+            print(json.dumps(report, ensure_ascii=False))
+            if report["needsReview"]:
+                return ManualReview.exit_status
+            return int(report["changed"])
         if args.check_source:
             print(f"Official bytes match for {check_sources(args.raw, args.check_source)} CSV file(s)")
             return
@@ -219,9 +229,9 @@ def main():
             write_flat(args.output, manifest, payloads)
         print(f"{manifest['asOf']}: {manifest['rowCount']} rows in {len(payloads)} areas; "
               f"manifest {manifest_size} B, largest area {largest} {largest_size} B (version {manifest['version']})")
-    except (OSError, ValueError, KeyError, csv.Error) as error:
-        parser.exit(1, f"{parser.prog}: {error}\n")
+    except (OSError, ValueError, KeyError, csv.Error, *TRANSPORT_ERRORS) as error:
+        fail(parser, error)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

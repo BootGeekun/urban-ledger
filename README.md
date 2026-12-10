@@ -199,10 +199,14 @@ python3 -m venv /tmp/resident-registry-env
 ```sh
 python3 scripts/publish_census_small_areas.py
 python3 scripts/publish_census_small_areas.py --verify
+python3 scripts/publish_census_small_areas.py --check-catalog
+python3 scripts/publish_census_small_areas.py --check-catalog 27
 python3 scripts/publish_census_small_areas.py --check-source 27
 ```
 
-再生成と `--verify` は保存原本だけを読みます。保存原本の復元時は、目録の `source_url` から一時ファイルに取得し、記載のサイズ・SHA-256に一致することを確かめます。`--check-source` に都道府県コードまたは `all` を指定すると、e-Statの同じ統計表IDを保存原本と比較して、同じ版の差し替えも検出できます。差がある場合は保存済みの原本を保ち、公表ページと新旧のCSVを確認してから原本目録と地域JSONを更新します。
+再生成と `--verify` は保存原本だけを読みます。保存原本の復元時は、目録の `source_url` から一時ファイルに取得し、記載のサイズ・SHA-256に一致することを確かめます。
+
+`--check-catalog` はe-Statの一覧を1回だけ照会し、第1-2表の最新の資料IDと公開・更新日を保管目録と比較します。都道府県コードを付けると1県だけ照会できます。変更のあった地域を報告し、掲載が複数ある場合や欠落がある場合は要確認とします。`--check-source` に都道府県コードまたは `all` を指定すると、同じ資料IDのCSVを保存原本とバイト単位で比較します。IDと掲載日が変わらない差し替えは、対象都道府県を指定したこの照合で確認できます。どちらの確認も保存原本を上書きしません。差分がある場合は事前に公表ページと新旧のCSVを確認してから、原本目録と地域JSONを更新します。
 
 ## 駅別乗降客数
 

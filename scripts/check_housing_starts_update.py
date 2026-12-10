@@ -41,8 +41,10 @@ def page_url(page):
 
 
 class Listing(HTMLParser):
-    def __init__(self, body):
+    def __init__(self, body, *, file_type="EXCEL"):
         super().__init__()
+        self.file_type = file_type
+        self.download_field = file_type.lower()
         self.articles = []
         self.totals = []
         self.pages = []
@@ -55,12 +57,12 @@ class Listing(HTMLParser):
         attrs = dict(attributes)
         classes = (attrs.get("class") or "").split()
         if tag == "article" and "stat-resource_list-item-dataset" in classes:
-            self.article = {"labels": [], "fields": [], "details": [], "excel": []}
+            self.article = {"labels": [], "fields": [], "details": [], self.download_field: []}
         if tag == "a" and self.article is not None:
             if attrs.get("data-key") == "uid":
                 self.article["details"].append(attrs)
-            if attrs.get("data-file_type") == "EXCEL":
-                self.article["excel"].append(attrs)
+            if attrs.get("data-file_type") == self.file_type:
+                self.article[self.download_field].append(attrs)
         if self.capture is not None:
             return
         if "js-total_resource" in classes:
@@ -106,26 +108,28 @@ def read_page(page, *, url=None):
         return raw.decode("utf-8")
 
 
-def row_reference(row, query=QUERY):
-    if len(row["details"]) != 1 or len(row["excel"]) != 1:
+def row_reference(row, query=QUERY, *, file_type="EXCEL"):
+    downloads = row[file_type.lower()]
+    if len(row["details"]) != 1 or len(downloads) != 1:
         raise ValueError("missing or multiple table links")
-    detail, excel = row["details"][0], row["excel"][0]
+    detail, asset = row["details"][0], downloads[0]
+    file_kind = {"EXCEL": "0", "CSV": "1"}[file_type]
     url = urlsplit(detail["href"])
     links = parse_qs(url.query)
     stat_id, = links["stat_infid"]
-    download = urlsplit(excel["href"])
+    download = urlsplit(asset["href"])
     if (url.scheme or url.netloc or url.fragment or url.path != "/stat-search/files"
-            or any(links.get(key) != [query[key]] for key in ("cycle", "toukei", "tstat", "tclass1", "tclass2val")
+            or any(links.get(key) != [query[key]] for key in ("cycle", "toukei", "tstat", "tclass1", "tclass2", "tclass2val")
                    if key in query)
             or not re.fullmatch(r"\d{12}", stat_id) or detail["data-value"] != stat_id
             or download.scheme or download.netloc or download.fragment
             or download.path != "/stat-search/file-download"
-            or parse_qs(download.query) != {"statInfId": [stat_id], "fileKind": ["0"]}):
-        raise ValueError("unexpected e-Stat table or workbook link")
-    file_id = excel["data-file_id"]
-    release_count = excel["data-release_count"]
+            or parse_qs(download.query) != {"statInfId": [stat_id], "fileKind": [file_kind]}):
+        raise ValueError("unexpected e-Stat table or download link")
+    file_id = asset["data-file_id"]
+    release_count = asset["data-release_count"]
     if not re.fullmatch(r"\d{12}", file_id) or not re.fullmatch(r"[1-9]\d*", release_count):
-        raise ValueError("missing or invalid e-Stat workbook revision metadata")
+        raise ValueError("missing or invalid e-Stat download revision metadata")
     return {"statisticalTableId": stat_id, "fileId": file_id, "releaseCount": int(release_count)}
 
 
