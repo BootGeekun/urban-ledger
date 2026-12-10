@@ -1,0 +1,17 @@
+{
+  "dataset": "urban-district-plans",
+  "schemaVersion": 1,
+  "asOf": "2025-03-31",
+  "table": "№11（1）地区計画",
+  "source": "https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000217.html",
+  "archiveSource": "https://www.mlit.go.jp/toshi/tosiko/content/001749167.xls",
+  "archiveBytes": 2873344,
+  "archiveSha256": "6ab237ba0140909e962d9e747c82a85eab0973dcce7b04e6bb27ca9813282b84",
+  "file": "district-plans-6ab237ba0140.xls",
+  "worksheet": "地区計画",
+  "worksheet_max_row": 9090,
+  "worksheet_max_column": 20,
+  "terms": "https://www.mlit.go.jp/link.html",
+  "license": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+  "credit": "国土交通省「令和7年都市計画現況調査」№11（1）地区計画をもとに街模様が加工"
+}

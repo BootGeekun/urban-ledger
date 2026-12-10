@@ -291,6 +291,19 @@ python3 -B scripts/check_urban_redevelopment_sources.py
 
 通常は索引と両年度のHTMLを各1件、XLSを各1件取得します。毎回2本のXLSのSHA-256を採用済み原本の目録と照合します。保存済み原本と公開ファイルの書き換えは発生しません。同じ訂正日の別内容が見つかった場合は候補を別名で確保し、採用時の命名を個別にレビューします。
 
+## 都市計画現況調査の地区計画
+
+`urban-district-plans` は2025年3月31日基準の国土交通省「都市計画現況調査」№11（1）地区計画です。850地域の `areas/<5桁コード>.json` に地区名・地区計画全体の面積（ha）・ねらい・決定年月日・建築物等に関する事項・原表行番号を収録します。決定年月日は原表の表記・順序です。建築物等に関する事項は「用途」など項目名で、適用区域や規制値は自治体の決定図書で確認してください。空欄のねらい・事項は空文字で、面積の0は数値で保持します。政令指定都市は市全体の収録です。[公式調査一覧](https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000217.html)・[原表「地区計画」](https://www.mlit.go.jp/toshi/tosiko/content/001749167.xls)・[江東区の例](data/published/urban-district-plans/areas/13108.json)
+
+原表の全国・47都道府県の公式計を公開目録に載せ、9,023地区の明細と照合しています。共同掲載の5地区は原表都市名と対象コードを明示し、地域別には各区に掲載し、公式計では1地区です。公式都市数828では東京都区部を1市として数えます。2025年1月1日住民基本台帳の固定版を用い、町村の郡省略は県内で一意に一致する場合のみ採用します。福岡県の須恵町は自治体公式表記を確認し、住民基本台帳の「糟屋郡須惠町」40344に対応付けています。[公開目録](data/published/urban-district-plans/current.json)・[公式概要](https://www.mlit.go.jp/toshi/tosiko/content/001756758.pdf)・[須恵町公式サイト](https://www.town.sue.fukuoka.jp/)
+
+都道府県の報告を国土交通省が整理・集計した公表表を、街模様が地域コードに照合しJSONへ加工しています。国土交通省の適用外別紙、公式一覧と採用原表の表示を確認し、対象表固有の利用条件は確認されませんでした。第三者が権利を持つ部分は公共データ利用規約の条件に従います。保存したXLSとSHA-256、原表位置は原本目録で確認できます。[原本目録](data/raw/urban-district-plans/2025-03-31/manifest.json)・[国土交通省の利用条件](https://www.mlit.go.jp/link.html)・[適用外の別紙](https://www.mlit.go.jp/page/kanbo01_hy_003657.html)・[公共データ利用規約](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)
+
+```sh
+python3 -B scripts/publish_urban_district_plans.py --output /tmp/urban-district-plans
+python3 -B scripts/publish_urban_district_plans.py --verify
+```
+
 ## 出典の更新判定・取り込み
 
 既定ブランチにデータとワークフローを登録すると、GitHub Actionsの **Check public data sources** が3時間ごとの13分（日本時間0:13、3:13、…、21:13）に起動します。前回の確認成功から13時間未満の出典は外部アクセスを省くため、平常時の照会間隔はおおむね15時間です。更新がなければ照会後に、更新があれば検証が完了してレビューに引き渡した時点で、出典別の成功時刻をActionsのキャッシュに保存します。初回、記録の失効時、手動実行時には対象の出典をすぐに照会します。出典ごとの日程と訂正例は[更新時期の検証](docs/update-timing.md)に記載しています。
