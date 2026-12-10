@@ -35,6 +35,8 @@ python scripts/publish_land_prices.py --through 2026
 
 `pricesYenPerM2` と `historyChanges` はともに `years` と同じ順です。価格は最新年版にある直近5年の欄を選定年次フラグと照合し、未選定・休止の年を `null` で表します。`historyChanges` の14桁は原表どおりの属性移動で、先頭桁が選定状況を表します。全桁0は未選定、全桁9は休止です。例えば堺西の商業地 `005`・`003` は2025年に標準地番号が変わり、その年の先頭桁は2です。現在の地番・住居表示・用途・交通条件を過去の値として使用することはできません。廃止された地点は最新年版の一覧の対象外です。[項目と属性移動の定義](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html)
 
+直近5年より前に公示価格がある地点では、同じ地域ファイルの地点に `earlierHistory` が入ります。`firstYear` は最新年版原本に価格が収録された最初の年です。`pricesYenPerM2` と `historyChanges` はその年から `years[0]` の前年まで1年ずつ並び、価格と属性移動の位置が一致します。1983年の属性移動は原本に欄がないため `null` です。2026年版の収録範囲は最長で1983〜2026年で、`earlierHistory` は24,461地点にあります。1983年から2026年まで毎年の価格があるのは3,309地点です。[標準地の目録](data/published/land-points/current.json)
+
 ```sh
 python3 -B scripts/publish_land_points.py --output /tmp/land-points
 ```

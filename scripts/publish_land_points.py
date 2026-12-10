@@ -16,6 +16,8 @@ from publish_retail_rent import write_flat
 DATA = Path(__file__).resolve().parents[1] / "data"
 PUBLISHED = Path("data/published/land-points")
 PROXIMITIES = {"近接", "接面", "駅前広場接面"}
+FIRST_PRICE_YEAR = 1983
+RECENT_YEARS = 5
 HISTORY_FIELDS = (
     "選定状況", "住居表示", "地積", "利用現況", "建物構造", "供給施設", "駅からの距離",
     "用途区分", "防火区分", "都市計画区分", "森林区分", "公園区分", "建蔽率", "容積率",
@@ -42,22 +44,25 @@ def site_details(feature, year):
     point = normalize_point(properties, year, legacy=False)
     site = (point["municipality_code"], point["use_code"], point["point_number"])
     context = f"{year} {'-'.join(site)}"
-    current_price_field = year - 1921
-    # The first historical movement field describes 1984 and follows the last price field.
-    current_change_field = current_price_field + 1 + (year - 1984)
+    first_price_field = 62
+    # The movement fields follow all price fields and start one year later.
+    first_change_field = first_price_field + len(col(61))
     prices = []
-    changes = []
-    for offset, selected in enumerate(col(61)[-5:], start=-4):
-        price = col(current_price_field + offset)
-        change = col(current_change_field + offset)
+    changes = [None]
+    for offset, selected in enumerate(col(61)):
+        price = col(first_price_field + offset)
+        price_year = FIRST_PRICE_YEAR + offset
         if type(price) is not int or price < 0 or (price > 0) != (selected == "1"):
-            raise ValueError(f"{context}: inconsistent selection and price for {year + offset}")
+            raise ValueError(f"{context}: inconsistent selection and price for {price_year}")
+        prices.append(price or None)
+        if offset == 0:
+            continue
+        change = col(first_change_field + offset - 1)
         if not isinstance(change, str):
-            raise ValueError(f"{context}: invalid attribute movement for {year + offset}")
+            raise ValueError(f"{context}: invalid attribute movement for {price_year}")
         valid_change = SELECTED_CHANGES.fullmatch(change) if price else change in UNSELECTED_CHANGES
         if not valid_change:
-            raise ValueError(f"{context}: inconsistent attribute movement for {year + offset}")
-        prices.append(price or None)
+            raise ValueError(f"{context}: inconsistent attribute movement for {price_year}")
         changes.append(change)
     if changes[-1] != "".join(str(col(number)) for number in range(10, 24)):
         raise ValueError(f"{context}: latest attribute movement disagrees with current fields")
@@ -72,7 +77,7 @@ def site_details(feature, year):
     road_distance = col(50)
     if (proximity is not None and proximity not in PROXIMITIES) or type(road_distance) is not int or road_distance < 0:
         raise ValueError(f"{context}: invalid transport proximity or road distance")
-    return site, {
+    point = {
         "siteName": text(col(24), context),
         "useCode": site[1],
         "pointNumber": site[2],
@@ -83,9 +88,17 @@ def site_details(feature, year):
         "nearestTransport": text(col(48), context, optional=True),
         "transportProximity": proximity,
         "roadDistanceM": road_distance,
-        "pricesYenPerM2": prices,
-        "historyChanges": changes,
+        "pricesYenPerM2": prices[-RECENT_YEARS:],
+        "historyChanges": changes[-RECENT_YEARS:],
     }
+    first_selected = col(61).index("1")
+    if first_selected < len(prices) - RECENT_YEARS:
+        point["earlierHistory"] = {
+            "firstYear": FIRST_PRICE_YEAR + first_selected,
+            "pricesYenPerM2": prices[first_selected:-RECENT_YEARS],
+            "historyChanges": changes[first_selected:-RECENT_YEARS],
+        }
+    return site, point
 
 
 def build_release(raw_dir):
@@ -111,7 +124,7 @@ def build_release(raw_dir):
         raise ValueError(f"{year}: GeoJSON and DBF site lists differ")
 
     as_of = entry["valuation_date"]
-    years = list(range(year - 4, year + 1))
+    years = list(range(year - RECENT_YEARS + 1, year + 1))
     areas = defaultdict(list)
     for (area, _, _), point in sorted(sites.items()):
         areas[area].append(point)
@@ -133,8 +146,8 @@ def build_release(raw_dir):
             "coverage": "最新年1月1日の公示価格がある標準地を原本の市区町村・区コードで収録。最新年に掲載されない地点は対象外。",
             "location": "座標・地番・住居表示・用途・周辺土地利用と最寄りの交通施設は最新年の値。原本の座標順は経度、緯度。",
             "transport": "最寄りの交通施設は駅またはバス停など。道路距離0 mと近接区分は原本どおり。",
-            "history": "最新年原本に収録された直近5年の価格を選定フラグと照合。未選定・休止の価格はnull。過年度の所在地・用途・交通施設は収録しない。",
-            "changes": "原本の14桁の属性移動を価格と同じ年順で保持。先頭は選定状況（1 継続、2 標準地番号変更、4 新設・選定替え、5 隔年調査）。全0は未選定、全9は休止。後続は属性の変更区分。",
+            "history": "最新年原本に収録された1983年以降の価格を選定フラグと照合。直近5年より前に価格がある地点はearlierHistoryに最初の公表価格の年から直近5年の前年までを収録。未選定・休止の価格はnull。過年度の所在地・用途・交通施設は収録しない。",
+            "changes": "原本の14桁の属性移動を価格と同じ年順で保持。先頭は選定状況（1 継続、2 標準地番号変更、4 新設・選定替え、5 隔年調査）。全0は未選定、全9は休止。後続は属性の変更区分。1983年は原本に属性移動がないためnull。",
         },
     }
     return package_area_release(index, {

@@ -25,7 +25,7 @@ class LandPointHistoryTest(unittest.TestCase):
             fields = feature["properties"]
             code = tuple(fields[f"L01_{field:03}"] for field in (1, 2, 3))
             if code in {("27144", "000", "002"), ("27144", "005", "003"), ("01202", "005", "004"),
-                        ("14103", "000", "009")}:
+                        ("14103", "000", "009"), ("01101", "000", "001"), ("01204", "005", "014")}:
                 cls.features[code] = feature
             if fields["L01_010"] == 5:
                 cls.features.setdefault("biennial", feature)
@@ -39,6 +39,9 @@ class LandPointHistoryTest(unittest.TestCase):
         self.assertEqual(point["transportProximity"], "駅前広場接面")
         self.assertEqual(point["pricesYenPerM2"], [330000, 337000, 363000, 392000, 435000])
         self.assertEqual(point["historyChanges"][-2], "20000000000000")
+        self.assertEqual(point["earlierHistory"], {
+            "firstYear": 2021, "pricesYenPerM2": [323000], "historyChanges": ["4" + "0" * 13],
+        })
         self.assertEqual(point["coordinates"], [135.46006194, 34.53267111])
         self.assertIn("駅前商業地域", point["surroundingLandUse"])
         self.assertIsNone(point["residentialAddress"])
@@ -46,6 +49,7 @@ class LandPointHistoryTest(unittest.TestCase):
     def test_replacement_and_biennial_dont_inherit_prices(self):
         _, replacement = site_details(self.features[("27144", "000", "002")], 2026)
         self.assertEqual(replacement["pricesYenPerM2"], [None, None, None, None, 132000])
+        self.assertNotIn("earlierHistory", replacement)
         self.assertEqual(replacement["historyChanges"][-1][0], "4")
         _, biennial = site_details(self.features["biennial"], 2026)
         self.assertIsNone(biennial["pricesYenPerM2"][-2])
@@ -63,6 +67,20 @@ class LandPointHistoryTest(unittest.TestCase):
         self.assertEqual(yokohama["pricesYenPerM2"], [None, None, None, 680000, 778000])
         self.assertEqual(yokohama["historyChanges"][-2][0], "4")
 
+    def test_earlier_history_preserves_first_year_and_suspension(self):
+        _, sapporo = site_details(self.features[("01101", "000", "001")], 2026)
+        history = sapporo["earlierHistory"]
+        self.assertEqual(history["firstYear"], 1983)
+        self.assertEqual(len(history["pricesYenPerM2"]), 39)
+        self.assertEqual(len(history["historyChanges"]), 39)
+        self.assertEqual(history["pricesYenPerM2"][:2], [126000, 133000])
+        self.assertEqual(history["historyChanges"][:2], [None, "10001000000000"])
+        _, asahikawa = site_details(self.features[("01204", "005", "014")], 2026)
+        history = asahikawa["earlierHistory"]
+        self.assertEqual(history["firstYear"], 1995)
+        self.assertEqual(history["pricesYenPerM2"][-2:], [43500, None])
+        self.assertEqual(history["historyChanges"][-1], "9" * 14)
+
     def test_next_edition_shifts_history_fields_to_its_five_year_window(self):
         feature = copy.deepcopy(self.features[("27144", "005", "003")])
         fields = feature["properties"]
@@ -75,10 +93,27 @@ class LandPointHistoryTest(unittest.TestCase):
         _, point = site_details(feature, 2027)
         self.assertEqual(point["pricesYenPerM2"], [337000, 363000, 392000, 435000, 435000])
         self.assertEqual([value[0] for value in point["historyChanges"]], list("11211"))
+        self.assertEqual(point["earlierHistory"], {
+            "firstYear": 2021,
+            "pricesYenPerM2": [323000, 330000],
+            "historyChanges": ["4" + "0" * 13, "1" + "0" * 13],
+        })
+
+    def test_same_year_archive_correction_can_change_only_earlier_history(self):
+        source = self.features[("27144", "005", "003")]
+        feature = copy.deepcopy(source)
+        feature["properties"]["L01_100"] = 324000  # 2021 price
+        _, original = site_details(source, 2026)
+        _, corrected = site_details(feature, 2026)
+        self.assertEqual(corrected.pop("earlierHistory")["pricesYenPerM2"], [324000])
+        self.assertEqual(original.pop("earlierHistory")["pricesYenPerM2"], [323000])
+        self.assertEqual(original, corrected)
 
     def test_rejects_history_inconsistent_with_official_flags(self):
         for field, value, error in (
             ("L01_101", 50000, "inconsistent selection and price"),
+            ("L01_062", 50000, "inconsistent selection and price for 1983"),
+            ("L01_106", "10000000000000", "inconsistent attribute movement for 1984"),
             ("L01_144", "10000000000000", "inconsistent attribute movement"),
             ("L01_148", "10000000000000", "latest attribute movement disagrees"),
         ):
