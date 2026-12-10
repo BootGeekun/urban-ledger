@@ -7,7 +7,7 @@
 | 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。拡張版は平均値と比較可能な地点の前年比も収録。[地域別目録](data/published/land-prices/current.json)・[拡張版](data/published/land-rollups/current.json) |
 | 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
 | 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2013年は全国・47都道府県・988市区、2018年・2023年は原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
-| 総務省「住宅・土地統計調査」の建築時期別家賃 | 2018年・2023年の全国・47都道府県・21大都市 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
+| 総務省「住宅・土地統計調査」の建築時期別家賃 | 全国・47都道府県・21大都市。全構造は2018年・2023年、木造・非木造は2013年も掲載 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
 | 総務省「住宅・土地統計調査」の住宅数と空き家 | 2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
 | 国土交通省「国土数値情報」の駅別乗降客数 | 鳳駅（堺市西区）、函館駅（函館市） | 2011〜2024年度の1日当たり乗降客数（人/日）。[地域別目録](data/published/station-passengers/current.json) |
@@ -75,7 +75,9 @@ python3 -m venv /tmp/housing-rent-env
 
 掲載範囲は両年とも全国・47都道府県・21大都市です。東京の特別区部は23区全体の公表値で、大都市の各区には値を割り振りません。年ごとの建築年代の原文とセル番地を保存し、同じ範囲だけに共通の比較キーを付けます。1950年以前は始期のない区分です。総数には建築時期不詳も含まれます。数値の0・空欄・記号を区別し、表に標本数や標準誤差がないため少数を判定しません。年の差は調査ごとの公表平均の差です。[2018年の集計事項一覧](https://www.e-stat.go.jp/stat-search/files?stat_infid=000031869612)・[2023年の集計事項一覧](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040211482)
 
-原本2冊は e-Stat から取得時の内容で保持し、出典と加工を明記します。原本のSHA-256・表内の調査年と列・69地域×11行を検証した上で、`python3 scripts/publish_construction_period_rent.py` で地域別JSONを再生成できます。[原本目録](data/raw/rent/construction-period/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+木造・非木造は、2013年の全国第101表と府県別第85表のO・P列からも収録します。全国の値は入居時期の総数、各地域とも共益費・管理費を含まない欄を採用します。2013年の木造には防火木造を含みます。木造と非木造を合成した2013年の家賃は収録しません。3調査年で共通する建築時期は1950年以前、1971〜1980年、1981〜1990年、2001〜2005年、2006〜2010年です。[2013年の集計事項一覧](https://www.stat.go.jp/data/jyutaku/2013/pdf/koumoku.pdf)・[2013年の用語の解説](https://www.stat.go.jp/data/jyutaku/2013/1.html)
+
+原本50冊は e-Stat から取得時の内容で保持し、出典と加工を明記します。原本のSHA-256・調査年と列・69地域×11行を検証した上で、固定版のXLS読み取り依存を用意して `python3 scripts/publish_construction_period_rent.py` で地域別JSONを再生成できます。[2018年・2023年の原本目録](data/raw/rent/construction-period/manifest.json)・[2013年の原本目録](data/raw/rent/construction-period/2013/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 
 ## 住宅・土地統計調査の住宅数と空き家

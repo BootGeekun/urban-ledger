@@ -2,7 +2,7 @@
 """Publish private rents per tatami by construction period from pinned e-Stat workbooks."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -12,8 +12,9 @@ from urllib.parse import parse_qs, urlsplit
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile, ZipFile
 
+from extract_construction_period_rent_2013 import PERIODS_2013, read_2013
 from publish_housing_rent import MARKERS, shared_strings, worksheet_rows
-from publish_land_prices import package_release
+from publish_land_prices import package_area_release
 from publish_retail_rent import write_flat
 
 DATASET = "construction-period-rent"
@@ -46,19 +47,21 @@ class Layout:
     survey_title_cell: str
     table_title_cell: str
     survey_title: str
-    columns: tuple[str, str, str, str]
+    columns: tuple[str, str, str, str, str, str]
     headers: dict[str, str]
 
 
 LAYOUTS = {
     2018: Layout("108_2", "000031865869", "000001127155", "000031824089", 12, "D2", "D3",
-                 "平成30年住宅・土地統計調査", ("E", "F", "H", "M"), {
+                 "平成30年住宅・土地統計調査", ("E", "F", "H", "M", "N", "O"), {
                      "M6": "１畳当たり家賃", "M7": "住宅の種類", "M9": "13_民営借家", "M10": "円",
+                     "N9": "131_民営借家（木造）", "O9": "132_民営借家（非木造）",
                      "E11": "地域識別コード", "F11": "地域区分－全国・都道府県", "H11": "住宅の建築の時期",
                  }),
     2023: Layout("107_2", "000040210035", "000001207800", "000040178341", 10, "A1", "A2",
-                 "令和５年住宅・土地統計調査", ("A", "B", "C", "H"), {
+                 "令和５年住宅・土地統計調査", ("A", "B", "C", "H", "I", "J"), {
                      "H5": "１畳当たり家賃", "H6": "住宅の種類", "H7": "13_民営借家", "H8": "円",
+                     "I7": "131_民営借家（木造）", "J7": "132_民営借家（非木造）",
                      "A9": "地域識別コード", "B9": "地域区分", "C9": "住宅の建築の時期",
                  }),
 }
@@ -100,9 +103,10 @@ def observation(value, source_cell):
 
 def read_edition(path, entry, layout, labels):
     year = entry["year"]
-    class_col, area_col, period_col, value_col = layout.columns
+    class_col, area_col, period_col, value_col, wooden_col, non_wooden_col = layout.columns
     areas = {}
     header = {}
+    structures = defaultdict(dict)
     with ZipFile(path) as workbook:
         strings = shared_strings(workbook, layout)
         for row, cells in worksheet_rows(workbook, strings, layout):
@@ -122,6 +126,10 @@ def read_edition(path, entry, layout, labels):
             if record["areaName"] != name or period in record["periods"]:
                 raise ValueError(f"{path.name}:{row}: conflicting area name or repeated construction period")
             record["periods"][period] = observation(cells.get(value_col), f"{value_col}{row}")
+            structures[code][period] = {
+                kind: observation(cells.get(column), f"{column}{row}")
+                for kind, column in (("wooden", wooden_col), ("nonWooden", non_wooden_col))
+            }
 
     title = header.get(layout.table_title_cell)
     if (header.get(layout.survey_title_cell) != f"{layout.survey_title}　住宅及び世帯に関する基本集計"
@@ -134,7 +142,29 @@ def read_edition(path, entry, layout, labels):
         values = record["periods"]
         record["overall"] = values[OVERALL]
         record["periods"] = [{"periodCode": code, **values[code]} for code in PERIOD_CODES]
-    return areas
+    return areas, {
+        code: {
+            **{key: record[key] for key in ("year", "areaName", "geographyType")},
+            "overall": structures[code][OVERALL],
+            "periods": [{"periodCode": period, **structures[code][period]} for period in PERIOD_CODES],
+        }
+        for code, record in areas.items()
+    }
+
+
+def structure_verification():
+    periods = {
+        2013: [{"periodCode": f"{i:02d}", "label": label, "sourceLabel": source_label}
+               for i, (label, source_label) in enumerate(PERIODS_2013, start=1)],
+        **{year: [{"periodCode": code, "label": label} for code, label in zip(PERIOD_CODES, labels, strict=True)]
+           for year, labels in PERIODS_BY_YEAR.items()},
+    }
+    occurrences = Counter(period["label"] for year in periods.values() for period in year)
+    for year in periods.values():
+        for period in year:
+            if occurrences[period["label"]] > 1:
+                period["comparisonKey"] = period["label"]
+    return [{"year": year, "surveyDate": f"{year}-10-01", "periods": labels} for year, labels in periods.items()]
 
 
 def build_release(raw):
@@ -146,6 +176,7 @@ def build_release(raw):
         raise ValueError("Expected the 2018 and 2023 private-rent editions without common or management fees")
 
     annual = defaultdict(list)
+    structural = defaultdict(list)
     verification = []
     comparable = set.intersection(*(set(labels) for labels in PERIODS_BY_YEAR.values()))
     for entry in archives:
@@ -153,8 +184,10 @@ def build_release(raw):
         layout = LAYOUTS[year]
         path = verify_source(raw, entry, layout)
         labels = dict(zip(PERIOD_CODES, PERIODS_BY_YEAR[year], strict=True))
-        for code, edition in read_edition(path, entry, layout, {OVERALL: "総数", **labels}).items():
+        editions, structures = read_edition(path, entry, layout, {OVERALL: "総数", **labels})
+        for code, edition in editions.items():
             annual[code].append(edition)
+            structural[code].append(structures[code])
         periods = [{
             "periodCode": code, "label": label,
             **({"comparisonKey": label} if label in comparable else {}),
@@ -166,7 +199,8 @@ def build_release(raw):
             )
         } | {"periods": periods, "sheet": f"e{layout.table_number}"})
 
-    return package_release({
+    legacy = read_2013(raw / "2013", annual, observation)
+    return package_area_release({
         "dataset": DATASET, "years": list(LAYOUTS), "unit": "円/月・居住室1畳",
         "source": SOURCE, "terms": TERMS, "markers": MARKERS,
         "credit": "総務省統計局「住宅・土地統計調査」（e-Stat）の公表表をもとに街模様が加工",
@@ -179,7 +213,14 @@ def build_release(raw):
             "missing": "正確な0の数値と原表の記号・空欄を区別する。記号・空欄の家賃はnull。有効な標本数が少ないかどうかはこの表の値から判定しない。",
         },
         "yearlyVerification": verification,
-    }, annual)
+        "structureVerification": structure_verification(),
+        "structureMethods": {
+            "coverage": "木造と非木造は2013年、2018年、2023年。2013年の全構造の民営借家は掲載なし。",
+            "construction": "2013年の木造は防火木造を含む。各年の比較には同じ構造と建築時期を用いる。",
+            "source": "2013年の全国は第101表の入居時期総数、都道府県と21大都市は第85表。共益費・管理費を含まない欄（その2）。",
+        },
+    }, {code: {"areaCode": code, "annual": rows, "structureAnnual": [legacy[code], *structural[code]]}
+        for code, rows in annual.items()})
 
 
 def main():
@@ -192,7 +233,9 @@ def main():
         write_flat(args.output, manifest, payloads)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, BadZipFile, ParseError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
-    print(f"{manifest['years']}: {len(payloads)} areas (version {manifest['version']})")
+    structure_years = [edition["year"] for edition in manifest["structureVerification"]]
+    print(f"All structures {manifest['years']}; by structure {structure_years}: {len(payloads)} areas"
+          f" (version {manifest['version']})")
 
 
 if __name__ == "__main__":
