@@ -1,6 +1,7 @@
 import csv
 from hashlib import sha256
 import io
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -54,6 +55,35 @@ class OfficialResponse(io.BytesIO):
 
 
 class CensusSmallAreaPublicationTest(unittest.TestCase):
+    def test_validates_raw_revision_metadata_while_retaining_legacy_publication_support(self):
+        table_id = "000040527784"
+        osaka = {**ENTRY, "catalog_release_or_updated_date": "2026-12-01", "size_bytes": 10, "sha256": "0" * 64}
+        kanagawa = {**osaka, "prefecture_code": "14", "prefecture_name": "神奈川県", "statistical_table_id": table_id,
+                    "catalog_url": osaka["catalog_url"].replace(osaka["statistical_table_id"], table_id),
+                    "source_url": osaka["source_url"].replace(osaka["statistical_table_id"], table_id), "file": "2025-14.csv"}
+        manifest = {"dataset": census.DATASET, "reference_date": census.AS_OF, "table_number": census.TABLE,
+                    "table_title": census.TITLE, "encoding": "cp932"}
+        with TemporaryDirectory() as temp, patch.object(census, "PREFECTURES", {"14", "27"}):
+            raw = Path(temp)
+            path = raw / "manifest.json"
+            def read(entries):
+                path.write_text(json.dumps({**manifest, "archives": entries}), encoding="utf-8")
+                return census.read_manifest(raw)["archives"]
+
+            self.assertEqual(read([osaka, kanagawa]), [osaka, kanagawa])
+            current = {**osaka, "catalog_file_id": "000011034454", "catalog_release_count": 1}
+            self.assertEqual(read([current, kanagawa]), [current, kanagawa])
+            for invalid in (
+                {**osaka, "catalog_file_id": "000011034454"},
+                {**current, "catalog_file_id": "11034454"},
+                {**current, "catalog_release_count": True},
+                {**current, "catalog_release_count": 0},
+            ):
+                with self.assertRaisesRegex(ValueError, "download revision metadata"):
+                    read([invalid, kanagawa])
+            with self.assertRaisesRegex(ValueError, "duplicate e-Stat download revision metadata"):
+                read([current, {**kanagawa, "catalog_file_id": current["catalog_file_id"], "catalog_release_count": 1}])
+
     def test_retains_only_official_counts_and_uses_codes_for_same_named_places(self):
         area = census.read_areas(table(ROWS), ENTRY)["27127"]
         self.assertEqual(area["asOf"], "2025-10-01")

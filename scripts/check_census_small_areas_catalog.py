@@ -3,6 +3,7 @@
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 import re
+from urllib.error import URLError
 from urllib.parse import urlencode
 
 from check_housing_starts_update import FILE_LIST, Listing, PAGE_SIZE, normalized, read_page, row_reference
@@ -15,6 +16,7 @@ QUERY = {"page": 1, "layout": "dataset", "toukei": "00200521", "tstat": "0000012
 AREA = re.compile(r"/([0-9]{2}):([^/]+)$")
 CLASSIFICATION = normalized("令和7年国勢調査/集計結果（原数値）/小地域集計（主な内容：基本単位区別、町丁・字別人口など）")
 JST = timezone(timedelta(hours=9))
+REVISION_FIELDS = {"fileId": "catalog_file_id", "releaseCount": "catalog_release_count"}
 
 
 def catalog_url(prefecture_name=None):
@@ -56,17 +58,19 @@ def parse_catalog(html, expected, today):
 
 def compare_catalog(expected, matches, issues):
     changes = []
-    id_to_prefectures = defaultdict(set)
+    references = {field: defaultdict(set) for field in ("statisticalTableId", "fileId")}
     for code, candidates in matches.items():
         for candidate in candidates:
-            id_to_prefectures[candidate["statisticalTableId"]].add(code)
-    duplicate_ids = {identifier for identifier, codes in id_to_prefectures.items() if len(codes) > 1}
+            for field, locations in references.items():
+                locations[candidate[field]].add(code)
     unverified = {issue["prefectureCode"] for issue in issues}
     for code, entry in sorted(expected.items()):
         region = {"prefectureCode": code, "prefectureName": entry["prefecture_name"]}
-        candidates = matches.get(code, [])
+        candidates = sorted(matches.get(code, []), key=lambda row:
+                            (row["statisticalTableId"], row["publishedOrUpdated"], row["fileId"], row["releaseCount"]))
         retained = {"statisticalTableId": entry["statistical_table_id"],
-                    "publishedOrUpdated": entry["catalog_release_or_updated_date"]}
+                    "publishedOrUpdated": entry["catalog_release_or_updated_date"],
+                    **{field: entry[key] for field, key in REVISION_FIELDS.items() if key in entry}}
         source = {**region, "retained": retained, "listed": candidates}
         if not candidates:
             if code not in unverified:
@@ -76,14 +80,20 @@ def compare_catalog(expected, matches, issues):
             issues.append({**source, "kind": "multiple_records"})
             continue
         current, = candidates
-        if current["statisticalTableId"] in duplicate_ids:
+        if len(references["statisticalTableId"][current["statisticalTableId"]]) > 1:
             issues.append({**source, "kind": "duplicate_id"})
+            continue
+        if len(references["fileId"][current["fileId"]]) > 1:
+            issues.append({**source, "kind": "duplicate_file_id"})
             continue
         if current["publishedOrUpdated"] < retained["publishedOrUpdated"]:
             issues.append({**source, "kind": "date_reverted"})
             continue
-        if code not in unverified and any(current[key] != value for key, value in retained.items()):
-            changes.append(source)
+        if code not in unverified:
+            if any(field not in retained for field in REVISION_FIELDS):
+                issues.append({**source, "kind": "unrecorded_revision"})
+            if any(current[key] != value for key, value in retained.items()):
+                changes.append(source)
     return changes, issues
 
 
@@ -91,7 +101,7 @@ def check_catalog(entries, scope="all", *, fetch=read_page, today=None):
     today = datetime.now(JST).date() if today is None else today
     expected = {entry["prefecture_code"]: entry for entry in entries if scope in ("all", entry["prefecture_code"])}
     url = catalog_url(None if scope == "all" else expected[scope]["prefecture_name"])
-    with source_transport(), validate_source():
+    with validate_source(URLError), source_transport():
         matches, issues = parse_catalog(fetch(1, url=url), expected, today)
     changes, issues = compare_catalog(expected, matches, issues)
     return {"scope": scope, "source": url, "checkedPrefectureCount": len(expected),
