@@ -21,11 +21,16 @@ SURVEY = "住民基本台帳に基づく人口、人口動態及び世帯数調�
 TITLE = "【総計】市区町村別人口、人口動態及び世帯数"
 QUERY = {"cycle": "7", "toukei": "00200241", "tstat": "000001039591",
          "tclass1": "000001039601", "tclass2val": "0"}
-LISTING_URL = ESTAT + "files?" + urlencode({"page": 1, "layout": "dataset", "metadata": "1", "data": "0",
-                                          **QUERY, "query": f'"{TITLE}"'})
+def listing_url(title):
+    return ESTAT + "files?" + urlencode({"page": 1, "layout": "dataset", "metadata": "1", "data": "0",
+                                        **QUERY, "query": f'"{title}"'})
 
 
-def parse_listing(html):
+LISTING_URL = listing_url(TITLE)
+
+
+def parse_listing(html, *, title=TITLE, table="03", today=None):
+    today = datetime.now(JST).date() if today is None else today
     listing = Listing(html)
     if (len(listing.totals) != 1 or not re.fullmatch(r"[1-9][0-9]*", listing.totals[0])
             or int(listing.totals[0]) != len(listing.articles) or len(listing.articles) > PAGE_SIZE
@@ -40,10 +45,10 @@ def parse_listing(html):
                 or not (period := re.fullmatch(r"調査年月([0-9]{4})年", fields[2]))):
             raise ManualReview("Unexpected resident registry e-Stat table metadata")
         year = int(period[1])
-        if labels != [f"{year % 100:02d}-03", TITLE]:
+        if labels != [f"{year % 100:02d}-{table}", title]:
             raise ManualReview(f"{year}: expected the nationwide all-residents municipality table")
         updated = date.fromisoformat(fields[3].removeprefix("公開(更新)日"))
-        if updated < date(year, 1, 1) or updated > datetime.now(JST).date():
+        if updated < date(year, 1, 1) or updated > today:
             raise ManualReview(f"{year}: implausible e-Stat release date")
         reference = row_reference(card, QUERY)
         identifier = reference["statisticalTableId"]
@@ -54,25 +59,26 @@ def parse_listing(html):
     return {year: record for year, record in observed.items() if year >= FIRST_YEAR}
 
 
-def from_listing():
+def from_listing(*, title=TITLE, table="03"):
     with source_transport(), validate_source():
-        return parse_listing(read_page(1, url=LISTING_URL))
+        return parse_listing(read_page(1, url=listing_url(title)), title=title, table=table)
 
 
 def revision_for(plan):
     return sha256(json_bytes({key: value for key, value in plan.items() if key != "revision"})).hexdigest()
 
 
-def compare(manifest, baseline, observed):
+def compare(manifest, baseline, observed, *, dataset=DATASET, url=LISTING_URL):
+    label = dataset.replace("-", " ")
     retained = manifest["files"]
     years = set(range(FIRST_YEAR, manifest["through"] + 1))
     before = {row["year"]: row for row in baseline["files"]}
     by_date = {entry["reference_date"]: entry for entry in retained}
-    if (manifest["dataset"] != DATASET or not years or manifest["from"] != FIRST_YEAR
+    if (manifest["dataset"] != dataset or not years or manifest["from"] != FIRST_YEAR
             or len(before) != len(baseline["files"]) or set(before) != years
             or len(retained) != len(years) or set(by_date) != {f"{year}-01-01" for year in years}
-            or baseline["source"] != LISTING_URL):
-        raise ValueError("The retained resident registry catalogue baseline is inconsistent")
+            or baseline["source"] != url):
+        raise ValueError(f"The retained {label} catalogue baseline is inconsistent")
     for year, row in before.items():
         entry = by_date[f"{year}-01-01"]
         if (row["statisticalTableId"] != entry["statistical_table_id"]
@@ -81,17 +87,17 @@ def compare(manifest, baseline, observed):
     missing = sorted(years - observed.keys())
     unknown = sorted(observed.keys() - years - {manifest["through"] + 1})
     if missing or unknown:
-        raise ManualReview(f"Resident registry timeline requires review: missing {missing}, unsupported {unknown}")
+        raise ManualReview(f"{label.capitalize()} timeline requires review: missing {missing}, unsupported {unknown}")
     for year, old in before.items():
         current = observed[year]
         previous_date = old["publishedOrUpdated"]
         current_date = current["publishedOrUpdated"]
         replacement = current["statisticalTableId"] != old["statisticalTableId"] and current_date > previous_date
         if current_date < previous_date or (current["releaseCount"] < old["releaseCount"] and not replacement):
-            raise ManualReview(f"{year}: resident registry listing appears to revert a reviewed revision")
+            raise ManualReview(f"{year}: {label} listing appears to revert a reviewed revision")
     candidates = [record for year, record in sorted(observed.items()) if record != before.get(year)]
     plan = {"changed": bool(candidates), "candidates": candidates, "retainedThrough": manifest["through"],
-            "observation": {"source": LISTING_URL, "files": [record for _, record in sorted(observed.items())]}}
+            "observation": {"source": url, "files": [record for _, record in sorted(observed.items())]}}
     return {**plan, "revision": revision_for(plan)}
 
 

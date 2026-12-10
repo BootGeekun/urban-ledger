@@ -10,6 +10,7 @@
 | 総務省「住宅・土地統計調査」の建築時期別家賃 | 全国・47都道府県・21大都市。全構造は2018年・2023年、木造・非木造は2013年も掲載 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
 | 総務省「住宅・土地統計調査」の住宅数と空き家 | 2013年・2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
+| 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」の年齢階級別人口 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の1月1日現在の登録人口、0〜14歳・15〜64歳・65歳以上の公表内訳、総数との差。[地域別目録](data/published/resident-ages/current.json) |
 | 国土交通省「国土数値情報」の駅別乗降客数 | 全国の駅コード付き系列と、鳳駅（堺市西区）・函館駅（函館市）の個別系列 | 2011〜2024年度の1日当たり乗降客数（人/日）。[全国駅データ](data/published/station-directory/current.json)・[地域別目録](data/published/station-passengers/current.json) |
 
 ## 地価公示
@@ -160,6 +161,18 @@ python3 -m venv /tmp/resident-registry-env
 
 `xlrd` は旧 `.xls` の読み取りに使います。インストール後は保存済み13原本からオフラインで再生成します。原本のサイズ・SHA-256と基準日の列、自治体・都道府県・全国の合計、政令指定都市と区の合計を照合します。原本の欠落や不一致があれば公開JSONを書き込む前に停止します。原本を復元する場合は目録の取得URLとSHA-256を照合してください。
 
+### 住民基本台帳の年齢階級別人口
+
+`resident-ages` は、全国の年齢別原表13冊から各年1月1日の総計（日本人住民・外国人住民）の男女計を抽出します。`areas/<地域コード>.json` の年次行に `population` と `age0To14`、`age15To64`、`age65Plus` が入ります。例えば登録人口に対する0〜14歳の公表内訳の割合は、同じ年次行の `age0To14` を正の `population` で割って求めます。[年次出典と地域目録](data/published/resident-ages/current.json)・[原本目録](data/raw/resident-ages/manifest.json)
+
+年齢内訳は公表された階級の合計です。原表の注記によると、少数の外国人住民の年齢内訳が非公表の場合や年齢不詳者がいる場合、年齢階級の合計は総数と一致しないことがあります。`unallocatedPopulation` に同じ行の総数と公表階級合計の差を収録します。欠測セルは `missingAgeBandCount` で数え、公表数値がない区分と算出できない差は `null` です。年齢階級の記載が異なる年も、2014年の80歳以上と2015年以降の80歳以上の各階級をそれぞれ65歳以上の内訳に含めます。
+
+原表の団体コード末尾のチェック数字を除いた5桁で地域を識別します。東京都の23特別区は各区を収録します。原表にない特別区部の合算値と、2024年に再編した浜松市の旧7区の当年値は年齢系列に含めません。新3区は原表の新コードで収録します。旧版の地名に付く `*` は `sourceLabelMarker` に記録します。[地域カタログ](data/published/resident-ages/catalog.json)
+
+```sh
+/tmp/resident-registry-env/bin/python -B scripts/publish_resident_ages.py --output /tmp/resident-ages
+```
+
 ## 駅別乗降客数
 
 国土交通省「国土数値情報（駅別乗降客数）」2024年度版（2025年度整備、2026年4月24日提供開始）の `S12-25_GML.zip` を1冊保存しています。この版には2011〜2024年度のデータが含まれ、CC BY 4.0で利用できます。公開する地域別JSONは街模様が加工したものです。原本収録の10,534地物には、異なる地物で共有する駅コード92種と、駅コード・グループコードのない237地物が含まれます。[2024年度版の配布ページ](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html)・[提供開始のお知らせ](https://nlftp.mlit.go.jp/ksj_news.html)・[原本目録](data/raw/station-passengers/manifest.json)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
@@ -206,6 +219,7 @@ diff -qr data/published/housing-starts /tmp/housing-starts-rebuilt
 | 地価公示 | 国土数値情報の新着・正誤ページ。候補があるときに配布ページや全国ZIPのヘッダーを確認 | 新しく公表された年、抜けている年、訂正対象年の全国ZIPを取得し、原本・加工データを検証して地域別JSONと拡張版を再生成する。最新年版の変更時は標準地と周辺駅も同時に更新する。訂正版では旧原本も保持し、翌年がある場合はその比較の前年原本も照合する |
 | 駅別乗降客数 | 国土数値情報の新着・正誤ページと版別ZIPのヘッダー | 旧版の訂正は観測記録でレビュー。採用版の訂正または次年度の公表は該当原本・既存2駅・周辺駅の更新PRを作る。 |
 | 住民基本台帳 | e-Statの市区町村別・総計の年次一覧で表ID、公開・更新日とファイルの版を照合 | 新年度と訂正のExcelだけを取り込み、人口・世帯数と前年動態を同じレビュー用PRで更新する。 |
+| 住民基本台帳の年齢別人口 | e-Statの市区町村別年齢階級別人口・総計の一覧で表ID、公開・更新日、ファイルIDと公開回数を照合 | 新年度と訂正のExcelだけを取り込み、年齢別の地域データを独立したレビュー用PRで更新する。 |
 
 手元の台帳と公表元を比較するには、リポジトリのルートで以下を実行します。結果は出典ごとのJSONで、`changed` が取得候補の有無、`revision` が検出した版です。公表日時やお知らせの更新を伴わない配布物の差し替えは、定期照会の対象外です。
 
@@ -213,6 +227,7 @@ diff -qr data/published/housing-starts /tmp/housing-starts-rebuilt
 python3 -B scripts/check_retail_rent_update.py
 python3 -B scripts/check_land_prices_update.py
 python3 -B scripts/check_resident_registry_update.py
+python3 -B scripts/check_resident_ages_update.py
 ```
 
 変更があった出典だけ取り込み、検証後に手動マージ用のPRを作ります。同じ版がレビュー中なら取り込みを省き、新しい版なら同じPRの差分を更新します。同じ版のPRをマージせずに閉じた場合も再提案を抑止します。再検討するときは該当PRを再度開きます。更新がなければ照会時に、更新候補があれば原本の検証とPRの作成・更新が完了した時点で成功時刻を確定します。失敗した出典は次の起動枠で再試行します。版を判別できない場合は取得・公開を保留し、次の枠で軽量な照会を行います。原本の形式検証に失敗した版はキャッシュに記録し、記録がある間は定期実行で再取得を省きます。担当者がActionsのログを確認したうえで、手動実行で再検証できます。

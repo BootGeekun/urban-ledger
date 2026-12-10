@@ -66,3 +66,7 @@ jobs:
         run: |
           python3 -B scripts/publish_resident_registry.py --output "$RUNNER_TEMP/resident-registry"
           diff -qr data/published/resident-registry "$RUNNER_TEMP/resident-registry"
+      - name: Rebuild resident ages from retained workbooks
+        run: |
+          python3 -B scripts/publish_resident_ages.py --output "$RUNNER_TEMP/resident-ages"
+          diff -qr data/published/resident-ages "$RUNNER_TEMP/resident-ages"
