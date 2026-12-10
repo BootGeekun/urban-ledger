@@ -15,7 +15,7 @@ SOURCE_PATHS = {
     "housing-starts": ("data/raw/housing-starts/estat-table18/", "data/published/housing-starts/"),
     "land-prices": (
         "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
-        "data/published/land-rollups/", "data/published/land-points/",
+        "data/published/land-rollups/", "data/published/land-points/", "data/published/land-station-context/",
     ),
     "retail-rent": (
         "data/raw/rent/retail-prices/", "data/derived/rent/retail-prices/",
@@ -36,7 +36,7 @@ HOUSING_STARTS_PATH = re.compile(
 )
 
 
-LAND_POINTS_PATH = re.compile(r"data/published/land-points/(?:current\.json|areas/[0-9]{5}\.json)")
+LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
 
 
 class UpdateError(Exception):
@@ -114,8 +114,9 @@ def validate_paths(source, base, tree):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
         if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
-        if decoded.startswith("data/published/land-points/") and not LAND_POINTS_PATH.fullmatch(decoded):
-            raise UpdateError(f"Unexpected land points update path: {decoded!r}")
+        if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
+                and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
+            raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")
         paths.append(decoded)
     return paths
 
