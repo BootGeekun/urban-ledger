@@ -12,6 +12,7 @@ from urllib.parse import quote, urlparse
 
 
 SOURCE_PATHS = {
+    "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "station-passengers": ("data/raw/station-passengers/", "data/published/station-passengers/",
                            "data/published/land-station-context/"),
     "housing-starts": ("data/raw/housing-starts/estat-table18/", "data/published/housing-starts/"),
@@ -25,6 +26,7 @@ SOURCE_PATHS = {
     ),
 }
 TITLES = {
+    "resident-registry": "住民基本台帳の全国データを更新",
     "station-passengers": "駅別乗降客数の公表状況を更新",
     "housing-starts": "新設共同住宅の全国着工データを更新",
     "land-prices": "地価公示の全国データを更新",
@@ -44,6 +46,11 @@ STATION_PATH = re.compile(
     r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|S12-[0-9]{2}_GML\.zip))"
     r"|published/station-passengers/(?:current\.json|areas/(?:01202|27144)\.json)"
     r"|published/land-station-context/(?:current\.json|areas/[0-9]{5}\.json))"
+)
+REGISTRY_PATH = re.compile(
+    r"data/(?:raw/resident-registry/(?:manifest\.json|listing-observation\.json|juki[0-9]{4}\.xlsx?"
+    r"|revisions/[0-9]{4}/[0-9a-f]{64}/(?:manifest\.json|juki[0-9]{4}\.xlsx?))"
+    r"|published/resident-registry/(?:current\.json|catalog\.json|areas/[0-9]{5}\.json))"
 )
 LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
 
@@ -125,6 +132,8 @@ def validate_paths(source, base, tree):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
         if source == "station-passengers" and (new_mode == b"000000" or not STATION_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected S12 update path: {decoded!r}")
+        if source == "resident-registry" and (new_mode == b"000000" or not REGISTRY_PATH.fullmatch(decoded)):
+            raise UpdateError(f"Unexpected resident registry update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected land snapshot update path: {decoded!r}")
@@ -203,7 +212,7 @@ class Review:
         areas = f"Changed area files: {changed}"
         if git("ls-tree", "--name-only", tree, "--", index):
             current = json.loads(git("show", f"{tree}:{index}"))
-            through = str(current.get("through"))
+            through = str(current["years"][-1] if self.source == "resident-registry" else current.get("through"))
             if re.fullmatch(r"[0-9]{4}(?:-(?:0[1-9]|1[0-2]))?", through):
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):

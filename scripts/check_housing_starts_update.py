@@ -87,8 +87,8 @@ class Listing(HTMLParser):
             self.article = None
 
 
-def read_page(page):
-    url = page_url(page)
+def read_page(page, *, url=None):
+    url = url or page_url(page)
     request = Request(url, headers={"Accept-Encoding": "gzip", "Cache-Control": "no-cache"})
     with urlopen(request, timeout=20) as response:
         if (response.geturl() != url or response.status != 200 or response.headers.get_content_type() != "text/html"):
@@ -106,7 +106,7 @@ def read_page(page):
         return raw.decode("utf-8")
 
 
-def row_reference(row):
+def row_reference(row, query=QUERY):
     if len(row["details"]) != 1 or len(row["excel"]) != 1:
         raise ValueError("missing or multiple table links")
     detail, excel = row["details"][0], row["excel"][0]
@@ -115,7 +115,8 @@ def row_reference(row):
     stat_id, = links["stat_infid"]
     download = urlsplit(excel["href"])
     if (url.scheme or url.netloc or url.fragment or url.path != "/stat-search/files"
-            or any(links.get(key) != [QUERY[key]] for key in ("cycle", "toukei", "tstat"))
+            or any(links.get(key) != [query[key]] for key in ("cycle", "toukei", "tstat", "tclass1", "tclass2val")
+                   if key in query)
             or not re.fullmatch(r"\d{12}", stat_id) or detail["data-value"] != stat_id
             or download.scheme or download.netloc or download.fragment
             or download.path != "/stat-search/file-download"
