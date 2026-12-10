@@ -4,6 +4,7 @@
 import argparse
 from collections import defaultdict
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import json
 import re
@@ -82,8 +83,8 @@ def registry_codes(directory, year, digest, source):
     return municipalities, prefectures, {"asOf": reference_date, "archiveSha256": digest, "source": source}
 
 
-def median_price(prices):
-    ordered = sorted(prices)
+def median_value(values):
+    ordered = sorted(values)
     middle = len(ordered) // 2
     if len(ordered) % 2:
         return ordered[middle]
@@ -91,10 +92,42 @@ def median_price(prices):
     return total / 2 if total % 2 else total // 2
 
 
+def same_site_rate_tenths(point, year, key):
+    _, use, number = key
+    status = point["L02_008"]
+    if type(status) is not int or status not in (1, 2, 4, 5):
+        raise ValueError(f"Invalid L02 selection status for {key}")
+    if status in (4, 5):
+        return None
+
+    flags = point["L02_055"]
+    if not re.fullmatch(rf"[01]{{{year - 1982}}}", flags) or flags[-1] != "1":
+        raise ValueError(f"Invalid L02 selection flags for {key}")
+    previous_price = point[f"L02_{year - 1928:03}"]
+    if type(previous_price) is not int or previous_price < 0:
+        raise ValueError(f"Invalid L02 previous price for {key}")
+    if flags[-2] != "1" or previous_price == 0 or point["L02_003"] != use:
+        return None
+
+    previous_number = point["L02_004"]
+    if (not re.fullmatch(r"[0-9]{3}", previous_number) or previous_number == "000"
+            or (number == previous_number) != (status == 1)):
+        raise ValueError(f"Inconsistent L02 previous standard site number for {key}")
+    official_rate = point["L02_007"]
+    expected_rate = (Decimal(point["L02_006"] - previous_price) * 100 / previous_price).quantize(
+        Decimal("0.1"), rounding=ROUND_HALF_UP,
+    )
+    if type(official_rate) not in (int, Decimal) or official_rate != expected_rate:
+        raise ValueError(f"L02 official rate disagrees with published prices for {key}")
+    return int(official_rate * 10)
+
+
 def summarize_points(features, year, municipalities, prefectures):
     prices = defaultdict(lambda: defaultdict(list))
+    rates = defaultdict(list)
     forest = 0
     seen = set()
+    previous_sites = set()
     for feature in features:
         p = feature["properties"]
         code, use, serial = p["L02_020"], p["L02_001"], p["L02_002"]
@@ -115,8 +148,26 @@ def summarize_points(features, year, municipalities, prefectures):
         if use not in USE_LABELS or code not in municipalities:
             raise ValueError(f"Unexpected survey geography or use for {key}")
         prices[code][use].append(price)
-    results = {code: {use: {"pointCount": len(values), "medianYenPerM2": median_price(values)}
-                      for use, values in groups.items()} for code, groups in prices.items()}
+        rate = same_site_rate_tenths(p, year, key)
+        if rate is not None:
+            previous_key = code, use, p["L02_004"]
+            if previous_key in previous_sites:
+                raise ValueError(f"Duplicate L02 previous site {previous_key}")
+            previous_sites.add(previous_key)
+            rates[code, use].append(rate)
+    results = {}
+    for code, groups in prices.items():
+        results[code] = {}
+        for use, values in groups.items():
+            changes = rates.get((code, use), [])
+            results[code][use] = {
+                "pointCount": len(values),
+                "medianYenPerM2": median_value(values),
+                "sameSiteChange": {
+                    "pointCount": len(changes),
+                    "medianPercent": median_value(changes) / 10 if changes else None,
+                },
+            }
     return results, forest, len(seen)
 
 
@@ -136,10 +187,15 @@ def build_release(raw_dir=RAW, registry_dir=REGISTRY):
         "archiveSha256", "terms", "license", "credit")}
     if "correctionNotice" in entry:
         published["correctionNotice"] = entry["correctionNotice"]
-    published.update(unit="円/㎡", useLabels=USE_LABELS, registry=geography, counts={
+    published.update(unit="円/㎡", useLabels=USE_LABELS, registry=geography, sameSiteChange={
+        "from": f"{entry['year'] - 1}-07-01", "through": entry["asOf"], "unit": "%", "sourceField": "L02_007",
+    }, counts={
         "pointCount": total - forest, "publishedAreaCount": len(rows), "forestPointCount": forest, "sourcePointCount": total,
     }, methods={
         "price": "当年7月1日現在の基準地の正の調査価格を市区町村・用途ごとに集計し、地点数と価格中央値を掲載。",
+        "sameSiteChange": "前年と当年に同じ用途で調査され、両年の価格が正の継続基準地（選定状況1・2）を対象に、"
+        "公表対前年変動率（小数1桁）の中央値と比較地点数を市区町村・用途ごとに掲載。番号変更は前年番号を使い、"
+        "新設・選定替えや隔年調査で前年と比較できない地点、用途区分が変わった地点、林地を除きます。0地点の率はnullです。",
         "forest": "林地は円/10aで都道府県別の独自コードを使うため、原本と検査の件数にのみ含めます。",
     })
     return package_area_release(published, grouped)
