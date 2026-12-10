@@ -66,6 +66,8 @@ jobs:
             /data/raw/rent/retail-prices/snapshots/*.json
             /data/raw/land-prices/manifest.json
             /data/raw/land-prices/historical/manifest.json
+            /data/raw/housing-starts/estat-table18/manifest.json
+            /data/raw/housing-starts/estat-table18/listing-observation.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.interval.outputs.due == 'true'
         with:
@@ -81,10 +83,14 @@ jobs:
           case "$SOURCE" in
             retail-rent) python3 -B scripts/check_retail_rent_update.py > "$plan" ;;
             land-prices) python3 -B scripts/check_land_prices_update.py > "$plan" ;;
+            housing-starts) python3 -B scripts/check_housing_starts_update.py > "$plan" ;;
             *) exit 1 ;;
           esac || {
             rc=$?
             if [[ "$rc" == 65 ]]; then
+              if [[ "$SOURCE" == housing-starts && -s "$plan" ]]; then
+                jq -c '.unknown' "$plan" >> "$GITHUB_STEP_SUMMARY"
+              fi
               echo "::error::Cannot identify a valid $SOURCE edition. Review the source metadata; ingestion is stopped."
             fi
             exit "$rc"
@@ -176,6 +182,10 @@ jobs:
         with:
           name: plan-${{ inputs.source }}-${{ needs.check.outputs.attempt }}
           path: ${{ runner.temp }}/source-plan
+      - name: Install the pinned XLS reader
+        if: inputs.source == 'housing-starts'
+        run: |
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
       - id: prepare
         env:
           REVISION: ${{ needs.check.outputs.revision }}
@@ -185,6 +195,7 @@ jobs:
           case "$SOURCE" in
             retail-rent) python3 -B scripts/prepare_retail_rent_update.py --expected-revision "$REVISION" --patch "$patch" ;;
             land-prices) python3 -B scripts/prepare_land_prices_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
+            housing-starts) python3 -B scripts/prepare_housing_starts_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
             *) exit 1 ;;
           esac || {
             rc=$?
@@ -245,6 +256,7 @@ jobs:
           case "$SOURCE" in
             retail-rent) plan=$(python3 -B scripts/check_retail_rent_update.py) ;;
             land-prices) plan=$(python3 -B scripts/check_land_prices_update.py) ;;
+            housing-starts) plan=$(python3 -B scripts/check_housing_starts_update.py) ;;
             *) exit 1 ;;
           esac
           if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then

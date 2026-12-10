@@ -12,6 +12,7 @@ from urllib.parse import quote, urlparse
 
 
 SOURCE_PATHS = {
+    "housing-starts": ("data/raw/housing-starts/estat-table18/", "data/published/housing-starts/"),
     "land-prices": (
         "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/", "data/published/land-rollups/",
     ),
@@ -21,12 +22,17 @@ SOURCE_PATHS = {
     ),
 }
 TITLES = {
+    "housing-starts": "新設共同住宅の全国着工データを更新",
     "land-prices": "地価公示の全国データを更新",
     "retail-rent": "民営家賃の全国データを更新",
 }
 BOT_NAME = "github-actions[bot]"
 BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 SHA = re.compile(r"[0-9a-f]{40}")
+HOUSING_STARTS_PATH = re.compile(
+    r"data/(?:raw/housing-starts/estat-table18/(?:[0-9]{4}\.xls\.xz|manifest\.json|listing-observation\.json)"
+    r"|published/housing-starts/(?:current\.json|areas/[0-9]{5}\.json))"
+)
 
 
 class UpdateError(Exception):
@@ -102,6 +108,8 @@ def validate_paths(source, base, tree):
         if (not decoded.startswith(SOURCE_PATHS[source]) or
                 {old_mode, new_mode} - {b"000000", b"100644"}):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
+        if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
+            raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
         paths.append(decoded)
     return paths
 
