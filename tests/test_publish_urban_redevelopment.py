@@ -1,4 +1,5 @@
 from collections import Counter
+from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -112,6 +113,7 @@ class UrbanRedevelopment(unittest.TestCase):
         revised = {**entry, "correctedOn": "2026-12-01", "file": "districts-corrected-2026-12-01.xls",
                    "archiveBytes": len(fixture), "archiveSha256": sha256(fixture).hexdigest(),
                    "worksheet_max_row": len(rows), "archiveSource": redevelopment.MLIT + "content/000000001.xls"}
+        del revised["previousAsOf"]
         with TemporaryDirectory() as temp:
             folder = Path(temp)
             previous = (redevelopment.RAW / "manifest.json").read_bytes()
@@ -146,7 +148,7 @@ class UrbanRedevelopment(unittest.TestCase):
         entry, original = redevelopment.read_edition(redevelopment.RAW)
         for changes, error in (
             ([(64, 2, "札幌市中央区")], "Unmatched"),
-            ([(65, 5, original[64][5])], "Duplicate"),
+            ([(65, column, value) for column, value in enumerate(original[64]) if column != 3], "Duplicate"),
             ([(18, 6, original[18][6] - 1), (19, 6, original[19][6] + 1)], "official subtotal"),
         ):
             rows = [list(row) for row in original]
@@ -155,3 +157,53 @@ class UrbanRedevelopment(unittest.TestCase):
             with self.subTest(error=error), patch.object(redevelopment, "read_edition", return_value=(entry, rows)):
                 with self.assertRaisesRegex(ValueError, error):
                     redevelopment.build_release(redevelopment.RAW)
+
+    def test_previous_original_metadata_and_only_changed_old_cells_are_published(self):
+        comparison = self.index["comparison"]
+        self.assertEqual((comparison["eligibleDistrictCount"], comparison["changedDistrictCount"],
+                          comparison["changedAreaCount"]), (1119, 47, 28))
+        previous = self.index["previousEdition"]
+        self.assertEqual(previous["asOf"], "2024-03-31")
+        self.assertEqual(previous["correctedOn"], "2026-08-13")
+        self.assertEqual(previous["archiveSha256"], "19924edc35fd18b032b7ba3d05083ef7b0b5037f3ef1093cd63ca1e0e0a3811a")
+        self.assertEqual(previous["archiveBytes"], 454144)
+        _, older = redevelopment.read_edition(redevelopment.RAW.parent / previous["asOf"], previous["asOf"])
+        self.assertEqual(sum("previous" in row for row in self.national), 47)
+        for row in self.national:
+            change = row.get("previous")
+            if not change:
+                continue
+            original_cells = older[change["sourceRow"] - 1]
+            for field, value in change["fields"].items():
+                self.assertIn(field, redevelopment.DIFFERENCE_FIELDS)
+                self.assertEqual(value, original_cells[redevelopment.COLUMNS[field][0]])
+                self.assertNotEqual(value, row[field])
+        sapporo = json.loads(self.payloads["01100"])["rows"]
+        odori = next(row for row in sapporo if row["name"] == "大通西４南地区")
+        self.assertEqual(odori["previous"], {"sourceRow": 79, "fields": {"completionOrPlanned": "R11.3.31"}})
+        self.assertEqual(odori["completionOrPlanned"], "R12.3.31")
+        self.assertEqual(odori["sourceRow"], 67)
+
+    def test_comparison_requires_exact_unique_candidates_and_clear_historical_identity(self):
+        old = dict(sourceRow=65, sourcePrefecture="札幌用県", sourceCity="検証市", name="第1地区",
+                   areaCodes=["01100"], type="第1種", initialDecision="R4.3.31",
+                   lastChange="", completionOrPlanned="R7.3予定", remarks="原文\n補記")
+        updated = dict(old, sourceRow=66, lastChange="R5.8.1", remarks="")
+        as_of = date(2024, 3, 31)
+        candidates = [
+            ([], updated),
+            ([old], dict(updated, name="第１地区")),
+            ([old, dict(old, name="第１地区")], updated),
+            ([old], dict(updated, areaCodes=["01100", "04100"])),
+            ([old], dict(updated, type="第2種")),
+            ([dict(old, initialDecision="")], dict(updated, initialDecision="")),
+            ([dict(old, initialDecision="H31.5.1")], dict(updated, initialDecision="H31.5.1")),
+            ([dict(old, initialDecision="R6.4.1")], dict(updated, initialDecision="R6.4.1")),
+        ]
+        for previous, current in candidates:
+            comparison = redevelopment.attach_previous_differences(previous, [current], as_of)
+            self.assertEqual(comparison["eligibleDistrictCount"], 0)
+            self.assertNotIn("previous", current)
+        comparison = redevelopment.attach_previous_differences([old], [updated], as_of)
+        self.assertEqual(comparison["changedDistrictCount"], 1)
+        self.assertEqual(updated["previous"], {"sourceRow": 65, "fields": {"lastChange": "", "remarks": "原文\n補記"}})

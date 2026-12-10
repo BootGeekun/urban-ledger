@@ -18,6 +18,7 @@ from publish_retail_rent import verify_flat, write_flat
 DATA = Path(__file__).resolve().parents[1] / "data"
 DATASET = "urban-redevelopment"
 AS_OF = "2025-03-31"
+PREVIOUS_AS_OF = "2024-03-31"
 RAW = DATA / "raw" / DATASET / AS_OF
 REGISTRY = DATA / "raw" / "resident-registry"
 PUBLISHED = DATA / "published" / DATASET
@@ -25,8 +26,10 @@ NATIONAL = "00000"
 MLIT = "https://www.mlit.go.jp/toshi/tosiko/"
 TERMS = "https://www.mlit.go.jp/link.html"
 LICENSE = "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0"
-REGISTRY_DATE = "2025-01-01"
-REGISTRY_SHA256 = "5e6c474d2b0c89e6006b8ccca844b7422c3d867e2444e3f5ef14627b2bc06f8a"
+REGISTRY_EDITION = {
+    "2024-01-01": "f76c54a5f59f1e78a53910a649d96fa24001bfd2efc5d91ecef66b4849bb246b",
+    "2025-01-01": "5e6c474d2b0c89e6006b8ccca844b7422c3d867e2444e3f5ef14627b2bc06f8a",
+}
 AREA_TYPES = {"municipality", "designated_city", "special_ward"}
 ALIASES = {
     ("北海道", "音更町"): ("河東郡音更町", "01631"),
@@ -50,12 +53,18 @@ COLUMNS = {
     "completionOrPlanned": (16, "完了（予定）\n年月日"),
     "remarks": (17, "摘要"),
 }
+DIFFERENCE_FIELDS = ("lastChange", "completionOrPlanned", "remarks")
+ERAS = {
+    "S": (1925, date(1926, 12, 25), date(1989, 1, 7)),
+    "H": (1988, date(1989, 1, 8), date(2019, 4, 30)),
+    "R": (2018, date(2019, 5, 1), date.max),
+}
 
 
-def read_edition(raw_dir):
+def read_edition(raw_dir, as_of=AS_OF):
     entry = json.loads((raw_dir / "manifest.json").read_bytes())
     corrected_on = date.fromisoformat(entry["correctedOn"])
-    if (entry["dataset"] != DATASET or entry["schemaVersion"] != 1 or entry["asOf"] != AS_OF
+    if (entry["dataset"] != DATASET or entry["schemaVersion"] != 1 or entry["asOf"] != as_of
             or entry["correctedOn"] != corrected_on.isoformat() or corrected_on < date.fromisoformat(entry["asOf"])
             or not re.fullmatch(re.escape(MLIT) + r"toshi_tosiko_tk_[0-9]+\.html", entry["source"])
             or not re.fullmatch(re.escape(MLIT) + r"content/[0-9]+\.xls", entry["archiveSource"])
@@ -84,13 +93,16 @@ def geography_key(prefecture, city):
     return key_text(prefecture), key_text(city)
 
 
-def read_geography(registry_dir):
+def read_geography(registry_dir, as_of):
+    year = date.fromisoformat(as_of).year
+    reference_date = f"{year}-01-01"
+    digest = REGISTRY_EDITION[reference_date]
     catalog = json.loads((registry_dir / "manifest.json").read_bytes())
-    editions = [entry for entry in catalog["files"] if entry["reference_date"] == REGISTRY_DATE]
-    if len(editions) != 1 or editions[0]["sha256"] != REGISTRY_SHA256:
-        raise ValueError("Expected the pinned 2025 resident registry geography source")
+    editions = [entry for entry in catalog["files"] if entry["reference_date"] == reference_date]
+    if len(editions) != 1 or editions[0]["sha256"] != digest:
+        raise ValueError(f"Expected the pinned {year} resident registry geography source")
     entry = editions[0]
-    records = summarize(read_registry_source(registry_dir, entry, 2025), entry, 2025)
+    records = summarize(read_registry_source(registry_dir, entry, year), entry, year)
     prefectures = {row["areaName"]: code for code, row in records.items() if row["geographyType"] == "prefecture"}
     names = defaultdict(list)
     for code, row in records.items():
@@ -105,8 +117,7 @@ def read_geography(registry_dir):
     if any(names[geography_key(JOINT_PREFECTURE, name)] != [code] for name, code in JOINT_CODES.items()):
         raise ValueError("The jointly listed Tokyo wards differ from the pinned geography")
     return records, prefectures, names, {
-        "dataset": "resident-registry", "asOf": REGISTRY_DATE, "source": entry["catalog_url"],
-        "archiveSha256": REGISTRY_SHA256,
+        "dataset": "resident-registry", "asOf": reference_date, "source": entry["catalog_url"], "archiveSha256": digest,
     }
 
 
@@ -166,9 +177,8 @@ def source_notes(districts, prefecture_counts, joint_count):
     return notes
 
 
-def build_release(raw_dir, registry_dir=REGISTRY):
-    entry, rows = read_edition(raw_dir)
-    records, prefectures, names, geography_reference = read_geography(registry_dir)
+def assemble_edition(entry, rows, registry_dir):
+    records, prefectures, names, geography_reference = read_geography(registry_dir, entry["asOf"])
     national, prefecture_counts, details_start = read_totals(rows, prefectures, entry["asOf"])
     all_districts = []
     area_districts = defaultdict(list)
@@ -186,7 +196,9 @@ def build_release(raw_dir, registry_dir=REGISTRY):
             raise ValueError(f"Missing district locality or identification in row {number}")
         code = prefectures[prefecture]
         key = geography_key(prefecture, city)
-        district_key = (*key, key_text(name))
+        # Reject duplicated detail cells, excluding the first-row city subtotal marker.
+        # Distinct original rows with the same name are retained and cannot be compared.
+        district_key = (*cells[:3], *cells[4:])
         if district_key in seen_districts:
             raise ValueError(f"Duplicate source district in row {number}")
         seen_districts.add(district_key)
@@ -230,6 +242,71 @@ def build_release(raw_dir, registry_dir=REGISTRY):
         "sourceColumns": {field: heading for field, (_, heading) in COLUMNS.items()},
         "sourceNotes": source_notes(all_districts, prefecture_counts, joint_count),
     }
+    return index, areas
+
+
+def has_decision_date(value, as_of):
+    matched = re.fullmatch(r"([SHR])([1-9][0-9]?)\.([0-9]{1,2})\.([0-9]{1,2})", value)
+    if not matched:
+        return False
+    era, year, month, day = matched.groups()
+    offset, starts, ends = ERAS[era]
+    try:
+        decision = date(offset + int(year), int(month), int(day))
+    except ValueError:
+        return False
+    return starts <= decision <= min(ends, as_of)
+
+
+def attach_previous_differences(previous, current, previous_as_of):
+    groups = []
+    for rows in (previous, current):
+        buckets = defaultdict(list)
+        for row in rows:
+            key = tuple(key_text(row[field]) for field in ("sourcePrefecture", "sourceCity", "name"))
+            buckets[key].append(row)
+        groups.append(buckets)
+    earlier_groups, later_groups = groups
+    eligible = changed = 0
+    areas_changed = set()
+    for key, later in later_groups.items():
+        earlier = earlier_groups.get(key, [])
+        if len(earlier) != 1 or len(later) != 1 or key[2] in {"", "0", "-", "—", "未定", "不明"}:
+            continue
+        old, new = earlier[0], later[0]
+        # Only exact source identity and geography qualify. The normalized key also checks
+        # for competing spellings in the same edition, which prevent pairing.
+        if (any(old[field] != new[field] for field in
+                ("sourcePrefecture", "sourceCity", "name", "areaCodes", "type", "initialDecision"))
+                or old["type"] not in {"第1種", "第2種"} or not has_decision_date(old["initialDecision"], previous_as_of)):
+            continue
+        eligible += 1
+        changes = {field: old[field] for field in DIFFERENCE_FIELDS if old[field] != new[field]}
+        if changes:
+            new["previous"] = {"sourceRow": old["sourceRow"], "fields": changes}
+            changed += 1
+            areas_changed.update(new["areaCodes"])
+    return {
+        "eligibleDistrictCount": eligible,
+        "changedDistrictCount": changed,
+        "changedAreaCount": len(areas_changed),
+        "method": "両版で都道府県・都市名・名称の原文、地域コードの範囲、種別と明確な当初決定日が一致し、各版で候補が1地区の行を比較。旧欄は記載が異なる場合に収録。片年だけの掲載や対応不明の行は比較しません。",
+    }
+
+
+def build_release(raw_dir, registry_dir=REGISTRY):
+    entry, rows = read_edition(raw_dir)
+    index, areas = assemble_edition(entry, rows, registry_dir)
+    if "previousAsOf" in entry:
+        if entry["previousAsOf"] != PREVIOUS_AS_OF:
+            raise ValueError("Unexpected previous MLIT reference date")
+        previous_entry, previous_rows = read_edition(raw_dir.parent / PREVIOUS_AS_OF, PREVIOUS_AS_OF)
+        _, previous_areas = assemble_edition(previous_entry, previous_rows, registry_dir)
+        index["previousEdition"] = {field: previous_entry[field] for field in
+                                    ("asOf", "correctedOn", "source", "archiveSource", "archiveSha256",
+                                     "archiveBytes", "worksheet")}
+        index["comparison"] = attach_previous_differences(
+            previous_areas[NATIONAL]["rows"], areas[NATIONAL]["rows"], date.fromisoformat(PREVIOUS_AS_OF))
     return package_area_release(index, areas)
 
 
