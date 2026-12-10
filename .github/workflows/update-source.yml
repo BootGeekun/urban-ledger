@@ -34,6 +34,12 @@ jobs:
       checked_at: ${{ steps.compare.outputs.checked_at }}
       attempt: ${{ steps.compare.outputs.attempt }}
     steps:
+      - name: Reject an invalid dispatch selection
+        if: inputs.source == 'invalid-source-selection'
+        run: |
+          echo "::error title=Invalid source selection::Choose all or one of the sources listed in Check public data sources."
+          exit 1
+
       - name: Read the last successful check for this source
         if: github.event_name == 'schedule'
         continue-on-error: true
@@ -110,7 +116,9 @@ jobs:
             residential-condo-price-index)
               python3 -B scripts/update_residential_condo_price_index.py --check \
                 --observation "$RUNNER_TEMP/residential-excel-observation.json" > "$plan" ;;
-            *) exit 1 ;;
+            *)
+              echo "::error title=Unsupported source::This source has no matching update handler."
+              exit 1 ;;
           esac || {
             rc=$?
             if [[ "$rc" == 65 ]]; then
