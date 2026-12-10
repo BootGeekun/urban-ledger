@@ -20,6 +20,7 @@ from zlib import error as DecompressionError
 
 from ingest_land_prices import build as build_recent, features, normalize_point, sha256
 from publish_land_prices import FIRST_YEAR, PREFECTURES, build_release, dbf_points
+from publish_land_points import PUBLISHED as LAND_POINTS, build_release as build_land_points
 from publish_land_rollups import PUBLISHED as ROLLUPS, build_release as build_rollups
 from publish_retail_rent import flat_area_files, flat_files, json_bytes, write_flat
 from source_update_errors import ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
@@ -381,6 +382,17 @@ def stage_release(stage, directory, previous, release, *, catalog=None):
     return [directory / path for path, data in current_files.items() if previous_files.get(path) != data]
 
 
+def stage_land_points(stage, previous, release):
+    previous_files = read_published(previous, LAND_POINTS)
+    current_files = flat_files(*release)
+    removed = previous_files.keys() - current_files.keys()
+    if removed and previous["through"] == release[0]["through"]:
+        raise ManualReview("Published standard-site areas disappeared in a same-year correction")
+    write_flat(stage / LAND_POINTS, *release)
+    changed = {path for path, data in current_files.items() if previous_files.get(path) != data}
+    return [LAND_POINTS / path for path in sorted(changed | removed)]
+
+
 def prepare(plan, stage):
     manifests = {}
     sources = {}
@@ -403,6 +415,13 @@ def prepare(plan, stage):
             if (REPO / path).exists():
                 (stage / path).hardlink_to(REPO / path)
 
+    previous = read_json(REPO / PUBLISHED / "current.json")
+    previous_points = read_json(REPO / LAND_POINTS / "current.json")
+    previous_year = int(previous["through"])
+    if (previous_points["through"] != previous["through"]
+            or previous_points["archiveSha256"] != manifests["current"][previous_year]["sha256"]):
+        raise ValueError("The published standard sites do not match the current L01 edition")
+
     candidates = {}
     for candidate in plan["candidates"]:
         with validate_source():
@@ -423,11 +442,10 @@ def prepare(plan, stage):
             if spec != manifests[group][year]["product_specification_url"]:
                 raise ManualReview(f"{year}: catalog product specification disagrees with the ZIP metadata")
 
-    previous = read_json(REPO / PUBLISHED / "current.json")
     through = max(manifests["current"])
-    if through != plan["latest_year"] or through < int(previous["through"]):
+    if through != plan["latest_year"] or through < previous_year:
         raise ValueError("The L01 plan does not cover the latest published year")
-    if through > int(previous["through"]):
+    if through > previous_year:
         candidate, _, _, _ = candidates[through]
         verify_catalog_license(sources["current"], candidate, through)
         update_attribution(sources["current"], candidate)
@@ -450,6 +468,10 @@ def prepare(plan, stage):
     paths.extend(stage_release(stage, PUBLISHED, previous, release))
     paths.extend(stage_release(stage, ROLLUPS, read_json(REPO / ROLLUPS / "current.json"),
                                (rollup_manifest, rollup_payloads), catalog=catalog))
+    if through in candidates:
+        with validate_source(BadZipFile, DecompressionError, struct.error):
+            point_release = build_land_points(stage / RAW)
+        paths.extend(stage_land_points(stage, previous_points, point_release))
     return paths
 
 
