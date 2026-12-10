@@ -2,6 +2,7 @@
   "dataset": "urban-redevelopment",
   "schemaVersion": 1,
   "asOf": "2025-03-31",
+  "previousAsOf": "2024-03-31",
   "correctedOn": "2026-08-13",
   "source": "https://www.mlit.go.jp/toshi/tosiko/toshi_tosiko_tk_000217.html",
   "archiveSource": "https://www.mlit.go.jp/toshi/tosiko/content/001747745.xls",

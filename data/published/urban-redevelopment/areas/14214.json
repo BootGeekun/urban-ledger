@@ -1,1 +1,1 @@
-{"areaCode":"14214","areaName":"伊勢原市","rows":[{"areaCodes":["14214"],"completionOrPlanned":"","initialDecision":"H2.9.18","lastChange":"R6.9.12","name":"伊勢原駅北口地区","remarks":"","sourceCity":"伊勢原市","sourcePrefecture":"神奈川県","sourceRow":692,"type":"第1種"}]}
+{"areaCode":"14214","areaName":"伊勢原市","rows":[{"areaCodes":["14214"],"completionOrPlanned":"","initialDecision":"H2.9.18","lastChange":"R6.9.12","name":"伊勢原駅北口地区","previous":{"fields":{"lastChange":""},"sourceRow":686},"remarks":"","sourceCity":"伊勢原市","sourcePrefecture":"神奈川県","sourceRow":692,"type":"第1種"}]}
