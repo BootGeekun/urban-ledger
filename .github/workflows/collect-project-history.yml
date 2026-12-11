@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [osaka-naniwasuji, tokyo-yurakucho, tokyo-yurakucho-progress]
+        source: [osaka-naniwasuji, tokyo-yurakucho, tokyo-yurakucho-progress, osaka-retail-new-fy2026]
     concurrency:
       group: project-history-${{ matrix.source }}
       cancel-in-progress: false

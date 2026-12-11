@@ -13,12 +13,14 @@ from source_update_pr import BOT_EMAIL, BOT_NAME, UpdateError, git, report, run,
 
 
 SOURCE_TITLES = {
+    "osaka-retail-new-fy2026": "大阪府の大型店新設届出（令和8年度）",
     "osaka-naniwasuji": "なにわ筋線",
     "tokyo-yurakucho": "有楽町線延伸",
     "tokyo-yurakucho-progress": "有楽町線延伸の工事進捗",
 }
 PUBLISHED = "data/published/project-history"
 COLLECTOR_CODE = (
+    "scripts/osaka_retail_notices.py",
     "scripts/collect_project_history.py",
     "scripts/project_history_review.py",
     "scripts/source_update_pr.py",

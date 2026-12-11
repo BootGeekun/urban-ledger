@@ -1,4 +1,4 @@
-"""Record changes in selected facts published on official rail project pages."""
+"""Record changes in selected facts published on official development project pages."""
 
 import argparse
 from datetime import date, datetime, timezone
@@ -14,8 +14,14 @@ import unicodedata
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
+import osaka_retail_notices
+
 
 SOURCES = {
+    osaka_retail_notices.SOURCE_ID: {
+        "project": "大阪府の大規模小売店舗の新設届出（令和8年度）", "areaCodes": ["27000"],
+        "publisher": "大阪府", "url": osaka_retail_notices.SOURCE_URL,
+    },
     "osaka-naniwasuji": {
         "project": "なにわ筋線", "areaCodes": ["27100"], "publisher": "大阪府",
         "url": "https://www.pref.osaka.lg.jp/o130080/toshikotsu/naniwasuzisen/index.html",
@@ -148,11 +154,14 @@ def fetch_page(url):
 
 
 def append_observation(source, history, body, observed):
-    blocks = ProjectPage(body.decode("utf-8-sig")).blocks
-    if source == "tokyo-yurakucho-progress":
-        facts, updated = progress_facts(blocks)
+    if source == osaka_retail_notices.SOURCE_ID:
+        facts, updated = osaka_retail_notices.extract(body)
     else:
-        facts, updated = opening_facts(source, blocks)
+        blocks = ProjectPage(body.decode("utf-8-sig")).blocks
+        if source == "tokyo-yurakucho-progress":
+            facts, updated = progress_facts(blocks)
+        else:
+            facts, updated = opening_facts(source, blocks)
     observed = observed.astimezone(timezone.utc).replace(microsecond=0)
     stamp = observed.strftime("%Y-%m-%dT%H:%M:%SZ")
     directory = history / source

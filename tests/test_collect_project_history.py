@@ -93,6 +93,9 @@ class ProjectHistoryTest(unittest.TestCase):
                         months = [r["asOfMonth"] for r in facts["listedReports"]]
                         self.assertTrue(months)
                         self.assertEqual(months, sorted(set(months)))
+                    elif source == "osaka-retail-new-fy2026":
+                        self.assertEqual(facts["fiscalYear"], 2026)
+                        self.assertIsInstance(facts["notices"], list)
                     else:
                         datetime.strptime(record["sourceUpdatedOn"], "%Y-%m-%d")
                         self.assertTrue(facts["openingTarget"])
