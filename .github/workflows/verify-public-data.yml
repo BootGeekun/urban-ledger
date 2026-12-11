@@ -89,6 +89,8 @@ jobs:
         run: |
           python3 -B scripts/publish_census_small_areas.py --output "$RUNNER_TEMP/census-small-areas"
           diff -qr data/published/census-small-areas "$RUNNER_TEMP/census-small-areas"
+      - name: Verify census rental-tenure data against the retained CSVs
+        run: python3 -B scripts/publish_census_rental_tenure.py --verify
       - name: Rebuild municipal redevelopment from the corrected retained workbook
         run: |
           python3 -B scripts/publish_urban_redevelopment.py --output "$RUNNER_TEMP/urban-redevelopment"

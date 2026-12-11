@@ -16,6 +16,7 @@
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。[地域別目録](data/published/resident-registry/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」の年齢階級別人口 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の1月1日現在の登録人口、0〜14歳・15〜64歳・65歳以上の公表内訳、総数との差。[地域別目録](data/published/resident-ages/current.json) |
 | 総務省統計局「令和7年国勢調査」の町丁・字別人口と世帯数 | 全国47都道府県の2025年10月1日現在。原数値の小地域集計 第1-2表 | 市区町村・区別の地域ファイルに町丁・字の人口総数と世帯数を掲載。[地域別目録](data/published/census-small-areas/current.json) |
+| 総務省統計局「令和7年国勢調査」の住宅の所有関係 | 全国47都道府県の2025年10月1日現在。小地域集計 第7-1表（不詳補完値） | 市区町村・区別に「住宅に住む一般世帯」「民営の借家」の公表値を掲載。[地域別目録](data/published/census-rental-tenure/current.json) |
 | 国土交通省「国土数値情報」の駅別乗降客数 | 全国の駅コード付き系列と、鳳駅（堺市西区）・函館駅（函館市）の個別系列 | 2011〜2024年度の1日当たり乗降客数（人/日）。[全国駅データ](data/published/station-directory/current.json)・[地域別目録](data/published/station-passengers/current.json) |
 
 ## 地価公示
@@ -233,6 +234,18 @@ python3 scripts/publish_census_small_areas.py --check-source 27
 **Check census small-area revisions** は毎週月曜の7:37（日本時間）に実行され、Actionsから手動実行できます。公式一覧を1件照会して差分がなければ終了します。差分がある場合は候補の県だけCSVを取得し、前後で同じ掲載版を確認してからレビュー用PRを作ります。取得できない場合や、町丁・字の名称・コード・階層、数値の整合性に問題がある場合は取り込みを保留します。同じ版がレビュー中なら再取得を省きます。
 
 原本の内容が変わった場合は `revisions/<都道府県コード>/<SHA-256>/2025-<都道府県コード>.csv` に保存します。以前のCSVは元のパスから参照できます。元の版に戻す場合は、採用する版の原本目録を参照して再生成します。ファイルIDや公開回数だけが変わりCSVが同一の場合は原本目録だけを更新します。資料IDや公開・更新日が変わる場合は公開用の出典情報にも反映します。
+
+### 町丁・字別の民営の借家世帯
+
+住宅の所有関係は、同じ2025年10月1日現在の第7-1表（不詳補完値）を使います。47都道府県の原表を保存し、市区町村・区コード別に配信します。割合の分母は「住宅に住む一般世帯」、分子は「民営の借家」に住む世帯です。市区町村計、町の小計、丁目の内訳を区別し、原表の秘匿記号 `X`、該当数値なしの `-`、合算先・合算元のコードを保持します。[大阪府の原表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000040528753)・[全国の原本目録](data/raw/census-rental-tenure/2025/manifest.json)・[地域別目録](data/published/census-rental-tenure/current.json)
+
+```sh
+python3 scripts/collect_census_rental_tenure.py
+python3 scripts/publish_census_rental_tenure.py
+python3 scripts/publish_census_rental_tenure.py --verify
+```
+
+収集処理は保存済みCSVのハッシュと公式一覧の版を確認し、変更のあった県の原表を取得します。原表が差し替わった場合は以前のCSVも残します。掲載版が同じ県を含めて原表を再照合するときは収集コマンドに `--check-all-bytes` を指定します。地域別JSONの生成・検証は保存原本だけで実行できます。
 
 ## 駅別乗降客数
 
