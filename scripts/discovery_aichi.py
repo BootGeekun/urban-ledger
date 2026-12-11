@@ -307,7 +307,7 @@ def extract_detail(source, url, body):
     result["procedures"] = procedures
     if all_documents:
         result["documents"] = [all_documents[key] for key in sorted(all_documents)]
-    if not any(procedure["events"] or procedure.get("documents") for procedure in procedures):
+    if not summary_tables and not any(procedure["events"] or procedure.get("documents") for procedure in procedures):
         raise ValueError("愛知県の事業固有の手続日程・資料を確認できません")
     return result
 
