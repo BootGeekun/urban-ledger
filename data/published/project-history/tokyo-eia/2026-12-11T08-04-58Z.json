@@ -1,0 +1,4925 @@
+{
+  "schemaVersion": 1,
+  "source": "tokyo-eia",
+  "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/ja_list.html",
+  "project": "東京都環境影響評価の事業案件一覧",
+  "publisher": "東京都環境局",
+  "areaCodes": [
+    "13000"
+  ],
+  "baselineObservedAt": "2026-12-11T08:04:58Z",
+  "projects": [
+    {
+      "id": "1",
+      "title": "東京都市計画白鬚西地区第二種市街地再開発事業 NO．20へ変更",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/1dtl.html",
+      "projectType": "市街地再開発事業",
+      "status": "評価書",
+      "location": "荒川区南千住三丁目、四丁目及び八丁目の一部",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/1dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "2",
+      "title": "日本セメント株式会社西多摩工場採石事業の拡張 ◆NO．109へ引継ぎ",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/2dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "事後調査",
+      "location": "日の出町大字大久野字細尾及び字岩井",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/2dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "3",
+      "title": "明星大学青梅キャンパス建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/3dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "青梅市長淵２丁目５９０番地ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "4",
+      "title": "東京ボード工業株式会社工場建設事業（旧称：東京プライウッド株式会社工場建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/4dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "江東区新木場二丁目１２番（１４号埋立地内）",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "5",
+      "title": "東京国際空港沖合展開事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/5dtl.html",
+      "projectType": "飛行場（飛行場の設置）、駐車場（自動車駐車場の設置）、道路（道路の新設）",
+      "status": "手続完了",
+      "location": "大田区羽田空港１、２丁目、羽田沖廃棄物処理場",
+      "organizationType": "国",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "6",
+      "title": "羽田沖埋立事業の拡張",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/6dtl.html",
+      "projectType": "埋立て等(埋立て)",
+      "status": "手続完了",
+      "location": "大田区羽田空港２丁目先",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "7",
+      "title": "東京工科大学建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/7dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "八王子市片倉町１４０４番地－１外",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "8",
+      "title": "西武山口線新交通システム化計画事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/8dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "東村山市多摩湖町３丁目１５番地",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "9",
+      "title": "小田急小田原線喜多見・和泉多摩川間高架化複々線化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/9dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "世田谷区喜多見９丁目～狛江市東和泉４丁目",
+      "organizationType": "共同",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "10",
+      "title": "東京都目黒清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/10dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "目黒区三田２丁目３０番地－１、－２",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "11",
+      "title": "新島空港整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/11dtl.html",
+      "projectType": "飛行場(飛行場の設置)",
+      "status": "手続完了",
+      "location": "新島本村字川原",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "12",
+      "title": "日本電気本社ビル建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/12dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区芝５丁目７番１５号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "13",
+      "title": "首都高速板橋足立線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/13dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "板橋区板橋２丁目～足立区江北２丁目",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "14",
+      "title": "京葉線新砂町・東京間鉄道建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/14dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "江東区新木場１丁目～千代田区鍛冶橋(東京駅)",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "15",
+      "title": "豊田南土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/15dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "日野市豊田１、２、３、４丁目、東豊田１、２丁目、東平山１、２丁目",
+      "organizationType": "区市",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/15dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "16",
+      "title": "東京都中央卸売市場大田市場建設事業 （旧称：東京都中央卸売市場大井市場（仮称）建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/16dtl.html",
+      "projectType": "卸売市場(卸売市場の設置)",
+      "status": "手続完了",
+      "location": "大田区大井埠頭その１の一部",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "17",
+      "title": "八王子ニュータウン整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/17dtl.html",
+      "projectType": "土地区画整理事業、道路(道路の新設)",
+      "status": "手続完了",
+      "location": "八王子市宇津貫町、片倉町、小比企町、大船町の地域",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "18",
+      "title": "奈良機械製作所工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/18dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "大田区城南島１丁目先(大井埠頭その２)",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "19",
+      "title": "鶴川第二土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/19dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "町田市真光寺町字５号３４０－１及び広袴町字１号６２－２外",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "20",
+      "title": "東京都市計画白鬚西地区第二種市街地再開発事業（変更）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/20dtl.html",
+      "projectType": "市街地再開発事業",
+      "status": "手続完了",
+      "location": "荒川区南千住３、４丁目、８丁目各一部",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "21",
+      "title": "都市高速道路外郭環状線（放射７号線～埼玉県境間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/21dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "練馬区大泉４丁目～大泉１丁目(埼玉県境まで)",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "22",
+      "title": "都市高速鉄道第７号線駒込・岩淵町間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/22dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "文京区本駒込６丁目１５番地先～北区岩淵町３８番地先",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "23",
+      "title": "首都高速11号線・東京港連絡橋(臨港道路)建設事業(旧称 都市高速道路12号線・東京港連絡橋(臨港道路)建設事業)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/23dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "11号線(江東区有明２丁目～港区海岸２丁目)、連絡橋(港区台場～海岸３丁目)",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "24",
+      "title": "大川端・リバーシティ２１開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/24dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "中央区佃２丁目１番地ほか",
+      "organizationType": "共同",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "25",
+      "title": "都営清瀬竹丘団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/25dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "清瀬市竹丘１丁目１２５６番地１ほか",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "26",
+      "title": "駒沢学園移転事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/26dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "稲城市大字坂浜字３号２３８番地外",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "27",
+      "title": "黒部幹線建替工事",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/27dtl.html",
+      "projectType": "発電所等(送電線路の変更)",
+      "status": "手続完了",
+      "location": "青梅市成木～青梅市今井",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "28",
+      "title": "東京モノレール羽田線延伸事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/28dtl.html",
+      "projectType": "鉄道等(モノレールの新設)",
+      "status": "手続完了",
+      "location": "大田区羽田空港１丁目～羽田空港２丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "29",
+      "title": "東京都大田清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/29dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "大田区京浜島３丁目",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "30",
+      "title": "府中四谷橋関連道路建設事業(旧称 第２関戸橋(仮称)関連道路建設事業)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/30dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "多摩市和田地内～府中市四谷４丁目先",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "31",
+      "title": "日東製粉東京工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/31dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "大田区東海５丁目(大井埠頭その１)",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "32",
+      "title": "京浜急行空港線延伸事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/32dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "大田区羽田４丁目(穴守稲荷駅)～大田区羽田空港２丁目(羽田空港駅)",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "33",
+      "title": "八王子ゆりのき台開発事業（旧称 八王子館町住宅団地(仮称)開発事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/33dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "八王子市館町１８６２番地、寺田町８６９番地ほか",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "34",
+      "title": "八王子第一生命住宅「城山手」建設事業(旧称 八王子第一生命住宅(仮称)建設事業)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/34dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "八王子市長房町",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "35",
+      "title": "都営町田木曽・森野地区建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/35dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "町田市木曽町２号８２番地ほか",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "36",
+      "title": "日本経済新聞社東雲別館(仮称)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/36dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "江東区東雲１丁目１４番地",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "37",
+      "title": "首都圏中央連絡道路(一般国道２０号～埼玉県境間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/37dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "八王子市南浅川町～青梅市今井５丁目",
+      "organizationType": "国",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/37dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "38",
+      "title": "ホーメストタウン八王子建設事業(旧称 殖産元八王子住宅団地)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/38dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "事後調査",
+      "location": "八王子市元八王子町２丁目地区内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/38dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "39",
+      "title": "東京都新都庁舎建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/39dtl.html",
+      "projectType": "高層建築物の新築、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "新宿区西新宿２丁目５、８、９番",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "40",
+      "title": "相原・小山土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/40dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "町田市小山町、相原町、上小山田町、鑓水",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "41",
+      "title": "神津島空港整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/41dtl.html",
+      "projectType": "飛行場(飛行場の設置)",
+      "status": "手続完了",
+      "location": "神津島村大字大沼、大字焼山、大字金長、大字葱",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "42",
+      "title": "東京へリポート拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/42dtl.html",
+      "projectType": "飛行場(飛行場の変更)",
+      "status": "手続完了",
+      "location": "江東区新木場４丁目",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "43",
+      "title": "小田急多摩線小田急多摩センター・唐木田間鉄道建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/43dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "多摩市鶴牧１丁目～多摩市落合棚原",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "44",
+      "title": "テレビ朝日ヘリポート新設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/44dtl.html",
+      "projectType": "飛行場(飛行場の設置)",
+      "status": "手続完了",
+      "location": "港区赤坂１丁目１２番３２号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "45",
+      "title": "若洲海浜公園ゴルフ場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/45dtl.html",
+      "projectType": "特定工作物(第二種特定工作物の設置)",
+      "status": "手続完了",
+      "location": "江東区若洲及び１５号埋立地",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "46",
+      "title": "多摩都市ﾓﾉﾚｰﾙ及び都市計画道路立川３・２・３１、３・２・３２号線建設事業(旧称省略)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/46dtl.html",
+      "projectType": "鉄道等(モノレールの新設)、道路（道路の新設）",
+      "status": "手続完了",
+      "location": "ﾓﾉﾚｰﾙ:多摩市落合１丁目～東大和市上北台１丁目 道路:立川市内",
+      "organizationType": "共同",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "47",
+      "title": "聖路加国際病院建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/47dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "中央区明石町８－１０番地",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "48",
+      "title": "調布都市計画道路３・２・６号線（多摩川原橋～旧甲州街道）建設事業（旧称 調布都市計画道路３・４・６号線建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/48dtl.html",
+      "projectType": "道路(道路の改築)",
+      "status": "手続完了",
+      "location": "調布市多摩川２丁目地先～調布市小島町１丁目",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "49",
+      "title": "都市高速鉄道第７号線溜池・駒込間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/49dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "港区赤坂２丁目～文京区本駒込６丁目まで",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "50",
+      "title": "西新宿六丁目東地区再開発ビル建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/50dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿西新宿６丁目１番２ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "51",
+      "title": "都市高速鉄道第１２号線新宿・練馬間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/51dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "渋谷区代々木２丁目～練馬区豊玉北５丁目（新宿、東中野、豊玉通過）",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "52",
+      "title": "首都高速中央環状新宿線(目黒区青葉台～豊島区南長崎間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/52dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "目黒区青葉台４丁目～豊島区南長崎１丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/52dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "53",
+      "title": "都市高速鉄道東京臨海新交通臨海線及び都市計画道路補助２９８号線、臨港道路建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/53dtl.html",
+      "projectType": "鉄道等(軌道の新設)、道路(道路の新設)",
+      "status": "手続完了",
+      "location": "臨海線:港区海岸１丁目～江東区有明２丁目、298号線:港区台場～江東区青海２丁目、臨港道路:青海１丁目～有明３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "54",
+      "title": "ホンダ青山ヘリポート設置事業 ★事業廃止(S63/12/20)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/54dtl.html",
+      "projectType": "飛行場(飛行場の設置)",
+      "status": "手続完了",
+      "location": "港区南青山２丁目１番１号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "55",
+      "title": "第二多摩川原橋（仮称）有料道路建設事業(旧称：稲城大橋有料道路建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/55dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "稲城市大字東長沼～府中市押立町３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "56",
+      "title": "サッポロビール恵比寿工場跡地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/56dtl.html",
+      "projectType": "高層建築物の新築、住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "目黒区三田１丁目他、渋谷区恵比寿４丁目他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "57",
+      "title": "東京ガス新宿超高層ビル(仮称)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/57dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区西新宿３丁目７番２０号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "58",
+      "title": "東京都北清掃工場建設事業 ★H1/6/21に中止届 cf.No.91",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/58dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "北区志茂２丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "59",
+      "title": "都市高速鉄道東京臨海新交通臨海線(新橋～竹芝ふ頭間)及び都市計画道路補助３１３号線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/59dtl.html",
+      "projectType": "鉄道等(軌道の新設)、道路(道路の新設)",
+      "status": "手続完了",
+      "location": "臨海線:港区新橋２丁目～港区海岸１丁目 ３１３号線:港区東新橋１丁目～港区海岸１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "60",
+      "title": "臨海副都心青海地区埋立事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/60dtl.html",
+      "projectType": "埋立て等(埋立て)",
+      "status": "手続完了",
+      "location": "江東区青海１丁目地先",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "61",
+      "title": "協同乳業株式会社新東京工場(仮称)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/61dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "西多摩郡日の出町大字平井字三吉野欠上",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "62",
+      "title": "日野市西平山土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/62dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "日野市東平山１～３丁目、西平山１～５丁目の各一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/62dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "63",
+      "title": "東京都有明清掃工場建設事業(旧称 東京都臨海副都心清掃工場(仮称)建設事業)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/63dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "江東区有明２丁目２",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "64",
+      "title": "都市高速鉄道第７号線目黒・溜池間建設事業、都市高速鉄道第６号線清正公前・三田間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/64dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "７号線:品川区上大崎４丁目～港区赤坂２丁目、６号線:港区白金２丁目～港区芝５丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "65",
+      "title": "秋多都市計画道路３・４・６号線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/65dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "あきる野市草花地内～西多摩郡日の出町平井地内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "66",
+      "title": "東日本旅客鉄道東北線赤羽駅付近高架化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/66dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "北区東十条３丁目～北区赤羽３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "67",
+      "title": "東京都東尾久浄化センター建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/67dtl.html",
+      "projectType": "下水道等(公共下水道の終末処理場の設置)",
+      "status": "事後調査",
+      "location": "荒川区東尾久７丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/67dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "68",
+      "title": "日野市万願寺第二土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/68dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "日野市大字日野、日野本町１丁目、７丁目の各一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/68dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "69",
+      "title": "都市高速鉄道第１２号線環状部建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/69dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "新宿区西新宿２丁目～渋谷区代々木２丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "70",
+      "title": "西武辰巳ヘリポート新設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/70dtl.html",
+      "projectType": "飛行場(飛行場の設置)",
+      "status": "手続完了",
+      "location": "江東区辰巳３丁目１４番２号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "71",
+      "title": "五日市町戸倉の採石事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/71dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "手続完了",
+      "location": "西多摩郡あきる野市戸倉字刈寄谷、字盆堀谷、字盆掘谷千ヶ沢、字盆堀谷日影清水",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "72",
+      "title": "京成電鉄押上線荒川橋梁架替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/72dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "墨田区八広５丁目地先～葛飾区東四つ木４丁目地先",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "73",
+      "title": "東京都市計画道路環状第８号線(練馬区北町～板橋区若木間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/73dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "練馬区北町４丁目～板橋区若木３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "74",
+      "title": "中防ばら物ふ頭建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/74dtl.html",
+      "projectType": "ふ頭の新設",
+      "status": "手続完了",
+      "location": "江東区青海２丁目地先(中央防波堤内側埋立地)",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "75",
+      "title": "東日本旅客鉄道南武線(稲田堤・府中本町間)連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/75dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "稲城市下中島～稲城市大丸２７号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "76",
+      "title": "是政橋及び関連道路建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/76dtl.html",
+      "projectType": "道路(道路の改築)",
+      "status": "事後調査",
+      "location": "稲城市大丸８号地内～府中市是政５丁目地内",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/76dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "77",
+      "title": "東京都江戸川清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/77dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "江戸川区江戸川２丁目１０番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "78",
+      "title": "東京都建設残土再利用センター(中央センター)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/78dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "江東区青海２丁目地先中央防波堤内側埋立地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "79",
+      "title": "臨海副都心台場地区住宅建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/79dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "港区台場",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "80",
+      "title": "東京都中央卸売市場築地市場再整備事業＊(平成14年4月16日廃止届）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/80dtl.html",
+      "projectType": "卸売市場（卸売市場の設置）、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "中央区築地５丁目２番１号ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "81",
+      "title": "臨海部幹線道路建設事業及び臨海部開発土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/81dtl.html",
+      "projectType": "道路(道路の新設又は改築)、土地区画整理事業",
+      "status": "手続完了",
+      "location": "江東区有明、豊洲、東雲 港区東新橋、芝公園、芝、芝大門、浜松町、芝浦、海岸 中央区晴海、勝どき、豊海、築地、各一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "82",
+      "title": "住宅・都市整備公団青戸団地建替事業 ※H14.9対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/82dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "葛飾区青戸３丁目１３～１９番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "83",
+      "title": "晴海一丁目地区再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/83dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "中央区晴海１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "84",
+      "title": "初台淀橋街区建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/84dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区西新宿３丁目及び渋谷区本町１丁目地内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "85",
+      "title": "東京臨海高速鉄道(新木場・東京テレポート間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/85dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "江東区新木場１丁目～江東区青海１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "86",
+      "title": "京浜急行空港線延伸事業(第２期)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/86dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "大田区羽田空港２丁目(羽田駅)～羽田空港３丁目(羽田空港駅)",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "87",
+      "title": "読売府中別館建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/87dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "府中市南町４丁目４０番３３号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "88",
+      "title": "住宅・都市整備公団久米川団地建替事業※Ｈ１７．５対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/88dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "東村山市美住町１丁目４番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "89",
+      "title": "西新宿六丁目南地区再開発ビル建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/89dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区西新宿六丁目８、９、１０番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "90",
+      "title": "多摩都市計画道路３・４・１９号線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/90dtl.html",
+      "projectType": "道路(道路の新設又は改築)",
+      "status": "手続完了",
+      "location": "多摩市東寺方地先～多摩市乞田地内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "91",
+      "title": "東京都北清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/91dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "北区志茂１丁目２番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "92",
+      "title": "小田急小田原線(喜多見～梅ヶ丘駅付近間)複々線・連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/92dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "世田谷区喜多見９丁目～世田谷区代田３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "93",
+      "title": "首都高速中央環状新宿線(豊島区南長崎～板橋区中丸町間)建設事業（旧名称 都市高速道路中央環状新宿線(豊島区南長崎～豊島区高松)及び都市高速道路第5号線(豊島区高松～板橋区中丸町)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/93dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "豊島区南長崎１丁目～板橋区中丸町",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/93dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "94",
+      "title": "住宅・都市整備公団新川団地建替事業 ※H14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/94dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "三鷹市新川４丁目、５丁目の一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "95",
+      "title": "東京都市計画道路放射第１６号線(江東区南砂～江戸川区清新町間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/95dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "江東区南砂３丁目～江戸川区清新町１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "96",
+      "title": "芝浦三丁目共同開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/96dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区芝浦３丁目１９、２１、２２番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "97",
+      "title": "東京港臨海道路建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/97dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "大田区城南島２丁目～江東区若洲",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "98",
+      "title": "(仮称)東京ユーロポートホテル建設事業及び(仮称)ＦＣＧビル建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/98dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区台場２丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "99",
+      "title": "東京都住宅供給公社八王子市川町団地(仮称)建設事業※H26.7.30廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/99dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "八王子市川町７０５番ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "100",
+      "title": "西武鉄道新宿線・西武新宿～上石神井間複々線化事業 ※H7.10.13 手続中止",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/100dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "新宿区新宿３丁目～練馬区上石神井１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "101",
+      "title": "横河電機株式会社小峰工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/101dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "あきる野市小峰台１番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "102",
+      "title": "株式会社村尾組成木工場採石拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/102dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "事後調査",
+      "location": "青梅市成木６丁目１－１",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/102dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "103",
+      "title": "八王子川口土地区画整理事業 ★廃止届15.9.18",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/103dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "八王子市西寺方町、川口町、上川町、美山町の各一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "104",
+      "title": "(仮称)新宿南口ＪＲ・小田急共同計画事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/104dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区西新宿１丁目１ほか、渋谷区代々木２丁目２ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "105",
+      "title": "常磐新線(秋葉原・新浅草間)鉄道建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/105dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "千代田区神田佐久間町１丁目～台東区浅草２丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "106",
+      "title": "宇津木土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/106dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "八王子市宇津木、大谷、尾崎、左入の各町の一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/106dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "107",
+      "title": "東京都江東清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/107dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "江東区夢の島３番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "108",
+      "title": "六本木一丁目西地区再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/108dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区六本木一丁目５番２８号ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "109",
+      "title": "太平洋セメント西多摩鉱業所採石拡張事業（旧称 日本セメント西多摩工場採石拡張事業） ※H20.9.9廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/109dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "手続完了",
+      "location": "西多摩郡日の出町大字大久野字細尾及び字岩井",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "110",
+      "title": "八王子戸吹清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/110dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "八王子市戸吹町１９１６番地外",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "111",
+      "title": "西多摩衛生組合清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/111dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "羽村市羽４２２５番地ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "112",
+      "title": "富士通あきる野半導体開発センター建設事業（旧称：富士通秋川開発センター建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/112dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "秋川市（あきる野）市淵上字真土６番ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "113",
+      "title": "多摩清掃工場二期施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/113dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "多摩市唐木田２丁目１番地１",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "114",
+      "title": "多摩川衛生組合清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/114dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "稲城市大丸１５２８番地、多摩市連光寺２９１４番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "115",
+      "title": "豊洲・晴海地区の水際線埋立事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/115dtl.html",
+      "projectType": "埋立て等(埋立て)",
+      "status": "手続完了",
+      "location": "江東区豊洲５、６丁目地先 中央区晴海２、４、５丁目地先",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "116",
+      "title": "東日本旅客鉄道中央本線(三鷹～立川間)連続立体交差化及び複々線化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/116dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "三鷹市下連雀３丁目～立川市錦町１丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/116dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "117",
+      "title": "六本木六丁目地区再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/117dtl.html",
+      "projectType": "高層建築物の新築、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "港区六本木６丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "118",
+      "title": "東京都墨田地区清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/118dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "墨田区東墨田１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "119",
+      "title": "都営立川大山団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/119dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "立川市上砂町１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "120",
+      "title": "都営久米川団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/120dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "東村山市本町１丁目２４番ほか",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "121",
+      "title": "武蔵野緑町団地建替事業 ※ｈ14,7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/121dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "武蔵野市緑町２丁目３番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "122",
+      "title": "都市高速鉄道第７号線赤羽岩淵～浦和大門間(都内部分)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/122dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "北区岩淵町、赤羽１、３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "123",
+      "title": "都市高速鉄道第１１号線水天宮前～押上間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/123dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "中央区日本橋箱崎町～墨田区押上１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "124",
+      "title": "新海面処分場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/124dtl.html",
+      "projectType": "埋立て等(埋立て)",
+      "status": "事後調査",
+      "location": "中央防波堤外側廃棄物処理場南側水域",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/124dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "125",
+      "title": "東京都港地区清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/125dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "港区港南５丁目７番１ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "126",
+      "title": "興和品川駅東口地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/126dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区港南１０番１３９、１４０ 品川区北品川１丁目１８４",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "127",
+      "title": "山菱産業株式会社採掘区域拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/127dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "事後調査",
+      "location": "青梅市成木８丁目４５２－１",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/127dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "128",
+      "title": "東京都市計画道路環状第８号線(練馬区南田中～高松間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/128dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "練馬区南田中２丁目～高松１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "129",
+      "title": "柳泉園組合清掃工場建設事業 ★事業計画変更後(変更届 H7/9/5)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/129dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "東久留米市下里４丁目３番１０号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "130",
+      "title": "都営高木団地建替事業 ※H21.5変更届により対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/130dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "東大和市向原３丁目１０番ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "131",
+      "title": "都営昭島拝島団地建替事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/131dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "昭島市拝島町３丁目地内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "132",
+      "title": "常磐新線(新浅草駅付近・都県境間)鉄道建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/132dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "台東区浅草２丁目～足立区南花畑４丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "133",
+      "title": "白鬚西地区第二種市街地再開発事業８、９街区住宅建設事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/133dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "荒川区南千住８丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "134",
+      "title": "立川都市計画事業立川基地跡地関連地区土地区画整理事業（旧称 立川基地跡地関連地区土地区画整理事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/134dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "立川市緑町、泉町、高松１、３丁目の各一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "135",
+      "title": "東京都豊島地区清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/135dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "豊島区上池袋２丁目地内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "136",
+      "title": "(仮称)山王共同ビル建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/136dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区永田町２丁目１１番、港区赤坂２丁目１番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "137",
+      "title": "日の出町二ツ塚廃棄物広域処分場建設事業(旧称 第二廃棄物広域処分場建設事業)",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/137dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "西多摩郡日の出町大字大久野字玉の内地内",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/137dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "138",
+      "title": "都市高速鉄道日暮里・舎人線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/138dtl.html",
+      "projectType": "鉄道等(軌道の新設)",
+      "status": "手続完了",
+      "location": "荒川区西日暮里２丁目(日暮里駅)～足立区舎人３丁目(見沼代親水公園駅)",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "139",
+      "title": "首都圏中央連絡道路(神奈川県境～一般国道２０号間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/139dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "八王子市南浅川町(神奈川県境)～八王子市南浅川町(一般国道２０号付近)",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/139dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "140",
+      "title": "八王子都市計画道路３・３・２号線（八王子市北野町～南浅川町）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/140dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "八王子市北野町(国道16号八王子バイパス)～南浅川町(国道20号)",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/140dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "141",
+      "title": "都市高速鉄道臨海副都心線(東京テレポート・大崎間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/141dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "江東区青海１丁目～品川区大崎１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "142",
+      "title": "品川火力発電所更新事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/142dtl.html",
+      "projectType": "発電所等(発電所の設置)",
+      "status": "手続完了",
+      "location": "品川区東品川５丁目６番２２号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "143",
+      "title": "能ケ谷東部土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/143dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "町田市能ヶ谷町字４号５４８－６外",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "144",
+      "title": "多摩川衛生組合清掃工場建設事業（その２）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/144dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "稲城市大丸１５２８番地、多摩市連光寺２９１４番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "145",
+      "title": "南千住北部地区住宅街区（Ｅ街区）建設事業及び都市計画道路補助線街路第３２１号線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/145dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、道路(道路の新設又は改築)",
+      "status": "事後調査",
+      "location": "住宅:荒川区南千住４丁目 道路:南千住３丁目～８丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/145dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "146",
+      "title": "東武伊勢崎線・都市高速鉄道第１１号線直通化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/146dtl.html",
+      "projectType": "鉄道等(鉄道の新設)",
+      "status": "手続完了",
+      "location": "墨田区押上２丁目～押上１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "147",
+      "title": "（仮称）新滝山街道（八王子市丹木町一丁目～あきる野市牛沼）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/147dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "八王子市丹木町１丁目～あきる野市牛沼",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "148",
+      "title": "府中都市計画道路３・３・８号府中所沢線(府中市北山町～武蔵台間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/148dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "府中市北山町２丁目～武蔵野台３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "149",
+      "title": "調布都市計画道路3・2・6号調布保谷線三鷹都市計画道路3・2・6号調布保谷線(調布市富士見町～三鷹市野崎間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/149dtl.html",
+      "projectType": "道路(道路の改築)",
+      "status": "事後調査",
+      "location": "調布市富士見町３丁目～三鷹市野崎２丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/149dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "150",
+      "title": "都営桐ヶ丘団地建替・改善事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/150dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "北区桐ヶ丘１、２丁目 赤羽北３丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "151",
+      "title": "株式会社昭和石材工業所古里鉱業所採掘区域拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/151dtl.html",
+      "projectType": "土石(鉱物の掘採)",
+      "status": "事後調査",
+      "location": "西多摩郡奥多摩町小丹波字曲尾７５４－１外",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/151dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "152",
+      "title": "坂浜平尾土地区画整理事業 ※H21.0716 廃止届提出",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/152dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "稲城市大字坂浜字６号、大字平尾字１０号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "153",
+      "title": "福生都市計画事業羽村駅西口土地区画整理事業（旧称：羽村駅西口土地区画整理事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/153dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "羽村市羽東１、２、３丁目 川崎１、４丁目 羽中１、２丁目の各一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/153dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "154",
+      "title": "一般国道１６号(昭島市拝島町～福生市熊川間)拡幅事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/154dtl.html",
+      "projectType": "道路(道路の改築)",
+      "status": "事後調査",
+      "location": "昭島市拝島町～福生市熊川",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/154dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "155",
+      "title": "桜堤団地建替事業※Ｈ１７．５対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/155dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "武蔵野市桜堤１、２丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "156",
+      "title": "都営村山団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/156dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "武蔵村山市緑が丘１４６０ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "157",
+      "title": "都営長房団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/157dtl.html",
+      "projectType": "住宅団地の新設、駐車場(自動車駐車場の設置)",
+      "status": "事後調査",
+      "location": "八王子市長房町５８８番ほか",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/157dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "158",
+      "title": "中野西土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/158dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "八王子市中野上町１、２、３、４丁目 山王１丁目 暁１丁目の各一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/158dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "159",
+      "title": "東京都中央地区清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/159dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "中央区晴海５丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "160",
+      "title": "東京都渋谷地区清掃工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/160dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "渋谷区東１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "161",
+      "title": "京成電鉄押上線(押上駅～八広駅間)立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/161dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "墨田区押上２丁目～八広５丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "162",
+      "title": "北西部幹線道路(八王子市谷野町～美山町)建設事業（R4.2.2廃止届）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/162dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "手続完了",
+      "location": "八王子市谷野町～美山町",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "163",
+      "title": "「西国分寺地区」住宅建設事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/163dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "国分寺市泉町２丁目地内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "164",
+      "title": "東京都市計画事業六町四丁目付近土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/164dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "足立区六町ほか",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/164dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "165",
+      "title": "大島空港拡張整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/165dtl.html",
+      "projectType": "飛行場(飛行場の変更)",
+      "status": "手続完了",
+      "location": "大島町元町字北の山",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "166",
+      "title": "都市高速道路高速外郭環状葛飾線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/166dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "葛飾区東金町7丁目、8丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/166dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "167",
+      "title": "白金一丁目東地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/167dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区白金１丁目１７～２４番及び２６番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "168",
+      "title": "東品川四丁目地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/168dtl.html",
+      "projectType": "高層建築物の新築、駐車場(自動車駐車場の設置)",
+      "status": "手続完了",
+      "location": "品川区東品川４丁目１１、１２番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "169",
+      "title": "京浜急行電鉄本線（平和島駅～六郷土手駅間）及び同空港線（京急蒲田駅～大鳥居駅間）の連続立体交差化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/169dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "大田区大森北6丁目～仲六郷4丁目、蒲田4丁目～西糀谷町4丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "170",
+      "title": "西秋川衛生組合第２御前石最終処分場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/170dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "あきる野市網代４８３番地外",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/170dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "171",
+      "title": "東京都市計画道路環状第2号線(港区新橋～虎ノ門間)建設事業及び環状第2号線新橋・虎ノ門地区第二種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/171dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "港区東新橋2丁目～虎ノ門2丁目、新橋4丁目、西新橋2丁目、虎ノ門1丁目外",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/171dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "172",
+      "title": "西武立川駅前集合住宅（仮称）建設事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/172dtl.html",
+      "projectType": "住宅団地の新設、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "立川市西砂町１丁目他、昭島市美堀町１丁目他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "173",
+      "title": "（仮称）ロッテワールド東京計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/173dtl.html",
+      "projectType": "高層建築物の新築、駐車場(自動車駐車場の設置)",
+      "status": "評価書",
+      "location": "江戸川区臨海町2-4",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/173dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "174",
+      "title": "都市高速鉄道東京臨海新交通臨海線（有明～豊洲間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/174dtl.html",
+      "projectType": "鉄道等(軌道の新設)",
+      "status": "手続完了",
+      "location": "江東区有明２丁目（有明駅〈既設〉）～豊洲２丁目（豊洲駅）",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "175",
+      "title": "西東京都市計画道路３・２・６号調布保谷線（保谷市東伏見～北町間）建設事業※旧保谷都市計画道路３・２・６号調布保谷線（保谷市東伏見～北町間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/175dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "保谷市東伏見６丁目～北町３丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/175dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "176",
+      "title": "丸の内二丁目２－１他街区開発事業 ※ｈ15.4変更届により対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/176dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区丸の内2丁目2番1他及び20番1外",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "177",
+      "title": "臨海副都心有明北地区埋立事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/177dtl.html",
+      "projectType": "埋立て等(埋立て)",
+      "status": "手続完了",
+      "location": "江東区有明1丁目地先",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "178",
+      "title": "二子玉川東地区第一種市街地再開発事業及び東京都市計画道路幹線街路補助線街路第１２５号線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/178dtl.html",
+      "projectType": "高層建築物の新築、駐車場（自動車駐車場の設置）、道路（道路の改築）",
+      "status": "手続完了",
+      "location": "再開発：世田谷区玉川一丁目、二丁目、三丁目 道路：世田谷区上野毛二丁目～玉川一丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "179",
+      "title": "都営東京街道団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/179dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "事後調査",
+      "location": "東大和市清原一丁目１番ほか",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/179dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "180",
+      "title": "株式会社大博建設採石場拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/180dtl.html",
+      "projectType": "土石の採取",
+      "status": "事後調査",
+      "location": "八王子市小津町",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/180dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "181",
+      "title": "菱光石灰工業株式会社八王子砕石工場（第一工場・第二工場）採掘区域拡張事業 ◆No.295へ引継ぎ",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/181dtl.html",
+      "projectType": "土石の採取",
+      "status": "事後調査",
+      "location": "八王子市美山町",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/181dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "182",
+      "title": "多摩興産株式会社採掘区域拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/182dtl.html",
+      "projectType": "土石の採取",
+      "status": "事後調査",
+      "location": "八王子市美山町６３５番地他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/182dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "183",
+      "title": "(仮称)汐留Ａ街区、Ｂ街区、Ｃ街区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/183dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区東新橋１－５",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "184",
+      "title": "東京ツインパークス建設事業 ※h14.9対象外 （旧称：(仮称）汐留D南街区開発事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/184dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "港区東新橋１－５－４９",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "185",
+      "title": "（仮称）品川駅東口Ｂ－１地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/185dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区港南２丁目、品川区北品川１丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "186",
+      "title": "三鷹都市計画道路３・２・６号調布保谷線、武蔵野都市計画道路３・３・６号調布保谷線（三鷹市野崎～武蔵野市関前間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/186dtl.html",
+      "projectType": "道路(道路の新設)",
+      "status": "事後調査",
+      "location": "三鷹市野崎２丁目～武蔵野市関町１丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/186dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "187",
+      "title": "（仮称）東京ｻｰﾋﾞｽステーション建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/187dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "江東区若洲３２番地（１５号地内）",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "188",
+      "title": "(仮称)日本橋室町二丁目ビル建設事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/188dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "中央区日本橋室町二丁目一番地１他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "189",
+      "title": "多摩平団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/189dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "日野市多摩平二丁目他",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "190",
+      "title": "三鷹台団地建替事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/190dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "三鷹市牟礼二丁目他",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "191",
+      "title": "京成電鉄押上線（四ツ木駅～青砥駅間）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/191dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "葛飾区四つ木一丁目～立石六丁目",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/191dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "192",
+      "title": "東雲地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/192dtl.html",
+      "projectType": "高層建築物の新築、自動車駐車場の設置、住宅団地の新設",
+      "status": "手続完了",
+      "location": "江東区東雲1-9-31",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "193",
+      "title": "ザ･モール瑞穂新築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/193dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "西多摩郡瑞穂町大字高根５８５－１",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "194",
+      "title": "東京都市計画道路放射第35号線(練馬区早宮～北町間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/194dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "練馬区（早宮～北町間）",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/194dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "195",
+      "title": "（仮称）丸の内ニ丁目１街区ビル建設事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/195dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区丸の内二丁目1番１号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "196",
+      "title": "北区堀船印刷関連事業施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/196dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "北区堀船四丁目２番地",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "197",
+      "title": "(仮称)丸の内1丁目１街区(東京駅丸の内北口）開発計画 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/197dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区丸の内一丁目1番１号ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "198",
+      "title": "一般国道１６号横浜町田立体建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/198dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "町田市鶴間字6号ほか",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/198dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "199",
+      "title": "中央合同庁舎第2号館ヘリポート設置事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/199dtl.html",
+      "projectType": "飛行場の設置",
+      "status": "手続完了",
+      "location": "千代田区霞ヶ関二丁目１番地２号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "200",
+      "title": "（仮称）丸の内１－１八重洲口複合ビル建設計画 ※h13.7.5廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/200dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区、中央区",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "201",
+      "title": "中央防波堤内側埋立地灰溶融施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/201dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "江東区青海２丁目地先",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "202",
+      "title": "（仮称）馬込車両基地車両工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/202dtl.html",
+      "projectType": "工場(工場の変更)",
+      "status": "手続完了",
+      "location": "大田区南馬込6-38-1",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "203",
+      "title": "（仮称）勝どき六丁目開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/203dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "中央区勝どき六丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "204",
+      "title": "京王電鉄京王線（柴崎駅～西調布駅間）及び同相模原線（調布駅～京王多摩川駅間）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/204dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "調布市西つつじヶ丘三丁目～上石原二丁目ほか",
+      "organizationType": "共同",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "205",
+      "title": "（仮称）太平四丁目錦糸町開発計画 ※h14.10対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/205dtl.html",
+      "projectType": "高層建築物の新築、駐車場（自動車駐車場の設置）、高層建築物の新築",
+      "status": "手続完了",
+      "location": "墨田区太平四丁目地内",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "206",
+      "title": "足立区新田地区開発事業 ※H20.10対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/206dtl.html",
+      "projectType": "住宅団地の新設、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "足立区新田三丁目",
+      "organizationType": "共同",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "207",
+      "title": "ひばりが丘団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/207dtl.html",
+      "projectType": "住宅団地の新設、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "東久留米市ひばりが丘団地地域、西東京市ひばりが丘三丁目 ほか",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "208",
+      "title": "品川清掃工場更新事業※旧大井清掃工場更新事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/208dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "品川区八潮１－４－１",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "209",
+      "title": "葛飾清掃工場更新事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/209dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "葛飾区水元１－２０－１",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "210",
+      "title": "芳村石産株式会社採掘区域拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/210dtl.html",
+      "projectType": "土石の採取",
+      "status": "事後調査",
+      "location": "八王子市美山町３８８番地外",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/210dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "211",
+      "title": "（仮称）汐留D北１街区開発事業 ★H17.1対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/211dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区東新橋１丁目地先",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "212",
+      "title": "赤羽台団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/212dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設",
+      "status": "事後調査",
+      "location": "北区赤羽台１丁目ほか",
+      "organizationType": "公団",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/212dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "213",
+      "title": "多摩都市計画事業 稲城南山東部土地区画整理事業（旧称：南山東部土地区画整理事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/213dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "稲城市矢野口2422-1番地他",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/213dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "214",
+      "title": "多摩地域廃棄物エコセメント化施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/214dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更、工場(工場の設置)",
+      "status": "手続完了",
+      "location": "日の出町大字大久野7642",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "215",
+      "title": "世田谷清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/215dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "世田谷区大蔵１－１－１",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "216",
+      "title": "（仮称）西新宿六丁目西第６地区市街地再開発事業 ※h14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/216dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区西新宿六丁目６９９番の１外",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "217",
+      "title": "八王子市戸吹第二最終処分場（仮称）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/217dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "評価書",
+      "location": "八王子市戸吹町1589番地",
+      "organizationType": "区市",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/217dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "218",
+      "title": "永山北部丘陵住宅地開発事業 ※H19.6.27 廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/218dtl.html",
+      "projectType": "建築物用の土地造成",
+      "status": "手続完了",
+      "location": "青梅市根ヶ布１丁目、2丁目 他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "219",
+      "title": "小田急電鉄小田原線（代々木上原駅～梅ヶ丘駅間）の連続立体交差及び複々線化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/219dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "渋谷区大山町及び上原三丁目～世田谷区代田三丁目及び四丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/219dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "220",
+      "title": "東京ビルヂング建替事業 ※ｈ14.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/220dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田丸の内二丁目７番１号、３号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "221",
+      "title": "大日本印刷株式会社神谷工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/221dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "北区神谷３－７－１",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "222",
+      "title": "(仮称）西新井駅西口団地建設事業 ※h16.3廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/222dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "足立区西新井栄町一丁目995番17外",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "223",
+      "title": "港南四丁目住宅団地建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/223dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "港区港南四丁目14番1他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "224",
+      "title": "西新宿八丁目成子地区再開発ビル建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/224dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区西新宿八丁目18番外",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "225",
+      "title": "東京都市計画道路放射第５号線（杉並区久我山二丁目～久我山三丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/225dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "杉並区久我山二丁目～三丁目間",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/225dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "226",
+      "title": "※H18.7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/226dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新設、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "中央区晴海三丁目",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "227",
+      "title": "ジョイフル本田グローバルホームセンター瑞穂建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/227dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "西多摩郡瑞穂町大字殿ヶ谷422番地外",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "228",
+      "title": "東京駅八重洲口開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/228dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区丸の内一丁目1番3号他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "229",
+      "title": "小名木川貨物駅跡地商業施設建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/229dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "江東区北砂二丁目1番1号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "230",
+      "title": "東久留米団地建替事業 ※ｈ14,7対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/230dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "東久留米市上の原一丁目、二丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "231",
+      "title": "東京臨海リサイクル発電施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/231dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "江東区青海二丁目地先（中央防波堤内側埋立地内）",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "232",
+      "title": "ホームズ葛西店建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/232dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "江戸川区東葛西9-3253-1外",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "233",
+      "title": "東京急行電鉄東横線（渋谷駅～代官山駅間）地下化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/233dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "渋谷区渋谷二丁目～渋谷区代官山町",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "234",
+      "title": "（仮称）赤坂九丁目地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/234dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区赤坂九丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "235",
+      "title": "東京ポリ塩化ビフェニル廃棄物処理施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/235dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "江東区青海二丁目地先",
+      "organizationType": "公団",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "236",
+      "title": "イトーヨーカドー新亀有店ショッピングセンター建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/236dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "葛飾区亀有3丁目、足立区中川1丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "237",
+      "title": "丸の内一丁目４街区建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/237dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区丸の内一丁目４番１号、３号、４号、５号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "238",
+      "title": "西武池袋線（練馬高野台駅～大泉学園駅間）の連続立体交差化事業及び同線（練馬高野台駅～石神井公園駅間）の複々線化事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/238dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "練馬区高野台一丁目～練馬区東大泉五丁目",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "239",
+      "title": "東京都市計画道路環状第２号線（中央区晴海四丁目～銀座八丁目間）建設事業 （旧称：東京都市計画道路環状第２号線（中央区晴海四丁目～築地五丁目間）建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/239dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "中央区晴海四丁目～築地五丁目",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/239dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "240",
+      "title": "豊洲二丁目６街区・４街区（一部）商業施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/240dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "江東区豊洲二丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "241",
+      "title": "(仮称)グリーンウォーク多摩建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/241dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "八王子市別所2丁目56番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "242",
+      "title": "豊洲新市場建設事業 （旧称：豊洲新市場建設計画）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/242dtl.html",
+      "projectType": "卸売市場（卸売市場の設置）、駐車場（自動車駐車場の設置）",
+      "status": "事後調査",
+      "location": "江東区豊洲六丁目地内",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/242dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "243",
+      "title": "国分寺都市計画道路３・２・８号府中所沢線（府中市武蔵台～国分寺市東戸倉間）建設事業 （旧称：国分寺都市計画道路３・３・８号府中所沢線（府中市武蔵台～国分寺市東戸倉間）建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/243dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "府中市武蔵台～国分寺市東戸倉",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/243dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "244",
+      "title": "(仮称）ダイヤモンドシティ立川・武蔵村山ＳＣ建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/244dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "武蔵村山市榎一丁目及び立川市上砂町六丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "245",
+      "title": "（仮称）イオン日の出ショッピングセンター建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/245dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "日の出町三吉野桜木地区内",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "246",
+      "title": "日清紡東京工場跡地イトーヨーカドｰＳＣ建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/246dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "足立区西新井栄町一丁目１８番、１９番、２０番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "247",
+      "title": "わらべや日洋株式会社（仮称）新村山工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/247dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "武蔵村山市榎一丁目１番３号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "248",
+      "title": "（仮称）西友府中店建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/248dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "府中市四谷五丁目23-12他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "249",
+      "title": "イオン東久留米ショッピングセンター（仮称）建築事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/249dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "東久留米市南沢五丁目１７番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "250",
+      "title": "（仮称）新砂三丁目商業施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/250dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "江東区新砂三丁目４番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "251",
+      "title": "東北縦貫線（東京駅～上野駅間）整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/251dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "手続完了",
+      "location": "千代田区丸の内一丁目～台東区上野七丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "252",
+      "title": "日野自動車株式会社新工場建設事業 ※H18.10.13廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/252dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "青梅市黒沢一丁目７４６番地 他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "253",
+      "title": "春日・後楽園駅前地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/253dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "文京区小石川一丁目１番 外",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/253dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "254",
+      "title": "業平橋押上地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/254dtl.html",
+      "projectType": "高層建築物の新築、駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "墨田区押上一丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "255",
+      "title": "（仮称）大手町1-6開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/255dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区大手町一丁目6-6他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "256",
+      "title": "大崎短絡線整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/256dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "調査計画書",
+      "location": "品川区西品川三丁目～大崎一丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/256dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "257",
+      "title": "瑞穂町栗原土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/257dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "調査計画書",
+      "location": "西多摩郡瑞穂町大字富士山栗原新田・箱根ヶ崎・ニ本木地内",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/257dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "258",
+      "title": "株式会社 村尾組 五日市工場採石拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/258dtl.html",
+      "projectType": "土石の採取",
+      "status": "事後調査",
+      "location": "あきる野市戸倉字盆堀日影清水及び字盆堀谷千ケ沢",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/258dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "259",
+      "title": "(仮称）環二再開発（Ⅲ街区：虎ノ門街区）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/259dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区虎ノ門一丁目２３番ほか",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "260",
+      "title": "大田清掃工場整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/260dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "大田区京浜島三丁目６番１号",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "261",
+      "title": "府中都市計画道路３・２・２の２号東京八王子線及び国立都市計画道路３・３・２号東京八王子線(府中市西原町二丁目～国立市谷保間)建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/261dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "府中市西原町二丁目～国立市谷保(甲州街道交差点)",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/261dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "262",
+      "title": "飯田橋駅西口地区市街地再開発ビル建設事業 （旧称：富士見二丁目１０番地区市街地再開発ビル建設事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/262dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区富士見町二丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "263",
+      "title": "大井ふ頭その１・その２間埋立事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/263dtl.html",
+      "projectType": "埋立て等(埋立て)",
+      "status": "手続完了",
+      "location": "大田区東海６丁目地先",
+      "organizationType": "都",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "264",
+      "title": "ふじみ新ごみ処理施設整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/264dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "調布市深大寺東町七丁目５０番地３０外",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "265",
+      "title": "練馬清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/265dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "練馬区谷原六丁目１０番１１号",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "266",
+      "title": "（仮称）臨海副都心青海地区北側Ｑ街区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/266dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "東京都江東区青海一丁目1番1、2、3、4、5、11及び14",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "267",
+      "title": "大日本印刷市谷工場整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/267dtl.html",
+      "projectType": "工場(工場の設置)、高層建築物の新築",
+      "status": "事後調査",
+      "location": "新宿区市谷加賀町一丁目１番１号",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/267dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "268",
+      "title": "（仮称）トッパン・フォームズ株式会社八王子工場建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/268dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "手続完了",
+      "location": "東京都八王子市戸吹町270番、他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "269",
+      "title": "第一石産運輸株式会社 檜原工場拡張事業 （旧事業名：日本砕石工業株式会社 檜原工場拡張事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/269dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "事後調査",
+      "location": "西多摩郡桧原村本宿",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/269dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "270",
+      "title": "（仮称）丸の内２丁目７番計画建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/270dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "東京都千代田区丸の内二丁目7番2号",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "271",
+      "title": "（仮称）晴海二丁目マンション計画建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/271dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "東京都中央区晴海二丁目",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "272",
+      "title": "東京都市計画道路放射３５号線及び東京都市計画道路放射３６号線（板橋区小茂根四丁目～練馬区早宮二丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/272dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "板橋区小茂根四丁目～練馬区早宮二丁目",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/272dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "273",
+      "title": "成木開発株式会社 拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/273dtl.html",
+      "projectType": "土石(土石の採取)",
+      "status": "事後調査",
+      "location": "青梅市成木五丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/273dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "274",
+      "title": "（仮称）東京港臨港道路南北線建設計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/274dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "10号地その１埋立地及びその２埋立地",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/274dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "275",
+      "title": "（仮称）大久保三丁目西地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/275dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "新宿区新大久保三丁目８番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "276",
+      "title": "（仮称）目黒駅前地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/276dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "品川区上大崎三丁目",
+      "organizationType": "その他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "277",
+      "title": "（仮称）立川基地跡地昭島地区土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/277dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "手続完了",
+      "location": "昭島市福島町、築地町、中神町及び立川市泉町、上砂町",
+      "organizationType": "国",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "278",
+      "title": "東京港 国際海上コンテナターミナル整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/278dtl.html",
+      "projectType": "ふ頭の新設",
+      "status": "手続完了",
+      "location": "中央防波堤外側埋立地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "279",
+      "title": "東武伊勢崎線（竹ノ塚駅付近）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/279dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "（起点）足立区栗原四丁目、（終点）足立区東伊興三丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/279dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "280",
+      "title": "杉並清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/280dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "杉並区高井戸東三丁目７番６号",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "281",
+      "title": "紀尾井町南地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/281dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区紀尾井町１番地の一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "282",
+      "title": "芝浦水再生センター再構築に伴う上部利用事業 ※H24.4対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/282dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区港南一丁目２番１号",
+      "organizationType": "共同",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "283",
+      "title": "国分寺都市計画道路３・２・８号府中所沢線及び小平都市計画道路３・３・８号府中所沢線（国分寺市東戸倉二丁目～小平市小川町一丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/283dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "国分寺市東戸倉二丁目～小平市小川町一丁目",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/283dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "284",
+      "title": "西武鉄道新宿線（中井駅～野方駅間）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/284dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "中野区上高田五丁目～中野区野方四丁目",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/284dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "285",
+      "title": "一級河川荒川水系荒川改修事業に伴う京成本線荒川橋梁及び綾瀬川橋梁架替工事",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/285dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "足立区千住曙町～葛飾区堀切四丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/285dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "286",
+      "title": "西武鉄道新宿線、国分寺線及び西武園線（東村山駅付近）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/286dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "東村山市本町2-3-32",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/286dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "287",
+      "title": "赤坂一丁目地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/287dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区赤坂一丁目５番の一部、６番、８番、９番の一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "288",
+      "title": "六本木三丁目東地区再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/288dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区六本木三丁目１、２番内",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "289",
+      "title": "豊洲３－２街区（Ｂ２・Ｂ３街区）開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/289dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "手続完了",
+      "location": "江東区豊洲六丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "290",
+      "title": "産業廃棄物（埋設廃棄物）処理施設建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/290dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "大田区城南島三丁目１番５",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "291",
+      "title": "（仮称）港区芝浦一丁目計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/291dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区芝浦一丁目６番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "292",
+      "title": "都営辰巳一丁目団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/292dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "事後調査",
+      "location": "東京都江東区辰巳一丁目２番、３番、８番、９番",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/292dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "293",
+      "title": "西品川一丁目地区再開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/293dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都品川区西品川一丁目一番 外",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/293dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "294",
+      "title": "（仮称）ＩＫＥＡ立川建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/294dtl.html",
+      "projectType": "自動車駐車場の設置",
+      "status": "手続完了",
+      "location": "東京都立川市緑町６番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "295",
+      "title": "菱光石灰工業株式会社 八王子砕石工場 採掘区域拡張事業その２",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/295dtl.html",
+      "projectType": "土石の採取",
+      "status": "事後調査",
+      "location": "東京都八王子市美山町及び小津町",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/295dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "296",
+      "title": "桐ヶ丘団地（第４期・第５期）建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/296dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "事後調査",
+      "location": "東京都北区桐ヶ丘一丁目・二丁目・赤羽北三丁目・赤羽台三丁目及び赤羽台四丁目の一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/296dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "297",
+      "title": "株式会社村尾組 成木工場採石拡張事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/297dtl.html",
+      "projectType": "土石採取",
+      "status": "事後調査",
+      "location": "東京都青梅市成木６丁目１－１",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/297dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "298",
+      "title": "白金一丁目東部北地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/298dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都港区白金一丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/298dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "299",
+      "title": "（仮称）四谷駅前地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/299dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "東京都新宿区四谷一丁目及び本塩町の一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "300",
+      "title": "渋谷駅街区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/300dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都渋谷区渋谷二丁目、道玄坂一丁目・二丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/300dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "301",
+      "title": "浜松町駅西口周辺開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/301dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都港区浜松町二丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/301dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "302",
+      "title": "（仮称）有楽町一丁目計画建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/302dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区有楽町一丁目１番２号ほか",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "303",
+      "title": "都営村山団地（後期）建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/303dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "事後調査",
+      "location": "武蔵村山市緑が丘1460番ほか",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/303dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "304",
+      "title": "（仮称）立川立飛商業施設計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/304dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "立川市泉町９３５番地１他",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "305",
+      "title": "光が丘清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/305dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "練馬区光が丘５丁目３番１号",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "306",
+      "title": "勝どき東地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/306dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新築",
+      "status": "事後調査",
+      "location": "中央区勝どき２丁目及び４丁目内",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/306dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "307",
+      "title": "東京港 国際海上コンテナターミナル整備事業（Ｙ３）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/307dtl.html",
+      "projectType": "ふ頭の新設",
+      "status": "事後調査",
+      "location": "中央防波堤外側埋立地",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/307dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "308",
+      "title": "（仮称）八王子インター北ＳＣ建設事業 ※令和5.3.9 廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/308dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "八王子市左入町及び滝山一丁目の一部",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "309",
+      "title": "町田市資源循環型施設整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/309dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "町田市下小山田町3160番地",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/309dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "310",
+      "title": "（仮称）ＴＧＭＭ芝浦プロジェクト",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/310dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区芝浦３－１１ほか",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "311",
+      "title": "三田小山町西地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/311dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "港区三田一丁目10番及び11番の一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/311dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "312",
+      "title": "（仮称）虎ノ門２－１０計画建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/312dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区虎ノ門２－１０－４",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "313",
+      "title": "（仮称）ザ・ペニンシュラ東京ヘリポート整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/313dtl.html",
+      "projectType": "飛行場(飛行場の設置)",
+      "status": "調査計画書",
+      "location": "千代田区有楽町一丁目8番1号",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/313dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "314",
+      "title": "（仮称）武蔵村山センター新精肉棟新築工事 ※H27.11変更届により対象外",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/314dtl.html",
+      "projectType": "工場(工場の変更)",
+      "status": "手続完了",
+      "location": "武蔵村山市伊奈平二丁目82番地の1",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "315",
+      "title": "大手町一丁目２地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/315dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "千代田区大手町一丁目2番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "316",
+      "title": "（仮称）東京港臨港道路中防内５号線、中防外５号線及び中防外３号線道路建設計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/316dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "中央防波堤内側埋立地、中央防波堤外側埋立地、新海面処分場",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/316dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "317",
+      "title": "新可燃ごみ処理施設整備事業（旧称：日野市、国分寺市、小金井市新可燃ごみ処理施設整備事業）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/317dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "日野市石田一丁目210番地の2",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "318",
+      "title": "目黒清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/318dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "手続完了",
+      "location": "目黒区三田２－１９－４３",
+      "organizationType": "区市",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "319",
+      "title": "（仮称）八王子高尾商業施設計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/319dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "八王子市東浅川町550-1外",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "320",
+      "title": "（仮称）竹芝地区開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/320dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区海岸一丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "321",
+      "title": "福生都市計画道路3･4･3の1号新五日市街道線（福生市大字熊川）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/321dtl.html",
+      "projectType": "道路(道路の改築)",
+      "status": "事後調査",
+      "location": "福生市大字熊川字武蔵野（立川市境）～福生市大字熊川字武蔵野（国道16号交差点）",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/321dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "322",
+      "title": "（仮称）イオンタウン羽村建設事業（計）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/322dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "評価書案に係る見解書",
+      "location": "東京都羽村市神明台二丁目1番1号、二丁目6番13号",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/322dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "323",
+      "title": "（仮称）晴海五丁目西地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/323dtl.html",
+      "projectType": "住宅団地の新設",
+      "status": "事後調査",
+      "location": "中央区晴海五丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/323dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "324",
+      "title": "虎ノ門一丁目地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/324dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "港区虎ノ門一丁目17,18,19,20番地",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "325",
+      "title": "東日本旅客鉄道赤羽線（十条駅付近）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/325dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "評価書",
+      "location": "北区十条台一丁目～中十条四丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/325dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "326",
+      "title": "八重洲二丁目北地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/326dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "中央区八重洲二丁目１番の一部，２番の一部及び３番",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "327",
+      "title": "東京駅前八重洲一丁目東地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/327dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "中央区八重洲一丁目6番の一部、７番の一部、８番の一部及び９番",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/327dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "328",
+      "title": "江東区有明北3-1地区開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/328dtl.html",
+      "projectType": "住宅団地の新設、駐車場（自動車駐車場の設置）",
+      "status": "事後調査",
+      "location": "江東区有明二丁目1番",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/328dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "329",
+      "title": "（仮称）南町田計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/329dtl.html",
+      "projectType": "駐車場（自動車駐車場の変更）",
+      "status": "手続完了",
+      "location": "町田市鶴間三丁目",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "330",
+      "title": "大手町二丁目常盤橋地区第一種市街地再開発事業（旧称：（仮称）大手町地区D－１街区計画）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/330dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "千代田区大手町二丁目6番の一部及び中央区八重洲一丁目11番の一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/330dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "331",
+      "title": "（仮称）府中朝日町ＳＣ計画 ※令和6.4.11 廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/331dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "手続完了",
+      "location": "府中市朝日町三丁目8番1号他",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "332",
+      "title": "(仮称）イオンモールむさし村山計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/332dtl.html",
+      "projectType": "駐車場（自動車駐車場の変更）",
+      "status": "調査計画書",
+      "location": "武蔵村山市榎一丁目及び立川市上砂町六丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/332dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "333",
+      "title": "(仮称）芝浦一丁目建替計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/333dtl.html",
+      "projectType": "高層建築物の新築、自動車駐車場の設置",
+      "status": "事後調査",
+      "location": "港区芝浦一丁目１番１号 他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/333dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "334",
+      "title": "(仮称）三田三・四丁目地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/334dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "港区三田三丁目５番地、四丁目１５番地 他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/334dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "335",
+      "title": "豊海地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/335dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新築",
+      "status": "事後調査",
+      "location": "中央区豊海町２番、勝ちどき六丁目7番の一部",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/335dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "336",
+      "title": "立川都市計画道路3・3・30号立川東大和線（立川市羽衣町二丁目～栄町四丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/336dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "location": "立川市羽衣町二丁目～立川市栄町四丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/336dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "337",
+      "title": "八重洲二丁目中地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/337dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "中央区八重洲二丁目4番、5番、6番及び7番",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/337dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "338",
+      "title": "虎ノ門・麻布台地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/338dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "港区虎ノ門五丁目及び麻布台一丁目内",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/338dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "339",
+      "title": "京浜急行電鉄湘南線（泉岳寺駅～新馬場駅間）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/339dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/339dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "340",
+      "title": "東京都市計画道路幹線街路環状第4号線（港区港南一丁目～同区白金台三丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/340dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "事後調査",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/340dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "341",
+      "title": "江戸川清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/341dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "江戸川区江戸川二丁目10番地",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/341dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "342",
+      "title": "（仮称）日本橋一丁目中地区再開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/342dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "中央区日本橋一丁目5～12番",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/342dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "343",
+      "title": "多摩都市計画道路3・1・6号南多摩尾根幹線（多摩市聖ケ丘五丁目～南野三丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/343dtl.html",
+      "projectType": "道路(道路の改築)",
+      "status": "事後調査",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/343dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "344",
+      "title": "（仮称）虎ノ門一・二丁目地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/344dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "港区虎ノ門一丁目・二丁目内",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/344dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "345",
+      "title": "（仮称）西日暮里駅前地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/345dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書",
+      "location": "荒川区西日暮里五丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/345dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "346",
+      "title": "（仮称）泉岳寺周辺地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/346dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "調査計画書",
+      "location": "港区高輪二丁目地内",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/346dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "347",
+      "title": "（仮称）赤坂二丁目プロジェクト",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/347dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "港区赤坂二丁目1722番1他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/347dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "348",
+      "title": "（仮称）品川駅北周辺地区1街区、2街区、3街区、4街区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/348dtl.html",
+      "projectType": "駐車場（自動車駐車場の設置）",
+      "status": "事後調査",
+      "location": "港区芝浦四丁目、港南二丁目、高輪二丁目の各一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/348dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "349",
+      "title": "東金町一丁目西地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/349dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "葛飾区東金町一丁目地内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/349dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "350",
+      "title": "東武鉄道東上本線（大山駅付近）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/350dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "板橋区板橋二丁目～板橋区仲町",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/350dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "351",
+      "title": "（仮称）新ごみ焼却施設整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/351dtl.html",
+      "projectType": "廃棄物処理施設の設置",
+      "status": "事後調査",
+      "location": "小平市中島町2番1号",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/351dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "352",
+      "title": "（仮称）西新宿三丁目西地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/352dtl.html",
+      "projectType": "住宅団地の新設、高層建築物の新築",
+      "status": "評価書",
+      "location": "新宿区西新宿三丁目11番、12番他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/352dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "353",
+      "title": "北清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/353dtl.html",
+      "projectType": "廃棄物処理施設の設置",
+      "status": "事後調査",
+      "location": "北区志茂一丁目2番36号",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/353dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "354",
+      "title": "中防不燃・粗大ごみ処理施設整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/354dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "江東区青海二丁目地先",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/354dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "355",
+      "title": "西武鉄道新宿線（井荻駅～西武柳沢駅間）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/355dtl.html",
+      "projectType": "鉄道等(鉄道の改良)",
+      "status": "評価書",
+      "location": "杉並区上井草一丁目～西東京市東伏見一丁目",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/355dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "356",
+      "title": "（仮称）新砂総合資源循環センター建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/356dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "江東区新砂三丁目11番7号",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/356dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "357",
+      "title": "（仮称）神宮外苑地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/357dtl.html",
+      "projectType": "高層建築物の新築、駐車場（自動車駐車場の設置）",
+      "status": "事後調査",
+      "location": "港区北青山一丁目、北青山二丁目、新宿区霞ヶ丘町",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/357dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "358",
+      "title": "八重洲一丁目北地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/358dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "中央区八重洲一丁目1番及び2番",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/358dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "359",
+      "title": "羽田空港アクセス線（仮称）整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/359dtl.html",
+      "projectType": "鉄道等(鉄道の新設)、鉄道等(鉄道の改良)",
+      "status": "事後調査",
+      "location": "港区芝浦一丁目～大田区羽田空港三丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/359dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "360",
+      "title": "多摩都市計画道路3・1・6号南多摩尾根幹線（稲城市百村～多摩市聖ケ丘五丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/360dtl.html",
+      "projectType": "道路（道路の新設）、道路(道路の改築)",
+      "status": "事後調査",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/360dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "361",
+      "title": "妙見島混合所新規破砕処理施設設置事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/361dtl.html",
+      "projectType": "廃棄物処理施設の設置又は変更",
+      "status": "事後調査",
+      "location": "江戸川区東葛西三丁目17番37号",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/361dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "362",
+      "title": "青梅都市計画事業 今井土地区画整理事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/362dtl.html",
+      "projectType": "土地区画整理事業",
+      "status": "事後調査",
+      "location": "青梅市今井二丁目の一部、四丁目の一部",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/362dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "363",
+      "title": "（仮称）中野四丁目西地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/363dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書案",
+      "location": "中野区中野四丁目6番、7番",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/363dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "364",
+      "title": "国立印刷局王子工場整備事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/364dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "事後調査",
+      "location": "北区王子一丁目6番1号",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/364dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "365",
+      "title": "（仮称）小山三丁目第１地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/365dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書",
+      "location": "品川区小山三丁目地内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/365dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "366",
+      "title": "（仮称）北青山三丁目地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/366dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都港区北青山三丁目",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/366dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "367",
+      "title": "小山三丁目第２地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/367dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書",
+      "location": "東京都品川区小山三丁目22番、23番",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/367dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "368",
+      "title": "（仮称）新宿駅西口地区開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/368dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "新宿区西新宿一丁目1番の一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/368dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "369",
+      "title": "大井町駅周辺広町地区開発",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/369dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都品川区広町二丁目地区",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/369dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "370",
+      "title": "一般国道２０号日野バイパス（延伸）Ⅱ期建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/370dtl.html",
+      "projectType": "道路（道路の新設）",
+      "status": "評価書",
+      "location": "東京都日野市西平山三丁目～東京都八王子市北野町",
+      "organizationType": "国",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/370dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "371",
+      "title": "（仮称）赤坂二・六丁目地区開発計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/371dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都港区赤坂二丁目14番の一部、東京都港区赤坂1番の一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/371dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "372",
+      "title": "南小岩七丁目駅前地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/372dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書",
+      "location": "江戸川区南小岩七丁目地内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/372dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "373",
+      "title": "（仮称）内幸町一丁目街区 開発計画（北地区）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/373dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書",
+      "location": "東京都千代田区内幸町一丁目1番1号 他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/373dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "374",
+      "title": "（仮称）内幸町一丁目街区 開発計画（中地区）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/374dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都千代田区内幸町一丁目1番6号 他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/374dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "375",
+      "title": "内幸町一丁目街区南地区第一種市街地再開発事業（旧称：（仮称）内幸町一丁目街区 開発計画（南地区））",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/375dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "東京都千代田区内幸町一丁目1番3号 他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/375dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "376",
+      "title": "渋谷二丁目西地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/376dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "事後調査",
+      "location": "渋谷区渋谷二丁目13番・14番・16番地内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/376dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "377",
+      "title": "日本橋一丁目東地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/377dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "評価書",
+      "location": "中央区日本橋一丁目、日本橋本町一丁目、日本橋小網町の各一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/377dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "378",
+      "title": "日本電子昭島製作所建物更新計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/378dtl.html",
+      "projectType": "工場の設置",
+      "status": "事後調査",
+      "location": "昭島市武蔵野三丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/378dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "379",
+      "title": "（仮称）中野四丁目新北口駅前地区第一種市街地再開発事業 ※令和7.6.30 廃止届",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/379dtl.html",
+      "projectType": "高層建築物の新築",
+      "status": "手続完了",
+      "location": "中野区中野四丁目1番、8番",
+      "organizationType": "民間",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "380",
+      "title": "東京都市計画道路都市高速道路第１号線（新京橋連結路）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/380dtl.html",
+      "projectType": "道路の改築",
+      "status": "事後調査",
+      "location": "中央区新富二丁目～中央区八重洲二丁目",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/380dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "381",
+      "title": "都市高速鉄道第７号線品川～白金高輪間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/381dtl.html",
+      "projectType": "鉄道の建設",
+      "status": "事後調査",
+      "location": "港区高輪四丁目～港区白金二丁目",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/381dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "382",
+      "title": "都市高速鉄道第８号線豊洲～住吉間建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/382dtl.html",
+      "projectType": "鉄道の建設",
+      "status": "事後調査",
+      "location": "江東区豊洲三丁目～江東区住吉二丁目",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/382dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "383",
+      "title": "世田谷清掃工場建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/383dtl.html",
+      "projectType": "廃棄物処理施設の設置",
+      "status": "評価書",
+      "location": "世田谷区大蔵一丁目1番地1号",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/383dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "384",
+      "title": "GLP昭島プロジェクト",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/384dtl.html",
+      "projectType": "建築物用の土地の造成、自動車駐車場の設置、工場の設置",
+      "status": "事後調査",
+      "location": "昭島市つつじが丘一丁目1番7号 他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/384dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "385",
+      "title": "多摩都市モノレール（上北台～箱根ケ崎）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/385dtl.html",
+      "projectType": "モノレールの建設",
+      "status": "評価書",
+      "location": "起点：東大和市上北台一丁目 終点：西多摩郡瑞穂町大字箱根ケ崎",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/385dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "386",
+      "title": "東日本旅客鉄道南武線（谷保駅～立川駅間）連続立体交差事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/386dtl.html",
+      "projectType": "鉄道の改良",
+      "status": "評価書案に係る見解書",
+      "location": "国立市富士見台一丁目～立川市錦町一丁目",
+      "organizationType": "共同",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/386dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "387",
+      "title": "六本木五丁目西地区市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/387dtl.html",
+      "projectType": "高層建築物の設置",
+      "status": "評価書",
+      "location": "港区六本木五丁目１～11番",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/387dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "388",
+      "title": "（仮称）後楽二丁目南地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/388dtl.html",
+      "projectType": "高層建築物の設置",
+      "status": "評価書案に係る見解書",
+      "location": "文京区後楽二丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/388dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "389",
+      "title": "国立都市計画道路３・３・15号中新田立川線（国立市谷保～富士見台四丁目間）建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/389dtl.html",
+      "projectType": "道路の新設",
+      "status": "評価書案に係る見解書",
+      "location": "国立市谷保～国立市富士見台四丁目",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/389dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "390",
+      "title": "池袋駅西口地区及び池袋駅直上西地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/390dtl.html",
+      "projectType": "高層建築物の設置",
+      "status": "評価書",
+      "location": "豊島区西池袋一丁目の一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/390dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "391",
+      "title": "都営狛江団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/391dtl.html",
+      "projectType": "住宅団地の設置",
+      "status": "調査計画書",
+      "location": "狛江市和泉本町四丁目７番３号ほか",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/391dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "392",
+      "title": "(仮称)グローブライドみらいフィールドプロジェクト",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/392dtl.html",
+      "projectType": "工場(工場の設置)",
+      "status": "評価書",
+      "location": "東久留米市三丁目14番16号",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/392dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true
+    },
+    {
+      "id": "393",
+      "title": "（仮称）府中朝日町商業施設計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/393dtl.html",
+      "projectType": "自動車駐車場の設置",
+      "status": "事後調査",
+      "location": "府中市朝日町三丁目８番１号他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/393dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/393dtl.html",
+        "facts": {
+          "location": "府中市朝日町三丁目８番１号他",
+          "proponent": "三井不動産株式会社",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R6/8/26",
+                "公示日：R6/9/10"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R6/9/10～R6/9/19"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/6/2",
+                "公示日：R7/6/17"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/6/17～R7/7/16"
+              ]
+            },
+            {
+              "stage": "評価書案に係る見解書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/10/16",
+                "公示日：R7/10/31"
+              ]
+            },
+            {
+              "stage": "評価書案に係る見解書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/10/31～R7/11/19"
+              ]
+            },
+            {
+              "stage": "評価書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/3/24",
+                "公示日：R8/4/8"
+              ]
+            },
+            {
+              "stage": "評価書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/4/8～R8/4/22"
+              ]
+            },
+            {
+              "stage": "事後調査手続等",
+              "event": "着工届",
+              "dates": [
+                "着工予定日：R8/4/10",
+                "届出日：R8/4/9"
+              ]
+            },
+            {
+              "stage": "事後調査手続等",
+              "event": "事後調査計画書",
+              "dates": [
+                "受付日：（R8/4/9）"
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "394",
+      "title": "（仮称）ＮＥＣ府中事業場整備計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/394dtl.html",
+      "projectType": "工場の設置",
+      "status": "評価書案に係る見解書",
+      "location": "府中市日新町一丁目",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/394dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/394dtl.html",
+        "facts": {
+          "location": "府中市日新町一丁目",
+          "proponent": "日本電気株式会社",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/1/17",
+                "公示日：R7/2/3"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/2/3～R7/2/12"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/5/21",
+                "公示日：R8/6/5"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/6/5～R8/7/6"
+              ]
+            },
+            {
+              "stage": "評価書案に係る見解書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/10/2",
+                "公示日：R8/10/20"
+              ]
+            },
+            {
+              "stage": "評価書案に係る見解書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/10/20～R8/11/9"
+              ]
+            }
+          ],
+          "documents": [
+            {
+              "title": "評価書案に係る見解書",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/394_necfuchu_ken/"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "395",
+      "title": "（仮称）京王重機整備北野工場建替計画",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/395dtl.html",
+      "projectType": "工場（工場の設置）",
+      "status": "評価書案に係る見解書",
+      "location": "八王子市長沼町1304番1、2",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/395dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/395dtl.html",
+        "facts": {
+          "location": "八王子市長沼町1304番1、2",
+          "proponent": "京王重機整備株式会社",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/3/7",
+                "公示日：R7/4/2"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/4/2～R7/4/11"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/12/12",
+                "公示日：R8/1/7"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/1/7～R8/2/5"
+              ]
+            },
+            {
+              "stage": "評価書案に係る見解書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/4/16",
+                "公示日：R8/5/7"
+              ]
+            },
+            {
+              "stage": "評価書案に係る見解書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/5/7～R8/5/26"
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "396",
+      "title": "築地地区まちづくり事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/396dtl.html",
+      "projectType": "飛行場の設置、高層建築物の設置、自動車駐車場の設置",
+      "status": "評価書案",
+      "location": "中央区築地五丁目及び築地六丁目各地内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/396dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/396dtl.html",
+        "facts": {
+          "location": "中央区築地五丁目及び築地六丁目各地内",
+          "proponent": "築地まちづくり株式会社",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/5/19",
+                "公示日：R7/6/2"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/6/2～R7/6/11"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/7/17",
+                "公示日：R8/8/4"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/8/4～R8/9/2"
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "397",
+      "title": "（仮称）ニトリモール東八三鷹建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/397dtl.html",
+      "projectType": "自動車駐車場の設置",
+      "status": "調査計画書",
+      "location": "調布市深大寺東町八丁目33番１号他、三鷹市野崎一丁目13番８号他",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/397dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/397dtl.html",
+        "facts": {
+          "location": "調布市深大寺東町八丁目33番１号他、三鷹市野崎一丁目13番８号他",
+          "proponent": "株式会社ニトリホールディングス",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/5/28",
+                "公示日：R7/6/12"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/6/12～R7/6/23"
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "398",
+      "title": "都営南田中団地建替事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/398dtl.html",
+      "projectType": "住宅団地の設置",
+      "status": "調査計画書",
+      "location": "練馬区南田中三丁目30番他",
+      "organizationType": "都",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/398dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/398dtl.html",
+        "facts": {
+          "location": "練馬区南田中三丁目30番他",
+          "proponent": "東京都",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/7/15",
+                "公示日：R7/8/4"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/8/4～R7/8/13"
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "399",
+      "title": "（仮称）八王子西工業団地内工場新築工事",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/399dtl.html",
+      "projectType": "工場の設置",
+      "status": "調査計画書",
+      "location": "東京都八王子市美山町の一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/399dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/399dtl.html",
+        "facts": {
+          "location": "東京都八王子市美山町の一部",
+          "proponent": "株式会社東京精密",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/10/20",
+                "公示日：R7/11/5"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R7/11/5～R7/11/14"
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "400",
+      "title": "墨田清掃工場リニューアル事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/400dtl.html",
+      "projectType": "廃棄物処理施設の変更",
+      "status": "調査計画書",
+      "location": "東京都墨田区東墨田1－10－23",
+      "organizationType": "その他",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/400dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/400dtl.html",
+        "facts": {
+          "location": "東京都墨田区東墨田1－10－23",
+          "proponent": "東京二十三区清掃一部事務組合",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R7/12/25",
+                "公示日：R8/1/19"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/1/19～R8/1/28"
+              ]
+            }
+          ],
+          "documents": [
+            {
+              "title": "調査計画書",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/400_sumidaseisou_kei"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "401",
+      "title": "（仮称）下宮比町地区第一種市街地再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/401dtl.html",
+      "projectType": "高層建築物の設置",
+      "status": "評価書案",
+      "location": "東京都新宿区下宮比町の一部",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/401dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/401dtl.html",
+        "facts": {
+          "location": "東京都新宿区下宮比町の一部",
+          "proponent": "下宮比町地区市街地再開発準備組合",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/1/18",
+                "公示日：R8/2/2"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/2/2～R8/2/12"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/9/30",
+                "公示日：R8/10/19"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/10/19～R8/11/17"
+              ]
+            }
+          ],
+          "documents": [
+            {
+              "title": "調査計画書",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/401_shimomiyabi_kei"
+            },
+            {
+              "title": "評価書案",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/401_shimomiyabi_an"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "402",
+      "title": "王子駅前地区再開発事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/402dtl.html",
+      "projectType": "高層建築物の設置、住宅団地の設置",
+      "status": "評価書案",
+      "location": "東京都北区王子一丁目及び堀船一丁目地内",
+      "organizationType": "民間",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/402dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/402dtl.html",
+        "facts": {
+          "location": "東京都北区王子一丁目及び堀船一丁目地内",
+          "proponent": "王子駅前地区市街地再開発準備組合",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/1/28",
+                "公示日：R8/2/13"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/2/13～R8/2/24"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/9/25",
+                "公示日：R8/10/13"
+              ]
+            },
+            {
+              "stage": "評価書案",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/10/13～R8/11/11"
+              ]
+            }
+          ],
+          "documents": [
+            {
+              "title": "調査計画書",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/402_oji-ekimae_kei"
+            },
+            {
+              "title": "評価書案",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/402_oji-ekimae_an/"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "403",
+      "title": "都市高速鉄道東急電鉄東急多摩川線地下化事業及び都市高速鉄道新空港線建設事業",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/403dtl.html",
+      "projectType": "種類：鉄道の建設及び改良",
+      "status": "調査計画書",
+      "location": "大田区新蒲田二丁目～大田区蒲田四丁目",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/403dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/403dtl.html",
+        "facts": {
+          "location": "大田区新蒲田二丁目～大田区蒲田四丁目",
+          "proponent": "羽田エアポートライン株式会社、東急電鉄株式会社",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/7/21",
+                "公示日：R8/8/7"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/8/7～R8/8/17"
+              ]
+            }
+          ],
+          "documents": [
+            {
+              "title": "調査計画書",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/403_shinkuukou_kei/"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    },
+    {
+      "id": "404",
+      "title": "東急歌舞伎町タワーヘリポート設置事業（仮称）",
+      "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/404dtl.html",
+      "projectType": "飛行場の設置",
+      "status": "調査計画書",
+      "location": "新宿区歌舞伎町一丁目29番1号（東急歌舞伎町タワー屋上）",
+      "trackUrl": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/404dtl.html",
+      "firstObservedAt": "2026-12-11T08:04:58Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/404dtl.html",
+        "facts": {
+          "location": "新宿区歌舞伎町一丁目29番1号（東急歌舞伎町タワー屋上）",
+          "proponent": "東急株式会社、株式会社東急レクリエーション",
+          "procedures": [
+            {
+              "stage": "調査計画書",
+              "event": "受付",
+              "dates": [
+                "受付日：R8/9/28",
+                "公示日：R8/10/14"
+              ]
+            },
+            {
+              "stage": "調査計画書",
+              "event": "縦覧",
+              "dates": [
+                "縦覧期間：R8/10/14～R8/10/23"
+              ]
+            }
+          ],
+          "documents": [
+            {
+              "title": "調査計画書",
+              "url": "https://www.kankyo.metro.tokyo.lg.jp/assessment/reading_guide/oshirase/404_kabukicyou-heliport_kei/"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:58Z"
+      }
+    }
+  ],
+  "pdfFingerprints": {},
+  "originals": [],
+  "observedAt": "2026-12-11T08:04:58Z"
+}

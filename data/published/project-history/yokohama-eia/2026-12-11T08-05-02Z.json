@@ -1,0 +1,1046 @@
+{
+  "schemaVersion": 1,
+  "source": "yokohama-eia",
+  "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/index.html",
+  "project": "横浜市環境影響評価の市内事業一覧",
+  "publisher": "横浜市",
+  "areaCodes": [
+    "14100"
+  ],
+  "baselineObservedAt": "2026-12-11T08:05:02Z",
+  "projects": [
+    {
+      "id": "1",
+      "title": "横浜ヘリポート建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-1.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "2",
+      "title": "明治学院大学戸塚校舎",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-2.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "3",
+      "title": "都心臨海部総合整備(みなとみらい21計画)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-3.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "4",
+      "title": "大黒ふ頭II期(その2)地区公有水面埋立事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-4.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "5",
+      "title": "横浜国際港都建設計画道路高速湾岸線(本牧から釜利谷)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-5.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "6",
+      "title": "弘明寺・上大岡間(京浜急行湘南線)立体交差事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-6.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "7",
+      "title": "横浜国際港都建設計画道路1・5・1号国道1号バイパス線(常磐台から藤塚町)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-7.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "8",
+      "title": "横浜国際港都建設計画都市高速鉄道金沢シーサイドライン",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-8.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "9",
+      "title": "相模鉄道いずみ野線第2期延伸事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-9.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "10",
+      "title": "東戸塚上品濃総合開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-10.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "11",
+      "title": "横浜国際港都建設計画高速鉄道第2号市営地下鉄3号線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-11.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "12",
+      "title": "横浜国際港都建設計画土地区画整理事業 長津田特定土地区画整理事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-12.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "13",
+      "title": "南本牧ふ頭地区公有水面埋立事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-13.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "14",
+      "title": "横浜国際港都建設計画道路1・3・2号国道16号バイパス線(旭区上川井から緑区長津田町)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-14.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "15",
+      "title": "上郷開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-15.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "16",
+      "title": "(仮称)舞岡リサーチパーク整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-16.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "17",
+      "title": "環境事業局鶴見工場(仮称)建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-17.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "18",
+      "title": "神明台処分地第7次埋立事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-18.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "19",
+      "title": "神奈川県警察本部庁舎屋上ヘリポート設置事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-19.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "20",
+      "title": "東京電力横浜火力発電所7・8号系列増設計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-20.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "21",
+      "title": "横浜市営十日市場住宅建替事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-21.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "22",
+      "title": "横浜市国際港都建設計画第1号市営地下鉄1号線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-22.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "23",
+      "title": "相模鉄道いずみ野線・第3期延伸事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-23.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "24",
+      "title": "横浜市国際港都建設計画第4号みなとみらい21線(みなとみらい21地区~元町間)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-24.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "25",
+      "title": "高速横浜環状南線[金沢区釜利谷町から戸塚区汲沢町(横浜市域)]",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shidaijigyou-25.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "26",
+      "title": "本牧ふ頭B・C突堤間公有水面埋立事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-26.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "27",
+      "title": "環境事業局金沢工場(仮称)建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-27.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "28",
+      "title": "東京急行東横線日吉・綱島駅間立体交差事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-28.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "29",
+      "title": "横浜市国際港都建設計画都市高速鉄道第4号みなとみらい21線(横浜駅~みなとみらい21地区間)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-29.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "30",
+      "title": "日本石油精製根岸製油所増設計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-30.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "31",
+      "title": "電源開発磯子火力発電所更新(新1・2号機)計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-31.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "32",
+      "title": "新子安駅西地区再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-32.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "33",
+      "title": "相模鉄道本線星川・天王町駅付近踏切立体交差事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-33.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "34",
+      "title": "横浜海上防災基地非公共用ヘリポート整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-34.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "35",
+      "title": "北仲通南地区大規模建築物",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-35.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "36",
+      "title": "北部方面斎場建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-36.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "37",
+      "title": "ヨコハマポートサイドF-1街区市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-37.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "38",
+      "title": "日本石油精製(株)横浜製油所発電設備設置事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-38.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "39",
+      "title": "日本カーリット保土ケ谷工場跡地開発計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-39.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "40",
+      "title": "東京急行東横線(矢上川橋梁から日吉駅間)複々線化事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-40.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "41",
+      "title": "高速横浜環状北線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/41-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/41-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "42",
+      "title": "横浜湘南道路の",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/42-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/42-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "43",
+      "title": "根岸製油所ガス化複合発電所",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/43-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/43-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "44",
+      "title": "横浜国際港都建設計画都市高速鉄道第5号市営地下鉄4号線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/44-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/44-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "45",
+      "title": "環境事業局栄工場改修事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/45-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/45-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "46",
+      "title": "(仮称)西武新横浜非公共用ヘリポート整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/46-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/46-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "47",
+      "title": "横浜リ・スタイル(Re-Style)プロジェクト",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-47.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "48",
+      "title": "(仮称)みなとみらい21地区40街区開発計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-48.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "49",
+      "title": "横浜山の内開発プロジェクト",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-49.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "50",
+      "title": "(仮称)ヨコハマポートサイドA-3街区開発計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-50.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "51",
+      "title": "株式会社テルム中間処理施設設置事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-51.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "52",
+      "title": "(仮称)上大岡C南地区第一種市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-52.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "53",
+      "title": "扇島パワーステーション",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/53-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/53-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "54",
+      "title": "光洲エコファクトリー横浜ベイ",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/54-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/54-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "55",
+      "title": "南本牧ふ頭第5ブロック廃棄物最終処分場埋立事業(仮称)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/55-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/55-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "56",
+      "title": "株式会社永川組大黒町本社工場中間処理プロジェクト",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-56.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "57",
+      "title": "ジー・イーテクノス産業廃棄物処理施設設置事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-57.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "58",
+      "title": "(仮称)東洋薬科大学キャンパス新設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-58.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "59",
+      "title": "(仮称)横浜金沢シンシアR・Cセンター建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/59-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/59-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "60",
+      "title": "(仮称)上郷開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/60-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/60-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "61",
+      "title": "北仲通北地区(A地区)再開発計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/61-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/61-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "62",
+      "title": "ダイコク・ディストリビューションセンター開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-62.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "63",
+      "title": "高速横浜環状北西線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/63-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/63-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "64",
+      "title": "(仮称)みなとみらい21中央地区42街区開発計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/64-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/64-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "65",
+      "title": "(仮称)みなとみらい21中央地区67街区開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-65.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "66",
+      "title": "相鉄・JR直通線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/66-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/66-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "67",
+      "title": "(仮称)JFE環境(株)横浜エコクリーン建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-67.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "68",
+      "title": "みなとみらい21 43街区 CSKグループ本社ビル建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-68.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "69",
+      "title": "(仮称)みなとみらい21中央地区46街区開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/69-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/69-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "70",
+      "title": "(仮称)焼却灰リサイクル施設建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-70.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "71",
+      "title": "相鉄・東急直通線",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/71-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/71-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "72",
+      "title": "鶴見川多目的遊水地土壌無害化処理事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-72.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "73",
+      "title": "(仮称)横浜駅西口駅ビル計画(JR横浜タワー・JR横浜鶴屋町ビル)",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/73-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/73-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "74",
+      "title": "(仮称)みなとみらい21中央地区37街区II期棟計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-74.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "75",
+      "title": "株式会社NIPPO(仮称)横浜第2リサイクルセンター新設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-75.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "76",
+      "title": "(仮称)小柴貯油施設跡地公園整備計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/76-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/76-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "77",
+      "title": "(仮称)東高島駅北地区 C地区棟計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/77-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/77-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "78",
+      "title": "アイテック株式会社(仮称)アイテックエコパーク横浜新設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/shinaijigyou-78.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "79",
+      "title": "横浜駅きた西口鶴屋地区第一種市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/79-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/79-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "80",
+      "title": "(仮称)アパホテル&リゾート<横浜ベイタワー>新築工事",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/80-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/80-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "81",
+      "title": "横浜港新規ふ頭公有水面埋立事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/81-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/81-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "82",
+      "title": "中外製薬株式会社 横浜研究拠点プロジェクト",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/82-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/82-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "83",
+      "title": "(仮称)中山駅南口地区第一種市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/83-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/83-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "84",
+      "title": "(仮称)横濱ゲートタワープロジェクト",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/84-mokkuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/84-mokkuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "85",
+      "title": "(仮称)みなとみらい21中央地区37街区開発計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/85-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/85-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "86",
+      "title": "相模鉄道本線(鶴ヶ峰駅付近)連続立体交差事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/86-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/86-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "87",
+      "title": "横浜市現市庁舎街区活用事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/87-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/87-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "88",
+      "title": "(仮称)旧上瀬谷通信施設公園整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/88-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/88-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "89",
+      "title": "(仮称)都市高速鉄道上瀬谷ライン整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/89-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/89-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "90",
+      "title": "旧上瀬谷通信施設地区土地区画整理事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/90-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/90-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "91",
+      "title": "みなとみらい21中央地区53街区開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/91-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/91-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "92",
+      "title": "(仮称)深谷通信所跡地公園整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/92-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/92-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "94",
+      "title": "横浜市営地下鉄3号線 あざみ野〜新百合ヶ丘間",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/94-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/94-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "95",
+      "title": "(仮称)ENEOS株式会社研究開発拠点建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/95-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/95-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "96",
+      "title": "2027年国際園芸博覧会",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/96-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/96-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "97",
+      "title": "(仮称)横浜市中区海岸通計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/97-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/97-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/97-mokuji/index.html",
+        "facts": {
+          "title": "97.(仮称)横浜市中区海岸通計画 環境影響評価手続",
+          "documents": [
+            {
+              "title": "97.（仮称）横浜市中区海岸通計画 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/97-mokuji/97_tetuduki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "98",
+      "title": "アサヒプリテック 横浜工場廃棄物発電焼却施設建設事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/98-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/98-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/98-mokuji/index.html",
+        "facts": {
+          "title": "98.アサヒプリテック 横浜工場廃棄物発電焼却施設建設事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "98.アサヒプリテック株式会社 横浜工場廃棄物発電焼却施設の建設事業 環境影響評価⼿続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/98-mokuji/shinaijigyou-98.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "99",
+      "title": "(仮称)北仲通北地区B-1地区新築工事",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/index.html",
+        "facts": {
+          "title": "99.(仮称)北仲通北地区B-1地区新築工事 環境影響評価手続",
+          "documents": [
+            {
+              "title": "99.（仮称）北仲通北地区B-1地区新築工事に係る環境影響評価書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/99_hyoukasyo.html"
+            },
+            {
+              "title": "99.（仮称）北仲通北地区B-1地区新築工事 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/99_tetsuzuki.html"
+            },
+            {
+              "title": "99.（仮称）北仲通北地区B-1地区新築工事に係る事後調査結果報告書（工事中その１)",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/99_zigo_kouzi1.html"
+            },
+            {
+              "title": "99.（仮称）北仲通北地区B-1地区新築工事に係る事後調査計画書（工事中）",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/99-mokuji/99_zigokei_kouzi.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "100",
+      "title": "関内駅前港町地区第一種市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/index.html",
+        "facts": {
+          "title": "100.関内駅前港町地区第一種市街地再開発事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "100.（仮称）関内駅前港町地区第一種市街地再開発事業に係る環境影響評価書（資料編）(2分の1)",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/100_hyouka_shiryo_1.html"
+            },
+            {
+              "title": "100.（仮称）関内駅前港町地区第一種市街地再開発事業に係る環境影響評価書（資料編）(2分の2）",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/100_hyouka_shiryo_2.html"
+            },
+            {
+              "title": "100.（仮称）関内駅前港町地区第一種市街地再開発事業に係る環境影響評価書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/100_hyoukasho.html"
+            },
+            {
+              "title": "100.関内駅前港町地区第一種市街地再開発事業 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/100_tetsuzuki.html"
+            },
+            {
+              "title": "100.関内駅前港町地区第一種市街地再開発事業に係る事後調査計画書（工事中）",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/100-mokuji/100_zigokei_kouzi.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "101",
+      "title": "みなとみらい21中央地区52街区開発事業計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/101-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/101-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/101-mokuji/index.html",
+        "facts": {
+          "title": "101.みなとみらい21中央地区52街区開発事業計画 環境影響評価手続",
+          "documents": [
+            {
+              "title": "101.みなとみらい２１中央地区５２街区開発事業計画 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/101-mokuji/101_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "102",
+      "title": "(仮称)上大岡C北地区第一種市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/index.html",
+        "facts": {
+          "title": "102.(仮称)上大岡C北地区第一種市街地再開発事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "102.（仮称）上大岡Ｃ北地区第一種市街地再開発事業に係る環境影響評価準備書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/102_jyunbisyo.html"
+            },
+            {
+              "title": "102.（仮称）上大岡Ｃ北地区第一種市街地再開発事業に係る環境影響評価準備書（一括版）",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/102_jyunbisyo_ikkatu.html"
+            },
+            {
+              "title": "102.（仮称）上大岡Ｃ北地区第一種市街地再開発事業に係る環境影響評価準備書の縦覧について",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/102_jyunbisyo_jyuran.html"
+            },
+            {
+              "title": "102.（仮称）上大岡Ｃ北地区第一種市街地再開発事業 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/102-mokuji/102_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "103",
+      "title": "三友プラントサービス 横浜BAY工場プロジェクト",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/103-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/103-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/103-mokuji/index.html",
+        "facts": {
+          "title": "103.三友プラントサービス 横浜BAY工場プロジェクト 環境影響評価手続",
+          "documents": [
+            {
+              "title": "103.三友プラントサービス株式会社 横浜BAY工場プロジェクト 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/103-mokuji/shinaijigyou-103.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "104",
+      "title": "旧上瀬谷通信施設地区と東名高速道路を直結する新たなインターチェンジ整備事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/index.html",
+        "facts": {
+          "title": "104.旧上瀬谷通信施設地区と東名高速道路を直結する新たなインターチェンジ整備事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "104.旧上瀬谷通信施設地区と東名高速道路を直結する新たなインターチェンジ整備事業に係る環境影響評価準備書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/104_jyunbisyo.html"
+            },
+            {
+              "title": "104.旧上瀬谷通信施設地区と東名高速道路を直結する新たなインターチェンジ整備事業に係る環境影響評価準備書（一括版）",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/104_jyunbisyo_ikkatu.html"
+            },
+            {
+              "title": "104.旧上瀬谷通信施設地区と東名高速道路を直結する新たなインターチェンジ整備事業に係る環境影響評価準備書の縦覧について",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/104_jyunbisyo_jyuran.html"
+            },
+            {
+              "title": "104．旧上瀬谷通信施設地区と東名高速道路を直結する新たなインターチェンジ整備事業 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/104-mokuji/104_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "105",
+      "title": "(仮称)横浜駅みなみ東口地区第一種市街地再開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/105-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/105-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/105-mokuji/index.html",
+        "facts": {
+          "title": "105.(仮称)横浜駅みなみ東口地区第一種市街地再開発事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "105.（仮称）横浜駅みなみ東口地区第一種市街地再開発事業に係る環境影響評価方法書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/105-mokuji/105_houhousyo.html"
+            },
+            {
+              "title": "105.（仮称）横浜駅みなみ東口地区第一種市街地再開発事業 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/105-mokuji/105_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "106",
+      "title": "新根岸地区土地区画整理事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/106-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/106-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/106-mokuji/index.html",
+        "facts": {
+          "title": "106.新根岸地区土地区画整理事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "106.新根岸地区土地区画整理事業に係る環境影響評価方法書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/106-mokuji/106_houhousho.html"
+            },
+            {
+              "title": "106.新根岸地区土地区画整理事業 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/106-mokuji/106_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "107",
+      "title": "家庭系プラスチック資源再商品化プラント建設計画",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/107-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/107-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/107-mokuji/index.html",
+        "facts": {
+          "title": "107.家庭系プラスチック資源再商品化プラント建設計画 環境影響評価手続",
+          "documents": [
+            {
+              "title": "107.家庭系プラスチック資源再商品化プラント建設計画に係る計画段階配慮書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/107-mokuji/107_hairyosho.html"
+            },
+            {
+              "title": "107.家庭系プラスチック資源再商品化プラント建設計画に係る第２分類事業の判定通知について",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/107-mokuji/107_hanteitsuchi.html"
+            },
+            {
+              "title": "107.家庭系プラスチック資源再商品化プラント建設計画 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/107-mokuji/107_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    },
+    {
+      "id": "108",
+      "title": "(仮称)旧上瀬谷通信施設観光・賑わい地区開発事業",
+      "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/108-mokuji/index.html",
+      "trackUrl": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/108-mokuji/index.html",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/108-mokuji/index.html",
+        "facts": {
+          "title": "108.(仮称)旧上瀬谷通信施設観光・賑わい地区開発事業 環境影響評価手続",
+          "documents": [
+            {
+              "title": "108.（仮称）旧上瀬谷通信施設観光・賑わい地区開発事業に係る環境影響評価方法書",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/108-mokuji/108_houhousyo.html"
+            },
+            {
+              "title": "108.（仮称）旧上瀬谷通信施設観光・賑わい地区開発事業に係る環境影響評価方法書の縦覧について",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/108-mokuji/108_houhousyo_jyuran.html"
+            },
+            {
+              "title": "108.（仮称）旧上瀬谷通信施設観光・賑わい地区開発事業 環境影響評価手続",
+              "url": "https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/108-mokuji/108_tetsuzuki.html"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:05:02Z"
+      }
+    }
+  ],
+  "pdfFingerprints": {},
+  "originals": [],
+  "observedAt": "2026-12-11T08:05:02Z"
+}

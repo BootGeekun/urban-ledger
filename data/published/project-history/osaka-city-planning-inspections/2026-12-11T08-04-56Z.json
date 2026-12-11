@@ -1,0 +1,1842 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-city-planning-inspections",
+  "url": "https://www.city.osaka.lg.jp/toshikeikaku/page/0000444122.html",
+  "project": "地区計画等原案及び都市計画案の縦覧",
+  "publisher": "大阪市",
+  "areaCodes": [
+    "27100"
+  ],
+  "baselineObservedAt": "2026-12-11T08:04:56Z",
+  "projects": [
+    {
+      "id": "draft-2007-08-24-acb6ac954b0877116c79fff3",
+      "title": "大阪駅北地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2007-08-24",
+      "endsOn": "2007-09-07",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2008-07-25-40c6a376b11c0911db9780d6",
+      "title": "大阪駅西地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2008-07-25",
+      "endsOn": "2008-08-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2008-07-25-e6de00642b9755f3b0bfbbef",
+      "title": "西梅田地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2008-07-25",
+      "endsOn": "2008-08-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2008-10-31-8dda34c678318e8f003d6f04",
+      "title": "中之島三丁目中央地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2008-10-31",
+      "endsOn": "2008-11-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2008-10-31-41d88eb0885d8fd895738c16",
+      "title": "淡路駅周辺地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2008-10-31",
+      "endsOn": "2008-11-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2009-01-23-b9da06329a136cbccde96443",
+      "title": "三国東地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2009-01-23",
+      "endsOn": "2009-02-06",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2009-03-27-6d761279ef60a086ad1c11c1",
+      "title": "新町一丁目地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2009-03-27",
+      "endsOn": "2009-04-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2010-01-22-5a4134aed9bfdd60a45eda30",
+      "title": "宗右衛門町地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2010-01-22",
+      "endsOn": "2010-02-05",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2010-06-25-a7fbd468c32725d9f2d3b48c",
+      "title": "新町一丁目地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2010-06-25",
+      "endsOn": "2010-07-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2011-04-28-db7a6292f4878c56c9e8bd72",
+      "title": "茶屋町地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2011-04-28",
+      "endsOn": "2011-05-19",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2012-01-23-dde2136941fecf5d681b6915",
+      "title": "福駅前地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2012-01-23",
+      "endsOn": "2012-02-06",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2012-05-25-caa5c902ea053334cee231b5",
+      "title": "大淀南二丁目地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2012-05-25",
+      "endsOn": "2012-06-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2012-05-25-ced9ed9ce17b109b342edad7",
+      "title": "高麗橋地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2012-05-25",
+      "endsOn": "2012-06-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2012-08-24-9bc9fa648353eec29d4dc8a8",
+      "title": "舞洲地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2012-08-24",
+      "endsOn": "2012-09-07",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2012-09-28-3e979103c15e84ee1c5550f4",
+      "title": "大阪鉄道管理局舎跡地地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2012-09-28",
+      "endsOn": "2012-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2013-01-25-b1b3663f927fcc3c48512533",
+      "title": "長柄堺線沿道地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2013-08-30-8f52cf0387247ad41f31d083",
+      "title": "御堂筋地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2013-08-30",
+      "endsOn": "2013-09-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2013-08-30-ebc7923aa422da0f785842c7",
+      "title": "御堂筋本町北地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2013-08-30",
+      "endsOn": "2013-09-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2013-08-30-f109a0cb621c4ae9c1d92981",
+      "title": "御堂筋本町南地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2013-08-30",
+      "endsOn": "2013-09-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2013-09-27-2e9e0e7e7585bdb9ffca5752",
+      "title": "咲洲コスモスクエア地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2013-09-27",
+      "endsOn": "2013-10-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2016-08-26-7685f75c6e7592e8d7a136a8",
+      "title": "うめきた2期地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2016-08-26",
+      "endsOn": "2016-09-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2016-12-26-140cda6375116d7c07846079",
+      "title": "咲洲コスモスクエア地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2016-12-26",
+      "endsOn": "2017-01-16",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2018-06-29-937d96e7561236271cc7f616",
+      "title": "豊新二丁目地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2018-06-29",
+      "endsOn": "2018-07-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2019-11-01-4e13f245abb72db94f5b65eb",
+      "title": "鶴浜地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2019-11-01",
+      "endsOn": "2019-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2019-11-01-0769ff8789e5eccf620b3769",
+      "title": "うめきた2期地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2019-11-01",
+      "endsOn": "2019-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2020-08-28-c24a71c2751aed031f1cc460",
+      "title": "大手前地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2020-08-28",
+      "endsOn": "2020-09-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2021-05-27-5e71e32ecb99c559af04a079",
+      "title": "森之宮北地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2021-05-27",
+      "endsOn": "2021-06-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2022-03-30-605c125f10e5b01f48bbfe9d",
+      "title": "長原駅前地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2022-03-30",
+      "endsOn": "2022-04-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2022-07-27-0f968f713f6e8661c5d5020d",
+      "title": "矢田南部地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2022-07-27",
+      "endsOn": "2022-08-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2022-07-27-6eec1858949c4a67a3b8f545",
+      "title": "茶屋町地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2022-07-27",
+      "endsOn": "2022-08-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2022-09-29-145964dad0013aed5bd63e51",
+      "title": "御堂筋本町北地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2022-09-29",
+      "endsOn": "2022-10-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2023-08-30-8834b347aeaadebdbe80f4eb",
+      "title": "中之島五丁目地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2023-08-30",
+      "endsOn": "2023-09-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2023-10-26-482688141722412ec2b9f713",
+      "title": "難波千日前地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2023-10-26",
+      "endsOn": "2023-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2025-07-30-3b2ba64ae5e26f028716eccc",
+      "title": "北山町地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2025-07-30",
+      "endsOn": "2025-08-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2025-07-30-6da8cdf65d494d5ad1d24fa0",
+      "title": "柴島地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2025-07-30",
+      "endsOn": "2025-08-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2025-07-30-8cf489265a3d0540c8eb743e",
+      "title": "三国東地区地区計画の変更",
+      "inspectionType": "draft",
+      "startsOn": "2025-07-30",
+      "endsOn": "2025-08-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "draft-2025-07-30-492f03673cde6fadd2557231",
+      "title": "萩之茶屋一丁目地区地区計画の決定",
+      "inspectionType": "draft",
+      "startsOn": "2025-07-30",
+      "endsOn": "2025-08-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-0e98f924432b4e495f386f69",
+      "title": "通路の変更の変更(1号大阪駅南北通路及び2号大阪駅南口東通路)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-3ef53296a8581ab880ffd9e5",
+      "title": "都市再生特別地区の変更(阿倍野筋一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-5d35d0c65362cc29716862fb",
+      "title": "都市再生特別地区の変更(西本町一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-8b8e3c716c8f3f0db9e51e93",
+      "title": "都市再生特別地区の変更(小松原町地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-69ecf9521ece54f6c6c02eb6",
+      "title": "生産緑地地区の変更(東淀川区、生野区、住吉区、東住吉区及び平野区内)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-e13f7929cca661d20d1b53d9",
+      "title": "都市高速鉄道の変更(近畿日本鉄道南大阪線)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-09-28-f0976c12d82ffc445c9996b3",
+      "title": "交通広場の変更(2号大阪駅北広場及び3号大阪駅南広場)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-09-28",
+      "endsOn": "2007-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-12-28-aae02dabf9cc032e698b547f",
+      "title": "都市再生特別地区の変更(大阪駅北地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-12-28",
+      "endsOn": "2008-01-18",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2007-12-28-b39d6dc993bb88f8d28aae83",
+      "title": "地区計画の変更(大阪駅北地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2007-12-28",
+      "endsOn": "2008-01-18",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-02-29-43b7f8ec264db3e170e6dd7f",
+      "title": "都市再生特別地区の変更(中之島四つ橋筋地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-02-29",
+      "endsOn": "2008-03-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-06-27-9206ba06c1a011224cbb86db",
+      "title": "公園の変更(2・2・619号海老江東公園)(福島区海老江一丁目地内)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-06-27",
+      "endsOn": "2008-07-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-08-29-7f86dc00979a09f7d65b8e0e",
+      "title": "地区計画の変更(西梅田地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-08-29",
+      "endsOn": "2008-09-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-08-29-89a95ae4d2dab195260b5feb",
+      "title": "地区計画の決定(大阪駅西地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-08-29",
+      "endsOn": "2008-09-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-08-29-51731ac2146f675cc483ed0f",
+      "title": "都市再生特別地区の変更(大阪駅西地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-08-29",
+      "endsOn": "2008-09-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-08-29-c4a479a5b971b05f01fba2e4",
+      "title": "防火地域及び準防火地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2008-08-29",
+      "endsOn": "2008-09-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-08-29-ebb7fa263512f0bdcc2ff383",
+      "title": "通路の変更(3号大阪駅南口西通路)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-08-29",
+      "endsOn": "2008-09-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-08-29-f13bea470546b866c9aafbeb",
+      "title": "用途地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2008-08-29",
+      "endsOn": "2008-09-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-09-26-221870c67f46e06273470e78",
+      "title": "生産緑地地区の変更(東淀川区、生野区、城東区、鶴見区、住之江区、 住吉区、東住吉区及び平野区内)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-09-26",
+      "endsOn": "2008-10-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-12-26-6de6c7eb91249c894facc5e0",
+      "title": "地区計画の変更(淡路駅周辺地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-12-26",
+      "endsOn": "2009-01-16",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2008-12-26-748f8ea51cd8e74bc77d5d7b",
+      "title": "地区計画の変更(中之島三丁目中央地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2008-12-26",
+      "endsOn": "2009-01-16",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2009-02-27-a9c8e5bbe726bc182e3feea3",
+      "title": "地区計画の決定(三国東地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2009-02-27",
+      "endsOn": "2009-03-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2009-02-27-f13bea470546b866c9aafbeb",
+      "title": "用途地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2009-02-27",
+      "endsOn": "2009-03-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2009-05-01-117a5eb8c4070de90dbe68bd",
+      "title": "地区計画の決定(新町一丁目地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2009-05-01",
+      "endsOn": "2009-05-22",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2009-09-25-1d61f4a2303916229e56741a",
+      "title": "生産緑地地区の変更(淀川区、鶴見区、住吉区、東住吉区及び平野区内)",
+      "inspectionType": "proposal",
+      "startsOn": "2009-09-25",
+      "endsOn": "2009-10-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-55c114336a30da26b631400c",
+      "title": "地区計画の決定(宗右衛門町地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-563a07d95a44eebdc94ce3f5",
+      "title": "特別用途地区の変更(工業保全地区の指定)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-b73bfe1f0256edba0c9f9575",
+      "title": "臨港地区の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-c4a479a5b971b05f01fba2e4",
+      "title": "防火地域及び準防火地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-ccc59c5645f34cf86a8b5747",
+      "title": "特別用途地区の変更(中高層階住居専用地区(第1種))の指定)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-d71e2cf81899a4effec8c26e",
+      "title": "風致地区の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-02-26-f13bea470546b866c9aafbeb",
+      "title": "用途地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2010-02-26",
+      "endsOn": "2010-03-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-07-30-0d072bc2a72b3a47773eff72",
+      "title": "道路の変更(7・7・30号阪急京都線東付属街路2号線ほか1路線)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-07-30",
+      "endsOn": "2010-08-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-07-30-324a3c4e0a55a5c61e5f0db9",
+      "title": "都市高速鉄道の変更(阪急電鉄京都線)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-07-30",
+      "endsOn": "2010-08-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-10-08-21a88c230c39411dfa369a1b",
+      "title": "地区計画の変更(新町一丁目地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-10-08",
+      "endsOn": "2010-10-22",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-10-29-0fb314267f8e5e3409bf288d",
+      "title": "防火地域及び準防火地域の変更(東成区、生野区及び東住吉区内)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-10-29",
+      "endsOn": "2010-11-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-10-29-95209c5c7728e7f3233c80f9",
+      "title": "高度地区の変更(東成区、生野区及び東住吉区内)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-10-29",
+      "endsOn": "2010-11-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2010-10-29-d9e3bdd4c4db6da1afc1a9be",
+      "title": "生産緑地地区の変更(東淀川区、生野区、鶴見区、住吉区、東住吉区及び平野区内)",
+      "inspectionType": "proposal",
+      "startsOn": "2010-10-29",
+      "endsOn": "2010-11-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-01-28-59c77d517b41f787d31e3373",
+      "title": "通路の変更(4号大阪駅北口西通路)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-01-28",
+      "endsOn": "2011-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-01-28-273fa5e5bf0cddd069137f86",
+      "title": "交通広場の変更(5号大阪西口広場)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-01-28",
+      "endsOn": "2011-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-01-28-635e264996308805f80c56db",
+      "title": "土地区画整理事業の決定(大阪駅北大深西地区土地区画整理事業)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-01-28",
+      "endsOn": "2011-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-01-28-05235eddf6a3c26a8d77ebb2",
+      "title": "交通広場の変更(4号大阪駅西広場)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-01-28",
+      "endsOn": "2011-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-01-28-accfb893ce837cc6a6b61e69",
+      "title": "道路の変更(I・3・20号海老江梅田線、3・1・35号大阪駅北1号線、3・1・36号大阪駅北2号線、3・3・37号大阪駅北3号線及び7・6・49号中津南北線)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-01-28",
+      "endsOn": "2011-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-01-28-fa4111a144dc6dac412015de",
+      "title": "都市高速鉄道の変更(JR東海道線支線)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-01-28",
+      "endsOn": "2011-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-06-24-25177de092c8ef051e798032",
+      "title": "地区計画の決定(茶屋町地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-06-24",
+      "endsOn": "2011-07-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-09-30-9553fe5ac756165fd51f9fc8",
+      "title": "都市再生特別地区の変更(今橋三丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-09-30",
+      "endsOn": "2011-10-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-09-30-a113f4cb2d47cb0b7b5bf797",
+      "title": "都市再生特別地区の変更(難波五丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-09-30",
+      "endsOn": "2011-10-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2011-09-30-d3f471bf40e4cb25b2bc0ae7",
+      "title": "生産緑地地区の変更(東淀川区、鶴見区、住吉区、東住吉区及び平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2011-09-30",
+      "endsOn": "2011-10-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-02-24-c4a479a5b971b05f01fba2e4",
+      "title": "防火地域及び準防火地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2012-02-24",
+      "endsOn": "2012-03-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-02-24-e27f5273f7f8e748fe1f6dce",
+      "title": "地区計画の決定(福駅前地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-02-24",
+      "endsOn": "2012-03-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-02-24-f13bea470546b866c9aafbeb",
+      "title": "用途地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2012-02-24",
+      "endsOn": "2012-03-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-07-27-ed7bdb46db1f41ec8a72ed34",
+      "title": "地区計画の決定(高麗橋地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-07-27",
+      "endsOn": "2012-08-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-09-28-31604138e315a76696ba36ae",
+      "title": "都市再生特別地区の変更(大深町地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-09-28",
+      "endsOn": "2012-10-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-10-26-6f508c18333d3ccb525cdc2a",
+      "title": "地区計画の変更(舞洲地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-10-26",
+      "endsOn": "2012-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-10-26-7fb3dcdd734561e3ed3cef7d",
+      "title": "生産緑地地区の変更(東淀川区、城東区、鶴見区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-10-26",
+      "endsOn": "2012-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-10-26-b73bfe1f0256edba0c9f9575",
+      "title": "臨港地区の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2012-10-26",
+      "endsOn": "2012-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-10-26-c4a479a5b971b05f01fba2e4",
+      "title": "防火地域及び準防火地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2012-10-26",
+      "endsOn": "2012-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-10-26-c5c03ed5281c445b7c5cb268",
+      "title": "特別用途地区の変更(工業保全地区(夢洲地区))",
+      "inspectionType": "proposal",
+      "startsOn": "2012-10-26",
+      "endsOn": "2012-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-10-26-f13bea470546b866c9aafbeb",
+      "title": "用途地域の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2012-10-26",
+      "endsOn": "2012-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-11-30-915bfa2c8f74f2605b310f02",
+      "title": "地区計画の変更(大阪鉄道管理局舎跡地地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-11-30",
+      "endsOn": "2012-12-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-12-28-132f2e50d4e701dd7b11450f",
+      "title": "風致地区の変更(大川風致地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-12-28",
+      "endsOn": "2013-01-18",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2012-12-28-b2916cf9c28264038b07cc82",
+      "title": "公園の変更(中之島公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2012-12-28",
+      "endsOn": "2013-01-18",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-6e5cf2f7e99c5e4b510c6f24",
+      "title": "公園の変更(住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-8c0648b4666e9ccfff6c3e89",
+      "title": "防火地域及び準防火地域の変更(都島区、中央区、天王寺区、浪速区、淀川区、東淀川区、東成区、生野区、旭区、城東区、鶴見区、阿倍野区、住吉区、平野区、西成区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-39a92ef06813216b1be33234",
+      "title": "道路の変更(都島区、中央区、大正区、天王寺区、浪速区、淀川区、東淀川区、東成区、生野区、旭区、城東区、鶴見区、阿倍野区、住吉区、東住吉区、平野区、西成区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-4351d1ba3f69348e3cdbe99e",
+      "title": "駐車場整備地区の変更(中央区、天王寺区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-c304aba2cbed13e4aed1888c",
+      "title": "風致地区の変更(都島区、中央区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-cd6365ea7d6e2ed17a744b5a",
+      "title": "特別用途地区の変更(中高層階住居専用地区(第1種))(大正区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-da03bc67739566c200865cb5",
+      "title": "高度地区の変更(最低限第2種)(東成区、生野区、旭区、城東区、鶴見区、阿倍野区、住吉区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-01-25-dd35006badc57cdc065060bd",
+      "title": "用途地域の変更(都島区、中央区、大正区、天王寺区、浪速区、淀川区、東淀川区、東成区、生野区、旭区、城東区、鶴見区、阿倍野区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-01-25",
+      "endsOn": "2013-02-08",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-03-01-1c88fce78a879d9ebd3a40e7",
+      "title": "都市再生特別地区の変更(梅田一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-03-01",
+      "endsOn": "2013-03-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-03-01-9372281a421c8c932903a94d",
+      "title": "地区計画の変更(大淀南二丁目地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-03-01",
+      "endsOn": "2013-03-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-03-01-b6bff588f4f13898166e3e99",
+      "title": "地区計画の変更(長柄堺線沿道地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-03-01",
+      "endsOn": "2013-03-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-11-01-2eba4a05634aa43b5425af11",
+      "title": "地区計画の決定(御堂筋本町北地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-11-01",
+      "endsOn": "2013-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-11-01-7f13efe6de5feb12065e1b22",
+      "title": "地区計画の変更(御堂筋地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-11-01",
+      "endsOn": "2013-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-11-01-bd7f537e98c1794097930d3c",
+      "title": "地区計画の決定(御堂筋本町南地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-11-01",
+      "endsOn": "2013-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2013-11-22-97425742c1d4df571f0cd6be",
+      "title": "地区計画の変更(咲洲コスモスクエア地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2013-11-22",
+      "endsOn": "2013-12-06",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2014-01-31-3f9f02d690918f49741a88da",
+      "title": "公園の変更(上新庄公園他33公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2014-01-31",
+      "endsOn": "2014-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2014-01-31-764eb4cfe31936e598b0d09c",
+      "title": "緑地の変更(鶴見緑地)",
+      "inspectionType": "proposal",
+      "startsOn": "2014-01-31",
+      "endsOn": "2014-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2014-02-21-c7f50f8084bbe117ab958825",
+      "title": "都市再生特別地区の変更(伏見町三丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2014-02-21",
+      "endsOn": "2014-03-07",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2014-10-31-46d3bc264b2e6cce7345c706",
+      "title": "公園の変更(住吉公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2014-10-31",
+      "endsOn": "2014-11-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2014-10-31-b84477c5d420e4521be90203",
+      "title": "生産緑地地区の変更(東淀川区、生野区、城東区、鶴見区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2014-10-31",
+      "endsOn": "2014-11-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2015-08-28-a06e2f06f1e00bf7f8052db8",
+      "title": "生産緑地地区の変更(東淀川区、鶴見区、住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2015-08-28",
+      "endsOn": "2015-09-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2015-08-28-ecc2d1ec6471ec2fc85d0733",
+      "title": "公園の変更(関谷町公園他2公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2015-08-28",
+      "endsOn": "2015-09-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2015-09-29-264ebf14a7d2b7e177a48f3d",
+      "title": "都市再生特別地区の変更(心斎橋筋一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2015-09-29",
+      "endsOn": "2015-10-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2015-10-02-920a64e6cf12a55a015a975b",
+      "title": "道路の変更(1・2・11号大阪門真線、1・3・12号大阪門真線、1・3・10号淀川左岸線、3・5・60号淀川南岸線及び8・5・23号淀川左岸歩行者専用道)",
+      "inspectionType": "proposal",
+      "startsOn": "2015-10-02",
+      "endsOn": "2015-11-02",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2016-10-28-3ddd48b9b39977b8213ae615",
+      "title": "用途地域の変更(北区)",
+      "inspectionType": "proposal",
+      "startsOn": "2016-10-28",
+      "endsOn": "2016-11-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2016-10-28-4c6a0ad00380d01f94c7d9d7",
+      "title": "生産緑地地区の変更(東淀川区、生野区、鶴見区、住之江区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2016-10-28",
+      "endsOn": "2016-11-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2016-10-28-26eacc0f293b4e1ada41323a",
+      "title": "道路の変更(3・1・35号大阪駅北1号線)",
+      "inspectionType": "proposal",
+      "startsOn": "2016-10-28",
+      "endsOn": "2016-11-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2016-10-28-31b915c60eeac6c81b105fd2",
+      "title": "防火地域及び準防火地域の変更(北区)",
+      "inspectionType": "proposal",
+      "startsOn": "2016-10-28",
+      "endsOn": "2016-11-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2016-10-28-fe07e3e95ab448e5b3baff9d",
+      "title": "地区計画の決定(うめきた2期地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2016-10-28",
+      "endsOn": "2016-11-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2017-02-24-97425742c1d4df571f0cd6be",
+      "title": "地区計画の変更(咲洲コスモスクエア地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2017-02-24",
+      "endsOn": "2017-03-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2017-10-27-f0b5dca837c29fe44d2e6e04",
+      "title": "生産緑地地区の変更(生野区、鶴見区、住之江区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2017-10-27",
+      "endsOn": "2017-11-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-01-26-3a022f75c636d632212f16b0",
+      "title": "下水道の変更(第一号下水道、大阪市大野処理区公共下水道、大阪市今福処理区公共下水道、大阪市住之江処理区公共下水道、大阪市此花処理区公共下水道)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-01-26",
+      "endsOn": "2018-02-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-01-26-024f3c963d2f95a728d8cc00",
+      "title": "道路の変更(8・5・24号 正蓮寺川歩行者専用道)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-01-26",
+      "endsOn": "2018-02-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-01-26-56bbee4f9d8062e58e7565f0",
+      "title": "緑地の変更(6号 正蓮寺川公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-01-26",
+      "endsOn": "2018-02-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-08-31-04460080abe2ab364f7ff769",
+      "title": "特定街区の決定(堂島二丁目特定街区)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-08-31",
+      "endsOn": "2018-09-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-08-31-f0c832874e0bfcea33dd797c",
+      "title": "地区計画の決定(豊新二丁目地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-08-31",
+      "endsOn": "2018-09-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-10-26-7ef87089397ab5577c96c9a7",
+      "title": "ごみ焼却場の変更(大正区、城東区、港区、住之江区)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-10-26",
+      "endsOn": "2018-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-10-26-7fb3dcdd734561e3ed3cef7d",
+      "title": "生産緑地地区の変更(東淀川区、城東区、鶴見区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-10-26",
+      "endsOn": "2018-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2018-12-28-de99931c54325f82d825e389",
+      "title": "公園の変更(大深町公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2018-12-28",
+      "endsOn": "2019-01-18",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-05-31-2d291ffeb84fdbc3797dca03",
+      "title": "市街地再開発事業の決定(淀屋橋駅西地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-05-31",
+      "endsOn": "2019-06-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-05-31-08f0e9ccbd3e4f3a04ed502f",
+      "title": "都市再生特別地区の変更(淀屋橋駅東地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-05-31",
+      "endsOn": "2019-06-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-05-31-808d1961a7094e91ee097f73",
+      "title": "都市再生特別地区の変更(淀屋橋駅西地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-05-31",
+      "endsOn": "2019-06-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-6e7aa4423afadce6ee686ab4",
+      "title": "都市高速鉄道の変更(なにわ筋線)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-26",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-9a6b9be211a2f5be3b203944",
+      "title": "用途地域の変更(此花区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-80c3152fd6e7a6e452f60cc5",
+      "title": "道路の変更(夢洲中央線、夢洲環状1号線、夢洲環状2号線)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-95daed962b370a2c2b2e23c3",
+      "title": "下水道の変更(此花処理区公共下水道)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-368a900b70f3a936f0d76f75",
+      "title": "防火地域及び準防火地域の変更(此花区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-bb1ee97ae18b60cf6f086f62",
+      "title": "特別用途地区の変更(此花区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-07-26-de17f81fd592711d75d7f953",
+      "title": "道路の変更(敷津東南北線、戎本町南北線)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-07-26",
+      "endsOn": "2019-08-26",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-11-01-05235eddf6a3c26a8d77ebb2",
+      "title": "交通広場の変更(4号大阪駅西広場)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-11-01",
+      "endsOn": "2019-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-11-01-aa157bc6d4b4fdc6e7afb085",
+      "title": "都市再生特別地区の変更(大阪駅西地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-11-01",
+      "endsOn": "2019-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-11-01-acdd801b134e0fbb7a3902f6",
+      "title": "生産緑地地区の変更(東淀川区、生野区、鶴見区、住之江区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-11-01",
+      "endsOn": "2019-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2019-11-01-b886d54fb8140802bae04907",
+      "title": "臨港地区の変更(安治川上流地区、木津川上流地区、南港東一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2019-11-01",
+      "endsOn": "2019-11-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-0bb3611ae064976feb921649",
+      "title": "地区計画の変更(うめきた2期地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-2cb464868678e72dfec3cbd1",
+      "title": "地区計画の変更(鶴浜地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-7bce098c67d6cc9c2e29bd96",
+      "title": "市街地再開発事業の変更(玉出地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-58737043581ea4b08a53914e",
+      "title": "土地区画整理事業の変更(大阪駅北大深西地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-b03d8570247543980fedb2ad",
+      "title": "都市再生特別地区の変更(堂島浜一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-d21f326a8952c823d6db2e8e",
+      "title": "高度利用地区の変更(玉出地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-01-31-f76fe0975ea06f3030479b9a",
+      "title": "都市再生特別地区の変更(うめきた2期中央地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-01-31",
+      "endsOn": "2020-02-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-07-31-16d60b9e328933c8dfd0315d",
+      "title": "大阪都市計画区域の整備、開発及び保全の方針の変更",
+      "inspectionType": "proposal",
+      "startsOn": "2020-07-31",
+      "endsOn": "2020-08-14",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-11-06-10e7d0d3a6b79d8d4555381f",
+      "title": "生産緑地地区の変更(東淀川区、生野区、鶴見区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-11-06",
+      "endsOn": "2020-11-20",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-11-06-7549bc60115664759540ce16",
+      "title": "地区計画の決定(大手前地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-11-06",
+      "endsOn": "2020-11-20",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-11-06-bdf3cc225acb2c52afd29970",
+      "title": "都市高速鉄道の変更(北港テクノポート線)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-11-06",
+      "endsOn": "2020-11-20",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-11-06-eae9ab1d6149f6f58833916e",
+      "title": "都市再生特別地区の変更(大手前一丁目地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-11-06",
+      "endsOn": "2020-11-20",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2020-12-25-a26cd71ef70d8ae9af49c78b",
+      "title": "特定街区の変更(法円坂北特定街区)",
+      "inspectionType": "proposal",
+      "startsOn": "2020-12-25",
+      "endsOn": "2021-01-15",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2021-05-27-7086d3241020516ba1df387f",
+      "title": "下水道の変更(大阪市十八条処理区公共下水道)",
+      "inspectionType": "proposal",
+      "startsOn": "2021-05-27",
+      "endsOn": "2021-06-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2021-05-27-fd2301168f2e64a7c15e9ef4",
+      "title": "道路の変更(広路5号 大阪駅前線)",
+      "inspectionType": "proposal",
+      "startsOn": "2021-05-27",
+      "endsOn": "2021-06-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2021-07-29-09dc47d7cf6f4f7f7b078cdc",
+      "title": "地区計画の決定(森之宮北地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2021-07-29",
+      "endsOn": "2021-08-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2021-10-28-156748f32ee583aa28a06b76",
+      "title": "生産緑地地区の変更(東淀川区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2021-10-28",
+      "endsOn": "2021-11-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-01-27-5375beee0b0777a1ae054431",
+      "title": "公園の変更(3・3・19号矢田教育の森公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-01-27",
+      "endsOn": "2022-02-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-06-29-a108fec9abf734bf45028d3b",
+      "title": "用途地域の変更(平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-06-29",
+      "endsOn": "2022-07-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-06-29-ac6fa09706a5d5c89dd66751",
+      "title": "地区計画の決定(長原駅前地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-06-29",
+      "endsOn": "2022-07-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-10-27-5ccc1fe0270fcb39900ec9ef",
+      "title": "地区計画の決定(矢田南部地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-10-27",
+      "endsOn": "2022-11-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-10-27-73abd7cb5d129c31537fdc3d",
+      "title": "生産緑地地区の変更(鶴見区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-10-27",
+      "endsOn": "2022-11-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-10-27-43588966ce350e2af82207e6",
+      "title": "地区計画の変更(茶屋町地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-10-27",
+      "endsOn": "2022-11-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-10-27-e85f03649c18fa4ec0e5a603",
+      "title": "用途地域の変更(東住吉区)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-10-27",
+      "endsOn": "2022-11-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-10-27-f2bae3239e82d14b06d56686",
+      "title": "第一種市街地再開発事業の決定(茶屋町B-2・B-3地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-10-27",
+      "endsOn": "2022-11-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2022-12-20-6b46845df060bb26963b980f",
+      "title": "地区計画の変更(御堂筋本町北地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2022-12-20",
+      "endsOn": "2023-01-10",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2023-10-26-cf0ed84fa689c79e8776e63b",
+      "title": "火葬場の変更(3号大阪市立小林斎場)",
+      "inspectionType": "proposal",
+      "startsOn": "2023-10-26",
+      "endsOn": "2023-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2023-10-26-f0b5dca837c29fe44d2e6e04",
+      "title": "生産緑地地区の変更(生野区、鶴見区、住之江区、住吉区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2023-10-26",
+      "endsOn": "2023-11-09",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2023-11-29-0606d570c8252367eb0559bf",
+      "title": "地区計画の決定(中之島五丁目地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2023-11-29",
+      "endsOn": "2023-12-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-01-30-91ff7aaf0c2196968b01de96",
+      "title": "特定街区の決定(高麗橋一丁目特定街区)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-01-30",
+      "endsOn": "2024-02-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-01-30-787c98e4a0dc975b41f341a8",
+      "title": "地区計画の決定(難波千日前地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-01-30",
+      "endsOn": "2024-02-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-01-30-45003652e9a9e38909b03d73",
+      "title": "用途地域の変更(北区、都島区、福島区、此花区、浪速区、城東区、阿倍野区、東住吉区)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-01-30",
+      "endsOn": "2024-02-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-01-30-ecbdd477671ffa901ef3d15a",
+      "title": "防火地域及び準防火地域の変更(北区、福島区、此花区、浪速区)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-01-30",
+      "endsOn": "2024-02-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-05-30-5732c7e63a62b8c479ecaf57",
+      "title": "公園の変更(2・2・264号日本橋公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-05-30",
+      "endsOn": "2024-06-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-05-30-bce4e185aaaf5cf437216323",
+      "title": "道路の変更(3・1・64号大阪駅前線)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-05-30",
+      "endsOn": "2024-06-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-10-30-3f20baffbad201e65299ee34",
+      "title": "ごみ焼却場の変更(4号鶴見ごみ焼却場)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-10-30",
+      "endsOn": "2024-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2024-10-30-93095bc4cc40993b2174543c",
+      "title": "生産緑地地区の変更(東淀川区、鶴見区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2024-10-30",
+      "endsOn": "2024-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-6a8d1548b652cf92d944a3cb",
+      "title": "地区計画の変更(三国東地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-8c1ae8070cb02d3be531c85b",
+      "title": "地区計画の決定(萩之茶屋一丁目地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-136dd5a7e4f4c5a52b88bb20",
+      "title": "地区計画の決定(柴島地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-83528be2f318fefcb32b8797",
+      "title": "公園の変更(5・4・10号桃ヶ池公園)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-a06e2f06f1e00bf7f8052db8",
+      "title": "生産緑地地区の変更(東淀川区、鶴見区、住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-b2b316d336ecbb5b92e6adff",
+      "title": "用途地域の変更(東淀川区)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-ec6a5629f60727b7c31ae020",
+      "title": "特定街区の変更(愛隣特定街区)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2025-10-30-fff5707ca7ae693f4abd0297",
+      "title": "地区計画の決定(北山町地区地区計画)",
+      "inspectionType": "proposal",
+      "startsOn": "2025-10-30",
+      "endsOn": "2025-11-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2026-05-28-edc8b7dfbe1e1655fde11448",
+      "title": "特定街区の決定(堂島浜二丁目特定街区)",
+      "inspectionType": "proposal",
+      "startsOn": "2026-05-28",
+      "endsOn": "2026-06-11",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2026-06-29-4cba388d5422100537795d4a",
+      "title": "特別用途地区の変更(国際観光地区A地区、国際観光地区B地区)",
+      "inspectionType": "proposal",
+      "startsOn": "2026-06-29",
+      "endsOn": "2026-07-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2026-06-29-7b9b597b21f9d655b7df3c97",
+      "title": "道路の変更(3・2・61号夢洲中央線、3・2・62号夢洲環状1号線、3・2・62号夢洲環状2号線)",
+      "inspectionType": "proposal",
+      "startsOn": "2026-06-29",
+      "endsOn": "2026-07-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2026-06-29-9a6b9be211a2f5be3b203944",
+      "title": "用途地域の変更(此花区)",
+      "inspectionType": "proposal",
+      "startsOn": "2026-06-29",
+      "endsOn": "2026-07-13",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    },
+    {
+      "id": "proposal-2026-10-29-df6e4122c1300d04184ae9f4",
+      "title": "生産緑地地区の変更(生野区、東住吉区、平野区)",
+      "inspectionType": "proposal",
+      "startsOn": "2026-10-29",
+      "endsOn": "2026-11-12",
+      "firstObservedAt": "2026-12-11T08:04:56Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {},
+  "originals": [
+    {
+      "url": "https://www.city.osaka.lg.jp/toshikeikaku/cmsfiles/contents/0000444/444122/260526_kakotikukeikakugenanzyuran_R7_8_31.pdf",
+      "sha256": "a11fd5a9e0208d431e5b594e9826a65da6c69ca5efae25daee27335843192f6c",
+      "bytes": 77149,
+      "publisher": "大阪市",
+      "reuseTerms": "https://www.city.osaka.lg.jp/main/site_policy/0000000160.html",
+      "path": "data/raw/development-discovery/osaka-city-planning-inspections/a11fd5a9e0208d431e5b594e9826a65da6c69ca5efae25daee27335843192f6c.pdf"
+    },
+    {
+      "url": "https://www.city.osaka.lg.jp/toshikeikaku/cmsfiles/contents/0000444/444122/kakonotosikeikakuan_R8.11.12.pdf",
+      "sha256": "84174684ffab3c8a6c65181ff309e0f8ac88fc671ad03303fc3b8ec6e464eea3",
+      "bytes": 224431,
+      "publisher": "大阪市",
+      "reuseTerms": "https://www.city.osaka.lg.jp/main/site_policy/0000000160.html",
+      "path": "data/raw/development-discovery/osaka-city-planning-inspections/84174684ffab3c8a6c65181ff309e0f8ac88fc671ad03303fc3b8ec6e464eea3.pdf"
+    }
+  ],
+  "observedAt": "2026-12-11T08:04:56Z"
+}

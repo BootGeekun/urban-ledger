@@ -1,0 +1,2455 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-pref-eia",
+  "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/jigyou.html",
+  "project": "環境アセスメント対象事業一覧",
+  "publisher": "大阪府",
+  "areaCodes": [
+    "27000"
+  ],
+  "baselineObservedAt": "2026-12-11T08:04:57Z",
+  "projects": [
+    {
+      "id": "guideline-1",
+      "title": "関西電力南港発電所建設事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1984-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-2",
+      "title": "大阪湾圏域広域処理場整備事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumiotsuoki.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumiotsuoki.html",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1985-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-3",
+      "title": "関西国際空港建設事業 (関西国際空港環境監視機構のページへ)",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1986-06"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-4",
+      "title": "南大阪湾岸整備事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1986-06"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-5",
+      "title": "阪南丘陵開発計画に係る土砂採取事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1986-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-6",
+      "title": "大阪港南港（北地区）埋立事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1987-09"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-7",
+      "title": "一般国道308号バイパス建設事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1987-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-8",
+      "title": "「りんくうタウン」における地域冷暖房事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1990-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-9",
+      "title": "大阪市環境事業局西淀工場建替事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1991-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-10",
+      "title": "舞洲スポ-ツアイランド計画",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1993-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-11",
+      "title": "安威川総合開発事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1996-05"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-12",
+      "title": "興亜石油（株）大阪製油所高度化計画",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1996-08"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-13",
+      "title": "舞洲ヘリポート(仮称)建設事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1996-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-14",
+      "title": "中山共同発電（株）発電施設計画(仮称)",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1997-10"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-15",
+      "title": "阪南港阪南2区整備事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1998-04"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-16",
+      "title": "ユニバーサル・スタジオ・ジャパン(USJ)建設事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1998-09"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-17",
+      "title": "関西国際空港2期事業 (関西国際空港環境監視機構のページへ)",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1998-10"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-18",
+      "title": "酉島エネルギーセンター電力卸供給事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1999-01"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-19",
+      "title": "大阪外環状線(都島～久宝寺)鉄道建設事業",
+      "assessmentCategory": "guideline",
+      "stageDates": {
+        "評価書受理": "1999-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-1",
+      "title": "和泉中央丘陵新住宅市街地開発事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1984-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-2",
+      "title": "大阪湾岸線（泉大津以南） 大阪臨海線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1985-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-3",
+      "title": "関西国際空港線 泉佐野中央大通線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1985-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-4",
+      "title": "空港連絡鉄道（JR、南海）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1985-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-5",
+      "title": "泉佐野・田尻・泉南線 樽井・男里線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1986-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-6",
+      "title": "淀川左岸線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1986-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-7",
+      "title": "大阪市高速電気軌道第7号線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1986-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-8",
+      "title": "泉州山手線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1987-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-9",
+      "title": "南大阪湾岸南部流域下水道南部処理場",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1987-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-10",
+      "title": "箕面市第二清掃工場建設事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1987-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-11",
+      "title": "阪南丘陵新住宅市街地開発事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1988-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-12",
+      "title": "第二阪和国道（延伸）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1988-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-13",
+      "title": "堺市石津下水処理場増設計画",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1988-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-14",
+      "title": "大阪都市高速片福連絡線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1989-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-15",
+      "title": "大阪都市高速南港・港区連絡線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1989-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-16",
+      "title": "第二京阪道路（門真市、寝屋川市、四条畷市域）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1990-03"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-17",
+      "title": "大阪モノレール第2期",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1990-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-18",
+      "title": "南阪奈道路",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1990-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-19",
+      "title": "阪高大阪東大阪線延伸",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1991-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-20",
+      "title": "大阪市高速電気軌道第7号線延伸",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1991-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-21",
+      "title": "第二京阪道路（枚方市、交野市域）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1991-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-22",
+      "title": "国際文化公園都市土地区画整理事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1992-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-23",
+      "title": "茨木箕面丘陵線",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1992-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-24",
+      "title": "和泉コスモポリス土地区画整理事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1993-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-25",
+      "title": "第二名神自動車道(枚方市、高槻市、茨木市、箕面市)",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1994-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-26",
+      "title": "御堂筋線（箕面市）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1994-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-27",
+      "title": "大和川線（堺市、松原市）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1995-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-28",
+      "title": "此花西部臨海地区土地区画整理事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1995-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-29",
+      "title": "寝屋川北部流域下水道なわて水環境保全センター",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1995-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-30",
+      "title": "国際文化公園都市モノレール",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1995-08"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-31",
+      "title": "淀川左岸線（2期）",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1995-11"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-32",
+      "title": "水と緑の健康都市土地区画整理事業",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1995-12"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-33",
+      "title": "寝屋川南部流域下水道竜華水環境保全センター",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1996-07"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-34",
+      "title": "ごみ焼却場 舞洲工場",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1997-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-35",
+      "title": "下水道 舞洲スラッジセンター",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1997-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-36",
+      "title": "平野ごみ焼却場",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1999-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "guideline-planning-37",
+      "title": "大阪都市計画都市高速鉄道・東部大阪都市計画都市高速鉄道 大阪外環状線(連続立体交差事業)",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sotokan1.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sotokan1.html",
+      "assessmentCategory": "guideline-planning",
+      "stageDates": {
+        "大阪府都市計画地方審議会": "1999-02"
+      },
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-1",
+      "title": "大阪港新島地区埋立事業及び大阪沖埋立処分場建設事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/shinto.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/shinto.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "準備書受理": "1999-01-08",
+        "評価書受理": "1999-12-16"
+      },
+      "projectType": "公有水面の埋立て 廃棄物最終処分場",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-2",
+      "title": "都市高速鉄道第8号線（井高野～今里）",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/8go.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/8go.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "準備書受理": "1999-05-18",
+        "評価書受理": "1999-12-07"
+      },
+      "projectType": "鉄道・軌道",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-3",
+      "title": "泉北天然ガス発電所",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/senboku.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/senboku.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "方法書受理": "2002-12-19",
+        "準備書受理": "2005-05-18",
+        "評価書受理": "2006-02-28"
+      },
+      "projectType": "発電所",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-4",
+      "title": "堺港発電所設備更新",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sakaikou.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sakaikou.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "方法書受理": "2004-01-16",
+        "準備書受理": "2005-08-29",
+        "評価書受理": "2006-06-01"
+      },
+      "projectType": "発電所",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-5",
+      "title": "淀川左岸線延伸部",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yodogawasagansen.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yodogawasagansen.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "方法書受理": "2012-12-25",
+        "準備書受理": "2015-09-24",
+        "評価書受理": "2016-11-07"
+      },
+      "projectType": "道路",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-6",
+      "title": "夢洲天然ガス発電所建設事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yumeshima.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yumeshima.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "配慮書受理": "2014-01-27"
+      },
+      "projectType": "発電所",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-7",
+      "title": "北陸新幹線（敦賀・新大阪間）",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hokuriku-shinkansen.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hokuriku-shinkansen.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "配慮書受理": "2019-05-31",
+        "方法書受理": "2019-11-26"
+      },
+      "projectType": "新幹線鉄道",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-8",
+      "title": "南港発電所更新計画",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/nankouhatuden.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/nankouhatuden.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "配慮書受理": "2023-03-20",
+        "方法書受理": "2023-11-20",
+        "準備書受理": "2025-07-17",
+        "評価書受理": "2026-06-30"
+      },
+      "projectType": "発電所",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "law-9",
+      "title": "（仮称）阪南港北部公有水面埋立事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hannankoumetate.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hannankoumetate.html",
+      "assessmentCategory": "law",
+      "stageDates": {
+        "配慮書受理": "2024-12-16"
+      },
+      "projectType": "公有水面埋立",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "ordinance-1",
+      "title": "岬町多奈川地区多目的公園計画に係る土砂採取事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/tanagawa.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/tanagawa.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "準備書受理": "1998-12-22",
+        "評価書受理": "1999-06-22"
+      },
+      "projectType": "採石の事業",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "ordinance-2",
+      "title": "枚方市東部清掃工場建設事業 （旧事業名称：枚方市ごみ処理施設（仮称）第2清掃工場建設計画）",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hirakata.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hirakata.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "準備書受理": "1999-01-22",
+        "評価書受理": "1999-11-18"
+      },
+      "projectType": "ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "ordinance-3",
+      "title": "(仮称)孝子ゴルフ場開発事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/kyoshi.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/kyoshi.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "1999-03-30",
+        "準備書受理": "2000-02-10",
+        "評価書受理": "2001-02-05"
+      },
+      "projectType": "開発行為",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "ordinance-4",
+      "title": "岸和田都市計画・貝塚都市計画ごみ処理施設建設事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/kishikai.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/kishikai.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "1999-08-24",
+        "準備書受理": "2001-04-13",
+        "評価書受理": "2002-03-07"
+      },
+      "projectType": "ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "ordinance-5",
+      "title": "大阪外環状線(新大阪～都島)鉄道建設事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sotokan2.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sotokan2.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2000-11-30",
+        "準備書受理": "2001-12-20",
+        "評価書受理": "2002-11-13"
+      },
+      "projectType": "鉄道・軌道",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true
+    },
+    {
+      "id": "ordinance-6",
+      "title": "ノボパン木屑リサイクル事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/novopan.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/novopan.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2003-10-28",
+        "準備書受理": "2005-05-26",
+        "評価書受理": "2005-11-17"
+      },
+      "projectType": "焼却施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/novopan.html",
+        "facts": {
+          "title": "【アセス条例】ノボパン木屑リサイクル事業",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-7",
+      "title": "コスモ石油（株）堺製油所高度化事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/cosmo.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/cosmo.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2006-03-13",
+        "準備書受理": "2007-09-20",
+        "評価書受理": "2008-05-08"
+      },
+      "projectType": "発電設備の設置 工場の増設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/cosmo.html",
+        "facts": {
+          "title": "【アセス条例】コスモ石油（株）堺製油所高度化事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/chijiiken1.pdf",
+              "title": "知事意見(平成18年7月12日)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/chijiiken2.pdf",
+              "title": "知事意見(平成20年2月29日)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_chakkoutodoke.pdf",
+              "title": "着工届出書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka00.pdf",
+              "title": "表紙・目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka01.pdf",
+              "title": "第1章 事業者の名称、代表者の氏名および主たる事務所の所在地"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka02.pdf",
+              "title": "第2章 対象事業の名称、目的及び内容"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka03.pdf",
+              "title": "第3章 環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka04.pdf",
+              "title": "第4章 地域の概況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka05.pdf",
+              "title": "第5章 環境影響要因及び環境影響評価の項目"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_1.pdf",
+              "title": "6-1 大気質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_10.pdf",
+              "title": "6-10 廃棄物、発生土"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_11.pdf",
+              "title": "6-11 地球環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_2.pdf",
+              "title": "6-2 水質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_3.pdf",
+              "title": "6-3 騒音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_4.pdf",
+              "title": "6-4 振動"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_5.pdf",
+              "title": "6-5 悪臭"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_6.pdf",
+              "title": "6-6 陸域生態系(陸生動物・陸生植物)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_7.pdf",
+              "title": "6-7 海域生態系(海域生物)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_8.pdf",
+              "title": "6-8 人と自然との触れ合いの活動の場"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka06_9.pdf",
+              "title": "6-9 景観"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka07.pdf",
+              "title": "第7章 環境保全のための措置"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka08.pdf",
+              "title": "第8章 事後調査の方針"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka09.pdf",
+              "title": "第9章 方法書に対する住民意見及び知事意見とその事業者見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka10.pdf",
+              "title": "第10章 準備書に対する住民意見及び知事意見とその事業者見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_hyouka11.pdf",
+              "title": "第11章 調査の実施者"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_ikenngaiyou20kenkai.pdf",
+              "title": "事業者への住民意見概要及び見解書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_koujyutukenkai.pdf",
+              "title": "公述意見に対する見解書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_setumeikai.pdf",
+              "title": "説明会開催結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_sityouiken.pdf",
+              "title": "市町村長意見"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cos_tetsuduki.pdf",
+              "title": "手続フロー"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cosmo201012.pdf",
+              "title": "12月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cosmojigo10.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cosmojigohoukokuh2208.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cosmojigotyousakeikaku.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cosmojigotyousakeikaku20181204.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/cosmojigotyousakeikaku20200619.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/houhou00zentai.pdf",
+              "title": "審査会検討結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/hyoukasho_gaiyou.pdf",
+              "title": "評価書の概要"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0806.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0808.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0809.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0810.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0811.pdf",
+              "title": "11月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0812.pdf",
+              "title": "12月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0901.pdf",
+              "title": "1月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0902.pdf",
+              "title": "2月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0903.pdf",
+              "title": "3月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0904.pdf",
+              "title": "4月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0905.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0906.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0907.pdf",
+              "title": "7月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0908.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo0909.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1005.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1006.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1010.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1011.pdf",
+              "title": "11月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1101.pdf",
+              "title": "1月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1102.pdf",
+              "title": "2月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1103.pdf",
+              "title": "3月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1104.pdf",
+              "title": "4月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1105.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1106.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1107.pdf",
+              "title": "7月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1108.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1109.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1110.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1111.pdf",
+              "title": "11月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1112.pdf",
+              "title": "12月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1201.pdf",
+              "title": "1月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1202.pdf",
+              "title": "2月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1203.pdf",
+              "title": "3月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1204.pdf",
+              "title": "4月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1205.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1206.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1207.pdf",
+              "title": "7月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1208.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1209.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1210.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1211.pdf",
+              "title": "11月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1212.pdf",
+              "title": "12月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1301.pdf",
+              "title": "1月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1302.pdf",
+              "title": "2月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1303.pdf",
+              "title": "3月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1304.pdf",
+              "title": "4月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1305.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1306.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1307.pdf",
+              "title": "7月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1308.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1309.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1310.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1311.pdf",
+              "title": "11月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1312.pdf",
+              "title": "12月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1401.pdf",
+              "title": "1月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1402.pdf",
+              "title": "2月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1403.pdf",
+              "title": "3月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1404.pdf",
+              "title": "4月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1405.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1406.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1407.pdf",
+              "title": "7月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1408.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1409.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1410.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1411.pdf",
+              "title": "11月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1412.pdf",
+              "title": "12月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1501.pdf",
+              "title": "1月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1502.pdf",
+              "title": "2月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1503.pdf",
+              "title": "3月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1504.pdf",
+              "title": "4月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1505.pdf",
+              "title": "5月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1506.pdf",
+              "title": "6月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1507.pdf",
+              "title": "7月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1508.pdf",
+              "title": "8月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1509.pdf",
+              "title": "9月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigo1510.pdf",
+              "title": "10月"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/jigohoukoku_cosmo_202006.pdf",
+              "title": "平成31年1月から令和2年5月分"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/junbi00zentai.pdf",
+              "title": "審査会検討結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/kenkai.pdf",
+              "title": "事業者への住民意見概要及び見解書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19837/sichtyou_iken.pdf",
+              "title": "市町村長意見"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-8",
+      "title": "GE2号炉設置事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/ge.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/ge.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2006-06-23"
+      },
+      "projectType": "焼却施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/ge.html",
+        "facts": {
+          "title": "GE2号炉設置事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19836/ge_tetsuduki.pdf",
+              "title": "手続きフロー"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-9",
+      "title": "堺市・資源循環型廃棄物処理施設整備事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sakaishigen.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sakaishigen.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2007-07-23"
+      },
+      "projectType": "ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/sakaishigen.html",
+        "facts": {
+          "title": "堺市・資源循環型廃棄物処理施設整備事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19835/sakai_tetsuduki.pdf",
+              "title": "手続フロー"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-10",
+      "title": "東部大阪都市計画都市高速鉄道京阪電気鉄道京阪本線（寝屋川市・枚方市）",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/keihan.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/keihan.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2009-10-19",
+        "準備書受理": "2012-02-20",
+        "評価書受理": "2013-01-30"
+      },
+      "projectType": "鉄道・軌道",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/keihan.html",
+        "facts": {
+          "title": "【アセス条例】東部大阪都市計画都市高速鉄道京阪電気鉄道京阪本線（寝屋川市・枚方市）",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/00_mokujihyoushi.pdf",
+              "title": "表紙・目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/01_chapter1u.pdf",
+              "title": "1.都市計画決定権者の名称"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/02_chapter2.pdf",
+              "title": "2.都市計画対象事業の名称、目的及び内容"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/03_chapter3.pdf",
+              "title": "3.環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/04_chapter4.pdf",
+              "title": "4.地域の概況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/05_chapter5.pdf",
+              "title": "5.環境影響要因及び環境影響評価の項目"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/06_chapter6-1.pdf",
+              "title": "6.1 大気質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/07_chapter6-2.pdf",
+              "title": "6.2 騒音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/08_chapter6-3.pdf",
+              "title": "6.3 振動"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/09_chapter6-4.pdf",
+              "title": "6.4 低周波音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/10_chapter6-5.pdf",
+              "title": "6.5 土壌汚染"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/11_chapter6-6.pdf",
+              "title": "6.6 日照阻害"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/12_chapter6-7.pdf",
+              "title": "6.7 電波障害"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/13_chapter6-8.pdf",
+              "title": "6.8 人と自然との触れ合いの活動の場"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/14_chapter6-9.pdf",
+              "title": "6.9 景観"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/15_chapter6-10.pdf",
+              "title": "6.10 文化財"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/16_chapter6-11.pdf",
+              "title": "6.11 廃棄物、発生土"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/17_chapter6-12.pdf",
+              "title": "6.12 地球環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/18_chapter7.pdf",
+              "title": "7.環境保全措置"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/19_chapter8.pdf",
+              "title": "8.事後調査の方針"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/20_chapter9.pdf",
+              "title": "9.方法書に対する住民意見及び知事意見と都市計画決定権者の見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/21_chapter10.pdf",
+              "title": "10.準備書に対する住民意見及び知事意見と都市計画決定権者の見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/22_chapter11.pdf",
+              "title": "11.調査の実施者"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/23_chapter12.pdf",
+              "title": "12.都市計画対象事業を実施するに当たり必要な許認可等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/all.pdf",
+              "title": "評価書の一括ダウンロード"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_0.pdf",
+              "title": "表紙・目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_1-2_1of2.pdf",
+              "title": "1.事業者の名称及び住所"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_1-2_2of2.pdf",
+              "title": "2.対象事業の名称、目的及び内容(その2)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_3.pdf",
+              "title": "3.環境影響評価を実施する地域の概況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_4.pdf",
+              "title": "4.環境影響の要因及び環境影響評価の項目並びに検討手法"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_5.pdf",
+              "title": "5.環境影響評価の結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chapter_6-8.pdf",
+              "title": "6.事後調査の方針 7.環境影響評価を委託した者の氏名及び住所 8.関係法令・条例等による許認可等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chijiiken1.pdf",
+              "title": "PDF(101KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/chijiikenn.pdf",
+              "title": "PDF(152KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/flow_20151224.pdf",
+              "title": "大阪府環境影響評価条例による手続フロー"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/hirakatashi.pdf",
+              "title": "PDF(165KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/houhou_kentou.pdf",
+              "title": "審査会検討結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/hyoukashogaiyou.pdf",
+              "title": "PDF(385KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/img-402193223.pdf",
+              "title": "説明会開催結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keihan_chakkou.pdf",
+              "title": "着工届出書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keikakusho-fig1-2.pdf",
+              "title": "事後調査計画書-図1.2"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keikakusho-fig1.pdf",
+              "title": "事後調査計画書-図1"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keikakusho-fig2.pdf",
+              "title": "事後調査計画書-図2"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keikakusho-fig3.pdf",
+              "title": "事後調査計画書-図3"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keikakusho-fig4.pdf",
+              "title": "事後調査計画書-図4"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/keikakusho.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/kenkai.pdf",
+              "title": "都市計画決定権者への住民意見及び見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/kentoukekka.pdf",
+              "title": "PDF(2,183KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/neyagawa.pdf",
+              "title": "PDF(119KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/r5houkokusyo.pdf",
+              "title": "令和5年度調査分"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/r6houkokusyo_hozentaisaku_unkoudaisuu_haikibutuhasseido.pdf",
+              "title": "令和6年度調査分"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/19834/r6houkokusyo_souonshindou.pdf",
+              "title": "令和6年度調査分"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-11",
+      "title": "東部大阪都市計画ごみ焼却場四條畷市交野市ごみ処理施設整備事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/shikou.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/shikou.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2010-07-16",
+        "準備書受理": "2013-01-24",
+        "評価書受理": "2013-08-16"
+      },
+      "projectType": "ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/shikou.html",
+        "facts": {
+          "title": "【アセス条例】東部大阪都市計画ごみ焼却場四條畷市交野市ごみ処理施設整備事業",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-12",
+      "title": "よみうり文化センター（千里中央）再整備事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yomiuri.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yomiuri.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2011-10-20",
+        "準備書受理": "2012-10-22",
+        "評価書受理": "2013-04-19"
+      },
+      "projectType": "建築物",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/yomiuri.html",
+        "facts": {
+          "title": "【アセス条例】よみうり文化センター（千里中央）再整備事業",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-13",
+      "title": "株式会社タカハシ カレットセンター水走工場新設事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/takahashi.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/takahashi.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2021-04-14",
+        "準備書受理": "2024-07-25",
+        "評価書受理": "2025-02-10"
+      },
+      "projectType": "ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/takahashi.html",
+        "facts": {
+          "title": "【アセス条例】（株）タカハシ カレットセンター水走工場新設事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/20210806_sityouiken.pdf",
+              "title": "市町村意見(東大阪市)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/20210818_kentoukekka.pdf",
+              "title": "PDF(1,629KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/20210903_tijiiken.pdf",
+              "title": "PDF(64KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/gaiyou-tiji.pdf",
+              "title": "PDF(90KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/gaiyou.pdf",
+              "title": "議事概要"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h0.pdf",
+              "title": "表紙、目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h1.pdf",
+              "title": "第1章 事業者の氏名及び住所"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h10.pdf",
+              "title": "第10章 方法書に対する住民意見及び知事意見とその事業者見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h11.pdf",
+              "title": "第11章 準備書に対する住民意見及び知事意見とその事業者見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h12.pdf",
+              "title": "第12章 環境影響評価準備書からの主な変更事項"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h13.pdf",
+              "title": "第13章 対象事業の実施にあたり必要となる許認可等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h14.pdf",
+              "title": "参考資料(既存の事業場の測定結果を用いた予測)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h2.pdf",
+              "title": "第2章 対象事業の名称、目的及び内容"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h3.pdf",
+              "title": "第3章 環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h4.pdf",
+              "title": "第4章 地域の概況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h5.pdf",
+              "title": "第5章 環境影響要因及び環境影響評価の項目"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h6.pdf",
+              "title": "第6章 調査・予測及び評価の手法"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-1.pdf",
+              "title": "1 大気質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-2.pdf",
+              "title": "2 騒音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-3.pdf",
+              "title": "3 振動"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-4.pdf",
+              "title": "4 低周波音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-5.pdf",
+              "title": "5 悪臭"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-6.pdf",
+              "title": "6 土壌汚染"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-7.pdf",
+              "title": "7 人と自然との触れ合いの活動の場"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-8.pdf",
+              "title": "8 廃棄物・発生土"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h7-9.pdf",
+              "title": "9 地球環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h8.pdf",
+              "title": "第8章 環境保全措置"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/h9.pdf",
+              "title": "第9章 事後調査の方針"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/hokokusho.pdf",
+              "title": "開催結果報告書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/ikengaiyou.pdf",
+              "title": "PDF(36KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/jigocyousakeikakusyo_takahashi.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/shinsakaikentou.pdf",
+              "title": "審査会検討結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/sichoiken.pdf",
+              "title": "関係市意見(東大阪市)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/siryo.pdf",
+              "title": "配布資料"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/tetsuduki.pdf",
+              "title": "PDF(91KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/tyakkoutodoke.pdf",
+              "title": "着工届出書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/910/utsushi.pdf",
+              "title": "PDF(128KB)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-14",
+      "title": "泉佐野市田尻町清掃施設組合新ごみ処理施設整備事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumisanotajiriseso.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumisanotajiriseso.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2022-01-24",
+        "準備書受理": "2024-06-19",
+        "評価書受理": "2025-03-05"
+      },
+      "projectType": "ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumisanotajiriseso.html",
+        "facts": {
+          "title": "【アセス条例】泉佐野市田尻町清掃施設組合新ごみ処理施設整備事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/00.pdf",
+              "title": "表紙、目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/01.pdf",
+              "title": "第1章 事業者の名称及び住所"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/01_houkokusyo.pdf",
+              "title": "開催結果報告書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/02.pdf",
+              "title": "第2章 対象事業の名称、目的及び内容"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/02_gijigaiyou.pdf",
+              "title": "議事概要"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/03.pdf",
+              "title": "第3章 環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/03_shiryou.pdf",
+              "title": "配布資料"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/04_1.pdf",
+              "title": "4.1 社会的状況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/04_2.pdf",
+              "title": "4.2 生活環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/04_3.pdf",
+              "title": "4.3 自然環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/04_4.pdf",
+              "title": "4.4 歴史的・文化的環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/05.pdf",
+              "title": "第5章 環境影響要因及び環境影響評価の項目"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/06.pdf",
+              "title": "第6章 調査、予測及び評価の手法"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_1.pdf",
+              "title": "7.1 大気質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_10.pdf",
+              "title": "7.10 文化財等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_11.pdf",
+              "title": "7.11 廃棄物・発生土"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_12.pdf",
+              "title": "7.12 地球環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_13.pdf",
+              "title": "7.13 気候変動適応等(地震)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_2.pdf",
+              "title": "7.2 水質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_3.pdf",
+              "title": "7.3 騒音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_4.pdf",
+              "title": "7.4 振動"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_5.pdf",
+              "title": "7.5 低周波音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_6.pdf",
+              "title": "7.6 悪臭"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_7_1.pdf",
+              "title": "7.7.1 陸生動物"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_7_2_1.pdf",
+              "title": "7.7.2 陸生植物"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_7_3.pdf",
+              "title": "7.7.3 淡水生物"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_7_4.pdf",
+              "title": "7.7.4 陸域生態系"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_8.pdf",
+              "title": "7.8 人と自然との触れ合いの活動の場"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/07_9.pdf",
+              "title": "7.9 景観"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/08.pdf",
+              "title": "第8章 環境保全対策"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/09.pdf",
+              "title": "第9章 事後調査の方針"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/10.pdf",
+              "title": "第10章 方法書に対する住民意見及び知事意見と事業者の見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/11.pdf",
+              "title": "第11章 準備書に対する住民意見及び知事意見と事業者の見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/12.pdf",
+              "title": "第12章 準備書からの主な変更事項"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/13.pdf",
+              "title": "第13章 対象事業の実施にあたり必要となる許認可等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/14.pdf",
+              "title": "第14章 環境影響評価を受託した者の名称及び住所"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/20200801_izumisano_houhousyo_tijiiken.pdf",
+              "title": "PDF(109KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/20220627_izumisano_houhousyo_kentoukekka.pdf",
+              "title": "PDF(3,016KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/241022izumisanoshi.pdf",
+              "title": "泉佐野市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/241022tajiricho_1.pdf",
+              "title": "田尻町"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/241031kumatoricho.pdf",
+              "title": "熊取町"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/241108sennanshi.pdf",
+              "title": "泉南市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/250416_tetudukiflowizumisano.pdf",
+              "title": "PDF(87KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/izumisano_houhousyo_izumisanoiken.pdf",
+              "title": "泉佐野市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/izumisano_houhousyo_kumatoriiken.pdf",
+              "title": "熊取町"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/izumisano_houhousyo_sennaniken.pdf",
+              "title": "泉南市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/izumisano_houhousyo_tajiriiken.pdf",
+              "title": "田尻町"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/jigyousyaateikengaiyou_izumisano_houhousyo.pdf",
+              "title": "PDF(55KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/teisyutuiken_gaiyou_1.pdf",
+              "title": "PDF(93KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/911/tijiateikengaiyou_izumisano_houhousyo.pdf",
+              "title": "PDF(110KB)"
+            }
+          ],
+          "location": "泉佐野市日根野地内及び上之郷地内"
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-15",
+      "title": "大栄環境株式会社和泉エネルギープラザ整備事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumienerugi.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumienerugi.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2022-02-01",
+        "準備書受理": "2023-11-10",
+        "評価書受理": "2024-12-26"
+      },
+      "projectType": "焼却施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/izumienerugi.html",
+        "facts": {
+          "title": "【アセス条例】大栄環境株式会社和泉エネルギープラザ整備事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/0_1.pdf",
+              "title": "表紙・目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/1.pdf",
+              "title": "第1章 事業者の氏名及び住所"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/10.pdf",
+              "title": "第10章 方法書に対する住民意見及び知事意見とその事業者の見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/11.pdf",
+              "title": "第11章 準備書に対する住民意見、公述意見及び知事意見とその事業者の見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/12.pdf",
+              "title": "第12章 環境影響評価準備書からの主な変更事項"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/13.pdf",
+              "title": "第13章 対象事業の実施にあたり必要となる許認可等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/2.pdf",
+              "title": "第2章 対象事業の名称、目的及び内容"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/20220627_daiei_houhousyo_kentoukekka.pdf",
+              "title": "PDF(1,860KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/20220708_daiei_houhousyo_tijiiken.pdf",
+              "title": "PDF(85KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/240606chijiiken.pdf",
+              "title": "PDF(180KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/3.pdf",
+              "title": "第3章 環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/4.pdf",
+              "title": "第4章 地域の概況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/5.pdf",
+              "title": "第5章 環境影響評価の項目の選定"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/6.pdf",
+              "title": "第6章 調査、予測及び評価の手法"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-1-1.pdf",
+              "title": "その1"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-1-2.pdf",
+              "title": "その2"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-1-3.pdf",
+              "title": "その3"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-10.pdf",
+              "title": "7-10. 廃棄物、発生土"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-11.pdf",
+              "title": "7-11. 地球環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-12.pdf",
+              "title": "7-12. 気候変動適応等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-2.pdf",
+              "title": "7-2. 水質"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-3.pdf",
+              "title": "7-3. 騒音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-4.pdf",
+              "title": "7-4. 振動"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-5.pdf",
+              "title": "7-5. 低周波音"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-6.pdf",
+              "title": "7-6. 悪臭"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-7.pdf",
+              "title": "7-7. 土壌汚染"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-8.pdf",
+              "title": "7-8. 人と自然との触れ合いの活動の場"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/7-9.pdf",
+              "title": "7-9. 景観"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/8.pdf",
+              "title": "第8章 環境保全措置"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/9.pdf",
+              "title": "第9章 事後調査の方針"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/chijiateikengaiyou.pdf",
+              "title": "PDF(175KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/daiei_houhousyo_izumiiken.pdf",
+              "title": "和泉市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/daiei_houhousyo_kisiwadaiken.pdf",
+              "title": "岸和田市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/daiei_junbisyo_izumiiken.pdf",
+              "title": "和泉市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/daiei_junbisyo_kishiwadaiken.pdf",
+              "title": "岸和田市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/ikengaiyou_daiei_houhousyo.pdf",
+              "title": "PDF(39KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/jigotyosakeikakusyo2_izumi.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/jigyoushakenkai.pdf",
+              "title": "PDF(8,165KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/kekka.pdf",
+              "title": "PDF(13,016KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/kekkahoukokusyo_2024daieikankyou.pdf",
+              "title": "開催結果報告書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/kenkaiteisyutsusyo.pdf",
+              "title": "PDF(900KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/koujyutuikensyo.pdf",
+              "title": "PDF(451KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/r7_izumi.pdf",
+              "title": "令和7年度分(廃棄物等)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/setumeikaishiryou.pdf",
+              "title": "配布資料"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/syuchishiryou.pdf",
+              "title": "周知に用いた資料"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/tetudukifurodaiei3.pdf",
+              "title": "PDF(89KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/912/tyakkoutodoke.pdf",
+              "title": "着工届出書"
+            }
+          ],
+          "location": "和泉市テクノステージ二丁目3番9号、10号、11号及び12号"
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-16",
+      "title": "（仮称）阪南市西部丘陵地区産業集積用地造成事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hannanseibukyuuryou.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hannanseibukyuuryou.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2022-08-31"
+      },
+      "projectType": "開発行為 発生土の処分",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/hannanseibukyuuryou.html",
+        "facts": {
+          "title": "【アセス条例】（仮称）阪南市西部丘陵地区産業集積用地造成事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_02.pdf",
+              "title": "第1章 事業者の氏名及び住所"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_03.pdf",
+              "title": "第3章 環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_04-1.pdf",
+              "title": "4-1 社会的状況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_04-2.pdf",
+              "title": "4-2 生活環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_04-3.pdf",
+              "title": "4-3 自然環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_04-4.pdf",
+              "title": "4-4 歴史的・文化的環境"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_05.pdf",
+              "title": "第5章 環境影響要因及び環境影響評価の項目"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_06.pdf",
+              "title": "第6章 調査、予測及び評価の手法"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_07.pdf",
+              "title": "第7章 対象事業の実施にあたり必要となる許認可等"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_hyoushi.pdf",
+              "title": "表紙"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_mokuji.pdf",
+              "title": "目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_youyaku_kouhan.pdf",
+              "title": "後半要約書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20220831_youyaku_zenhan.pdf",
+              "title": "前半要約書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/20230203_hannan_houhousyo_kentoukekka.pdf",
+              "title": "審査会検討結果"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/hannan_houhousyo_hannaniken.pdf",
+              "title": "阪南市長意見"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/hannan_houhousyo_tijiiken.pdf",
+              "title": "知事意見全体版"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/hannan_houhousyo_tijiiken_gaiyo.pdf",
+              "title": "知事意見概要版"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/hannan_tijiate_ikengaiyou.pdf",
+              "title": "意見書の概要"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/jigyousyaateikengaiyou_hannan_houhousyo.pdf",
+              "title": "意見の概要及び事業者見解"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/914/tetudukifuro_hannan.pdf",
+              "title": "手続フロー"
+            }
+          ],
+          "location": "阪南市箱作2900番地他"
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    },
+    {
+      "id": "ordinance-17",
+      "title": "（仮称）忠岡地域エネルギーセンター等整備・運営事業",
+      "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/tadaoka.html",
+      "trackUrl": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/tadaoka.html",
+      "assessmentCategory": "ordinance",
+      "stageDates": {
+        "方法書受理": "2025-09-05"
+      },
+      "projectType": "焼却施設 ごみ処理施設",
+      "firstObservedAt": "2026-12-11T08:04:57Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/tadaoka.html",
+        "facts": {
+          "title": "【アセス条例】（仮称）忠岡地域エネルギーセンター等整備・運営事業",
+          "documents": [
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/00_hyoshi_mokuji.pdf",
+              "title": "表紙、目次"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/01_hohosyo1syo2syo.pdf",
+              "title": "第1章 事業者の氏名及び住所第2章 対象事業の名称、目的及び内容"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/02_hohosyo3syo.pdf",
+              "title": "第3章 環境影響評価を実施する地域"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/03_hohosyo4syo.pdf",
+              "title": "第4章 地域の概況"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/04_hohosyo5syo.pdf",
+              "title": "第5章 環境影響評価の項目の選定"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/05_hohosyo6syo7syo.pdf",
+              "title": "第6章 調査・予測及び評価の手法第7章 対象事業の実施にあたり必要となる許認可"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/houhousyo_youyaku_tadaoka.pdf",
+              "title": "方法書要約書"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/ikengaiyo_tijiate.pdf",
+              "title": "PDF(207KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/izumiotusityo.pdf",
+              "title": "泉大津市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/kentokekka_tadaoka.pdf",
+              "title": "PDF(4,249KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/kisiwadasityo.pdf",
+              "title": "岸和田市"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/tadaoka_ikengaiyou_jigyosyakenkai.pdf",
+              "title": "PDF(14,602KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/tadaokatyotyo.pdf",
+              "title": "忠岡町"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/tetudukifurotadaoka.pdf",
+              "title": "PDF(75KB)"
+            },
+            {
+              "url": "https://www.pref.osaka.lg.jp/documents/116388/tijiiken_tadaoka.pdf",
+              "title": "PDF(202KB)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:57Z"
+      }
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.pref.osaka.lg.jp/documents/116388/00_hyoshi_mokuji.pdf": {
+      "sha256": "c5be7e69b7f1c568adb2b171efa2fd6f1e8aced743fd16b6247bf55d1a568335",
+      "bytes": 94809
+    },
+    "https://www.pref.osaka.lg.jp/documents/116388/01_hohosyo1syo2syo.pdf": {
+      "sha256": "524b7431d005723ffad66a3ddc5aa72cf567d82d3f1ca68b2fa9707bdc306c7d",
+      "bytes": 3617493
+    },
+    "https://www.pref.osaka.lg.jp/documents/116388/02_hohosyo3syo.pdf": {
+      "sha256": "737fd4b238fc5217ff979f9617f30ae71642d1f2bf2fa3302ee1242ce489b76c",
+      "bytes": 1163473
+    },
+    "https://www.pref.osaka.lg.jp/documents/116388/03_hohosyo4syo.pdf": {
+      "sha256": "f83d98dd295e3903c34f47819c9aee0633736ca8b67110ca5270bf2b76966022",
+      "bytes": 12963043
+    },
+    "https://www.pref.osaka.lg.jp/documents/116388/04_hohosyo5syo.pdf": {
+      "sha256": "cb3bab50a4dd911f9b929427dc54e48f90740afe6e0ef32b9a43968e204fdfea",
+      "bytes": 418239
+    },
+    "https://www.pref.osaka.lg.jp/documents/116388/05_hohosyo6syo7syo.pdf": {
+      "sha256": "2513e65c2a1e5e401b053a26af23029feb37aa6a18c6d170c24057a7a2fb80dc",
+      "bytes": 3930207
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-11T08:04:57Z"
+}

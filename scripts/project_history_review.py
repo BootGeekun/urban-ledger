@@ -1,6 +1,7 @@
 """Collect project history and persist it on a manually reviewed branch."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,13 +20,33 @@ SOURCE_TITLES = {
     "tokyo-yurakucho-progress": "有楽町線延伸の工事進捗",
 }
 PUBLISHED = "data/published/project-history"
+ORIGINALS = "data/raw/development-discovery"
+PDF_NAME = re.compile(r"[0-9a-f]{64}\.pdf")
+MAX_PDF_BYTES = 20 * 1024 * 1024
 COLLECTOR_CODE = (
     "scripts/osaka_retail_notices.py",
     "scripts/collect_project_history.py",
     "scripts/project_history_review.py",
     "scripts/source_update_pr.py",
 )
+PROJECT_COLLECTOR = "scripts/collect_project_history.py"
+DISCOVERY_COLLECTOR = "scripts/collect_development_discovery.py"
+DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, ":(glob)scripts/discovery_*.py",
+                  "requirements-development-discovery.txt")
+SOURCE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 SNAPSHOT = re.compile(r"[0-9]{4}(?:-[0-9]{2}){2}T[0-9]{2}(?:-[0-9]{2}){2}Z\.json")
+
+
+def source_settings(source):
+    if source in SOURCE_TITLES:
+        return PROJECT_COLLECTOR, SOURCE_TITLES[source], COLLECTOR_CODE
+    if not SOURCE_SLUG.fullmatch(source):
+        raise UpdateError(f"Unknown source: {source!r}")
+    from collect_development_discovery import SOURCES
+
+    if source not in SOURCES:
+        raise UpdateError(f"Unknown source: {source!r}")
+    return DISCOVERY_COLLECTOR, SOURCES[source]["project"], DISCOVERY_CODE
 
 
 def remote_git(*args):
@@ -38,35 +59,38 @@ def branch_tips(*refs):
     return {ref: sha(commit.encode()) for commit, ref in (line.split("\t") for line in lines)}
 
 
-def append_only_changes(base, tip, directory):
+def append_only_changes(base, tip, directories):
     raw = git("diff-tree", "--raw", "--no-commit-id", "--no-renames", "-r", "-z", base, tip)
     entries = iter(raw.removesuffix(b"\0").split(b"\0"))
     changes = {}
     for info, path_bytes in zip(entries, entries):
         old_mode, new_mode, _, blob, status = info.removeprefix(b":").split()
         path = os.fsdecode(path_bytes)
-        name = path.removeprefix(f"{directory}/")
+        directory, _, name = path.rpartition("/")
+        pattern = directories.get(directory)
         if (old_mode != b"000000" or new_mode != b"100644" or status != b"A"
-                or not SNAPSHOT.fullmatch(name) or path != f"{directory}/{name}"):
+                or not pattern or not pattern.fullmatch(name)):
             raise UpdateError(f"Unexpected review branch change: {path!r}")
-        changes[name] = sha(blob)
+        changes[path] = sha(blob)
     return changes
 
 
-def accepted_history(base, directory):
-    raw = git("ls-tree", "-r", "-z", base, "--", f"{directory}/")
-    snapshots = {}
+def accepted_files(base, directories):
+    raw = git("ls-tree", "-r", "-z", base, "--", *(f"{directory}/" for directory in directories))
+    files = {}
     for entry in raw.split(b"\0")[:-1]:
-        info, path = entry.split(b"\t", 1)
+        info, path_bytes = entry.split(b"\t", 1)
         mode, kind, blob = info.split()
-        name = os.fsdecode(path).removeprefix(f"{directory}/")
-        if mode != b"100644" or kind != b"blob" or not SNAPSHOT.fullmatch(name):
-            raise UpdateError(f"Unexpected accepted history path: {os.fsdecode(path)!r}")
-        snapshots[name] = sha(blob)
-    return snapshots
+        path = os.fsdecode(path_bytes)
+        directory, _, name = path.rpartition("/")
+        pattern = directories.get(directory)
+        if mode != b"100644" or kind != b"blob" or not pattern or not pattern.fullmatch(name):
+            raise UpdateError(f"Unexpected accepted path: {path!r}")
+        files[path] = sha(blob)
+    return files
 
 
-def collect(source, history, temp_dir):
+def collect(source, history, temp_dir, collector):
     history_dir = temp_dir / "history"
     source_dir = history_dir / source
     source_dir.mkdir(parents=True)
@@ -74,8 +98,10 @@ def collect(source, history, temp_dir):
         (source_dir / name).write_bytes(content)
     # The official source requests do not require GitHub credentials.
     env = {key: value for key, value in os.environ.items() if key != "GH_TOKEN"}
-    subprocess.run([sys.executable, "-B", "scripts/collect_project_history.py", "--source", source,
-                    "--history-dir", str(history_dir)], env=env, check=True)
+    command = [sys.executable, "-B", collector, "--source", source, "--history-dir", str(history_dir)]
+    if collector == DISCOVERY_COLLECTOR:
+        command.extend(["--originals-dir", str(temp_dir / "originals")])
+    subprocess.run(command, env=env, check=True)
     collected = {}
     for file in source_dir.iterdir():
         if not SNAPSHOT.fullmatch(file.name) or file.is_symlink() or not file.is_file():
@@ -86,11 +112,35 @@ def collect(source, history, temp_dir):
     return {name: content for name, content in collected.items() if name not in history}
 
 
-def review_tree(base, directory, additions, temp_dir):
+def collected_originals(source, temp_dir, directory, existing):
+    originals_dir = temp_dir / "originals"
+    source_dir = originals_dir / source
+    if originals_dir.is_symlink() or source_dir.is_symlink():
+        raise UpdateError("Unexpected symlink in the originals output")
+    if not source_dir.exists():
+        return {}
+    additions = {}
+    for file in source_dir.iterdir():
+        if (not PDF_NAME.fullmatch(file.name) or file.is_symlink() or not file.is_file()
+                or file.stat().st_size > MAX_PDF_BYTES):
+            raise UpdateError(f"Unexpected original PDF: {file.name!r}")
+        content = file.read_bytes()
+        if not content.startswith(b"%PDF-") or hashlib.sha256(content).hexdigest() != file.stem:
+            raise UpdateError(f"The original PDF does not match its content digest: {file.name!r}")
+        path = f"{directory}/{file.name}"
+        blob = sha(git("hash-object", "-w", "--stdin", input=content))
+        if path not in existing:
+            additions[path] = blob
+        elif existing[path] != blob:
+            raise UpdateError(f"Conflicting versions of original PDF {file.name}")
+    return additions
+
+
+def review_tree(base, additions, temp_dir):
     env = {**os.environ, "GIT_INDEX_FILE": str(temp_dir / "index")}
     git("read-tree", base, env=env)
-    for name, blob in additions.items():
-        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{directory}/{name}", env=env)
+    for path, blob in additions.items():
+        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", env=env)
     # Unchanged blobs are already on origin and can remain outside this partial clone.
     return sha(git("write-tree", "--missing-ok", env=env))
 
@@ -127,7 +177,7 @@ def ensure_pull_request(branch, base, tip, title):
     report(f"Review {pr['html_url']}")
 
 
-def confirm_publication_refs(base_ref, base, ref, tip, directory):
+def confirm_publication_refs(base_ref, base, ref, tip, directories, code_paths):
     current = branch_tips(base_ref, ref)
     if current.get(ref) != tip:
         raise UpdateError("The review branch changed during collection. Run the workflow again.")
@@ -137,11 +187,12 @@ def confirm_publication_refs(base_ref, base, ref, tip, directory):
         if sha(git("merge-base", base, latest)) != base:
             raise UpdateError("The default branch diverged during collection. Run the workflow again.")
         if git("diff-tree", "--no-commit-id", "--name-only", "-r", base, latest,
-               "--", *COLLECTOR_CODE, directory):
+               "--", *code_paths, *directories):
             raise UpdateError("The collector or accepted history changed during collection. Run the workflow again.")
 
 
 def publish(source):
+    collector, project, code_paths = source_settings(source)
     base_branch = os.environ["BASE_BRANCH"]
     branch = f"automation/project-history-{source}"
     base_ref, ref = f"refs/heads/{base_branch}", f"refs/heads/{branch}"
@@ -149,52 +200,72 @@ def publish(source):
     base, tip = refs[base_ref], refs.get(ref)
     remote_git("fetch", "--filter=blob:none", "--no-tags", "--no-write-fetch-head", "origin", *refs.values())
     if git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD", base,
-           "--", *COLLECTOR_CODE):
+           "--", *code_paths):
         raise UpdateError("The collector code on the default branch has changed. Run the workflow again.")
     directory = f"{PUBLISHED}/{source}"
-    accepted = accepted_history(base, directory)
+    originals = f"{ORIGINALS}/{source}"
+    directories = {directory: SNAPSHOT}
+    if collector == DISCOVERY_COLLECTOR:
+        directories[originals] = PDF_NAME
+    accepted = accepted_files(base, directories)
     pending = {}
     if tip:
         common = sha(git("merge-base", base, tip))
-        for name, blob in append_only_changes(common, tip, directory).items():
-            if name in accepted:
-                if accepted[name] != blob:
-                    raise UpdateError(f"Conflicting versions of observation {name}")
+        for path, blob in append_only_changes(common, tip, directories).items():
+            if path in accepted:
+                if accepted[path] != blob:
+                    raise UpdateError(f"Conflicting versions of {path}")
             else:
-                pending[name] = blob
-    history = {name: remote_git("cat-file", "blob", blob) for name, blob in (accepted | pending).items()}
-    title = f"{SOURCE_TITLES[source]}の事業履歴を更新"
+                pending[path] = blob
+    existing = accepted | pending
+    snapshots = {path.rpartition("/")[2]: blob for path, blob in existing.items()
+                 if path.startswith(f"{directory}/")}
+    previous = snapshots
+    if collector == DISCOVERY_COLLECTOR and snapshots:
+        # Each discovery observation includes its current tracking state.
+        newest = max(snapshots)
+        previous = {newest: snapshots[newest]}
+    history = {name: remote_git("cat-file", "blob", blob) for name, blob in previous.items()}
+    title = f"{project}の事業履歴を更新"
     with TemporaryDirectory() as temp:
         temp_dir = Path(temp)
         try:
-            additions = collect(source, history, temp_dir)
+            additions = collect(source, history, temp_dir, collector)
         except subprocess.CalledProcessError:
             if pending and branch_tips(base_ref, ref) == refs:
                 ensure_pull_request(branch, base_branch, tip, title)
             raise
+        new_originals = {}
+        if collector == DISCOVERY_COLLECTOR:
+            new_originals = collected_originals(source, temp_dir, originals, existing)
+            if new_originals and not additions:
+                raise UpdateError("The collector produced new originals without an observation")
         if not additions and not pending:
             report(f"{source} has no new observations.")
             return
         if additions:
-            pending.update({name: sha(git("hash-object", "-w", "--stdin", input=content))
+            if additions.keys() & snapshots.keys():
+                raise UpdateError("The collector produced the name of an existing observation")
+            pending.update({f"{directory}/{name}": sha(git("hash-object", "-w", "--stdin", input=content))
                             for name, content in additions.items()})
-            tree = review_tree(base, directory, pending, temp_dir)
+            pending.update(new_originals)
+            tree = review_tree(base, pending, temp_dir)
             parents = ["-p", base]
             if tip and common != tip:
                 parents.extend(["-p", tip])
             env = {**os.environ, "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
                    "GIT_COMMITTER_NAME": BOT_NAME, "GIT_COMMITTER_EMAIL": BOT_EMAIL}
             tip = sha(git("commit-tree", tree, *parents, "-m", title, env=env))
-            confirm_publication_refs(base_ref, base, ref, refs.get(ref), directory)
+            confirm_publication_refs(base_ref, base, ref, refs.get(ref), directories, code_paths)
             remote_git("push", "origin", f"{tip}:{ref}")
             report(f"Saved {len(additions)} new observations for {source}.")
-    confirm_publication_refs(base_ref, base, ref, tip, directory)
+    confirm_publication_refs(base_ref, base, ref, tip, directories, code_paths)
     ensure_pull_request(branch, base_branch, tip, title)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", choices=SOURCE_TITLES, required=True)
+    parser.add_argument("--source", required=True)
     args = parser.parse_args()
     try:
         publish(args.source)

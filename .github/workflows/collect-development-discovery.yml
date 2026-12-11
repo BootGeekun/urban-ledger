@@ -1,0 +1,148 @@
+name: Collect public development notices
+on:
+  schedule:
+    - cron: "11 21 * * *" # Daily at 06:11 JST
+    - cron: "17 22 * * 1" # Tuesday at 07:17 JST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  plan:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      sources: ${{ steps.sources.outputs.sources }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned discovery parser
+        run: >-
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all:
+          -r requirements-development-discovery.txt
+      - name: Select the sources for this run
+        id: sources
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$EVENT:$SCHEDULE" in
+            workflow_dispatch:) cadence=all ;;
+            'schedule:11 21 * * *') cadence=daily ;;
+            'schedule:17 22 * * 1') cadence=weekly ;;
+            *) echo "Unknown discovery schedule: $EVENT:$SCHEDULE" >&2; exit 1 ;;
+          esac
+          sources=$(python3 -B scripts/collect_development_discovery.py --list-sources "$cadence")
+          printf 'sources=%s\n' "$sources" >> "$GITHUB_OUTPUT"
+
+  collect:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ${{ fromJSON(needs.plan.outputs.sources) }}
+    concurrency:
+      group: project-history-${{ matrix.source }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Set up the discovery parser
+        run: |
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: \
+            -r requirements-development-discovery.txt
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y poppler-utils
+          fi
+      - name: Collect changed notices and submit them for review
+        env:
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 -B scripts/project_history_review.py --source "$SOURCE"
+
+  aichi-access:
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Check the Aichi listings and Nagoya control
+        run: |
+          python3 - <<'PY'
+          from html import unescape
+          import re
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, build_opener
+
+          checks = {
+              "Aichi project index": (
+                  "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+                  ("環境影響評価", "対象事業"),
+              ),
+              "Aichi assessment home": (
+                  "https://www.pref.aichi.jp/site/assessment/",
+                  ("環境影響評価",),
+              ),
+              "Nagoya control": (
+                  "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/index.html",
+                  ("環境影響評価", "環境アセスメント"),
+              ),
+          }
+
+
+          class SameHostRedirects(HTTPRedirectHandler):
+              max_redirections = 3
+              max_repeats = 1
+
+              def redirect_request(self, request, response, code, message, headers, destination):
+                  original = urlsplit(request.full_url)
+                  target = urlsplit(destination)
+                  allowed = target.scheme == "https" and target.netloc == original.netloc
+                  print(f"redirect_status={code} same_https_host={allowed}")
+                  if not allowed:
+                      return None
+                  return super().redirect_request(request, response, code, message, headers, destination)
+
+
+          for label, (url, expected) in checks.items():
+              print(label)
+              try:
+                  with build_opener(SameHostRedirects()).open(url, timeout=10) as response:
+                      data = response.read(65536)
+                      encoding = response.headers.get_content_charset() or "utf-8"
+                      try:
+                          page = data.decode(encoding, errors="replace")
+                      except LookupError:
+                          page = data.decode("utf-8", errors="replace")
+                      title = re.search(r"<title\b[^>]*>(.*?)</title\s*>", page, re.I | re.S)
+                      matched = bool(title and any(marker in unescape(title[1]) for marker in expected))
+                      print(f"status={response.status} content_type={response.headers.get_content_type()!r} "
+                            f"expected_title={matched}")
+              except HTTPError as error:
+                  print(f"status={error.code} content_type={error.headers.get_content_type()!r}")
+                  error.close()
+              except (URLError, OSError):
+                  print("connection_failed=true")
+          PY

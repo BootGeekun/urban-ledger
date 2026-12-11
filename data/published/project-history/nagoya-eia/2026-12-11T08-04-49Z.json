@@ -1,0 +1,3327 @@
+{
+  "schemaVersion": 1,
+  "source": "nagoya-eia",
+  "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/index.html",
+  "project": "環境アセスメント実施事業一覧",
+  "publisher": "名古屋市",
+  "areaCodes": [
+    "23100"
+  ],
+  "baselineObservedAt": "2026-12-11T08:04:49Z",
+  "projects": [
+    {
+      "id": "1",
+      "title": "名古屋市高速度鉄道第3号線上小田井・庄内緑地公園間建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008527.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "2",
+      "title": "名古屋都市計画都市高速鉄道事業 名古屋鉄道犬山線 中小田井から新川間連続立体交差化事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008526.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "3",
+      "title": "名古屋都市計画事業吉根特定土地区画整理事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008525.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "4",
+      "title": "名古屋市山田工場建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008524.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "5",
+      "title": "名古屋都市計画都市高速鉄道事業 名古屋鉄道瀬戸線 東大手から森下間連続立体交差化事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008523.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "6",
+      "title": "ノリタケドーム新築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008522.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "7",
+      "title": "名古屋市公共下水道 平田水処理センター",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008530.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008530.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "8",
+      "title": "名古屋市高速度鉄道第6号線中村区役所・野並間建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008521.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "9",
+      "title": "一般国道302号（自動車専用部を含む。）建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008520.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "10",
+      "title": "名古屋都市計画墓園事業勅使ヶ池墓園",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008533.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008533.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "11",
+      "title": "名古屋市富田工場建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008519.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "12",
+      "title": "名古屋広小路ビルヂング新築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008518.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "13",
+      "title": "AMMNAT計画新築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008517.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "14",
+      "title": "名古屋都市計画道路（1・4・2号高速2号線、1・4・3号高速3号線、1・5・2号高速分岐2号線）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008516.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "15",
+      "title": "都市高速鉄道JR関西本線・近鉄名古屋線（八田駅付近連続立体交差）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008532.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008532.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008532.html",
+        "facts": {
+          "developer": "名古屋市",
+          "projectType": "鉄道の建設",
+          "scale": "関西線：約3.5キロメートル 近鉄線：約3.4キロメートル",
+          "location": "関西線：名古屋市中村区黄金通7丁目から名古屋市中川区富田町大字前田字新田前まで 近鉄線：名古屋市中村区黄金通8丁目から名古屋市中川区富田町大字前田字新田前まで",
+          "stages": [
+            "計画書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "計画書段階",
+              "event": "縦覧期間",
+              "date": "1986-04-09",
+              "document": "現況調査計画書",
+              "endDate": "1986-04-23"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "1990-08-13",
+              "document": "環境影響評価準備書",
+              "endDate": "1990-08-27"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1990-08-17",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1990-08-18",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1990-08-20",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1990-08-21",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "1990-08-13",
+              "document": "意見書",
+              "endDate": "1990-08-27"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "1990-11-28",
+              "document": "意見書",
+              "endDate": "1990-12-12"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "1990-09-11",
+              "document": "意見書に対する市（事業者）の意見"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "1990-09-12",
+              "document": "意見書に対する市（事業者）の意見",
+              "endDate": "1990-09-26"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "1990-12-19",
+              "document": "環境保全上の市長の意見"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "1990-12-20",
+              "document": "環境保全上の市長の意見",
+              "endDate": "1991-01-08"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "1991-03-27",
+              "document": "環境影響評価書",
+              "endDate": "1991-04-03"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2013-05-31",
+              "document": "事後調査計画書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2013-06-07",
+              "document": "事後調査計画書（供用開始後）",
+              "endDate": "2013-06-21"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2013-09-26",
+              "document": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2013-10-07",
+              "document": "事後調査結果中間報告書（工事中）",
+              "endDate": "2013-10-21"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2016-09-21",
+              "document": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2016-10-05",
+              "document": "事後調査結果中間報告書（工事中）（その2）",
+              "endDate": "2016-10-19"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2019-09-20",
+              "document": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2019-10-04",
+              "document": "事後調査結果中間報告書（工事中）（その3）",
+              "endDate": "2019-10-18"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2022-09-16",
+              "document": "事後調査結果中間報告書（工事中）（その4）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2022-09-30",
+              "document": "事後調査結果中間報告書（工事中）（その4）",
+              "endDate": "2022-10-14"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2025-09-12",
+              "document": "事後調査結果中間報告書（工事中）（その5）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2025-09-25",
+              "document": "事後調査結果中間報告書（工事中）（その5）",
+              "endDate": "2025-10-09"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15f.pdf",
+              "title": "意見書に対する市（事業者）の意見"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15i.pdf",
+              "title": "環境保全上の市長の意見に対する市（事業者）の意見"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15j.pdf",
+              "title": "環境影響評価書（要約）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15mkeikakusyo.pdf",
+              "title": "事後調査計画書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15lhokokusyo.pdf",
+              "title": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15lhokokusyo2.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15lhokokusyo3.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15lhokokusyo4.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その4）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/532/15lhokokusyo5.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その5）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "16",
+      "title": "中区役所朝日生命共同ビル改築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008515.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "17",
+      "title": "中電千代田ビル新築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008514.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "18",
+      "title": "NHK名古屋放送センタービル新築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008513.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "19",
+      "title": "名古屋市清水山土地区画整理事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008512.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "20",
+      "title": "名古屋鉄道名古屋本線神宮前から金山間複々線化工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008511.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "21",
+      "title": "千種台地区住宅整備事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008444.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "22",
+      "title": "名古屋市新南陽工場建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008510.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "23",
+      "title": "ザ・シーン城北新築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008509.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "24",
+      "title": "JRセントラルタワーズ建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008508.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "25",
+      "title": "都市高速鉄道名古屋鉄道名古屋本線（鳴海駅付近連続立体交差）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008507.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "26",
+      "title": "サンクレア池下建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008506.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "27",
+      "title": "ナディア・パーク整備事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008505.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "28",
+      "title": "アスパック高岳ビル（仮称）建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008504.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "29",
+      "title": "南ヶ丘開発計画",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008503.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "30",
+      "title": "金山南ビル建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008502.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "31",
+      "title": "都市高速鉄道名古屋市高速度鉄道第4号線（大曽根から名古屋大学間）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008501.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "32",
+      "title": "新名古屋火力発電所7,8号系列設置",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008500.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "33",
+      "title": "ナゴヤドーム計画建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008499.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "34",
+      "title": "名古屋市猪子石工場建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008498.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "35",
+      "title": "都市高速鉄道ガイドウェイバス志段味線",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008497.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "36",
+      "title": "名古屋市港区藤前地先における公有水面埋立及び廃棄物最終処分場設置事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008496.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "37",
+      "title": "都市高速鉄道上飯田連絡線（味鋺から平安通間）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008495.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "38",
+      "title": "名古屋市立大学病院改築工事",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008494.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "39",
+      "title": "都市高速鉄道名古屋市高速度鉄道第4号線（名古屋大学から新瑞橋間）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008493.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "40",
+      "title": "愛知県中小企業センター改築事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008492.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "41",
+      "title": "西名古屋港線（名古屋・金城ふ頭間）建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008531.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008531.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008531.html",
+        "facts": {
+          "developer": "名古屋臨海高速鉄道株式会社、名古屋港管理組合",
+          "projectType": "鉄道の建設",
+          "scale": "延長：15.4キロメートル",
+          "location": "起点：名古屋市中村区名駅一丁目 終点：名古屋市港区金城ふ頭三丁目",
+          "stages": [
+            "計画書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "計画書段階",
+              "event": "縦覧期間",
+              "date": "1998-07-17",
+              "document": "現況調査計画書",
+              "endDate": "1998-08-03"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "1998-12-21",
+              "document": "環境影響評価準備書",
+              "endDate": "1999-01-26"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1999-01-11",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1999-01-13",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "1999-01-18",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "1998-12-21",
+              "document": "意見書",
+              "endDate": "1999-02-10"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "1999-03-01",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "1999-03-08",
+              "document": "見解書",
+              "endDate": "1999-03-23"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "1999-05-07",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "1999-05-10",
+              "document": "環境影響評価審査書",
+              "endDate": "1999-05-25"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "1999-06-08",
+              "document": "環境影響評価書",
+              "endDate": "1999-06-15"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2000-02-03",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2000-02-14",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2000-02-28"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2013-05-09",
+              "document": "事後調査計画書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2013-06-07",
+              "document": "事後調査計画書（供用開始後）",
+              "endDate": "2013-06-21"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41f.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41hshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41i.pdf",
+              "title": "環境影響評価審査書に対する事業者の見解"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41j.pdf",
+              "title": "環境影響評価書（要約）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41kkeikakusyo.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41mkeikakusyo.pdf",
+              "title": "事後調査計画書（供用開始後）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "42",
+      "title": "名古屋都市計画道路3・3・14号椿町線",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008445.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "43",
+      "title": "名古屋ルーセントタワー建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008491.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "44",
+      "title": "名古屋市鳴海工場建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008490.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "45",
+      "title": "名古屋都市計画都市高速鉄道東部丘陵線 豊田都市計画都市高速鉄道東部丘陵線",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008489.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "46",
+      "title": "ミッドランドスクエア建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008488.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "47",
+      "title": "名古屋都市計画事業茶屋新田土地区画整理事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008534/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008534/1034166.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008534/1034166.html",
+        "facts": {
+          "developer": "（評価書段階まで）（仮称）茶屋新田土地区画整理組合 （事後調査段階から）名古屋市茶屋新田土地区画整理組合",
+          "projectType": "土地区画整理事業",
+          "scale": "施行区域の面積：147.5ヘクタール",
+          "location": "名古屋市港区大西一丁目、西茶屋二丁目の各全部及び名古屋市港区秋葉二丁目、秋葉三丁目、大西二丁目、大西三丁目、川園一丁目、川園二丁目、西茶屋一丁目、西茶屋三丁目、東茶屋一丁目、東茶屋二丁目、東茶屋三丁目、東茶屋四丁目の各一部",
+          "stages": [
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "方法書段階",
+              "event": "送付年月日",
+              "date": "2002-11-11",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2002-11-12",
+              "document": "環境影響評価方法書",
+              "endDate": "2002-12-11"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2002-11-12",
+              "document": "方法書に対する意見",
+              "endDate": "2002-12-25"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2003-02-28",
+              "document": "環境の保全の見地からの意見"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2003-02-28",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2003-03-14"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "送付年月日",
+              "date": "2006-05-15",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧・閲覧期間",
+              "date": "2006-05-16",
+              "document": "環境影響評価準備書",
+              "endDate": "2006-06-16"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2006-05-20",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2006-05-16",
+              "document": "準備書に対する意見",
+              "endDate": "2006-06-30"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "送付年月日",
+              "date": "2006-07-25",
+              "document": "意見の概要及び見解"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2006-08-01",
+              "document": "意見の概要及び見解",
+              "endDate": "2006-08-15"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催年月日",
+              "date": "2006-09-09",
+              "document": "公聴会"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2006-10-06",
+              "document": "環境の保全の見地からの意見"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2006-10-11",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2006-10-25"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "送付年月日",
+              "date": "2007-08-21",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧・閲覧期間",
+              "date": "2007-08-21",
+              "document": "環境影響評価書",
+              "endDate": "2007-09-20"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2008-08-28",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2008-09-10",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2008-09-24"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2013-01-28",
+              "document": "事後調査結果報告書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2013-02-05",
+              "document": "事後調査結果報告書（工事中）",
+              "endDate": "2013-02-19"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2013-05-31",
+              "document": "事後調査計画書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2013-06-07",
+              "document": "事後調査計画書（供用開始後）",
+              "endDate": "2013-06-21"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2024-04-25",
+              "document": "事後調査結果報告書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2024-05-10",
+              "document": "事後調査結果報告書（供用開始後）",
+              "endDate": "2024-05-24"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47ahoho.pdf",
+              "title": "環境影響評価方法書（あらまし）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47choho.pdf",
+              "title": "環境の保全の見地からの意見（方法書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47ejumbi.pdf",
+              "title": "環境影響評価準備書（あらまし）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47fkenkai.pdf",
+              "title": "意見の概要及び見解"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47gkocho.pdf",
+              "title": "公聴会会議録"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47hshinsa.pdf",
+              "title": "環境の保全の見地からの意見（準備書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008534/1008535.html",
+              "title": "名古屋都市計画事業茶屋新田土地区画整理事業に係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47jhyoka_youyakusyo.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47kenja_iken.pdf",
+              "title": "免許等を行う者等の意見"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47kkeikakusyo_all.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47lhoukokusyo.pdf",
+              "title": "事後調査結果報告書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47mkeikakusyo.pdf",
+              "title": "事後調査計画書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/166/47mhoukokusyo.pdf",
+              "title": "事後調査結果報告書（供用開始後）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "48",
+      "title": "空見スラッジリサイクルセンター建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/1034165.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/1034165.html",
+        "facts": {
+          "developer": "名古屋市上下水道局",
+          "projectType": "下水道終末処理場の建設",
+          "scale": "敷地面積：約16ヘクタール",
+          "location": "名古屋市港区空見町1番地の5",
+          "stages": [
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2003-06-23",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2003-07-01",
+              "document": "環境影響評価方法書",
+              "endDate": "2003-07-30"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2003-07-01",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2003-08-14"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2003-09-25",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2003-09-26",
+              "document": "方法意見書",
+              "endDate": "2003-10-10"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2006-01-25",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2006-02-06",
+              "document": "環境影響評価準備書",
+              "endDate": "2006-03-07"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2006-02-12",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2006-02-06",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2006-03-22"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2006-05-25",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2006-06-01",
+              "document": "見解書",
+              "endDate": "2006-06-15"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2006-09-27",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2006-09-29",
+              "document": "環境影響評価審査書",
+              "endDate": "2006-10-13"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "提出年月日",
+              "date": "2006-11-24",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2006-12-01",
+              "document": "環境影響評価書",
+              "endDate": "2007-01-04"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2009-01-23",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2009-02-02",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2009-02-16"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2013-09-30",
+              "document": "事後調査計画書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2013-10-07",
+              "document": "事後調査計画書（供用開始後）",
+              "endDate": "2013-10-21"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2015-03-30",
+              "document": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2015-04-08",
+              "document": "事後調査結果中間報告書（工事中）",
+              "endDate": "2015-04-22"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2017-01-13",
+              "document": "事後調査結果中間報告書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2017-01-24",
+              "document": "事後調査結果中間報告書（供用開始後）",
+              "endDate": "2017-02-07"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2018-03-28",
+              "document": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2018-04-10",
+              "document": "事後調査結果中間報告書（工事中）（その2）",
+              "endDate": "2018-04-24"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2021-03-26",
+              "document": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2021-04-08",
+              "document": "事後調査結果中間報告書（工事中）（その3）",
+              "endDate": "2021-04-22"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2024-03-22",
+              "document": "事後調査結果中間報告書（工事中）（その4）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2024-03-29",
+              "document": "事後調査結果中間報告書（工事中）（その4）",
+              "endDate": "2024-04-12"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/1008540.html",
+              "title": "空見スラッジリサイクルセンター（仮称）建設事業に係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48choho.pdf",
+              "title": "方法意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48dhoho_k.pdf",
+              "title": "方法意見書に対する事業者の見解"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/1008537.html",
+              "title": "空見スラッジリサイクルセンター（仮称）建設事業に係る環境影響評価準備書（要約書）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48fkenkai.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48hshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/1008539.html",
+              "title": "空見スラッジリサイクルセンター（仮称）建設事業に係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008536/1008538.html",
+              "title": "空見スラッジリサイクルセンター（仮称）建設事業に係る環境影響評価書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48kkeikakusyo.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48mkeikakusyo.pdf",
+              "title": "事後調査計画書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48lhokokusyo.pdf",
+              "title": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48nhokokusyo.pdf",
+              "title": "事後調査結果中間報告書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48lhokokusyo2.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48lhokokusyo3.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/165/48lhokokusho4.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その4）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "49",
+      "title": "都市高速鉄道名古屋市高速度鉄道第6号線（野並から徳重）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1008486/1008487.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "50",
+      "title": "納屋橋東再開発ビル「納屋橋ルネサンスタワーズ（仮称）」建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008446.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "51",
+      "title": "ささしまライブ24地区「グローバルゲート」建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008447/index.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "52",
+      "title": "JPタワー名古屋建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008453/index.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "53",
+      "title": "JRゲートタワー建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008459/index.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "54",
+      "title": "大名古屋ビルヂング建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008467/index.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "55",
+      "title": "中央新幹線 品川・名古屋間",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008541.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008541.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008541.html",
+        "facts": {
+          "developer": "東海旅客鉄道株式会社",
+          "projectType": "新幹線鉄道の建設",
+          "scale": "東京都から名古屋市間の新幹線鉄道の建設 延長約286km（内、愛知県約30km）",
+          "location": "起点：東京都港区 終点：愛知県名古屋市 主な経過地：甲府市附近、赤石山脈（南アルプス）中南部",
+          "stages": [
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "方法書段階",
+              "event": "送付日",
+              "date": "2011-09-26",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2011-09-27",
+              "document": "環境影響評価方法書",
+              "endDate": "2011-10-27"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2011-09-27",
+              "document": "意見書",
+              "endDate": "2011-11-10"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "送付日",
+              "date": "2011-11-30",
+              "document": "意見の概要"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2012-01-27",
+              "document": "環境の保全の見地からの意見"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2012-02-03",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2012-02-17"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "送付日",
+              "date": "2013-09-18",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2013-09-20",
+              "document": "環境影響評価準備書",
+              "endDate": "2013-10-21"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2013-09-20",
+              "document": "意見書",
+              "endDate": "2013-11-05"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "送付日",
+              "date": "2013-11-25",
+              "document": "意見の概要及び当該意見についての事業者の見解"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2013-12-03",
+              "document": "意見の概要及び当該意見についての事業者の見解",
+              "endDate": "2013-12-17"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催年月日",
+              "date": "2014-01-18",
+              "document": "公聴会"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2014-02-19",
+              "document": "環境の保全の見地からの意見"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2014-02-26",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2014-03-12"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "送付日",
+              "date": "2014-08-26",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2014-08-29",
+              "document": "環境影響評価書",
+              "endDate": "2014-09-29"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2014-11-04",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2014-11-11",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2014-11-25"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2017-07-26",
+              "document": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2017-08-04",
+              "document": "事後調査結果中間報告書（工事中）",
+              "endDate": "2017-08-18"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2020-07-21",
+              "document": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2020-07-31",
+              "document": "事後調査結果中間報告書（工事中）（その2）",
+              "endDate": "2020-08-14"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2023-07-21",
+              "document": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2023-08-01",
+              "document": "事後調査結果中間報告書（工事中）（その3）",
+              "endDate": "2023-08-15"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2026-07-21",
+              "document": "事後調査結果中間報告書（工事中）（その4）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2026-07-31",
+              "document": "事後調査結果中間報告書（工事中）（その4）",
+              "endDate": "2026-08-14"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55choho.pdf",
+              "title": "環境の保全の見地からの意見（方法書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55fkenkai.pdf",
+              "title": "意見の概要及び当該意見についての事業者の見解【愛知県】"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55gkocho.pdf",
+              "title": "公聴会議事録"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55hshinsa.pdf",
+              "title": "環境の保全の見地からの意見（準備書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55kkeikakusyo.pdf",
+              "title": "「中央新幹線（東京都・名古屋市間）環境影響評価書【愛知県】平成26年8月」に基づく事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo.pdf",
+              "title": "「中央新幹線 品川・名古屋間」に係る事後調査結果中間報告書（工事中）（名古屋市）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo_seigohyo.pdf",
+              "title": "正誤表（事後調査結果中間報告書（工事中））"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo_2.pdf",
+              "title": "（参考）「中央新幹線 品川・名古屋間」に係る事後調査結果中間報告書（工事中）（名古屋市）更新版"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo2.pdf",
+              "title": "「中央新幹線 品川・名古屋間」に係る事後調査結果中間報告書（工事中）（その2）（名古屋市）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo2_seigohyo.pdf",
+              "title": "正誤表（事後調査結果中間報告書（工事中）（その2））"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo2_2.pdf",
+              "title": "（参考）「中央新幹線 品川・名古屋間」に係る事後調査結果中間報告書（工事中）（その2）（名古屋市）更新版"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo3.pdf",
+              "title": "「中央新幹線 品川・名古屋間」に係る事後調査結果中間報告書（工事中）（その3）（名古屋市）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/541/55lhokokusyo4.pdf",
+              "title": "「中央新幹線 品川・名古屋間」に係る事後調査結果中間報告書(工事中)(その4)(名古屋市)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "56",
+      "title": "LEGOLAND JAPAN",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1034164.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1034164.html",
+        "facts": {
+          "developer": "（方法書段階まで）GCDS JAPAN株式会社 （準備書段階から）Merlin Entertainments Group Limited （事後調査結果中間報告書（工事中）（その2）から）LEGOLAND Japan株式会社 （事後調査結果中間報告書（工事中）（その3）から）LEGOLAND Japan合同会社",
+          "projectType": "レクリエーション施設の建設",
+          "scale": "面積：約13ヘクタール",
+          "location": "名古屋市港区金城ふ頭二丁目7番地の一部",
+          "stages": [
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2012-07-25",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2012-08-06",
+              "document": "環境影響評価方法書",
+              "endDate": "2012-09-04"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2012-08-06",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2012-09-19"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2012-10-26",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2012-11-07",
+              "document": "方法意見書",
+              "endDate": "2012-11-21"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2013-09-20",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2013-10-07",
+              "document": "環境影響評価準備書",
+              "endDate": "2013-11-05"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2013-10-12",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2013-10-07",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2013-11-20"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2013-12-24",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2014-01-07",
+              "document": "見解書",
+              "endDate": "2014-01-21"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催年月日",
+              "date": "2014-02-22",
+              "document": "公聴会"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2014-04-18",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2014-05-01",
+              "document": "環境影響評価審査書",
+              "endDate": "2014-05-15"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "提出年月日",
+              "date": "2014-06-20",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2014-06-30",
+              "document": "環境影響評価書",
+              "endDate": "2014-07-29"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2015-02-18",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2015-02-26",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2015-03-12"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2017-02-24",
+              "document": "事後調査計画書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2017-03-07",
+              "document": "事後調査計画書（供用開始後）",
+              "endDate": "2017-03-21"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2017-07-18",
+              "document": "事後調査結果中間報告書（工事中）（その1）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2017-08-01",
+              "document": "事後調査結果中間報告書（工事中）（その1）",
+              "endDate": "2017-08-15"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2018-08-29",
+              "document": "事後調査結果中間報告書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2018-09-07",
+              "document": "事後調査結果中間報告書（供用開始後）",
+              "endDate": "2018-09-21"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2020-07-17",
+              "document": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2020-07-31",
+              "document": "事後調査結果中間報告書（工事中）（その2）",
+              "endDate": "2020-08-14"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2023-07-14",
+              "document": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2023-07-25",
+              "document": "事後調査結果中間報告書（工事中）（その3）",
+              "endDate": "2023-08-08"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2025-06-13",
+              "document": "事業内容の一部変更",
+              "endDate": "2025-06-27"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2026-06-29",
+              "document": "事後調査結果中間報告書（工事中）（その4）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2026-07-10",
+              "document": "事後調査結果中間報告書（工事中）（その4）",
+              "endDate": "2026-07-24"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1008547.html",
+              "title": "LEGOLAND JAPANに係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56choho.pdf",
+              "title": "方法意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1008545.html",
+              "title": "LEGOLAND JAPANに係る環境影響評価準備書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1008544.html",
+              "title": "LEGOLAND JAPANに係る環境影響評価準備書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56ejunbi_yoyakusyo.pdf",
+              "title": "環境影響評価準備書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56fkenkai.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56gkocho.pdf",
+              "title": "公聴会議事録"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56hshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1008546.html",
+              "title": "LEGOLAND JAPANに係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008542/1008543.html",
+              "title": "LEGOLAND JAPANに係る環境影響評価書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56kkeikakusho.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56mkeikakusho.pdf",
+              "title": "事後調査計画書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56lhokokusho.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その1）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56nhokokusho.pdf",
+              "title": "事後調査結果中間報告書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56lhokokusho2.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56lhokokusho3.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56henkotodoke.pdf",
+              "title": "事業内容の変更の届出"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56shicyohandan.pdf",
+              "title": "事業内容の変更の届出に対する市長の判断"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/164/56jigochosa4.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その4）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "57",
+      "title": "御園座タワー建設事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008473/index.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "58",
+      "title": "名古屋市富田工場設備更新事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008443/1034167/1008479/index.html",
+      "status": "手続終了",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "59",
+      "title": "みなとアクルス開発事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1034163.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1034163.html",
+        "facts": {
+          "developer": "東邦ガス株式会社、東邦不動産株式会社、三井不動産株式会社、三井不動産レジデンシャル株式会社",
+          "projectType": "工場又は事業場の建設",
+          "scale": "排出ガス量：1時間当たり約52,000立方メートル",
+          "location": "A区域：名古屋市港区港明二丁目、名古屋市港区津金一丁目 の一部 B区域：名古屋市港区金川町 の一部 C区域：名古屋市港区河口町 の一部",
+          "stages": [
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階",
+            "事業内容の一部変更"
+          ],
+          "events": [
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2013-03-22",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2013-04-02",
+              "document": "環境影響評価方法書",
+              "endDate": "2013-05-01"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2013-04-02",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2013-05-16"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2013-06-25",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2013-07-03",
+              "document": "方法意見書",
+              "endDate": "2013-07-17"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2014-05-12",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2014-05-27",
+              "document": "環境影響評価準備書",
+              "endDate": "2014-06-25"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2014-06-17",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2014-05-27",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2014-07-10"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2014-08-26",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2014-09-04",
+              "document": "見解書",
+              "endDate": "2014-09-18"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催年月日",
+              "date": "2014-10-25",
+              "document": "公聴会"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2014-11-20",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2014-11-28",
+              "document": "環境影響評価審査書",
+              "endDate": "2014-12-12"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2015-01-09",
+              "document": "事業内容の一部変更",
+              "endDate": "2015-01-23"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "提出年月日",
+              "date": "2015-01-27",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2015-02-05",
+              "document": "環境影響評価書",
+              "endDate": "2015-03-06"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2015-02-05",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2015-02-13",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2015-02-27"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2016-02-05",
+              "document": "事後調査計画書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2016-02-16",
+              "document": "事後調査計画書（供用開始後）",
+              "endDate": "2016-03-01"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2018-02-02",
+              "document": "事後調査結果中間報告書（工事中）（その1）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2018-02-14",
+              "document": "事後調査結果中間報告書（工事中）（その1）",
+              "endDate": "2018-02-28"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2020-03-30",
+              "document": "事後調査結果中間報告書（供用開始後）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2020-04-09",
+              "document": "事後調査結果中間報告書（供用開始後）",
+              "endDate": "2020-04-23"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2021-01-29",
+              "document": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2021-02-10",
+              "document": "事後調査結果中間報告書（工事中）（その2）",
+              "endDate": "2021-02-24"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2023-09-12",
+              "document": "事業内容の一部変更",
+              "endDate": "2023-09-26"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2024-01-26",
+              "document": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2024-02-06",
+              "document": "事後調査結果中間報告書（工事中）（その3）",
+              "endDate": "2024-02-20"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2025-11-14",
+              "document": "事業内容の一部変更",
+              "endDate": "2025-11-28"
+            },
+            {
+              "stage": "事業内容の一部変更",
+              "event": "縦覧期間",
+              "date": "2026-12-01",
+              "endDate": "2026-12-15"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1008553.html",
+              "title": "（仮称）港明用地開発事業に係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59choho.pdf",
+              "title": "方法意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1008550.html",
+              "title": "（仮称）港明用地開発事業に係る環境影響評価準備書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1008549.html",
+              "title": "（仮称）港明用地開発事業に係る環境影響評価準備書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59ejunbi_youyakusyo.pdf",
+              "title": "環境影響評価準備書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59fkenkai.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59gkocho.pdf",
+              "title": "公聴会議事録"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59hshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59henkotodoke.pdf",
+              "title": "事業内容の変更の届出"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59shichohandan.pdf",
+              "title": "事業内容変更についての届出に対する市長の判断"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1008552.html",
+              "title": "（仮称）港明用地開発事業に係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008548/1008551.html",
+              "title": "（仮称）港明用地開発事業に係る環境影響評価書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59kkeikakusyo.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59mkeikakusyo.pdf",
+              "title": "事後調査計画書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59lhokokusyo.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その1）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59nhokokusyo.pdf",
+              "title": "事後調査結果中間報告書（供用開始後）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59lhokokusyo2.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59henkotodoke2.pdf",
+              "title": "事業内容の変更の届出"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59shicyohandan2.pdf",
+              "title": "事業内容の変更の届出に対する市長の判断"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59lhokokusyo3.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その3）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59henkotodoke3.pdf",
+              "title": "事業内容の変更の届出"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59shicyohandan3.pdf",
+              "title": "事業内容の変更の届出に対する市長の判断"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59henkotodoke4.pdf",
+              "title": "事業内容の変更の届出"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/163/59shichohandan4.pdf",
+              "title": "事業内容の変更の届出に対する市長の判断"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "60",
+      "title": "金城ふ頭地先公有水面埋立て",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1034162.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1034162.html",
+        "facts": {
+          "developer": "（評価書段階まで）名古屋港管理組合 （事後調査段階から）名古屋港管理組合、国土交通省中部地方整備局",
+          "projectType": "公有水面の埋立て",
+          "scale": "埋立区域の面積：16.3ヘクタール",
+          "location": "名古屋市港区金城ふ頭三丁目地先公有水面",
+          "stages": [
+            "配慮書段階",
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "配慮書段階",
+              "event": "提出年月日",
+              "date": "2015-09-03",
+              "document": "計画段階環境配慮書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2015-09-14",
+              "document": "計画段階環境配慮書",
+              "endDate": "2015-10-13"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "提出期間",
+              "date": "2015-09-14",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2015-10-28"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "作成年月日",
+              "date": "2015-11-27",
+              "document": "配慮意見書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2015-12-08",
+              "document": "配慮意見書",
+              "endDate": "2015-12-22"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2016-02-01",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2016-02-09",
+              "document": "環境影響評価方法書",
+              "endDate": "2016-03-09"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "開催日",
+              "date": "2016-02-13",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2016-02-09",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2016-03-24"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2016-04-28",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2016-05-13",
+              "document": "方法意見書",
+              "endDate": "2016-05-27"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2017-09-27",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2017-10-04",
+              "document": "環境影響評価準備書",
+              "endDate": "2017-11-02"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2017-10-21",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2017-10-04",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2017-11-17"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2017-12-05",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2017-12-12",
+              "document": "見解書",
+              "endDate": "2017-12-26"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催年月日",
+              "date": "2018-02-03",
+              "document": "公聴会"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2018-03-26",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2018-04-03",
+              "document": "環境影響評価審査書",
+              "endDate": "2018-04-17"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "提出年月日",
+              "date": "2018-05-18",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2018-05-30",
+              "document": "環境影響評価書",
+              "endDate": "2018-06-28"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2018-06-29",
+              "document": "事業内容の一部変更",
+              "endDate": "2018-07-13"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2018-12-10",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2018-12-14",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2018-12-28"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2021-12-09",
+              "document": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2021-12-22",
+              "document": "事後調査結果中間報告書（工事中）",
+              "endDate": "2022-01-05"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2024-12-06",
+              "document": "事後調査結果中間報告書（工事中）（その2）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2024-12-13",
+              "document": "事後調査結果中間報告書（工事中）（その2）",
+              "endDate": "2024-12-27"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1008560.html",
+              "title": "金城ふ頭地先公有水面埋立てに係る計画段階環境配慮書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（平成27年9月14日から10月28日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60chairyo.pdf",
+              "title": "配慮意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1008559.html",
+              "title": "金城ふ頭地先公有水面埋立てに係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60dhoho_yoyakusho.pdf",
+              "title": "環境影響評価方法書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60eshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（平成28年2月9日から3月24日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60fhoho.pdf",
+              "title": "方法意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1008556.html",
+              "title": "金城ふ頭地先公有水面埋立てに係る環境影響評価準備書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1008555.html",
+              "title": "金城ふ頭地先公有水面埋立てに係る環境影響評価準備書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60hjunbi_yoyakusho.pdf",
+              "title": "環境影響評価準備書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60ikenkai.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60jkocho.pdf",
+              "title": "公聴会議事録"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60kshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1008558.html",
+              "title": "金城ふ頭地先公有水面埋立てに係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008554/1008557.html",
+              "title": "金城ふ頭地先公有水面埋立てに係る環境影響評価書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60henkotodoke.pdf",
+              "title": "事業内容の変更の届出"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60shichohandan.pdf",
+              "title": "事業内容の変更の届出に対する市長の判断"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60nkeikakusho.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60ohokokusho.pdf",
+              "title": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/162/60ohokokusho2.pdf",
+              "title": "事後調査結果中間報告書（工事中）（その2）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "61",
+      "title": "名古屋市南陽工場設備更新事業",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1034161.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1034161.html",
+        "facts": {
+          "developer": "名古屋市",
+          "projectType": "廃棄物処理施設の建設",
+          "scale": "処理能力：24時間当たり560トン（24時間当たり280トンの焼却炉が2炉）",
+          "location": "名古屋市港区藤前二丁目101番地",
+          "stages": [
+            "配慮書段階",
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "配慮書段階",
+              "event": "提出年月日",
+              "date": "2017-07-21",
+              "document": "計画段階環境配慮書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2017-08-01",
+              "document": "計画段階環境配慮書",
+              "endDate": "2017-08-30"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "提出期間",
+              "date": "2017-08-01",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2017-09-14"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "作成年月日",
+              "date": "2017-10-13",
+              "document": "配慮意見書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2017-10-24",
+              "document": "配慮意見書",
+              "endDate": "2017-11-07"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2018-01-23",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2018-01-31",
+              "document": "環境影響評価方法書",
+              "endDate": "2018-03-01"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "開催日",
+              "date": "2018-02-17",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2018-01-31",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2018-03-16"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2018-04-24",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2018-05-08",
+              "document": "方法意見書",
+              "endDate": "2018-05-22"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2019-11-19",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2019-11-27",
+              "document": "環境影響評価準備書",
+              "endDate": "2019-12-26"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2019-12-14",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2019-11-27",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2020-01-10"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2020-02-27",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2020-03-10",
+              "document": "見解書",
+              "endDate": "2020-03-24"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2020-06-19",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2020-06-30",
+              "document": "環境影響評価審査書",
+              "endDate": "2020-07-14"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "提出年月日",
+              "date": "2020-08-05",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2020-08-13",
+              "document": "環境影響評価書",
+              "endDate": "2020-09-11"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2021-03-17",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2021-03-24",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2021-04-07"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2024-03-15",
+              "document": "事後調査結果中間報告書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2024-03-29",
+              "document": "事後調査結果中間報告書（工事中）",
+              "endDate": "2024-04-12"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1008567.html",
+              "title": "名古屋市南陽工場設備更新事業に係る計画段階環境配慮書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（平成29年8月1日から9月14日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61chairyo.pdf",
+              "title": "配慮意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1008566.html",
+              "title": "名古屋市南陽工場設備更新事業に係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61dhoho_yoyakusho.pdf",
+              "title": "環境影響評価方法書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61eshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（平成30年1月31日から3月16日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61fhoho.pdf",
+              "title": "方法意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1008563.html",
+              "title": "名古屋市南陽工場設備更新事業に係る環境影響評価準備書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1008562.html",
+              "title": "名古屋市南陽工場設備更新事業に係る環境影響評価準備書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61hjunbi_yoyakusho.pdf",
+              "title": "環境影響評価準備書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61ikenkai.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61jkocho.pdf",
+              "title": "環境の保全の見地からの意見の概要、事業者の見解及び補足意見"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61kshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1008565.html",
+              "title": "名古屋市南陽工場設備更新事業に係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008561/1008564.html",
+              "title": "名古屋市南陽工場設備更新事業に係る環境影響評価書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61nkeikakusho.pdf",
+              "title": "事後調査計画書（工事中）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/161/61ohokokusho.pdf",
+              "title": "事後調査結果中間報告書（工事中）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "62",
+      "title": "都市高速鉄道名古屋鉄道名古屋本線（桜駅から本星崎駅間連続立体交差）",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008568/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008568/1034160.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008568/1034160.html",
+        "facts": {
+          "developer": "名古屋市",
+          "projectType": "鉄道の建設",
+          "scale": "延長：約3.9キロメートル",
+          "location": "名古屋市南区呼続二丁目から名古屋市南区阿原町地内まで",
+          "stages": [
+            "配慮書段階",
+            "方法書段階"
+          ],
+          "events": [
+            {
+              "stage": "配慮書段階",
+              "event": "提出年月日",
+              "date": "2018-12-26",
+              "document": "計画段階環境配慮書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2019-01-08",
+              "document": "計画段階環境配慮書",
+              "endDate": "2019-02-06"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "提出期間",
+              "date": "2019-01-08",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2019-02-21"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "作成年月日",
+              "date": "2019-03-27",
+              "document": "配慮意見書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2019-04-09",
+              "document": "配慮意見書",
+              "endDate": "2019-04-23"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2019-12-24",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2020-01-07",
+              "document": "環境影響評価方法書",
+              "endDate": "2020-02-05"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "開催日",
+              "date": "2020-01-23",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "開催日",
+              "date": "2020-01-25",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "開催日",
+              "date": "2020-01-27",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2020-01-07",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2020-02-20"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2020-03-26",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2020-04-09",
+              "document": "方法意見書",
+              "endDate": "2020-04-23"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008568/1008569.html",
+              "title": "（仮称）都市高速鉄道名古屋鉄道名古屋本線（山崎川から天白川間連続立体交差）計画段階環境配慮書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/160/62bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（平成31年1月8日から2月21日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/160/62chairyo.pdf",
+              "title": "配慮意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008568/1008570.html",
+              "title": "都市高速鉄道名古屋鉄道名古屋本線（桜駅から本星崎駅間連続立体交差）環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/160/62dhoho_yoyakusho.pdf",
+              "title": "環境影響評価方法書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/160/62eshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（令和2年1月7日から2月20日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/160/62fhoho.pdf",
+              "title": "方法意見書"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "63",
+      "title": "大江川下流部公有水面埋立て",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1034159.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1034159.html",
+        "facts": {
+          "developer": "名古屋市、名古屋港管理組合",
+          "projectType": "公有水面の埋立て",
+          "scale": "埋立区域の面積：約10.3ヘクタール",
+          "location": "名古屋市港区大江町及び昭和町地先から南区宝生町及び大同町地内まで",
+          "stages": [
+            "配慮書段階",
+            "方法書段階",
+            "準備書段階",
+            "評価書段階",
+            "事後調査段階"
+          ],
+          "events": [
+            {
+              "stage": "配慮書段階",
+              "event": "提出年月日",
+              "date": "2019-12-10",
+              "document": "計画段階環境配慮書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2019-12-17",
+              "document": "計画段階環境配慮書",
+              "endDate": "2020-01-15"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "提出期間",
+              "date": "2019-12-17",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2020-01-30"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "作成年月日",
+              "date": "2020-03-02",
+              "document": "配慮意見書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2020-03-10",
+              "document": "配慮意見書",
+              "endDate": "2020-03-24"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2020-03-17",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2020-03-25",
+              "document": "環境影響評価方法書",
+              "endDate": "2020-04-23"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2020-03-25",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2020-05-08"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2020-06-19",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2020-06-30",
+              "document": "方法意見書",
+              "endDate": "2020-07-14"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2022-08-24",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2022-09-06",
+              "document": "環境影響評価準備書",
+              "endDate": "2022-10-05"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催日",
+              "date": "2022-09-17",
+              "document": "環境影響評価準備書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出期間",
+              "date": "2022-09-06",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2022-10-20"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "提出年月日",
+              "date": "2022-11-29",
+              "document": "見解書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2022-12-08",
+              "document": "見解書",
+              "endDate": "2022-12-22"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "開催年月日",
+              "date": "2023-01-28",
+              "document": "公聴会"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "作成年月日",
+              "date": "2023-04-04",
+              "document": "環境影響評価審査書"
+            },
+            {
+              "stage": "準備書段階",
+              "event": "縦覧期間",
+              "date": "2023-04-11",
+              "document": "環境影響評価審査書",
+              "endDate": "2023-04-25"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "提出年月日",
+              "date": "2023-06-12",
+              "document": "環境影響評価書"
+            },
+            {
+              "stage": "評価書段階",
+              "event": "縦覧期間",
+              "date": "2023-06-20",
+              "document": "環境影響評価書",
+              "endDate": "2023-07-19"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "提出年月日",
+              "date": "2024-02-19",
+              "document": "事後調査計画書（工事中）"
+            },
+            {
+              "stage": "事後調査段階",
+              "event": "縦覧期間",
+              "date": "2024-02-29",
+              "document": "事後調査計画書（工事中）",
+              "endDate": "2024-03-14"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1008573.html",
+              "title": "（仮称）大江川下流部公有水面埋立てに係る計画段階環境配慮書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63bshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（和元年12月17日から令和2年1月30日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63chairyo.pdf",
+              "title": "配慮意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1008572.html",
+              "title": "（仮称）大江川下流部公有水面埋立てに係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63dhoho_yoyakusho.pdf",
+              "title": "環境影響評価方法書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63eshimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（令和2年3月25日から5月8日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63fhoho.pdf",
+              "title": "方法意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1008575.html",
+              "title": "大江川下流部公有水面埋立てに係る環境影響評価準備書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1008574.html",
+              "title": "大江川下流部公有水面埋立てに係る環境影響評価準備書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63hjunbi_youyakusyo.pdf",
+              "title": "環境影響評価準備書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63ikenkai.pdf",
+              "title": "見解書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/koutyoukaigijiroku_s.pdf",
+              "title": "公聴会議事録"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63kshinsa.pdf",
+              "title": "環境影響評価審査書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1008577.html",
+              "title": "大江川下流部公有水面埋立てに係る環境影響評価書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1008571/1008576.html",
+              "title": "大江川下流部公有水面埋立てに係る環境影響評価書（資料編）のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/034/159/63nkeikakusho.pdf",
+              "title": "事後調査計画書（工事中）"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "64",
+      "title": "（仮称）千種駅前計画",
+      "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1040451/index.html",
+      "status": "手続中",
+      "trackUrl": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1040451/1040774.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1040451/1040774.html",
+        "facts": {
+          "developer": "積水ハウス株式会社",
+          "projectType": "大規模建築物の建築",
+          "scale": "高さ：約190メートル 延べ面積：約100,000平方メートル",
+          "location": "名古屋市東区葵三丁目1501番 他",
+          "stages": [
+            "配慮書段階",
+            "方法書段階"
+          ],
+          "events": [
+            {
+              "stage": "配慮書段階",
+              "event": "提出年月日",
+              "date": "2025-09-05",
+              "document": "計画段階環境配慮書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2025-09-17",
+              "document": "計画段階環境配慮書",
+              "endDate": "2025-10-16"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "提出期間",
+              "date": "2025-09-17",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2025-10-31"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "作成年月日",
+              "date": "2025-12-04",
+              "document": "配慮意見書"
+            },
+            {
+              "stage": "配慮書段階",
+              "event": "縦覧期間",
+              "date": "2025-12-11",
+              "document": "配慮意見書",
+              "endDate": "2025-12-25"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出年月日",
+              "date": "2026-02-20",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2026-03-03",
+              "document": "環境影響評価方法書",
+              "endDate": "2026-04-01"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "開催日",
+              "date": "2026-03-23",
+              "document": "環境影響評価方法書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "提出期間",
+              "date": "2026-03-03",
+              "document": "環境の保全の見地からの意見",
+              "endDate": "2026-04-16"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "作成年月日",
+              "date": "2026-05-26",
+              "document": "方法意見書"
+            },
+            {
+              "stage": "方法書段階",
+              "event": "縦覧期間",
+              "date": "2026-06-12",
+              "document": "方法意見書",
+              "endDate": "2026-06-26"
+            }
+          ],
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1040451/1040452.html",
+              "title": "（仮称）千種駅前計画に係る計画段階環境配慮書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/040/774/64b_shimin.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（令和7年9月17日から10月31日まで）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/040/774/64c_hairyo2.pdf",
+              "title": "配慮意見書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/1040451/1046136.html",
+              "title": "（仮称）千種駅前計画に係る環境影響評価方法書のダウンロード"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/040/774/64d_hoho_yoyakusho.pdf",
+              "title": "環境影響評価方法書（要約書）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/040/774/houhousyo_shimin1.pdf",
+              "title": "環境の保全の見地からの意見の概要及び事業者の見解（令和8年3月3日から令和8年4月16日）"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/040/774/houhouikensyo1.pdf",
+              "title": "方法意見書"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41f.pdf": {
+      "sha256": "edc74dc4cdebebc509c7f34f45ec1cc408a5693f6d3edde9576469d569eb4d7e",
+      "bytes": 86983
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41hshinsa.pdf": {
+      "sha256": "c2eb6d2d277f0023d6099e6aeccbfdcb5c13e87403f49608fa7d83f33eaf3274",
+      "bytes": 36591
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41i.pdf": {
+      "sha256": "350b5d4c07db59935fd47e0ca74a623c40169b0eb5e1e6df431399a937a82759",
+      "bytes": 59177
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41j.pdf": {
+      "sha256": "2292f6f41354b375c538dd1bd8f8316c71146367fc963a87349199caf2d9d4c9",
+      "bytes": 340453
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41kkeikakusyo.pdf": {
+      "sha256": "e5507358dbec73957ff430ea824dacfcec6714e12209b774dd8eeb03dbfd4fca",
+      "bytes": 1937656
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/008/531/41mkeikakusyo.pdf": {
+      "sha256": "7ae8276a2d84c764b60aee5df68b21abc561a5f7c440985a274d3b734c29a644",
+      "bytes": 632686
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-11T08:04:49Z"
+}

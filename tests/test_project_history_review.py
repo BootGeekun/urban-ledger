@@ -1,9 +1,11 @@
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -62,7 +64,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         return subprocess.check_output(["git", *args]).decode().strip()
 
     def publication(self, date, value):
-        def observation(source, history, temp_dir):
+        def observation(source, history, temp_dir, collector):
             self.assertEqual(source, SOURCE)
             self.assertEqual(history, self.expected_history)
             if history[max(history)] == value:
@@ -108,6 +110,67 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.pr.assert_not_called()
         self.assertEqual(self.review_tip(), tip)
 
+    def test_discovery_reads_only_latest_pending_and_keeps_older_observations(self):
+        self.publication(SECOND, b'"B"\n')
+        previous_tip = self.review_tip()
+        settings = (review.DISCOVERY_COLLECTOR, "公表情報", review.DISCOVERY_CODE)
+
+        def observation(source, history, temp_dir, collector):
+            self.assertEqual(collector, review.DISCOVERY_COLLECTOR)
+            self.assertEqual(history, {SECOND: b'"B"\n'})
+            return {THIRD: b'"C"\n'}
+
+        with (patch.object(review, "source_settings", return_value=settings),
+              patch.object(review, "collect", side_effect=observation)):
+            review.publish(SOURCE)
+        tip = self.review_tip()
+        self.git("merge-base", "--is-ancestor", previous_tip, tip)
+        self.assertEqual(self.git("show", f"{tip}:{DIRECTORY}/{FIRST}"), '"A"')
+        self.assertEqual(self.git("show", f"{tip}:{DIRECTORY}/{SECOND}"), '"B"')
+        self.assertEqual(self.git("show", f"{tip}:{DIRECTORY}/{THIRD}"), '"C"')
+
+        with (patch.object(review, "source_settings", return_value=settings),
+              patch.object(review, "collect", return_value={FIRST: b'"overwrite"\n'})):
+            with self.assertRaisesRegex(review.UpdateError, "name of an existing observation"):
+                review.publish(SOURCE)
+        self.assertEqual(self.review_tip(), tip)
+
+    def test_discovery_pdf_is_validated_and_committed_with_its_observation(self):
+        settings = (review.DISCOVERY_COLLECTOR, "公表情報", review.DISCOVERY_CODE)
+        pdf = b"%PDF-1.7\nexample"
+        digest = hashlib.sha256(pdf).hexdigest()
+        original = f"{review.ORIGINALS}/{SOURCE}/{digest}.pdf"
+
+        def capture(date, data):
+            def observation(source, history, temp_dir, collector):
+                directory = temp_dir / "originals" / source
+                directory.mkdir(parents=True)
+                (directory / f"{digest}.pdf").write_bytes(data)
+                return {date: b'"discovery"\n'} if date else {}
+            return observation
+
+        with patch.object(review, "source_settings", return_value=settings):
+            with patch.object(review, "collect", side_effect=capture(SECOND, b"%PDF-1.7 bad")):
+                with self.assertRaisesRegex(review.UpdateError, "does not match its content digest"):
+                    review.publish(SOURCE)
+            self.assertIsNone(self.review_tip())
+
+            with patch.object(review, "collect", side_effect=capture(SECOND, pdf)):
+                review.publish(SOURCE)
+            tip = self.review_tip()
+            self.assertEqual(self.git("diff", "--name-status", "main", tip).splitlines(), [
+                f"A\t{DIRECTORY}/{SECOND}", f"A\t{original}",
+            ])
+            self.assertEqual(self.git("show", f"{tip}:{original}"), pdf.decode())
+            self.assertEqual(self.pr.call_args.args[2], tip)
+
+            with patch.object(review, "collect", side_effect=capture(None, pdf)):
+                review.publish(SOURCE)
+            self.assertEqual(self.review_tip(), tip)
+
+        with self.assertRaisesRegex(review.UpdateError, "Unexpected review branch change"):
+            review.publish(SOURCE)
+
     def test_stop_if_review_branch_changes_an_existing_file(self):
         self.git("sparse-checkout", "add", DIRECTORY)
         Path(DIRECTORY, FIRST).write_bytes(b'"edited"\n')
@@ -124,7 +187,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         original_base = self.git("rev-parse", "HEAD")
         staging = str(Path.cwd().parent / "staging")
 
-        def observation(source, history, temp_dir):
+        def observation(source, history, temp_dir, collector):
             path = Path(staging, "unrelated.txt")
             path.write_text("another update\n")
             self.git("-C", staging, "add", "unrelated.txt")
@@ -161,6 +224,20 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         collector.assert_not_called()
         self.pr.assert_not_called()
         self.assertEqual(self.review_tip(), tip)
+
+
+class ReviewSourceSettingsTest(unittest.TestCase):
+    def test_legacy_source_works_without_discovery_dependencies(self):
+        with patch.dict(sys.modules, {"collect_development_discovery": None}):
+            self.assertEqual(review.source_settings(SOURCE)[0], review.PROJECT_COLLECTOR)
+
+    def test_discovery_project_comes_from_registry(self):
+        registry = SimpleNamespace(SOURCES={"discovery-source": {"project": "公表資料"}})
+        with patch.dict(sys.modules, {"collect_development_discovery": registry}):
+            self.assertEqual(review.source_settings("discovery-source"),
+                             (review.DISCOVERY_COLLECTOR, "公表資料", review.DISCOVERY_CODE))
+            with self.assertRaisesRegex(review.UpdateError, "Unknown source"):
+                review.source_settings("unknown-source")
 
 
 class ReviewPullRequestTest(unittest.TestCase):

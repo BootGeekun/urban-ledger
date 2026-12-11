@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "source": "tokyo-planning-council",
+  "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi",
+  "project": "東京都都市計画審議会の議案一覧",
+  "publisher": "東京都都市整備局",
+  "areaCodes": [
+    "13000"
+  ],
+  "baselineObservedAt": "2026-12-11T08:05:02Z",
+  "projects": [
+    {
+      "id": "252-7717",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画用途地域",
+      "action": "変更",
+      "title": "世田谷区喜多見三丁目外各地内",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7717",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7718",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画土地区画整理事業",
+      "action": "変更",
+      "title": "世田谷南部土地区画整理事業",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7718",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7719",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画用途地域",
+      "action": "変更",
+      "title": "練馬区大泉学園町八丁目外各地内",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7719",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7720",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "武蔵野都市計画道路",
+      "action": "変更",
+      "title": "３・３・６号調布保谷線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7720",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7721",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "武蔵野都市計画道路",
+      "action": "変更",
+      "title": "３・５・９号水吐桜堤線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7721",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7722",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "武蔵野都市計画道路",
+      "action": "変更",
+      "title": "３・４・22号武蔵境保谷線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7722",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7723",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画下水道",
+      "action": "変更",
+      "title": "東京都公共下水道（宮城ポンプ場）",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7723",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7724",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画流通業務団地",
+      "action": "変更",
+      "title": "東部流通業務団地",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7724",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "252-7725",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei252/a",
+      "meetingDate": "2026-02-05",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画地区計画",
+      "action": "変更",
+      "title": "後楽二丁目地区地区計画",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7725",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "253-7726",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei253/a",
+      "meetingDate": "2026-05-14",
+      "status": "都市計画審議会議案",
+      "projectType": "秋多都市計画区域区分",
+      "action": "変更",
+      "title": "あきる野市上代継字遠野喜場外各地内",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7726",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "253-7727",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei253/a",
+      "meetingDate": "2026-05-14",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画用途地域",
+      "action": "変更",
+      "title": "世田谷区松原三丁目地内",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7727",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "253-7728",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei253/a",
+      "meetingDate": "2026-05-14",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画用途地域",
+      "action": "変更",
+      "title": "足立区千住旭町地内",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7728",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7729",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画都市再生特別地区",
+      "action": "変更",
+      "title": "築地一丁目地区",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7729",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7730",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画都市再生特別地区",
+      "action": "変更",
+      "title": "神南一丁目地区",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7730",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7731",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画用途地域",
+      "action": "変更",
+      "title": "練馬区関町北四丁目外各地内",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7731",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7732",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画道路",
+      "action": "変更",
+      "title": "幹線街路放射第24号線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7732",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7733",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画道路",
+      "action": "変更",
+      "title": "幹線街路補助線街路第39号線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7733",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7734",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画道路",
+      "action": "変更",
+      "title": "幹線街路補助線街路第74号線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7734-7735",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7735",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画道路",
+      "action": "変更",
+      "title": "幹線街路補助線街路第170号線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7734-7735",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7736",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画道路",
+      "action": "変更",
+      "title": "幹線街路補助線街路第141号線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7736",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7737",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画道路",
+      "action": "変更",
+      "title": "幹線街路補助線街路第229号線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7737",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "254-7738",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei254/a",
+      "meetingDate": "2026-09-08",
+      "status": "都市計画審議会議案",
+      "projectType": "八王子都市計画道路",
+      "action": "変更",
+      "title": "幹線街路３・３・13号下柚木片倉線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7738",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7739",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画都市再生特別地区",
+      "action": "変更",
+      "title": "霞が関・虎ノ門地区",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7739",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7740",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画都市再生特別地区",
+      "action": "変更",
+      "title": "神田錦町三丁目南部東地区",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7740",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7741",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "国立都市計画都市高速鉄道",
+      "action": "変更",
+      "title": "東日本旅客鉃道南武線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7741-7743",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7742",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "立川都市計画都市高速鉄道",
+      "action": "変更",
+      "title": "東日本旅客鉃道南武線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7741-7743",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7743",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "立川都市計画道路",
+      "action": "変更",
+      "title": "３・４・８号立川駅国立線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7741-7743",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7744",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "国立都市計画道路",
+      "action": "変更",
+      "title": "３・３・15号中新田立川線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7744-7745",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7745",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "国立都市計画道路",
+      "action": "変更",
+      "title": "３・４・５号立川青梅線",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7744-7745",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7746",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画地区計画",
+      "action": "決定",
+      "title": "東池袋三・四丁目地区地区計画",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7746",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7747",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "projectType": "東京都市計画特定街区",
+      "action": "変更",
+      "title": "東池袋三丁目特定街区",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7747",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    },
+    {
+      "id": "255-7748",
+      "url": "https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi/toshikei255/a",
+      "meetingDate": "2026-11-17",
+      "status": "都市計画審議会議案",
+      "title": "産業廃棄物処理施設の用途に供する特殊建築物の許可について （成友エコプラスワン株式会社 日の出リサイクルプラント第２）",
+      "documentUrl": "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7748",
+      "firstObservedAt": "2026-12-11T08:05:02Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7717": {
+      "sha256": "ee4914c07315a16f1b371914da60b8ebac73c1ca5028d5580e51ce03abfa75fd",
+      "bytes": 30673224
+    },
+    "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7718": {
+      "sha256": "5ee4bbb7b920082f6ea75e212a82099d61e8ff98bcd4a69972d3ea09423da0a2",
+      "bytes": 42040017
+    },
+    "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7719": {
+      "sha256": "79991b8047532ceb2d0d061ad020fcf2aea5dc1b47890b923d557e41d86fdc7a",
+      "bytes": 32143445
+    },
+    "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7720": {
+      "sha256": "800b2ed693fd95d0bc0e5bdb32b29c972d752e0e93e51fc430c845c2c525a7bf",
+      "bytes": 818070
+    },
+    "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7721": {
+      "sha256": "7b895720c17f602b14b2bf3a6a091d868ef9d442c39237596b0d4dcb3e1a30c7",
+      "bytes": 905046
+    },
+    "https://www.toshiseibi.metro.tokyo.lg.jp/documents/d/toshiseibi/gidai7722": {
+      "sha256": "38f20657526f7ccd6ec05cc8773bd5fbb657c17da89225058272e6da19e58af6",
+      "bytes": 1429015
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-11T08:05:02Z"
+}
