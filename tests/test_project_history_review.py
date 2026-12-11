@@ -241,6 +241,84 @@ class ReviewSourceSettingsTest(unittest.TestCase):
 
 
 class ReviewPullRequestTest(unittest.TestCase):
+    OLD = "1" * 40
+    CURRENT = "2" * 40
+
+    def open_review(self, commit, *, number=1, base="main", repo="owner/repo", author=review.BOT_NAME):
+        return {
+            "number": number,
+            "head": {"sha": commit, "ref": REVIEW_BRANCH, "repo": {"full_name": repo}},
+            "base": {"ref": base, "repo": {"full_name": "owner/repo"}},
+            "user": {"login": author},
+            "html_url": "https://example.org/1",
+        }
+
+    def github(self, responses):
+        self.enterContext(patch.dict(os.environ, {
+            "GITHUB_REPOSITORY": "owner/repo", "GITHUB_STEP_SUMMARY": "",
+        }))
+        self.wait = self.enterContext(patch.object(review, "sleep"))
+        self.gh = self.enterContext(patch.object(review, "run", side_effect=map(json.dumps, responses)))
+        self.refs = self.enterContext(patch.object(review, "branch_tips", return_value={REVIEW_REF: self.CURRENT}))
+        self.merge_base = self.enterContext(patch.object(review, "git", return_value=self.OLD.encode()))
+
+    def assert_only_read_pull_requests(self):
+        self.assertTrue(self.gh.call_args_list)
+        for call in self.gh.call_args_list:
+            self.assertIn("GET", call.args)
+            self.assertNotIn("POST", call.args)
+
+    def test_retries_only_until_bot_pull_request_matches_the_pushed_head(self):
+        stale = self.open_review(self.OLD)
+        self.github([[stale], [stale], [self.open_review(self.CURRENT)]])
+        review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+        self.assertEqual([call.args for call in self.wait.call_args_list], [(1,), (2,)])
+        self.assertEqual(self.refs.call_count, 3)
+        self.assert_only_read_pull_requests()
+
+    def test_stale_head_stops_when_the_remote_branch_moves(self):
+        stale = self.open_review(self.OLD)
+        self.github([[stale], [stale]])
+        self.refs.side_effect = [{REVIEW_REF: self.CURRENT}, {REVIEW_REF: "3" * 40}]
+        with self.assertRaisesRegex(review.UpdateError, "review branch changed"):
+            review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+        self.wait.assert_called_once_with(1)
+        self.assert_only_read_pull_requests()
+
+    def test_disappearing_or_replaced_pull_request_is_never_reopened(self):
+        stale = self.open_review(self.OLD)
+        for replacement in ([], [self.open_review(self.CURRENT, number=2)]):
+            with self.subTest(replacement=replacement):
+                self.github([[stale], replacement])
+                with self.assertRaisesRegex(review.UpdateError, "open pull request changed"):
+                    review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+                self.wait.assert_called_once_with(1)
+                self.assert_only_read_pull_requests()
+
+    def test_wrong_target_or_non_bot_pull_request_is_not_retried(self):
+        for options in ({"base": "other"}, {"repo": "another/repo"}, {"author": "person"}):
+            with self.subTest(options=options):
+                self.github([[self.open_review(self.OLD, **options)]])
+                with self.assertRaisesRegex(review.UpdateError, "existing pull request .* changed"):
+                    review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+                self.wait.assert_not_called()
+                self.assert_only_read_pull_requests()
+
+    def test_unrelated_reported_head_is_not_retried(self):
+        self.github([[self.open_review(self.OLD)]])
+        self.merge_base.return_value = ("0" * 40).encode()
+        with self.assertRaisesRegex(review.UpdateError, "existing pull request head changed"):
+            review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+        self.wait.assert_not_called()
+        self.assert_only_read_pull_requests()
+
+    def test_stale_github_response_retry_has_a_limit(self):
+        self.github([[self.open_review(self.OLD)]] * 5)
+        with self.assertRaisesRegex(review.UpdateError, "has not updated the existing pull request head"):
+            review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+        self.assertEqual([call.args for call in self.wait.call_args_list], [(1,), (2,), (4,), (8,)])
+        self.assert_only_read_pull_requests()
+
     def test_closed_review_is_held_until_a_new_observation(self):
         closed = {"head": {"sha": "old-tip"}, "merged_at": None, "html_url": "https://example.org/1"}
         created = {"head": {"sha": "new-tip"}, "html_url": "https://example.org/2"}

@@ -228,6 +228,26 @@ def _official_pdf(url, href):
     return target.geturl()
 
 
+def _legacy_inspection_periods(main):
+    """On older pages stage captions may be inline, outside the CMS heading structure."""
+    contents = main.xpath(".//*[@id='main_body']")
+    text = _text(contents[0] if contents else main).split("このページに関する", 1)[0]
+    sections = re.split(r"((?:計画段階環境配慮書|環境影響評価(?:方法書|準備書|評価書))\s*手続(?:き)?)", text)
+    year = r"(?:(?:平成|令和|昭和)(?:[0-9]+|元)|[0-9]{4})年"
+    month_day = r"\s*[0-9]{1,2}月\s*[0-9]{1,2}日"
+    period = re.compile(rf"(縦覧期間|公表期間)\s*[:：]?\s*({year}{month_day})\s*(?:〜|~|から|－|–)\s*((?:{year})?{month_day})")
+    procedures = []
+    for title, section in zip(sections[1::2], sections[2::2]):
+        events = []
+        for label, start, end in period.findall(section):
+            dates = _dates(start + "～" + end)
+            if len(dates) == 2 and dates[0] <= dates[1]:
+                events.append({"event": label, "dates": dates})
+        if events:
+            procedures.append({"title": title, "events": events})
+    return procedures
+
+
 def extract_detail(source, url, body):
     if source != AICHI_EIA:
         raise ValueError(f"未登録の出典です: {source}")
@@ -261,7 +281,10 @@ def extract_detail(source, url, body):
     stage_headings = [heading for heading in main.xpath(".//h2")
                       if "手続" in _text(heading) or _text(heading) == "事業の廃止"]
     if not stage_headings:
-        raise ValueError("愛知県の環境影響評価手続の詳細がありません")
+        procedures = _legacy_inspection_periods(main)
+        if not procedures:
+            raise ValueError("愛知県の環境影響評価手続の詳細がありません")
+        return {**result, "procedures": procedures}
     procedures = []
     all_documents = {}
     for heading in stage_headings:

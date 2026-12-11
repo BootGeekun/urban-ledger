@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import sleep
 
 from source_update_pr import BOT_EMAIL, BOT_NAME, UpdateError, git, report, run, sha
 
@@ -145,16 +146,51 @@ def review_tree(base, additions, temp_dir):
     return sha(git("write-tree", "--missing-ok", env=env))
 
 
+def pull_request_target_matches(pr, repo, branch, base):
+    return all(
+        side["ref"] == ref and (side["repo"] or {}).get("full_name", "").casefold() == repo.casefold()
+        for side, ref in ((pr["head"], branch), (pr["base"], base))
+    )
+
+
+def open_pull_requests(endpoint, owner, branch):
+    return json.loads(run("gh", "api", "--method", "GET", endpoint,
+                          "-f", "state=open", "-f", f"head={owner}:{branch}", remote=True))
+
+
+def await_pull_request_head(pr, endpoint, repo, branch, base, tip):
+    owner = repo.split("/", 1)[0]
+    ref = f"refs/heads/{branch}"
+    number = pr["number"]
+    for delay in (0, 1, 2, 4, 8):
+        if delay:
+            sleep(delay)
+            prs = open_pull_requests(endpoint, owner, branch)
+            if len(prs) != 1 or prs[0]["number"] != number:
+                raise UpdateError("The open pull request changed while waiting for GitHub to update its head")
+            pr = prs[0]
+        if not pull_request_target_matches(pr, repo, branch, base):
+            raise UpdateError("The existing pull request target changed")
+        if branch_tips(ref).get(ref) != tip:
+            raise UpdateError("The review branch changed while waiting for GitHub to update its pull request")
+        reported = pr["head"]["sha"]
+        if reported == tip:
+            return pr
+        if ((pr["user"] or {}).get("login") != BOT_NAME
+                or sha(git("merge-base", sha(reported.encode()), tip)) != reported):
+            raise UpdateError("The existing pull request head changed")
+    raise UpdateError("GitHub has not updated the existing pull request head. Run the workflow again.")
+
+
 def ensure_pull_request(branch, base, tip, title):
     repo = os.environ["GITHUB_REPOSITORY"]
     owner = repo.split("/", 1)[0]
     endpoint = f"repos/{repo}/pulls"
-    prs = json.loads(run("gh", "api", "--method", "GET", endpoint,
-                         "-f", "state=open", "-f", f"head={owner}:{branch}", remote=True))
+    prs = open_pull_requests(endpoint, owner, branch)
     if prs:
-        pr, = prs
-        if pr["base"]["ref"] != base or pr["head"]["sha"] != tip:
-            raise UpdateError("The existing pull request target or review head changed")
+        if len(prs) != 1:
+            raise UpdateError("Multiple open pull requests use the review branch")
+        pr = await_pull_request_head(prs[0], endpoint, repo, branch, base, tip)
     else:
         closed = json.loads(run("gh", "api", "--method", "GET", endpoint,
                                 "-f", "state=closed", "-f", f"head={owner}:{branch}",

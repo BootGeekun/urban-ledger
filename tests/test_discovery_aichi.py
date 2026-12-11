@@ -114,6 +114,16 @@ class AichiEiaIndexTest(unittest.TestCase):
             "events": [{"event": "縦覧期間", "dates": ["2013-03-26", "2013-04-25"]}],
         }])
 
+    def test_legacy_inline_stage_and_date_in_separate_table_cells(self):
+        url = "https://www.pref.aichi.jp/site/assessment/assess-kitahama.html"
+        body = """<div id="main"><h1>北浜ふ頭地先公有水面埋立て</h1><div id="main_body">
+        <p><strong>環境影響評価方法書手続</strong></p><table><tr><th>縦覧期間</th>
+        <td>平成25年3月26日～4月25日</td></tr></table></div></div>""".encode()
+        actual = aichi.extract_detail(aichi.AICHI_EIA, url, body)["procedures"]
+        self.assertEqual(actual[0]["events"], [{"event": "縦覧期間", "dates": ["2013-03-26", "2013-04-25"]}])
+        with self.assertRaises(ValueError):
+            aichi.extract_detail(aichi.AICHI_EIA, url, body.replace("縦覧期間".encode(), b"other"))
+
     def test_rejects_unrecognized_index_and_unofficial_project_or_document_urls(self):
         malformed = index_fixture().replace("<h1>事業一覧</h1>".encode(), "<h1>別の一覧</h1>".encode())
         with self.assertRaises(ValueError):
