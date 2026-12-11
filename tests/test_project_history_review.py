@@ -51,6 +51,8 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         checkout = root / "checkout"
         self.git("clone", "-q", "--filter=blob:none", "--no-checkout", remote.as_uri(), str(checkout))
         os.chdir(checkout)
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.org")
         self.git("sparse-checkout", "set", "scripts")
         self.git("checkout", "-q", "main")
         self.pr = self.enterContext(patch.object(review, "ensure_pull_request"))
