@@ -1,0 +1,693 @@
+{
+  "schemaVersion": 1,
+  "source": "aichi-eia",
+  "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+  "project": "愛知県環境影響評価の事業一覧",
+  "publisher": "愛知県",
+  "areaCodes": [
+    "23000"
+  ],
+  "baselineObservedAt": "2026-12-11T08:08:50Z",
+  "projects": [
+    {
+      "id": "2015-assess-nishichitairyou",
+      "title": "西知多医療厚生組合ごみ処理施設整備事業",
+      "projectType": "条例対象",
+      "status": "令和2年1月6日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2020-01-06"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/2015-assess-nishichitairyou.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "2016-assess-nagoyakoushunsetudosha",
+      "title": "中部国際空港沖公有水面埋立事業",
+      "projectType": "法対象",
+      "status": "令和2年4月2日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2020-04-02"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/2016-assess-nagoyakoushunsetudosha.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "2016-assess-taharafuuryokuhatudennsho",
+      "title": "トヨタ自動車田原工場風力発電所設置事業",
+      "projectType": "法対象",
+      "status": "令和元年11月18日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2019-11-18"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/2016-assess-taharafuuryokuhatudennsho.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "2018-assess-owarihokubu",
+      "title": "尾張北部環境組合ごみ処理施設整備事業",
+      "projectType": "条例対象",
+      "status": "令和3年6月14日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2021-06-14"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/2018-assess-owarihokubu.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "aichiken-oki-youjouhuuryoku",
+      "title": "(仮称)愛知県沖浮体式洋上風力実証事業",
+      "projectType": "条例対象",
+      "status": "配慮書手続終了",
+      "statusGroup": "計画段階環境配慮書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/aichiken-oki-youjouhuuryoku.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/aichiken-oki-youjouhuuryoku.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-chayashinden",
+      "title": "茶屋新田土地区画整理事業",
+      "projectType": "法対象",
+      "status": "平成19年 9月20日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2007-09-20"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-chayashinden.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-chitakaryoku",
+      "title": "知多火力発電所7,8号機建設計画",
+      "projectType": "法対象",
+      "status": "令和7年12月12日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2025-12-12"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-chitakaryoku.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-chitananbu",
+      "title": "知多南部広域環境センター整備事業",
+      "projectType": "条例対象",
+      "status": "平成30年9月20日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2018-09-20"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-chitananbu.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-kenkyukaihatsu",
+      "title": "豊田・岡崎地区研究開発施設用地造成事業",
+      "projectType": "条例対象",
+      "status": "平成24年 2月27日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2012-02-27"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-kenkyukaihatsu.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-kinuurasangou",
+      "title": "衣浦港3号地廃棄物最終処分場整備事業",
+      "projectType": "法対象",
+      "status": "平成19年12月17日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2007-12-17"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-kinuurasangou.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-kitahama",
+      "title": "北浜ふ頭地先公有水面埋立て",
+      "projectType": "法対象",
+      "status": "方法書手続終了",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-kitahama.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/assess-kitahama.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-kitanagoya",
+      "title": "北名古屋ごみ焼却工場建設事業",
+      "projectType": "条例対象",
+      "status": "平成26年 5月 1日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2014-05-01"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-kitanagoya.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-komakiiwakura",
+      "title": "小牧岩倉衛生組合環境センターごみ処理施設更新",
+      "projectType": "条例対象",
+      "status": "平成23年 2月17日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2011-02-17"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-komakiiwakura.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-kumanosakurasa",
+      "title": "春日井熊野桜佐土地区画整理事業",
+      "projectType": "法対象",
+      "status": "平成19年10月 3日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2007-10-03"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-kumanosakurasa.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-nishinagoyakaryoku",
+      "title": "西名古屋火力発電所リフレッシュ計画",
+      "projectType": "法対象",
+      "status": "平成25年 9月 5日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2013-09-05"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-nishinagoyakaryoku.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-nishititadoro",
+      "title": "都市計画道路 西知多道路",
+      "projectType": "法対象",
+      "status": "平成26年 5月14日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2014-05-14"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-nishititadoro.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-shitaradamu",
+      "title": "豊川水系設楽ダム建設事業",
+      "projectType": "法対象",
+      "status": "平成19年 7月30日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2007-07-30"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-shitaradamu.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-taharanakayama",
+      "title": "(仮称)田原中山風力発電事業",
+      "projectType": "法対象",
+      "status": "準備書手続中",
+      "statusGroup": "環境影響評価準備書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-taharanakayama.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/assess-taharanakayama.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-taketoyokaryoku",
+      "title": "武豊火力発電所リプレース計画",
+      "projectType": "法対象",
+      "status": "平成29年12月11日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2017-12-11"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-taketoyokaryoku.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-toubuchita",
+      "title": "東部知多クリーンセンター整備事業",
+      "projectType": "条例対象",
+      "status": "平成27年 2月5日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2015-02-05"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-toubuchita.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-toyohashitahara",
+      "title": "豊橋田原ごみ処理施設整備事業",
+      "projectType": "条例対象",
+      "status": "令和4年7月23日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2022-07-23"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-toyohashitahara.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "assess-tyuoushinkansen",
+      "title": "中央新幹線(東京都・名古屋市間)",
+      "projectType": "法対象",
+      "status": "平成26年 9月29日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2014-09-29"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/assess-tyuoushinkansen.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "atsumidainihuuryoku",
+      "title": "(仮称)あつみ第二風力発電事業",
+      "projectType": "法対象",
+      "status": "令和7年2月20日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2025-02-20"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/atsumidainihuuryoku.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "bisan",
+      "title": "尾三衛生組合ごみ処理施設整備事業",
+      "projectType": "条例対象",
+      "status": "方法書手続終了",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/bisan.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/bisan.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "chuubukokusaikuukoudaitaikassouro",
+      "title": "中部国際空港代替滑走路事業",
+      "projectType": "法対象",
+      "status": "令和7年1月16日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2025-01-16"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/chuubukokusaikuukoudaitaikassouro.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "haruoka-center",
+      "title": "尾張東部衛生組合ごみ処理施設整備事業",
+      "projectType": "条例対象",
+      "status": "方法書手続中",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/haruoka-center.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/haruoka-center.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "hkt",
+      "title": "東三河都市計画道路 1・4・3号 浜松湖西豊橋道路",
+      "projectType": "法対象",
+      "status": "準備書手続中",
+      "statusGroup": "環境影響評価準備書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/hkt.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/hkt.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "ichinomiyanishikou-douro",
+      "title": "(仮称)一宮西港道路",
+      "projectType": "法対象",
+      "status": "方法書手続中",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/ichinomiyanishikou-douro.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/ichinomiyanishikou-douro.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "kinuura-port",
+      "title": "(仮称)衣浦ポートアイランド第II期整備事業",
+      "projectType": "法対象",
+      "status": "方法書手続中",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/kinuura-port.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/kinuura-port.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-6ecf6ba6377cf4625483",
+      "title": "知多横断道路",
+      "projectType": "条例対象",
+      "status": "平成12年 6月 1日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2000-06-01"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-014e12311b830319479a",
+      "title": "東部丘陵線",
+      "projectType": "条例対象",
+      "status": "平成13年11月 1日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2001-11-01"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-17df5dc7e9d8bdd0bb06",
+      "title": "岡崎市新一般廃棄物中間処理施設建設",
+      "projectType": "条例対象",
+      "status": "平成18年 1月10日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2006-01-10"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-0814ac93688ef09e87bb",
+      "title": "豊田市新清掃工場設置",
+      "projectType": "条例対象",
+      "status": "平成15年 2月20日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2003-02-20"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-0658579a4dccfa940c4e",
+      "title": "刈谷知立環境組合ごみ焼却施設更新",
+      "projectType": "条例対象",
+      "status": "平成17年 4月28日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2005-04-28"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-758136a4ad09d4fb09fc",
+      "title": "日光川下流流域下水道",
+      "projectType": "条例対象",
+      "status": "平成14年11月 5日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2002-11-05"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "legacy-f36d45e1385eb5f4b321",
+      "title": "出光愛知製油所第3号発電設備増設計画",
+      "projectType": "法対象",
+      "status": "平成13年 8月 1日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2001-08-01"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "meigidouro",
+      "title": "尾張都市計画道路 1・3・2 号 名岐道路",
+      "projectType": "法対象",
+      "status": "令和6年11月28日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2024-11-28"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/meigidouro.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "nagoya-mikawa-douro",
+      "title": "(仮称)名古屋三河道路(西知多道路~名豊道路区間)",
+      "projectType": "法対象",
+      "status": "方法書手続終了",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/nagoya-mikawa-douro.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/nagoya-mikawa-douro.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "okazakinishio",
+      "title": "岡崎西尾地域広域ごみ処理施設整備事業",
+      "projectType": "条例対象",
+      "status": "令和7年2月17日 評価書縦覧終了",
+      "statusGroup": "環境影響評価を実施した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2025-02-17"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/okazakinishio.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "owariseibu",
+      "title": "尾張西部ごみ処理広域化事業",
+      "projectType": "条例対象",
+      "status": "配慮書手続中",
+      "statusGroup": "計画段階環境配慮書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/owariseibu.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/owariseibu.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.pref.aichi.jp/site/assessment/owariseibu.html",
+        "facts": {
+          "officialTitle": "尾張西部ごみ処理広域化事業",
+          "overview": {
+            "都市計画決定権者": "一宮市",
+            "事業の種類": "ごみ処理施設(条例対象事業)",
+            "事業の規模": "処理能力 約382トン/日",
+            "事業実施想定区域": "一宮市"
+          },
+          "procedures": [
+            {
+              "title": "計画段階環境配慮書手続",
+              "events": [
+                {
+                  "event": "縦覧期間",
+                  "dates": [
+                    "2026-09-16",
+                    "2026-10-15"
+                  ]
+                },
+                {
+                  "event": "公表期間",
+                  "dates": [
+                    "2026-12-01",
+                    "2027-01-08"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:08:50Z"
+      }
+    },
+    {
+      "id": "shinshiroshitarafuuryoku",
+      "title": "(仮称)新城・設楽風力発電事業",
+      "projectType": "法対象",
+      "status": "令和6年5月14日 廃止に関する公表",
+      "statusGroup": "環境影響評価の手続中に廃止した事業",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "statusDates": [
+        "2024-05-14"
+      ],
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/shinshiroshitarafuuryoku.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "shintaharahuuryoku",
+      "title": "トヨタ自動車田原工場第2風力発電所",
+      "projectType": "法対象",
+      "status": "準備書手続中",
+      "statusGroup": "環境影響評価準備書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/shintaharahuuryoku.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/shintaharahuuryoku.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    },
+    {
+      "id": "toyotateihou",
+      "title": "豊田貞宝次世代産業地区用地造成事業",
+      "projectType": "条例対象",
+      "status": "方法書手続終了",
+      "statusGroup": "環境影響評価方法書",
+      "url": "https://www.pref.aichi.jp/site/assessment/jigyo-list.html",
+      "sourceLinks": [
+        "https://www.pref.aichi.jp/site/assessment/toyotateihou.html"
+      ],
+      "trackUrl": "https://www.pref.aichi.jp/site/assessment/toyotateihou.html",
+      "firstObservedAt": "2026-12-11T08:08:50Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {},
+  "originals": [],
+  "observedAt": "2026-12-11T08:08:50Z"
+}

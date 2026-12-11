@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "source": "nagoya-planning-notices",
+  "url": "https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/index.html",
+  "project": "都市計画関係 縦覧等のお知らせ",
+  "publisher": "名古屋市",
+  "areaCodes": [
+    "23100"
+  ],
+  "baselineObservedAt": "2026-12-11T08:04:49Z",
+  "projects": [
+    {
+      "id": "039ac448065dc59d600a",
+      "title": "都市計画提案にかかる都市計画の素案の閲覧（東茶屋四丁目物流拠点地区）",
+      "planName": "東茶屋四丁目物流拠点地区",
+      "noticeType": "都市計画提案にかかる都市計画の素案の閲覧",
+      "url": "https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/1047378.html",
+      "trackUrl": "https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/1047378.html",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/1047378.html",
+        "facts": {
+          "proposalDate": "2026-02-27",
+          "location": "名古屋市港区東茶屋四丁目の一部",
+          "proposal": "名古屋都市計画地区計画の決定 総括図 （PDF 7.7 MB） 計画図兼提案区域図 （PDF 1.6 MB） 計画書 （PDF 740.2 KB） 理由書 （PDF 791.5 KB）",
+          "viewingPeriod": "令和8年3月16日（月曜日）から（日曜日、土曜日および祝日を除く）",
+          "startDate": "2026-03-16",
+          "documents": [
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/soukatu.pdf",
+              "title": "総括図"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/keikaku.pdf",
+              "title": "計画図兼提案区域図"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/keikakusyo.pdf",
+              "title": "計画書"
+            },
+            {
+              "url": "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/riyuu.pdf",
+              "title": "理由書"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "48ae4cee95949181614a",
+      "title": "都市計画案の縦覧（生産緑地地区の変更）",
+      "planName": "生産緑地地区の変更",
+      "noticeType": "都市計画案の縦覧",
+      "startDate": "2026-08-26",
+      "endDate": "2026-09-09",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "218886cf11e18956e9bb",
+      "title": "都市計画案の縦覧（生産緑地地区の変更）",
+      "planName": "生産緑地地区の変更",
+      "noticeType": "都市計画案の縦覧",
+      "startDate": "2025-08-27",
+      "endDate": "2025-09-10",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "779746d8f5f90fbe1aff",
+      "title": "都市計画案の縦覧（地区計画の決定／東茶屋四丁目物流拠点地区）",
+      "planName": "東茶屋四丁目物流拠点地区",
+      "noticeType": "都市計画案の縦覧",
+      "startDate": "2026-08-26",
+      "endDate": "2026-09-09",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "c716e8c56f100ec74ed2",
+      "title": "都市計画案の縦覧（道路の変更／平手豊明線）",
+      "planName": "平手豊明線",
+      "noticeType": "都市計画案の縦覧",
+      "startDate": "2026-08-26",
+      "endDate": "2026-09-09",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "f402df7e0a9e2ed0b4c1",
+      "title": "都市計画案の縦覧（道路の変更/広井町線地下道2号線）（注）",
+      "planName": "広井町線地下道2号線",
+      "noticeType": "都市計画案の縦覧",
+      "startDate": "2025-11-26",
+      "endDate": "2025-12-10",
+      "status": "取下げ",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/keikaku.pdf": {
+      "sha256": "013ad087100127f6365b37402948191e6c39f7fc5e043a3a61a9826587e46935",
+      "bytes": 1653231
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/keikakusyo.pdf": {
+      "sha256": "9b861c37f3896fbfd507e87559a23b3dc1e9c789220595e0c0e047096f9f1258",
+      "bytes": 757989
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/riyuu.pdf": {
+      "sha256": "68e380b21d2e4e61526a012cba107d4651eb5da12bf9c4fe73a209bddf05bc55",
+      "bytes": 810536
+    },
+    "https://www.city.nagoya.jp/_res/projects/default_project/_page_/001/047/378/soukatu.pdf": {
+      "sha256": "ca0bf1b4f7d52ab8db6e2333ef4c6864c8e49435c8afa8b29d50b978bc25befb",
+      "bytes": 8057174
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-11T08:04:49Z"
+}
