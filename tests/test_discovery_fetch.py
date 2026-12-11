@@ -1,8 +1,10 @@
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -99,3 +101,44 @@ class OfficialFetchTest(unittest.TestCase):
             self.assertEqual(opened.call_count, 3)
             transport(SOURCE)
             self.assertEqual(opened.call_count, 4)
+
+
+    def test_conditional_requests_reuse_prior_digest_on_304_then_hash_a_changed_pdf(self):
+        transport = fetch.official_fetch(SOURCE)
+        payload = b"%PDF-1.5 once"
+        date = "Thu, 10 Dec 2026 10:00:00 GMT"
+        initial = Response(payload)
+        initial.headers = {"ETag": '"initial"', "Last-Modified": date}
+        no_body = BytesIO()
+        unchanged = HTTPError(DOCUMENT, 304, "Not Modified", {}, no_body)
+        changed = Response(b"%PDF-1.5 revised")
+        changed.headers = {"ETag": '"revised"'}
+        with patch.object(transport.opener, "open", side_effect=[initial, unchanged, changed]) as opened:
+            previous = transport.fingerprint(DOCUMENT)
+            self.assertEqual(previous, {"sha256": sha256(payload).hexdigest(), "bytes": len(payload),
+                                        "etag": '"initial"', "lastModified": date})
+            self.assertEqual(transport.fingerprint(DOCUMENT, previous), previous)
+            self.assertEqual(transport.fingerprint(DOCUMENT, previous), {
+                "sha256": sha256(changed.prefix).hexdigest(), "bytes": len(changed.prefix), "etag": '"revised"',
+            })
+        self.assertTrue(no_body.closed)
+        for request, in (entry.args for entry in opened.call_args_list[1:]):
+            headers = {key.lower(): value for key, value in request.header_items()}
+            self.assertEqual(headers["if-none-match"], '"initial"')
+            self.assertEqual(headers["if-modified-since"], date)
+            self.assertNotIn("cookie", headers)
+        self.assertEqual(previous["etag"], '"initial"')
+
+    def test_unsafe_validators_are_never_sent_or_saved(self):
+        transport = fetch.official_fetch(SOURCE)
+        pdf = Response(b"%PDF-1.5")
+        pdf.headers = {"ETag": '"' + 'X' * 300 + '"', "Last-Modified": "Thu, 99 Dec 2026 10:00:00 GMT"}
+        previous = {"sha256": "a" * 64, "bytes": 8, "etag": '"tag"\r\nCookie: value',
+                    "lastModified": "Thu, 10 Dec 2026 10:00:00 GMT\n"}
+        with patch.object(transport.opener, "open", return_value=pdf) as opened:
+            self.assertEqual(set(transport.fingerprint(DOCUMENT, previous)), {"sha256", "bytes"})
+        self.assertFalse(any(key.lower().startswith("if-") for key in opened.call_args.args[0].headers))
+        invalid = HTTPError(DOCUMENT, 304, "Not Modified", {}, BytesIO())
+        with patch.object(transport.opener, "open", side_effect=invalid):
+            with self.assertRaisesRegex(ValueError, "without a verified previous PDF fingerprint"):
+                transport.fingerprint(DOCUMENT, previous)

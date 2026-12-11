@@ -12,12 +12,13 @@ from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 from discovery_fetch import official_fetch
 
+import discovery_aichi
 import discovery_mlit
 import discovery_nagoya
 import discovery_osaka
 import discovery_tokyo
 
-MODULES = (discovery_mlit, discovery_nagoya, discovery_osaka, discovery_tokyo)
+MODULES = (discovery_aichi, discovery_mlit, discovery_nagoya, discovery_osaka, discovery_tokyo)
 PARSER = {source: module for module in MODULES for source in module.SOURCES}
 SOURCES = {source: module.SOURCES[source] for source, module in PARSER.items()}
 DAILY = {"nagoya-planning-notices", "osaka-city-planning-inspections", "tokyo-planning-council"}
@@ -154,11 +155,12 @@ def build(source, previous, observed, get, folder, warn):
     links = sorted({url for row in current.values() if row["listed"] for url in linked_pdfs(row)})
     prior_links = {url for row in prior.values() if row["listed"] for url in linked_pdfs(row)}
     # Retry uncaptured links even if a prior snapshot already listed the document.
-    new_links = [url for url in links if url not in prior_links or url not in documents]
+    new_links = [url for url in links if url not in prior_links]
+    new_links.extend(url for url in links if url in prior_links and url not in documents)
     for url in selection(links, new_links, slot, DOCUMENT_LIMIT):
         try:
             if hasattr(get, "fingerprint"):
-                fingerprint = get.fingerprint(url)
+                fingerprint = get.fingerprint(url, documents.get(url))
             else:
                 body = pdf_bytes(get, url)
                 fingerprint = {"sha256": sha256(body).hexdigest(), "bytes": len(body)}

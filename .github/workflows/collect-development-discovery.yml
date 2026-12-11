@@ -94,7 +94,7 @@ jobs:
           import re
           from urllib.error import HTTPError, URLError
           from urllib.parse import urlsplit
-          from urllib.request import HTTPRedirectHandler, build_opener
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
 
           checks = {
               "Aichi project index": (
@@ -129,7 +129,8 @@ jobs:
           for label, (url, expected) in checks.items():
               print(label)
               try:
-                  with build_opener(SameHostRedirects()).open(url, timeout=10) as response:
+                  request = Request(url, headers={"User-Agent": "urban-ledger/1.0 (+https://github.com/BootGeekun/urban-ledger)"})
+                  with build_opener(SameHostRedirects()).open(request, timeout=10) as response:
                       data = response.read(65536)
                       encoding = response.headers.get_content_charset() or "utf-8"
                       try:

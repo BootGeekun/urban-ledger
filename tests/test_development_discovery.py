@@ -76,6 +76,25 @@ class DiscoveryTests(unittest.TestCase):
             covered.update(selected)
         self.assertEqual(covered, set(keys))
 
+    def test_latest_public_observations_reference_their_actual_originals(self):
+        for source, metadata in discovery.SOURCES.items():
+            with self.subTest(source=source):
+                latest = max((discovery.HISTORY / source).glob("*.json"))
+                state = json.loads(latest.read_bytes())
+                self.assertEqual(state["source"], source)
+                self.assertEqual(state["url"], metadata["url"])
+                self.assertEqual(latest.stem, state["observedAt"].replace(":", "-"))
+                self.assertLessEqual(state["baselineObservedAt"], state["observedAt"])
+                identifiers = [row["id"] for row in state["projects"]]
+                self.assertEqual(len(identifiers), len(set(identifiers)))
+                for raw in state["originals"]:
+                    path = discovery.ORIGINALS / source / (raw["sha256"] + ".pdf")
+                    self.assertEqual(raw["path"], path.relative_to(discovery.ROOT).as_posix())
+                    body = path.read_bytes()
+                    self.assertTrue(body.startswith(b"%PDF-"))
+                    self.assertEqual(len(body), raw["bytes"])
+                    self.assertEqual(sha256(body).hexdigest(), raw["sha256"])
+
     def test_archived_registers_are_content_addressed(self):
         url = "https://www.city.osaka.lg.jp/toshikeikaku/cmsfiles/contents/0000444/444122/kakonotosikeikakuan_R8.11.12.pdf"
         with TemporaryDirectory() as tmp:

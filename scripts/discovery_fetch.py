@@ -1,8 +1,11 @@
 """Bounded fetching of official notices and streaming fingerprints of their PDFs."""
 
 from collections import OrderedDict
+from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from http.client import IncompleteRead
+import re
+from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -13,7 +16,27 @@ MAX_PDF_BYTES = 64 * MIB
 CHUNK_BYTES = 256 * 1024
 CACHE_ENTRIES = 4
 PDF_HEADER = b"%PDF-"
+ETAG = re.compile(r'(?:W/)?"[!#-~]{0,252}"')
+HTTP_DATE = re.compile(r"[A-Za-z]{3}, [0-9]{2} [A-Za-z]{3} [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT")
 USER_AGENT = "urban-ledger/1.0 (+https://github.com/BootGeekun/urban-ledger)"
+
+
+def validators(etag, last_modified):
+    fields = {}
+    if isinstance(etag, str) and ETAG.fullmatch(etag):
+        fields["etag"] = etag
+    if isinstance(last_modified, str) and HTTP_DATE.fullmatch(last_modified):
+        try:
+            parsedate_to_datetime(last_modified)
+        except ValueError:
+            pass
+        else:
+            fields["lastModified"] = last_modified
+    return fields
+
+
+def response_validators(response):
+    return validators(response.headers.get("ETag"), response.headers.get("Last-Modified"))
 
 
 class OfficialRedirect(HTTPRedirectHandler):
@@ -43,8 +66,11 @@ class OfficialFetch:
         return urlunsplit((parts.scheme, parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=-._~"),
                            quote(parts.query, safe="%=&+/,;?:@"), ""))
 
-    def _open(self, approved_url):
-        request = Request(approved_url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"})
+    def _open(self, approved_url, conditional=None):
+        headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
+        if conditional:
+            headers.update(conditional)
+        request = Request(approved_url, headers=headers)
         return self.opener.open(request, timeout=15)
 
     @staticmethod
@@ -71,7 +97,7 @@ class OfficialFetch:
         approved = self._approved(url)
         if approved in self._cache:
             self._cache.move_to_end(approved)
-            return self._cache[approved]
+            return self._cache[approved][0]
         with self._open(approved) as response:
             declared = self._length(response, MAX_BYTES)
             try:
@@ -79,26 +105,48 @@ class OfficialFetch:
             except IncompleteRead as error:
                 raise ValueError("truncated response") from error
             self._validate_size(len(body), declared, MAX_BYTES)
-        self._cache[approved] = body
+            metadata = response_validators(response)
+        self._cache[approved] = (body, metadata)
         if len(self._cache) > CACHE_ENTRIES:
             self._cache.popitem(last=False)
         return body
 
-    def fingerprint(self, url):
+    def fingerprint(self, url, previous=None):
         """Fingerprint an official PDF up to 64 MiB without retaining its body."""
         approved = self._approved(url)
         if approved in self._cache:
             self._cache.move_to_end(approved)
-            body = self._cache[approved]
+            body, metadata = self._cache[approved]
             if not body.startswith(PDF_HEADER):
                 raise ValueError("official link no longer serves a PDF")
-            return {"sha256": sha256(body).hexdigest(), "bytes": len(body)}
+            return {"sha256": sha256(body).hexdigest(), "bytes": len(body), **metadata}
+
+        conditional = {}
+        prior_metadata = {}
+        if (isinstance(previous, dict) and isinstance(previous.get("sha256"), str)
+                and re.fullmatch(r"[0-9a-f]{64}", previous["sha256"])
+                and type(previous.get("bytes")) is int and len(PDF_HEADER) <= previous["bytes"] <= MAX_PDF_BYTES):
+            prior_metadata = validators(previous.get("etag"), previous.get("lastModified"))
+            header_names = {"etag": "If-None-Match", "lastModified": "If-Modified-Since"}
+            conditional = {header_names[key]: value for key, value in prior_metadata.items()}
+
+        try:
+            response = self._open(approved, conditional)
+        except HTTPError as error:
+            if error.code != 304:
+                raise
+            with error:
+                if not conditional:
+                    raise ValueError("HTTP 304 without a verified previous PDF fingerprint") from error
+                return {"sha256": previous["sha256"], "bytes": previous["bytes"],
+                        **prior_metadata, **response_validators(error)}
 
         size = 0
         digest = sha256()
         header = b""
-        with self._open(approved) as response:
+        with response:
             declared = self._length(response, MAX_PDF_BYTES)
+            metadata = response_validators(response)
             try:
                 while chunk := response.read(min(CHUNK_BYTES, MAX_PDF_BYTES - size + 1)):
                     size += len(chunk)
@@ -114,7 +162,7 @@ class OfficialFetch:
             self._validate_size(size, declared, MAX_PDF_BYTES)
         if header != PDF_HEADER:
             raise ValueError("official link no longer serves a PDF")
-        return {"sha256": digest.hexdigest(), "bytes": size}
+        return {"sha256": digest.hexdigest(), "bytes": size, **metadata}
 
 
 def official_fetch(source_url, extra_hosts=()):
