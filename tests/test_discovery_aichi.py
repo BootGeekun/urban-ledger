@@ -47,6 +47,15 @@ def detail_fixture():
     </div></html>""".encode()
 
 
+def detail_without_overview_fixture():
+    # The public Kitahama page is indexed with its method-stage browse period.
+    return """<html><div id="main"><h1>北浜ふ頭地先公有水面埋立て</h1>
+      <h2>環境影響評価方法書手続</h2>
+      <p>縦覧期間 平成25年3月26日～4月25日</p>
+      <h2>このページに関する問合せ先</h2><p>問合せ先</p>
+    </div></html>""".encode()
+
+
 class AichiEiaIndexTest(unittest.TestCase):
     def test_collects_source_local_ids_status_and_detail_links(self):
         body = index_fixture()
@@ -92,6 +101,19 @@ class AichiEiaIndexTest(unittest.TestCase):
             "url": "https://www.pref.aichi.jp/uploaded/attachment/562051.pdf",
         }])
 
+    def test_extracts_supported_procedure_dates_when_overview_table_is_absent(self):
+        result = aichi.extract_detail(
+            aichi.AICHI_EIA,
+            "https://www.pref.aichi.jp/site/assessment/assess-kitahama.html",
+            detail_without_overview_fixture(),
+        )
+        self.assertNotIn("overview", result)
+        self.assertEqual(result["officialTitle"], "北浜ふ頭地先公有水面埋立て")
+        self.assertEqual(result["procedures"], [{
+            "title": "環境影響評価方法書手続",
+            "events": [{"event": "縦覧期間", "dates": ["2013-03-26", "2013-04-25"]}],
+        }])
+
     def test_rejects_unrecognized_index_and_unofficial_project_or_document_urls(self):
         malformed = index_fixture().replace("<h1>事業一覧</h1>".encode(), "<h1>別の一覧</h1>".encode())
         with self.assertRaises(ValueError):
@@ -110,6 +132,13 @@ class AichiEiaIndexTest(unittest.TestCase):
         detail = aichi.extract_detail(
             aichi.AICHI_EIA, "https://www.pref.aichi.jp/site/assessment/sample-project.html", third_party_pdf)
         self.assertNotIn("documents", detail)
+
+        generic = """<html><div id="main"><h1>別ページ</h1>
+          <h2>環境影響評価方法書手続</h2><p>手続について</p>
+        </div></html>""".encode()
+        with self.assertRaisesRegex(ValueError, "事業固有"):
+            aichi.extract_detail(
+                aichi.AICHI_EIA, "https://www.pref.aichi.jp/site/assessment/assess-kitahama.html", generic)
 
     def test_rejects_unknown_source_and_duplicate_business_ids(self):
         with self.assertRaises(ValueError):

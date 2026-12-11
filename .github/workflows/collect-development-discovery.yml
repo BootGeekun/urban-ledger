@@ -4,6 +4,11 @@ on:
     - cron: "11 21 * * *" # Daily at 06:11 JST
     - cron: "17 22 * * 1" # Tuesday at 07:17 JST
   workflow_dispatch:
+    inputs:
+      source:
+        description: "出典ID（空欄で全出典）"
+        required: false
+        type: string
 
 permissions: {}
 
@@ -33,6 +38,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
+          SOURCE: ${{ inputs.source }}
         run: |
           case "$EVENT:$SCHEDULE" in
             workflow_dispatch:) cadence=all ;;
@@ -41,6 +47,9 @@ jobs:
             *) echo "Unknown discovery schedule: $EVENT:$SCHEDULE" >&2; exit 1 ;;
           esac
           sources=$(python3 -B scripts/collect_development_discovery.py --list-sources "$cadence")
+          if [[ "$EVENT" == workflow_dispatch && -n "$SOURCE" ]]; then
+            sources=$(jq -ce --arg source "$SOURCE" 'if index($source) != null then [$source] else error("unknown source") end' <<< "$sources")
+          fi
           printf 'sources=%s\n' "$sources" >> "$GITHUB_OUTPUT"
 
   collect:
@@ -82,7 +91,7 @@ jobs:
         run: python3 -B scripts/project_history_review.py --source "$SOURCE"
 
   aichi-access:
-    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name == 'workflow_dispatch' && (inputs.source == '' || inputs.source == 'aichi-eia') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions: {}
