@@ -244,18 +244,19 @@ def extract_detail(source, url, body):
     result = {"officialTitle": titles[0]}
     summary_tables = [table for table in main.xpath(".//table")
                       if len(table.xpath("./caption")) == 1 and _text(table.xpath("./caption")[0]) == "計画の概要"]
-    if len(summary_tables) != 1:
-        raise ValueError("愛知県の事業概要表を一意に確認できません")
-    summary = {}
-    for row in summary_tables[0].xpath("./tbody/tr|./tr"):
-        cells = row.xpath("./th|./td")
-        if len(cells) != 2:
-            raise ValueError("愛知県の事業概要表の構造が変わりました")
-        label, value = _text(cells[0]), _text(cells[1])
-        if not label or not value or label in summary:
-            raise ValueError("愛知県の事業概要に空欄または重複項目があります")
-        summary[label] = value
-    result["overview"] = summary
+    if len(summary_tables) > 1:
+        raise ValueError("愛知県の事業概要表が重複しています")
+    if summary_tables:
+        summary = {}
+        for row in summary_tables[0].xpath("./tbody/tr|./tr"):
+            cells = row.xpath("./th|./td")
+            if len(cells) != 2:
+                raise ValueError("愛知県の事業概要表の構造が変わりました")
+            label, value = _text(cells[0]), _text(cells[1])
+            if not label or not value or label in summary:
+                raise ValueError("愛知県の事業概要に空欄または重複項目があります")
+            summary[label] = value
+        result["overview"] = summary
 
     stage_headings = [heading for heading in main.xpath(".//h2")
                       if "手続" in _text(heading) or _text(heading) == "事業の廃止"]
@@ -306,6 +307,8 @@ def extract_detail(source, url, body):
     result["procedures"] = procedures
     if all_documents:
         result["documents"] = [all_documents[key] for key in sorted(all_documents)]
+    if not any(procedure["events"] or procedure.get("documents") for procedure in procedures):
+        raise ValueError("愛知県の事業固有の手続日程・資料を確認できません")
     return result
 
 
