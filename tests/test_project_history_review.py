@@ -118,6 +118,32 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.pr.assert_not_called()
 
 
+    def test_unrelated_default_branch_advance_preserves_observation(self):
+        original_base = self.git("rev-parse", "HEAD")
+        staging = str(Path.cwd().parent / "staging")
+
+        def observation(source, history, temp_dir):
+            path = Path(staging, "unrelated.txt")
+            path.write_text("another update\n")
+            self.git("-C", staging, "add", "unrelated.txt")
+            self.git("-C", staging, "commit", "-qm", "Update unrelated data")
+            self.git("-C", staging, "push", "-q", "origin", "main")
+            return {SECOND: b'"B"\n'}
+
+        with patch.object(review, "collect", side_effect=observation) as collector:
+            review.publish(SOURCE)
+
+        collector.assert_called_once()
+        tip = self.review_tip()
+        self.assertEqual(self.git("rev-parse", f"{tip}^"), original_base)
+        self.assertEqual(self.git("show", f"{tip}:{DIRECTORY}/{SECOND}"), '"B"')
+        self.assertEqual(self.pr.call_args.args[:3], (REVIEW_BRANCH, "main", tip))
+        latest = review.branch_tips("refs/heads/main")["refs/heads/main"]
+        self.assertNotEqual(latest, original_base)
+        self.assertEqual(self.git("diff", "--name-status", f"{latest}...{tip}"),
+                         f"A\t{DIRECTORY}/{SECOND}")
+
+
     def test_changed_collector_on_default_branch_blocks_review_of_pending_history(self):
         self.publication(SECOND, b'"B"\n')
         tip = self.review_tip()

@@ -127,6 +127,20 @@ def ensure_pull_request(branch, base, tip, title):
     report(f"Review {pr['html_url']}")
 
 
+def confirm_publication_refs(base_ref, base, ref, tip, directory):
+    current = branch_tips(base_ref, ref)
+    if current.get(ref) != tip:
+        raise UpdateError("The review branch changed during collection. Run the workflow again.")
+    latest = current[base_ref]
+    if latest != base:
+        remote_git("fetch", "--filter=blob:none", "--no-tags", "--no-write-fetch-head", "origin", latest)
+        if sha(git("merge-base", base, latest)) != base:
+            raise UpdateError("The default branch diverged during collection. Run the workflow again.")
+        if git("diff-tree", "--no-commit-id", "--name-only", "-r", base, latest,
+               "--", *COLLECTOR_CODE, directory):
+            raise UpdateError("The collector or accepted history changed during collection. Run the workflow again.")
+
+
 def publish(source):
     base_branch = os.environ["BASE_BRANCH"]
     branch = f"automation/project-history-{source}"
@@ -171,13 +185,10 @@ def publish(source):
             env = {**os.environ, "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
                    "GIT_COMMITTER_NAME": BOT_NAME, "GIT_COMMITTER_EMAIL": BOT_EMAIL}
             tip = sha(git("commit-tree", tree, *parents, "-m", title, env=env))
-            if branch_tips(base_ref, ref) != refs:
-                raise UpdateError("The default or review branch advanced during collection. Run the workflow again.")
+            confirm_publication_refs(base_ref, base, ref, refs.get(ref), directory)
             remote_git("push", "origin", f"{tip}:{ref}")
-            refs[ref] = tip
             report(f"Saved {len(additions)} new observations for {source}.")
-    if branch_tips(base_ref, ref) != refs:
-        raise UpdateError("The default or review branch changed before opening the pull request. Run the workflow again.")
+    confirm_publication_refs(base_ref, base, ref, tip, directory)
     ensure_pull_request(branch, base_branch, tip, title)
 
 
