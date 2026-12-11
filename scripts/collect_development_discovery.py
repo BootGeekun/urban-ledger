@@ -11,7 +11,7 @@ import sys
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 from discovery_fetch import official_fetch
-from project_collection_schedule import SHORT_SOURCES, cycle_number
+from project_collection_schedule import CHECK_INTERVAL
 
 import discovery_aichi
 import discovery_mlit
@@ -129,7 +129,7 @@ def build(source, previous, observed, get, folder, warn):
             current[key] = {**old, "listed": False}
             current[key].pop("finalDetailUrl", None)
     baseline = previous.get("baselineObservedAt", observed)
-    slot = cycle_number(source, datetime.fromisoformat(observed)) - cycle_number(source, datetime.fromisoformat(baseline))
+    slot = (datetime.fromisoformat(observed) - datetime.fromisoformat(baseline)) // CHECK_INTERVAL
     keys = sorted((k for k, row in current.items() if row["listed"] and (row.get("trackUrl") or row.get("finalDetailUrl"))),
                   key=natural_id, reverse=True)
     for k in selection(keys, sorted(urgent_details, key=natural_id, reverse=True), slot, DETAIL_LIMIT):
@@ -204,12 +204,8 @@ def main():
     parser.add_argument("--originals-dir", type=Path, default=ORIGINALS)
     args = parser.parse_args()
     if args.list_sources:
-        ids = set(SOURCES)
-        if args.list_sources == "daily":
-            ids &= SHORT_SOURCES
-        elif args.list_sources == "weekly":
-            ids -= SHORT_SOURCES
-        print(json.dumps(sorted(ids)))
+        # Retain the legacy selectors for callers listing by frequency.
+        print(json.dumps([] if args.list_sources == "daily" else sorted(SOURCES)))
         return
     try:
         extra_hosts = ("www.kankyo.metro.tokyo.lg.jp",) if args.source == "tokyo-eia" else ()

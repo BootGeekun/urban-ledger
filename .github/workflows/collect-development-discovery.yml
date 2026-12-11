@@ -1,7 +1,5 @@
 name: Collect public development notices
 on:
-  schedule:
-    - cron: "13 */3 * * *" # At :13 every three hours; only due sources contact publishers.
   workflow_dispatch:
     inputs:
       source:
@@ -15,9 +13,15 @@ on:
         default: false
   workflow_call:
     inputs:
+      due_only:
+        type: boolean
+        default: false
       history_only:
         type: boolean
-        required: true
+        default: false
+      source:
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -41,7 +45,7 @@ jobs:
       - name: Select the sources for this run
         id: sources
         env:
-          DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.due_only }}
+          DUE_ONLY: ${{ inputs.due_only }}
           HISTORY_ONLY: ${{ inputs.history_only }}
           SOURCE: ${{ inputs.source }}
           GH_TOKEN: ${{ github.token }}
@@ -114,20 +118,23 @@ jobs:
             sudo apt-get install --no-install-recommends -y poppler-utils
           fi
       - name: Collect changed notices and submit them for review
+        id: observation
         if: steps.interval.outputs.run == 'true'
         env:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ matrix.source }}
-        run: |
-          python3 -B scripts/project_history_review.py --source "$SOURCE"
-          date +%s > "$RUNNER_TEMP/project-collection-success"
-      - name: Record a completed check, including unchanged observations
-        if: success() && steps.interval.outputs.run == 'true'
+        run: python3 -B scripts/project_history_review.py --source "$SOURCE"
+      - name: Prepare the check result
+        id: marker
+        if: "!cancelled() && steps.interval.outputs.run == 'true'"
+        run: date +%s > "$RUNNER_TEMP/project-collection-check"
+      - name: Record success or keep the source eligible to retry
+        if: "!cancelled() && steps.marker.outcome == 'success'"
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/project-collection-success
-          key: project-collection-success-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/project-collection-check
+          key: project-collection-${{ steps.observation.outcome == 'success' && 'success' || 'retry' }}-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   aichi-access:
     if: github.event_name == 'workflow_dispatch' && !inputs.history_only && !inputs.due_only && (inputs.source == '' || inputs.source == 'aichi-eia') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
