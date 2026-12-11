@@ -1,0 +1,4261 @@
+{
+  "schemaVersion": 1,
+  "source": "mlit-urban-certifications",
+  "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+  "project": "認定民間都市再生事業計画一覧",
+  "publisher": "国土交通省",
+  "areaCodes": [],
+  "baselineObservedAt": "2026-12-11T08:04:49Z",
+  "projects": [
+    {
+      "id": "1",
+      "title": "青山一丁目スクエア",
+      "region": "東京都港区 （環状二号線新橋周辺･赤坂･六本木地域）",
+      "certifiedOn": "2003-01-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha03/04/040130/040130.pdf"
+      ],
+      "documents": [
+        {
+          "title": "青山一丁目スクエア",
+          "url": "https://www.mlit.go.jp/kisha/kisha03/04/040130/040130.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "2",
+      "title": "臨海副都心有明南LM2・3区画開発事業",
+      "region": "東京都江東区 （東京臨海地域）",
+      "certifiedOn": "2003-05-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "TOC有明"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha03/04/040509/040509.pdf"
+      ],
+      "documents": [
+        {
+          "title": "臨海副都心有明南LM2・3区画開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha03/04/040509/040509.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "3",
+      "title": "（仮称）UDXビル計画（秋葉原3-1街区）",
+      "region": "東京都千代田区 （秋葉原・神田地域）",
+      "certifiedOn": "2003-10-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "秋葉原UDX"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha03/04/041024/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）UDXビル計画（秋葉原3-1街区）",
+          "url": "https://www.mlit.go.jp/kisha/kisha03/04/041024/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "4",
+      "title": "（仮称）名駅四丁目7番地区共同ビル建設事業",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2003-12-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ミッドランドスクエア"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha03/04/041226/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）名駅四丁目7番地区共同ビル建設事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha03/04/041226/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "5",
+      "title": "晴海二丁目地区都市再生事業",
+      "region": "東京都中央区 （東京臨海地域）",
+      "certifiedOn": "2004-02-27",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ザ・パークハウス晴海タワーズ クロノレジデンス"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/040227/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "晴海二丁目地区都市再生事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/040227/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "6",
+      "title": "三洋電機・大日地区開発計画",
+      "region": "大阪府守口市 （守口大日地域）",
+      "certifiedOn": "2004-03-05",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "イオンモール大日"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/040305/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "三洋電機・大日地区開発計画",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/040305/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "7",
+      "title": "新天神地下街建設事業",
+      "region": "福岡県福岡市 （福岡天神・渡辺通地域）",
+      "certifiedOn": "2004-03-05",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "天神地下街"
+      ],
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/040305/02.pdf"
+      ],
+      "documents": [
+        {
+          "title": "新天神地下街建設事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/040305/02.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "8",
+      "title": "東京ミッドタウン",
+      "region": "東京都港区 （環状二号線新橋周辺･赤坂･六本木地域）",
+      "certifiedOn": "2004-05-14",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/040514/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "東京ミッドタウン",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/040514/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "9",
+      "title": "東京都市計画勝どき六丁目地区第一種市街地再開発事業",
+      "region": "東京都中央区 （東京臨海地域）",
+      "certifiedOn": "2004-12-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ザ・トーキョー・タワーズ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/041210/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "東京都市計画勝どき六丁目地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/041210/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "10",
+      "title": "（仮称）川崎駅西口堀川町地区開発事業",
+      "region": "神奈川県川崎市 （川崎駅周辺地域）",
+      "certifiedOn": "2004-12-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ラゾーナ川崎プラザ"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/041210/02.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）川崎駅西口堀川町地区開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/041210/02.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "11",
+      "title": "（仮称）東京駅八重洲口開発事業",
+      "region": "東京都千代田区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2004-12-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "グラントウキョウ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha04/04/041210/03.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）東京駅八重洲口開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha04/04/041210/03.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "12",
+      "title": "三宮駅前第1地区都市再生事業",
+      "region": "兵庫県神戸市 （神戸三宮駅南地域）",
+      "certifiedOn": "2005-02-04",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ミント神戸"
+      ],
+      "areaCodes": [
+        "28000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/040204/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "三宮駅前第1地区都市再生事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/040204/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "13",
+      "title": "（仮称）堺第2区臨海部開発事業",
+      "region": "大阪府堺市 （堺臨海地域）",
+      "certifiedOn": "2005-02-04",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "堺浜シーサイドステージ"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/040204/02.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）堺第2区臨海部開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/040204/02.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "14",
+      "title": "（仮称）大崎西口開発計画",
+      "region": "東京都品川区 （大崎駅周辺地域）",
+      "certifiedOn": "2005-03-11",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "シンクパーク"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/040311/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）大崎西口開発計画",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/040311/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "15",
+      "title": "サッポロビール埼玉工場跡地（リボンシティ）開発事業",
+      "region": "埼玉県川口市 （川口駅周辺地域）",
+      "certifiedOn": "2005-03-11",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "アリオ川口・PAL川口・リボンシティレジデンス"
+      ],
+      "areaCodes": [
+        "11000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/040311/02.pdf"
+      ],
+      "documents": [
+        {
+          "title": "サッポロビール埼玉工場跡地（リボンシティ）開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/040311/02.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "16",
+      "title": "千種二丁目（仮称）地区共同開発事業",
+      "region": "愛知県名古屋市 （名古屋千種・鶴舞地域）",
+      "certifiedOn": "2005-03-15",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "イオンタウン千種・メガロス千種"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/040315/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "千種二丁目（仮称）地区共同開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/040315/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "17",
+      "title": "なんばパークス2期事業",
+      "region": "大阪府大阪市 （難波・湊町地域）",
+      "certifiedOn": "2005-08-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "なんばパークス"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/040830/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "なんばパークス2期事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/040830/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "18",
+      "title": "大手町一丁目地区第一種市街地再開発事業",
+      "region": "東京都千代田区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2005-11-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "日経ビル・JAビル・経団連会館"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha05/04/041118/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "大手町一丁目地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha05/04/041118/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "19",
+      "title": "高松丸亀町商店街民間都市再生事業",
+      "region": "香川県高松市 （高松駅周辺・丸亀町地域）",
+      "certifiedOn": "2006-01-25",
+      "changedOn": [
+        "2008-03-31"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "高松丸亀町商店街"
+      ],
+      "areaCodes": [
+        "37000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha08/04/040331/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "高松丸亀町商店街民間都市再生事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha08/04/040331/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "20",
+      "title": "(仮称)フジテレビ臨海副都心スタジオ計画",
+      "region": "東京都江東区 （東京臨海地域）",
+      "certifiedOn": "2006-03-23",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "フジテレビ湾岸スタジオ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001893735.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)フジテレビ臨海副都心スタジオ計画",
+          "url": "https://www.mlit.go.jp/toshi/content/001893735.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "21",
+      "title": "(仮称)赤坂五丁目TBS開発計画",
+      "region": "東京都港区 （環状二号線新橋周辺･赤坂･六本木地域）",
+      "certifiedOn": "2006-03-23",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "赤坂サカス"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001893738.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)赤坂五丁目TBS開発計画",
+          "url": "https://www.mlit.go.jp/toshi/content/001893738.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "22",
+      "title": "豊洲二丁目4-1街区・6街区商業施設建設事業",
+      "region": "東京都江東区 （東京臨海地域）",
+      "certifiedOn": "2006-06-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ららぽーと豊洲"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha06/04/040619/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "豊洲二丁目4-1街区・6街区商業施設建設事業",
+          "url": "https://www.mlit.go.jp/kisha/kisha06/04/040619/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "23",
+      "title": "三菱商事ビル・古河ビル・丸の内八重洲ビル建替計画（丸の内2-1地区）",
+      "region": "東京都千代田区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2006-11-20",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "丸の内パークビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha06/04/041120_2/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "三菱商事ビル・古河ビル・丸の内八重洲ビル建替計画（丸の内2-1地区）",
+          "url": "https://www.mlit.go.jp/kisha/kisha06/04/041120_2/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "24",
+      "title": "みなとみらい50街区W地区開発プロジェクト",
+      "region": "神奈川県横浜市 （横浜みなとみらい地域）",
+      "certifiedOn": "2006-11-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "パシフィックロイヤルコートみなとみらい"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha06/04/041128/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "みなとみらい50街区W地区開発プロジェクト",
+          "url": "https://www.mlit.go.jp/kisha/kisha06/04/041128/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "25",
+      "title": "ＴＯＣみなとみらいプロジェクト",
+      "region": "神奈川県横浜市 （横浜みなとみらい地域）",
+      "certifiedOn": "2007-03-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ヒューリックみなとみらい"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/kisha/kisha07/04/040929_2/01.pdf"
+      ],
+      "documents": [
+        {
+          "title": "ＴＯＣみなとみらいプロジェクト",
+          "url": "https://www.mlit.go.jp/kisha/kisha07/04/040929_2/01.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "26",
+      "title": "千里中央地区再整備事業",
+      "region": "大阪府豊中市 （千里中央駅周辺地域）",
+      "certifiedOn": "2008-09-02",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "千里中央病院"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000022643.pdf"
+      ],
+      "documents": [
+        {
+          "title": "千里中央地区再整備事業",
+          "url": "https://www.mlit.go.jp/common/000022643.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "27",
+      "title": "有明南プロジェクト",
+      "region": "東京都江東区 （東京臨海地域）",
+      "certifiedOn": "2009-03-16",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "有明セントラルタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000035334.pdf"
+      ],
+      "documents": [
+        {
+          "title": "有明南プロジェクト",
+          "url": "https://www.mlit.go.jp/common/000035334.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "28",
+      "title": "日本金属工業相模原事業所跡地開発事業",
+      "region": "神奈川県相模原市 （相模原橋本駅周辺地域）",
+      "certifiedOn": "2009-03-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "アリオ橋本・ミッドオアシスタワーズ"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000035578.pdf"
+      ],
+      "documents": [
+        {
+          "title": "日本金属工業相模原事業所跡地開発事業",
+          "url": "https://www.mlit.go.jp/common/000035578.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "29",
+      "title": "大阪駅改良・新北ビル開発・アクティ大阪増築事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2009-05-01",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大阪ステーションシティ"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000038986.pdf"
+      ],
+      "documents": [
+        {
+          "title": "大阪駅改良・新北ビル開発・アクティ大阪増築事業",
+          "url": "https://www.mlit.go.jp/common/000038986.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "30",
+      "title": "虎ノ門･六本木地区第一種市街地再開発事業",
+      "region": "東京都港区 （環状二号線新橋周辺・赤坂・六本木地域）",
+      "certifiedOn": "2009-10-21",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "アークヒルズ仙石山森タワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000050803.pdf"
+      ],
+      "documents": [
+        {
+          "title": "虎ノ門･六本木地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/common/000050803.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "31",
+      "title": "（仮称）京都駅南開発計画",
+      "region": "京都府京都市 （京都駅南地域）",
+      "certifiedOn": "2009-12-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "イオンモールKYOTO"
+      ],
+      "areaCodes": [
+        "26000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000053541.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）京都駅南開発計画",
+          "url": "https://www.mlit.go.jp/common/000053541.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "32",
+      "title": "（仮称）東五反田地区（Ｂ地区）開発計画",
+      "region": "東京都品川区 （大崎駅周辺地域）",
+      "certifiedOn": "2010-02-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大崎フォレストビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000108408.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）東五反田地区（Ｂ地区）開発計画",
+          "url": "https://www.mlit.go.jp/common/000108408.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "33",
+      "title": "（仮称）銀座四丁目12地区建設事業",
+      "region": "東京都中央区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2010-02-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "歌舞伎座タワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000108409.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）銀座四丁目12地区建設事業",
+          "url": "https://www.mlit.go.jp/common/000108409.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "34",
+      "title": "大阪駅北地区先行開発区域 Ａ地区･Ｂ地区開発事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2010-03-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "グランフロント大阪"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000109435.pdf"
+      ],
+      "documents": [
+        {
+          "title": "大阪駅北地区先行開発区域 Ａ地区･Ｂ地区開発事業",
+          "url": "https://www.mlit.go.jp/common/000109435.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "35",
+      "title": "梅田阪急ビル建替事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2010-03-15",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "梅田阪急ビル"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000109788.pdf"
+      ],
+      "documents": [
+        {
+          "title": "梅田阪急ビル建替事業",
+          "url": "https://www.mlit.go.jp/common/000109788.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "36",
+      "title": "東京スクエアガーデン",
+      "region": "東京都中央区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2010-07-12",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000119283.pdf"
+      ],
+      "documents": [
+        {
+          "title": "東京スクエアガーデン",
+          "url": "https://www.mlit.go.jp/common/000119283.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "37",
+      "title": "日本橋室町東地区開発計画",
+      "region": "東京都中央区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2010-08-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "室町東三井ビルディング（コレド室町）・日本橋室町野村ビル（ユイト）・浮世小路千疋屋ビル（ユイトアネックス）"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000122057.pdf"
+      ],
+      "documents": [
+        {
+          "title": "日本橋室町東地区開発計画",
+          "url": "https://www.mlit.go.jp/common/000122057.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "38",
+      "title": "御茶ノ水ソラシティ",
+      "region": "東京都千代田区 （秋葉原・神田地域）",
+      "certifiedOn": "2010-10-25",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000126560.pdf"
+      ],
+      "documents": [
+        {
+          "title": "御茶ノ水ソラシティ",
+          "url": "https://www.mlit.go.jp/common/000126560.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "39",
+      "title": "難波再開発地区C街区プロジェクト",
+      "region": "大阪府大阪市 （難波・湊町地域）",
+      "certifiedOn": "2011-03-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "南海なんば第1ビル"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000139332.pdf"
+      ],
+      "documents": [
+        {
+          "title": "難波再開発地区C街区プロジェクト",
+          "url": "https://www.mlit.go.jp/common/000139332.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "40",
+      "title": "晴海フロント",
+      "region": "東京都中央区 （東京臨海地域）",
+      "certifiedOn": "2011-03-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000138517.pdf"
+      ],
+      "documents": [
+        {
+          "title": "晴海フロント",
+          "url": "https://www.mlit.go.jp/common/000138517.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "41",
+      "title": "（仮称）ラゾーナ川崎C地区開発計画",
+      "region": "神奈川県川崎市 （川崎駅周辺地域）",
+      "certifiedOn": "2011-03-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ラゾーナ川崎東芝ビル"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000138524.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）ラゾーナ川崎C地区開発計画",
+          "url": "https://www.mlit.go.jp/common/000138524.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "42",
+      "title": "湘南辻堂A-1街区プロジェクト",
+      "region": "神奈川県藤沢市 （辻堂駅周辺地域）",
+      "certifiedOn": "2011-10-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "湘南C-X"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000205721.pdf"
+      ],
+      "documents": [
+        {
+          "title": "湘南辻堂A-1街区プロジェクト",
+          "url": "https://www.mlit.go.jp/common/000205721.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "43",
+      "title": "（仮称）丸の内１－４計画",
+      "region": "東京都千代田区 （東京駅・有楽町駅周辺地域）",
+      "certifiedOn": "2012-01-16",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "丸の内永楽ビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000205679.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）丸の内１－４計画",
+          "url": "https://www.mlit.go.jp/common/000205679.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "44",
+      "title": "名駅三丁目２７番地区建設事業",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2012-03-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大名古屋ビルヂング"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000193986.pdf"
+      ],
+      "documents": [
+        {
+          "title": "名駅三丁目２７番地区建設事業",
+          "url": "https://www.mlit.go.jp/common/000193986.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "45",
+      "title": "環状第二号線新橋･虎ノ門地区第二種市街地再開発事業 3)街区建築物等整備事業",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2012-03-21",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "虎ノ門ヒルズ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000205680.pdf"
+      ],
+      "documents": [
+        {
+          "title": "環状第二号線新橋･虎ノ門地区第二種市街地再開発事業 3)街区建築物等整備事業",
+          "url": "https://www.mlit.go.jp/common/000205680.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "46",
+      "title": "新宿イーストサイドスクエア計画",
+      "region": "東京都新宿区 （新宿駅周辺地域）",
+      "certifiedOn": "2012-04-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "新宿イーストサイドスクエア"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000208783.pdf"
+      ],
+      "documents": [
+        {
+          "title": "新宿イーストサイドスクエア計画",
+          "url": "https://www.mlit.go.jp/common/000208783.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "47",
+      "title": "（仮称）豊洲３－２街区ビル計画",
+      "region": "東京都江東区 （東京臨海地域）",
+      "certifiedOn": "2012-07-12",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "豊洲フォレシア"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000217273.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）豊洲３－２街区ビル計画",
+          "url": "https://www.mlit.go.jp/common/000217273.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "48",
+      "title": "中之島３丁目共同開発 第3期計画",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2012-08-08",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ダイビル本館"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000220091.pdf"
+      ],
+      "documents": [
+        {
+          "title": "中之島３丁目共同開発 第3期計画",
+          "url": "https://www.mlit.go.jp/common/000220091.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "49",
+      "title": "大阪・中之島プロジェクト",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2012-09-03",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "中之島フェスティバルタワー"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000221914.pdf"
+      ],
+      "documents": [
+        {
+          "title": "大阪・中之島プロジェクト",
+          "url": "https://www.mlit.go.jp/common/000221914.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "50",
+      "title": "（仮称）21・25森ビル建替計画",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2012-11-21",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "アークヒルズサウスタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000230475.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）21・25森ビル建替計画",
+          "url": "https://www.mlit.go.jp/common/000230475.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "51",
+      "title": "川崎生命科学・環境研究センター整備事業",
+      "region": "神奈川県川崎市 （川崎殿町・大師河原地域）",
+      "certifiedOn": "2012-12-17",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "川崎生命科学・環境研究センター（LiSE）"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000232907.pdf"
+      ],
+      "documents": [
+        {
+          "title": "川崎生命科学・環境研究センター整備事業",
+          "url": "https://www.mlit.go.jp/common/000232907.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "52",
+      "title": "赤坂一丁目地区第一種市街地再開発事業",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2013-01-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "赤坂インターシティAIR"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000234567.pdf"
+      ],
+      "documents": [
+        {
+          "title": "赤坂一丁目地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/common/000234567.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "53",
+      "title": "名駅一丁目１番計画南地区（仮称）建設事業",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2013-02-13",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "JRゲートタワー"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000987620.pdf"
+      ],
+      "documents": [
+        {
+          "title": "名駅一丁目１番計画南地区（仮称）建設事業",
+          "url": "https://www.mlit.go.jp/common/000987620.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "54",
+      "title": "（仮称）大手町1－1計画Ａ棟",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2013-03-11",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大手門タワー・JXビル"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000990280.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）大手町1－1計画Ａ棟",
+          "url": "https://www.mlit.go.jp/common/000990280.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "55",
+      "title": "阿倍野筋一丁目地区都市再生事業",
+      "region": "大阪府大阪市 （阿倍野地域）",
+      "certifiedOn": "2013-03-11",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "あべのハルカス"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000990282.pdf"
+      ],
+      "documents": [
+        {
+          "title": "阿倍野筋一丁目地区都市再生事業",
+          "url": "https://www.mlit.go.jp/common/000990282.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "56",
+      "title": "中京テレビ放送株式会社新社屋建設事業",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2013-03-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "中京テレビ放送株式会社本社"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000991168.pdf"
+      ],
+      "documents": [
+        {
+          "title": "中京テレビ放送株式会社新社屋建設事業",
+          "url": "https://www.mlit.go.jp/common/000991168.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "57",
+      "title": "新・新ダイビル（仮称）開発計画",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2013-03-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "新ダイビル"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000991173.pdf"
+      ],
+      "documents": [
+        {
+          "title": "新・新ダイビル（仮称）開発計画",
+          "url": "https://www.mlit.go.jp/common/000991173.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "58",
+      "title": "（仮称）北2条西4丁目地区都市再生事業",
+      "region": "北海道札幌市 （札幌駅周辺・大通地域）",
+      "certifiedOn": "2013-03-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "札幌三井ＪＰビルディング"
+      ],
+      "areaCodes": [
+        "01000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000991181.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）北2条西4丁目地区都市再生事業",
+          "url": "https://www.mlit.go.jp/common/000991181.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "59",
+      "title": "（仮称）ＭＭ21－46街区プロジェクト",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2013-03-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "横浜アイマークプレイス"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000991749.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）ＭＭ21－46街区プロジェクト",
+          "url": "https://www.mlit.go.jp/common/000991749.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "60",
+      "title": "（仮称）大手町1－6計画",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2013-03-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大手町タワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000991770.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）大手町1－6計画",
+          "url": "https://www.mlit.go.jp/common/000991770.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "61",
+      "title": "（仮称）新鉄鋼ビル建替計画",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2013-03-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "鉄鋼ビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000992744.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）新鉄鋼ビル建替計画",
+          "url": "https://www.mlit.go.jp/common/000992744.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "62",
+      "title": "日本橋室町東地区開発計画（第2期）",
+      "region": "東京都中央区 （東京都心・臨海地域）",
+      "certifiedOn": "2013-03-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "室町古川三井ビルディング（コレド室町2）・室町ちばぎん三井ビルディング（コレド室町3）・残1棟"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000992747.pdf"
+      ],
+      "documents": [
+        {
+          "title": "日本橋室町東地区開発計画（第2期）",
+          "url": "https://www.mlit.go.jp/common/000992747.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "63",
+      "title": "京橋トラストタワー新築事業",
+      "region": "東京都中央区 （東京都心・臨海地域）",
+      "certifiedOn": "2013-03-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "京橋トラストタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000992762.pdf"
+      ],
+      "documents": [
+        {
+          "title": "京橋トラストタワー新築事業",
+          "url": "https://www.mlit.go.jp/common/000992762.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "64",
+      "title": "イズミ本社建設事業計画",
+      "region": "広島県広島市 （広島駅周辺地域）",
+      "certifiedOn": "2013-05-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "イズミ新本社ビル"
+      ],
+      "areaCodes": [
+        "34000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000998372.pdf"
+      ],
+      "documents": [
+        {
+          "title": "イズミ本社建設事業計画",
+          "url": "https://www.mlit.go.jp/common/000998372.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "65",
+      "title": "イオンモール岡山",
+      "region": "岡山県岡山市 （岡山駅東・表町地域）",
+      "certifiedOn": "2013-05-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "33000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/000998382.pdf"
+      ],
+      "documents": [
+        {
+          "title": "イオンモール岡山",
+          "url": "https://www.mlit.go.jp/common/000998382.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "66",
+      "title": "大手町一丁目第３地区第一種市街地再開発事業",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2014-03-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大手町フィナンシャルシティ グランキューブ・星のや東京"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001030189.pdf"
+      ],
+      "documents": [
+        {
+          "title": "大手町一丁目第３地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/common/001030189.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "67",
+      "title": "（仮称）大手町１－１計画Ｂ棟",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2014-03-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大手町パークビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001030193.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）大手町１－１計画Ｂ棟",
+          "url": "https://www.mlit.go.jp/common/001030193.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "68",
+      "title": "よみうり文化センター（千里中央）再整備事業",
+      "region": "大阪府豊中市 （千里中央駅周辺地域）",
+      "certifiedOn": "2014-06-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "SENRITO よみうり"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001043542.pdf"
+      ],
+      "documents": [
+        {
+          "title": "よみうり文化センター（千里中央）再整備事業",
+          "url": "https://www.mlit.go.jp/common/001043542.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "69",
+      "title": "大阪・中之島プロジェクト（西地区）",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2014-07-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "中之島フェスティバルタワー・ウエスト"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001048687.pdf"
+      ],
+      "documents": [
+        {
+          "title": "大阪・中之島プロジェクト（西地区）",
+          "url": "https://www.mlit.go.jp/common/001048687.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "70",
+      "title": "渋谷駅街区開発事業",
+      "region": "東京都渋谷区 （渋谷駅周辺地域）",
+      "certifiedOn": "2014-08-12",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "渋谷スクランブルスクエア"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001050789.pdf"
+      ],
+      "documents": [
+        {
+          "title": "渋谷駅街区開発事業",
+          "url": "https://www.mlit.go.jp/common/001050789.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "71",
+      "title": "グローバルゲート プロジェクト",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2014-09-05",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "グローバルゲート"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001053819.pdf"
+      ],
+      "documents": [
+        {
+          "title": "グローバルゲート プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001053819.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "72",
+      "title": "（仮称）新日比谷プロジェクト",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2014-12-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "東京ミッドタウン日比谷"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001064041.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）新日比谷プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001064041.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "73",
+      "title": "（仮称）オーケーみなとみらい本社ビル事業計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2014-12-25",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "オーケーみなとみらいビル"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001064444.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）オーケーみなとみらい本社ビル事業計画",
+          "url": "https://www.mlit.go.jp/common/001064444.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "74",
+      "title": "（仮称）MM59街区B区画開発計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2015-02-04",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "プライムコーストみなとみらい"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001068134.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）MM59街区B区画開発計画",
+          "url": "https://www.mlit.go.jp/common/001068134.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "75",
+      "title": "渋谷宮下町計画",
+      "region": "東京都渋谷区 （渋谷駅周辺地域）",
+      "certifiedOn": "2015-06-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "渋谷キャスト"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001092219.pdf"
+      ],
+      "documents": [
+        {
+          "title": "渋谷宮下町計画",
+          "url": "https://www.mlit.go.jp/common/001092219.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "76",
+      "title": "渋谷駅南街区プロジェクト",
+      "region": "東京都渋谷区 （渋谷駅周辺地域）",
+      "certifiedOn": "2015-06-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "渋谷ストリーム"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001092250.pdf"
+      ],
+      "documents": [
+        {
+          "title": "渋谷駅南街区プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001092250.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "77",
+      "title": "広島テレビ放送本社社屋・エネコム広島ビル共同事業計画",
+      "region": "広島県広島市 （広島駅周辺地域）",
+      "certifiedOn": "2015-07-08",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "広島テレビ放送本社・エネコム広島ビル"
+      ],
+      "areaCodes": [
+        "34000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001095665.pdf"
+      ],
+      "documents": [
+        {
+          "title": "広島テレビ放送本社社屋・エネコム広島ビル共同事業計画",
+          "url": "https://www.mlit.go.jp/common/001095665.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "78",
+      "title": "（仮称）伏見町三丁目計画",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2015-07-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "三菱東京UFJ銀行大阪ビル"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001098396.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）伏見町三丁目計画",
+          "url": "https://www.mlit.go.jp/common/001098396.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "79",
+      "title": "梅田1丁目1番地計画（大阪神ビルディング及び新阪急ビル建て替え計画）",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2015-08-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大阪神ビルディング、新阪急ビル"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001101496.pdf"
+      ],
+      "documents": [
+        {
+          "title": "梅田1丁目1番地計画（大阪神ビルディング及び新阪急ビル建て替え計画）",
+          "url": "https://www.mlit.go.jp/common/001101496.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "80",
+      "title": "（仮称）横浜駅西口駅ビル計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2015-09-17",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "JR横浜タワー・JR横浜鶴屋町ビル"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001104169.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）横浜駅西口駅ビル計画",
+          "url": "https://www.mlit.go.jp/common/001104169.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "81",
+      "title": "（仮称）新南海会館ビル建設工事",
+      "region": "大阪府大阪市 （難波・湊町地域）",
+      "certifiedOn": "2015-10-02",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "（仮称）新南海会館ビル"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001105394.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）新南海会館ビル建設工事",
+          "url": "https://www.mlit.go.jp/common/001105394.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "82",
+      "title": "西武鉄道池袋ビル建替え計画",
+      "region": "東京都豊島区 （池袋駅周辺地域）",
+      "certifiedOn": "2015-10-16",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "（仮称）西武鉄道池袋ビル"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001106483.pdf"
+      ],
+      "documents": [
+        {
+          "title": "西武鉄道池袋ビル建替え計画",
+          "url": "https://www.mlit.go.jp/common/001106483.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "83",
+      "title": "（仮称）TGMM芝浦プロジェクト（A棟・ホテル棟）",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2015-11-20",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "msb Tamachi 田町ステーションタワーS・プルマン東京田町"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001109802.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）TGMM芝浦プロジェクト（A棟・ホテル棟）",
+          "url": "https://www.mlit.go.jp/common/001109802.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "84",
+      "title": "（仮称）芝公園1丁目ビル計画",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2015-11-20",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "住友不動産御成門タワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001109804.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）芝公園1丁目ビル計画",
+          "url": "https://www.mlit.go.jp/common/001109804.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "85",
+      "title": "（仮称）TGMM芝浦プロジェクト（B棟）",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2015-11-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "msb Tamachi 田町ステーションタワーN"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001111574.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）TGMM芝浦プロジェクト（B棟）",
+          "url": "https://www.mlit.go.jp/common/001111574.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "86",
+      "title": "みなとアクルス開発事業計画（第1)期）",
+      "region": "愛知県名古屋市 （名古屋臨海地域）",
+      "certifiedOn": "2015-12-03",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "みなとアクルス"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001112109.pdf"
+      ],
+      "documents": [
+        {
+          "title": "みなとアクルス開発事業計画（第1)期）",
+          "url": "https://www.mlit.go.jp/common/001112109.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "87",
+      "title": "（仮称）ＭＭ21-32街区 オフィス計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2015-12-03",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "オーシャンゲートみなとみらい"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001112391.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）ＭＭ21-32街区 オフィス計画",
+          "url": "https://www.mlit.go.jp/common/001112391.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "88",
+      "title": "（仮称）丸の内3-2計画",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2015-12-03",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "丸の内二重橋ビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001112119.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）丸の内3-2計画",
+          "url": "https://www.mlit.go.jp/common/001112119.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "89",
+      "title": "浜松町二丁目4地区B街区（仮称）浜松町駅前プロジェクト",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2015-12-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "日本生命浜松町クレアタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001112732.pdf"
+      ],
+      "documents": [
+        {
+          "title": "浜松町二丁目4地区B街区（仮称）浜松町駅前プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001112732.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "90",
+      "title": "（仮称）虎ノ門2－10計画",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2016-02-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ホテルオークラ東京本館"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001120602.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）虎ノ門2－10計画",
+          "url": "https://www.mlit.go.jp/common/001120602.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "91",
+      "title": "殿町プロジェクト2",
+      "region": "神奈川県川崎市 （川崎殿町・大師河原地域）",
+      "certifiedOn": "2016-03-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Research Gate Building -Tonomachi 2-"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001124749.pdf"
+      ],
+      "documents": [
+        {
+          "title": "殿町プロジェクト2",
+          "url": "https://www.mlit.go.jp/common/001124749.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "92",
+      "title": "（仮称）竹芝地区開発計画",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2016-06-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "東京ポートシティ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001135778.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）竹芝地区開発計画",
+          "url": "https://www.mlit.go.jp/common/001135778.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "93",
+      "title": "（仮称）南平台プロジェクト",
+      "region": "東京都渋谷区 （渋谷駅周辺地域）",
+      "certifiedOn": "2016-06-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "渋谷ソラスタ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001135781.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）南平台プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001135781.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "94",
+      "title": "（仮称）OH-1計画",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2016-06-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Otemachi One"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001135784.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）OH-1計画",
+          "url": "https://www.mlit.go.jp/common/001135784.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "95",
+      "title": "商業施設「Maker's Pier」事業計画",
+      "region": "愛知県名古屋市 （名古屋臨海地域）",
+      "certifiedOn": "2016-08-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Maker's Pier"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001142148.pdf"
+      ],
+      "documents": [
+        {
+          "title": "商業施設「Maker's Pier」事業計画",
+          "url": "https://www.mlit.go.jp/common/001142148.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "96",
+      "title": "虎ノ門トラストシティワールドゲート",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2016-09-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "神谷町トラストタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001145273.pdf"
+      ],
+      "documents": [
+        {
+          "title": "虎ノ門トラストシティワールドゲート",
+          "url": "https://www.mlit.go.jp/common/001145273.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "97",
+      "title": "（仮称）臨海副都心有明北地区地区計画（3-1-A,3-1-B,3-1-C街区）",
+      "region": "東京都江東区 （東京都心・臨海地域）",
+      "certifiedOn": "2016-09-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "シティタワーズ東京ベイ、（仮称）臨海副都心有明大規模複合開発プロジェクト"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001145277.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）臨海副都心有明北地区地区計画（3-1-A,3-1-B,3-1-C街区）",
+          "url": "https://www.mlit.go.jp/common/001145277.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "98",
+      "title": "（仮称）豊島プロジェクト",
+      "region": "東京都豊島区 （池袋駅周辺地域）",
+      "certifiedOn": "2016-09-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Hareza（ハレザ）池袋"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001145284.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）豊島プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001145284.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "99",
+      "title": "読売テレビ新社屋建設計画",
+      "region": "大阪府大阪市 （大阪ビジネスパーク駅・天満橋駅周辺地域）",
+      "certifiedOn": "2016-10-21",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "読売テレビ"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001149725.pdf"
+      ],
+      "documents": [
+        {
+          "title": "読売テレビ新社屋建設計画",
+          "url": "https://www.mlit.go.jp/common/001149725.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "100",
+      "title": "（仮称）横浜市中区北仲通5丁目計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2016-11-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "横浜北仲ノット"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001153781.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）横浜市中区北仲通5丁目計画",
+          "url": "https://www.mlit.go.jp/common/001153781.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "101",
+      "title": "（仮称）豊洲二丁目駅前地区第一種市街地再開発事業2-1街区AC棟B棟",
+      "region": "東京都江東区 （東京都心・臨海地域）",
+      "certifiedOn": "2016-12-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "豊洲ベイサイドクロス、ザ・タワー横浜北仲"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001156721.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）豊洲二丁目駅前地区第一種市街地再開発事業2-1街区AC棟B棟",
+          "url": "https://www.mlit.go.jp/common/001156721.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "102",
+      "title": "（仮称）殿町プロジェクトホテル棟/I棟新築工事",
+      "region": "神奈川県川崎市 （羽田空港南・川崎殿町・大師河原地域）",
+      "certifiedOn": "2017-01-20",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "川崎キングスカイフロント 東急REIホテル他"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001169797.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）殿町プロジェクトホテル棟/I棟新築工事",
+          "url": "https://www.mlit.go.jp/common/001169797.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "103",
+      "title": "愛宕山周辺地区（I地区）開発事業",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2017-02-21",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "虎ノ門ヒルズ レジデンシャルタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001173492.pdf"
+      ],
+      "documents": [
+        {
+          "title": "愛宕山周辺地区（I地区）開発事業",
+          "url": "https://www.mlit.go.jp/common/001173492.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "104",
+      "title": "TOKYO TORCH （東京駅前常盤橋プロジェクト）",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2017-02-21",
+      "changedOn": [
+        "2017-03-28",
+        "2021-06-11"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Torch Tower、常盤橋タワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001378146.pdf"
+      ],
+      "documents": [
+        {
+          "title": "TOKYO TORCH （東京駅前常盤橋プロジェクト）",
+          "url": "https://www.mlit.go.jp/toshi/content/001378146.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "105",
+      "title": "（仮称）丸の内1-3計画",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2017-02-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "みずほ丸の内タワー、丸の内テラス"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001173671.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）丸の内1-3計画",
+          "url": "https://www.mlit.go.jp/common/001173671.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "106",
+      "title": "虎ノ門一丁目地区第一種市街地再開発事業",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2017-02-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "虎ノ門ヒルズ ビジネスタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001173650.pdf"
+      ],
+      "documents": [
+        {
+          "title": "虎ノ門一丁目地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/common/001173650.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "107",
+      "title": "（仮称）ＭＭ21-54 街区プロジェクト",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2017-03-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "横浜グランゲート"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001175269.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）ＭＭ21-54 街区プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001175269.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "108",
+      "title": "神戸阪急ビル東館建替及び西館リニューアル計画",
+      "region": "兵庫県神戸市 （神戸三宮駅周辺・臨海地域）",
+      "certifiedOn": "2017-07-20",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "神戸阪急ビル"
+      ],
+      "areaCodes": [
+        "28000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001194082.pdf"
+      ],
+      "documents": [
+        {
+          "title": "神戸阪急ビル東館建替及び西館リニューアル計画",
+          "url": "https://www.mlit.go.jp/common/001194082.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "109",
+      "title": "西新宿二丁目（8号地8号地）特定街区",
+      "region": "東京都新宿区 （新宿駅周辺地域）",
+      "certifiedOn": "2017-08-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "新宿住友ビル"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001197833.pdf"
+      ],
+      "documents": [
+        {
+          "title": "西新宿二丁目（8号地8号地）特定街区",
+          "url": "https://www.mlit.go.jp/common/001197833.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "110",
+      "title": "（仮称）浜松町二丁目４地区A街区（A棟、TM棟）",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2017-09-05",
+      "changedOn": [
+        "2022-06-16"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "世界貿易センタービル等"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001486421.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）浜松町二丁目４地区A街区（A棟、TM棟）",
+          "url": "https://www.mlit.go.jp/toshi/content/001486421.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "111",
+      "title": "（仮称）損保ジャパン日本興亜 新美術館計画",
+      "region": "東京都新宿区 （新宿駅周辺地域）",
+      "certifiedOn": "2017-09-06",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "SONPO美術館"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001200047.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）損保ジャパン日本興亜 新美術館計画",
+          "url": "https://www.mlit.go.jp/common/001200047.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "112",
+      "title": "ヨドバシ梅田タワー計画整備事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2017-09-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ヨドバシ梅田タワー"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001203633.pdf"
+      ],
+      "documents": [
+        {
+          "title": "ヨドバシ梅田タワー計画整備事業",
+          "url": "https://www.mlit.go.jp/common/001203633.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "113",
+      "title": "羽田空港跡地第２ゾーン計画",
+      "region": "東京都大田区 （羽田空港南・川崎殿町・大師河原地域）",
+      "certifiedOn": "2018-03-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "羽田エアポートガーデン"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001225621.pdf"
+      ],
+      "documents": [
+        {
+          "title": "羽田空港跡地第２ゾーン計画",
+          "url": "https://www.mlit.go.jp/common/001225621.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "114",
+      "title": "川崎駅西口開発計画",
+      "region": "神奈川県川崎市 (川崎駅周辺地域）",
+      "certifiedOn": "2018-08-07",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "JR川崎タワー、ホテルメトロポリタン川崎"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001248419.pdf"
+      ],
+      "documents": [
+        {
+          "title": "川崎駅西口開発計画",
+          "url": "https://www.mlit.go.jp/common/001248419.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "115",
+      "title": "（仮称）横濱ゲートタワープロジェクト",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2018-09-11",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "横濱ゲートタワー"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001253460.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）横濱ゲートタワープロジェクト",
+          "url": "https://www.mlit.go.jp/common/001253460.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "116",
+      "title": "新港突堤西地区(第１突堤基部)再開発事業",
+      "region": "兵庫県神戸市 （神戸三宮駅周辺・臨海地域）",
+      "certifiedOn": "2018-10-23",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "神戸市ポートミュージアム、ベイシティタワーズ神戸他"
+      ],
+      "areaCodes": [
+        "28000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001258128.pdf"
+      ],
+      "documents": [
+        {
+          "title": "新港突堤西地区(第１突堤基部)再開発事業",
+          "url": "https://www.mlit.go.jp/common/001258128.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "117",
+      "title": "(仮称)天神ビジネスセンタープロジェクト",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2018-11-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "天神ビジネスセンター"
+      ],
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001263463.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)天神ビジネスセンタープロジェクト",
+          "url": "https://www.mlit.go.jp/common/001263463.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "118",
+      "title": "羽田空港跡地第1ゾーン整備事業（第一期事業）",
+      "region": "東京都大田区 （羽田空港南・川崎殿町・大師河原地域）",
+      "certifiedOn": "2018-12-25",
+      "changedOn": [
+        "2020-05-27",
+        "2021-08-27"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "HANEDA INNOVATION CITY"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001345375.pdf"
+      ],
+      "documents": [
+        {
+          "title": "羽田空港跡地第1ゾーン整備事業（第一期事業）",
+          "url": "https://www.mlit.go.jp/toshi/content/001345375.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "119",
+      "title": "(仮称)殿町プロジェクト3新築工事",
+      "region": "神奈川県川崎市 （羽田空港南・川崎殿町・大師河原地域）",
+      "certifiedOn": "2019-02-05",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Research Gate Building -Tonomachi 3-"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001271668.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)殿町プロジェクト3新築工事",
+          "url": "https://www.mlit.go.jp/common/001271668.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "120",
+      "title": "Kアリーナプロジェクト",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2019-02-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ミュージックテラス(Kアリーナ他）"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001273962.pdf"
+      ],
+      "documents": [
+        {
+          "title": "Kアリーナプロジェクト",
+          "url": "https://www.mlit.go.jp/common/001273962.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "121",
+      "title": "（仮称）豊洲六丁目４－２,３街区プロジェクト",
+      "region": "東京都江東区 （東京都心・臨海地域）",
+      "certifiedOn": "2019-02-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "メブクス豊洲、ラビスタ東京ベイ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001274386.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）豊洲六丁目４－２,３街区プロジェクト",
+          "url": "https://www.mlit.go.jp/common/001274386.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "122",
+      "title": "虎ノ門一・二丁目地区第一種市街地再開発事業",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2019-03-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "虎ノ門ヒルズ ステーションタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001280497.pdf"
+      ],
+      "documents": [
+        {
+          "title": "虎ノ門一・二丁目地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/common/001280497.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "123",
+      "title": "広島銀行新本店建替えプロジェクト",
+      "region": "広島県広島市 （広島紙屋町・八丁堀地域）",
+      "certifiedOn": "2019-03-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ひろぎんホールディングス本社ビル"
+      ],
+      "areaCodes": [
+        "34000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001281481.pdf"
+      ],
+      "documents": [
+        {
+          "title": "広島銀行新本店建替えプロジェクト",
+          "url": "https://www.mlit.go.jp/common/001281481.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "124",
+      "title": "(仮称)歌舞伎町一丁目地区開発計画 (新宿TOKYU MILANO再開発計画)",
+      "region": "東京都新宿区 （新宿駅周辺地域）",
+      "certifiedOn": "2019-05-31",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "東急歌舞伎町タワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/common/001291389.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)歌舞伎町一丁目地区開発計画 (新宿TOKYU MILANO再開発計画)",
+          "url": "https://www.mlit.go.jp/common/001291389.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "125",
+      "title": "虎ノ門・麻布台地区第一種市街地再開発事業",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2019-07-26",
+      "changedOn": [
+        "2023-06-29"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "麻布台ヒルズ"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001617546.pdf"
+      ],
+      "documents": [
+        {
+          "title": "虎ノ門・麻布台地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/toshi/content/001617546.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "126",
+      "title": "旧大名小学校跡地活用事業",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2020-01-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "福岡大名ガーデンシティ"
+      ],
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/content/001323122.pdf"
+      ],
+      "documents": [
+        {
+          "title": "旧大名小学校跡地活用事業",
+          "url": "https://www.mlit.go.jp/report/press/content/001323122.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "127",
+      "title": "(仮称)東桜一丁目１番地区建設事業",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2020-01-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "アーバンネット名古屋ネクスタビル"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/content/001324927.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)東桜一丁目１番地区建設事業",
+          "url": "https://www.mlit.go.jp/report/press/content/001324927.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "128",
+      "title": "（仮称）北品川５丁目計画",
+      "region": "東京都品川区 （大崎駅周辺地域）",
+      "certifiedOn": "2020-02-25",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "住友不動産大崎ツインビル東館"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/content/001329858.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）北品川５丁目計画",
+          "url": "https://www.mlit.go.jp/report/press/content/001329858.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "129",
+      "title": "（仮称）みなとみらい21中央地区53街区開発計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2020-03-10",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "横浜シンフォステージ"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/content/001331953.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）みなとみらい21中央地区53街区開発計画",
+          "url": "https://www.mlit.go.jp/report/press/content/001331953.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "130",
+      "title": "イオンモール Nagoya Noritake Garden 新築工事",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2020-04-03",
+      "changedOn": [
+        "2021-09-16"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "イオンモール名古屋ノリタケガーデン"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001424165.pdf"
+      ],
+      "documents": [
+        {
+          "title": "イオンモール Nagoya Noritake Garden 新築工事",
+          "url": "https://www.mlit.go.jp/toshi/content/001424165.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "131",
+      "title": "品川開発プロジェクト（第１期）",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2020-04-03",
+      "changedOn": [
+        "2024-09-12"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "TAKANAWA GATEWAY CITY"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001762864.pdf"
+      ],
+      "documents": [
+        {
+          "title": "品川開発プロジェクト（第１期）",
+          "url": "https://www.mlit.go.jp/toshi/content/001762864.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "132",
+      "title": "(仮称)みなとみらい２１中央地区３７街区開発計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2020-04-24",
+      "changedOn": [
+        "2022-12-21"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "横浜コネクトスクエア"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001579355.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)みなとみらい２１中央地区３７街区開発計画",
+          "url": "https://www.mlit.go.jp/toshi/content/001579355.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "133",
+      "title": "(仮称)うめきた２期開発事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2020-09-15",
+      "changedOn": [
+        "2024-08-30"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "グラングリーン大阪"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001761142.pdf"
+      ],
+      "documents": [
+        {
+          "title": "(仮称)うめきた２期開発事業",
+          "url": "https://www.mlit.go.jp/toshi/content/001761142.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "134",
+      "title": "東京駅前八重洲一丁目東Ｂ地区第一種市街地再開発事業",
+      "region": "東京都中央区 （東京都心・臨海地域）",
+      "certifiedOn": "2020-12-23",
+      "changedOn": [
+        "2024-11-29"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "TOFROM YAESU TOWER"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001845538.pdf"
+      ],
+      "documents": [
+        {
+          "title": "東京駅前八重洲一丁目東Ｂ地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/toshi/content/001845538.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "135",
+      "title": "東京ワールドゲート赤坂 （仮称）赤坂二丁目プロジェクト ）",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2021-02-12",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "赤坂トラストタワー"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000320.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "136",
+      "title": "中日ビル建て替え計画",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2021-02-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "中日ビル"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000324.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "137",
+      "title": "長崎スタジアムシティプロジェクト",
+      "region": "長崎県長崎市 （長崎中央地域）",
+      "certifiedOn": "2021-03-25",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "長崎スタジアムシティ"
+      ],
+      "areaCodes": [
+        "42000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000334.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "138",
+      "title": "（仮称）大阪駅西北ビル開発事業",
+      "region": "大阪府大阪市 （大阪駅周辺地域）",
+      "certifiedOn": "2021-03-25",
+      "changedOn": [
+        "2024-07-30"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "イノゲート大阪"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001756175.pdf"
+      ],
+      "documents": [
+        {
+          "title": "（仮称）大阪駅西北ビル開発事業",
+          "url": "https://www.mlit.go.jp/toshi/content/001756175.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "139",
+      "title": "（仮称）広島駅ビル建替え計画",
+      "region": "広島県広島市 （広島都心地域）",
+      "certifiedOn": "2021-04-16",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "広島駅ビル（minamoa 他）"
+      ],
+      "areaCodes": [
+        "34000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000339.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "140",
+      "title": "（仮称）内神田一丁目計画",
+      "region": "東京都千代田区 （神田地域）",
+      "certifiedOn": "2021-06-18",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "大手町ゲートビルディング"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000346.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "141",
+      "title": "（仮称）芝浦一丁目計画",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2021-10-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "BLUE FRONT SHIBAURA"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000351.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "142",
+      "title": "（仮称）ヨドバシ仙台第１ビル計画 整備事業",
+      "region": "宮城県仙台市 （仙台都心地域）",
+      "certifiedOn": "2021-11-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ヨドバシ仙台第1ビル"
+      ],
+      "areaCodes": [
+        "04000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000354.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "143",
+      "title": "（仮称）中之島４丁目未来医療国際拠点整備事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2021-12-07",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Nakanoshima Qross（中之島クロス）"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000357.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "144",
+      "title": "（仮称）豊洲4－2街区開発計画",
+      "region": "東京都江東区 （東京都心・臨海地域）",
+      "certifiedOn": "2021-12-27",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "豊洲セイルパーク"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000361.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "145",
+      "title": "（仮称）新長崎駅ビル開発プロジェクト",
+      "region": "長崎県長崎市 （長崎中央地域）",
+      "certifiedOn": "2021-12-27",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "アミュプラザ長崎新館、長崎マリオットホテル他"
+      ],
+      "areaCodes": [
+        "42000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000362.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "146",
+      "title": "天神一丁目11番街区建替プロジェクト",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2022-01-14",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ワン・フクオカ・ビルディング"
+      ],
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000364.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "147",
+      "title": "（仮称）殿町プロジェクト４新築工事",
+      "region": "神奈川県川崎市 （羽田空港南・川崎殿町・大師河原地域）",
+      "certifiedOn": "2022-03-03",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "Research GateBuilding －TONOMACHI 4－"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000369.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "148",
+      "title": "（仮称）淀屋橋駅東地区都市再生事業",
+      "region": "大阪府大阪市 （大阪駅周辺・中之島・御堂筋周辺地域）",
+      "certifiedOn": "2022-04-28",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "淀屋橋ステーションワン"
+      ],
+      "areaCodes": [
+        "27000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000380.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "149",
+      "title": "（仮称）錦三丁目25番街区計画",
+      "region": "愛知県名古屋市 （名古屋駅周辺・伏見・栄地域）",
+      "certifiedOn": "2022-06-08",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "ザ・ランドマーク名古屋栄"
+      ],
+      "areaCodes": [
+        "23000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000383.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "150",
+      "title": "みなとみらい２１中央地区５２街区開発事業計画",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2022-06-16",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000385.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "151",
+      "title": "（仮称）横浜市旧市庁舎街区活用事業",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2022-07-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "BASEGATE横浜関内"
+      ],
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000388.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "152",
+      "title": "内幸町一丁目街区南地区第一種市街地再開発事業",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2022-10-21",
+      "changedOn": [
+        "2025-06-30"
+      ],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/toshi/content/001898157.pdf"
+      ],
+      "documents": [
+        {
+          "title": "内幸町一丁目街区南地区第一種市街地再開発事業",
+          "url": "https://www.mlit.go.jp/toshi/content/001898157.pdf"
+        }
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "153",
+      "title": "新港突堤西地区（第２突堤）再開発事業",
+      "region": "兵庫県神戸市 （神戸都心・臨海地域）",
+      "certifiedOn": "2022-12-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "GLION ARENA KOBE"
+      ],
+      "areaCodes": [
+        "28000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000392.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "154",
+      "title": "みなとみらい２１中央地区６２街区 ハーバー エッジ プロジェクト(HARBOR EDGE PROJECT)",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2022-12-22",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000393.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "155",
+      "title": "（仮称）北仲通北地区A1･2 地区",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2023-05-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000408.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "156",
+      "title": "（仮称）天神ビジネスセンター2期プロジェクト",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2023-06-23",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "天神ビジネスセンターII"
+      ],
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000415.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "157",
+      "title": "（仮称）有明南Ｈ街区プロジェクト",
+      "region": "東京都江東区 （東京都心・臨海地域）",
+      "certifiedOn": "2023-06-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "東京ドリームパーク"
+      ],
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000416.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "158",
+      "title": "基町相生通地区第一種市街地再開発事業",
+      "region": "広島県広島市 （広島都心地域）",
+      "certifiedOn": "2023-10-27",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "34000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000425.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "159",
+      "title": "（仮称）Walkプロジェクト新築工事",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2023-11-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "aliases": [
+        "西日本シティビル"
+      ],
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000426.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "160",
+      "title": "（仮称）赤坂二・六丁目地区開発計画",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2024-02-09",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000431.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "161",
+      "title": "虎ノ門一丁目東地区",
+      "region": "東京都港区 （東京都心・臨海地域）",
+      "certifiedOn": "2024-02-16",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000435.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "162",
+      "title": "（仮称）三宮駅前第2地区都市再生事業",
+      "region": "兵庫県神戸市 （神戸都心・臨海地域）",
+      "certifiedOn": "2024-04-26",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "28000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000447.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "163",
+      "title": "（仮称）横浜市中区海岸通計画（Ａ地区）",
+      "region": "神奈川県横浜市 （橫浜都心・臨海地域）",
+      "certifiedOn": "2024-05-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000448.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "164",
+      "title": "新宿駅西口地区開発計画",
+      "region": "東京都新宿区 （新宿駅周辺地域）",
+      "certifiedOn": "2024-06-06",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000453.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "165",
+      "title": "（仮称）天神 1-7 計画",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2024-06-13",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000454.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "166",
+      "title": "渋谷一丁目地区共同開発事業",
+      "region": "東京都渋谷区 （渋谷駅周辺地域）",
+      "certifiedOn": "2024-07-23",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000455.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "167",
+      "title": "東京都市計画事業八重洲一丁目北地区第一種市街地再開発事業",
+      "region": "東京都中央区 （東京都心・臨海地域）",
+      "certifiedOn": "2025-01-17",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000468.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "168",
+      "title": "（仮称）品川駅街区地区 南街区（南-a）・（南-b）",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2025-02-14",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000475.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "169",
+      "title": "（仮称）品川駅街区地区 北街区新築計画",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2025-02-14",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000476.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "170",
+      "title": "MM６０・６１プロジェクト",
+      "region": "神奈川県横浜市 （横浜都心・臨海地域）",
+      "certifiedOn": "2025-02-19",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "14000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000480.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "171",
+      "title": "（仮称）品川駅西口地区A地区新築計画",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2025-06-27",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000497.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "172",
+      "title": "田町駅西口駅前地区開発事業",
+      "region": "東京都港区 （品川駅・田町駅周辺地域）",
+      "certifiedOn": "2025-10-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000502.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "173",
+      "title": "大通西４南地区第一種市街地再開発事業",
+      "region": "北海道札幌市 （札幌都心地域）",
+      "certifiedOn": "2025-10-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "01000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000501.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "174",
+      "title": "（仮称）内幸町一丁目街区開発計画（中地区）",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2025-11-14",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000503.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "175",
+      "title": "二葉の里地区２街区C-1（2）東地区",
+      "region": "広島県広島市 （広島都心地域）",
+      "certifiedOn": "2026-02-27",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "34000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000510.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "176",
+      "title": "(仮称)渡辺通二丁目プロジェクト",
+      "region": "福岡県福岡市 （福岡都心地域）",
+      "certifiedOn": "2026-03-03",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000512.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "177",
+      "title": "（仮称）神戸市役所本庁舎２号館再整備事業",
+      "region": "兵庫県神戸市 （神戸都心・臨海地域）",
+      "certifiedOn": "2026-04-24",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "28000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000515.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "178",
+      "title": "（仮称）M計画",
+      "region": "東京都千代田区 （東京都心・臨海地域）",
+      "certifiedOn": "2026-04-30",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000522.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "179",
+      "title": "築地二丁目地区第一種市街地再開発事業",
+      "region": "東京都中央区 （東京都心・臨海地域）",
+      "certifiedOn": "2026-07-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "13000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000525.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "180",
+      "title": "仙台第一生命ビル建替計画",
+      "region": "宮城県仙台市 （仙台都心地域）",
+      "certifiedOn": "2026-07-29",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "04000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000526.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "181",
+      "title": "（仮称）いよぎん新本社ビル 新本館建替プロジェクト",
+      "region": "愛媛県松山市 （松山城周辺地域）",
+      "certifiedOn": "2026-09-08",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "38000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000530.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "182",
+      "title": "九州大学箱崎キャンパス跡地地区（第１期）",
+      "region": "福岡県福岡市 （福岡箱崎地域）",
+      "certifiedOn": "2026-12-01",
+      "changedOn": [],
+      "url": "https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html",
+      "areaCodes": [
+        "40000"
+      ],
+      "sourceLinks": [
+        "https://www.mlit.go.jp/report/press/toshi05_hh_000537.html"
+      ],
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.mlit.go.jp/common/000022643.pdf": {
+      "sha256": "ba8c13ba62a8cfbba0823d734a3f6574a4ed1349d513eb6303332719963e0908",
+      "bytes": 437499,
+      "etag": "\"44c6275f6ab4eabb527fd0af9d58df5a\"",
+      "lastModified": "Wed, 11 Sep 2024 11:42:06 GMT"
+    },
+    "https://www.mlit.go.jp/common/000035334.pdf": {
+      "sha256": "cbd0d3d486f8a77b0f9c91ce2a9b1676c22ab8ff98cfa47727f8018bb51a43ea",
+      "bytes": 666240,
+      "etag": "\"35026d11b4a22e953145bbabdbb2695d\"",
+      "lastModified": "Wed, 11 Sep 2024 11:43:20 GMT"
+    },
+    "https://www.mlit.go.jp/common/000035578.pdf": {
+      "sha256": "c864b4775d39479a3ecbdf6e8c9e655de5fb443d2fd13108ace02c9cabfd8b18",
+      "bytes": 515067,
+      "etag": "\"a49103f7ad77b701a8b9cdedb95026ba\"",
+      "lastModified": "Wed, 11 Sep 2024 11:43:22 GMT"
+    },
+    "https://www.mlit.go.jp/common/000038986.pdf": {
+      "sha256": "3690a627aa8c7d55ec15a2f0e7f554ae78d692a8a867a7f5502703a1e8cad2e6",
+      "bytes": 788037
+    },
+    "https://www.mlit.go.jp/common/000050803.pdf": {
+      "sha256": "688fc0c02433f95ea3e38c0bc85a9f31c7e33ee33764fed8a9fb7cd8fe34d57f",
+      "bytes": 676867
+    },
+    "https://www.mlit.go.jp/common/000053541.pdf": {
+      "sha256": "0586ed5f17c8df58df242de67b0abbfc36973abfbc5aaff9413ca50388eb8a81",
+      "bytes": 372750
+    },
+    "https://www.mlit.go.jp/common/000108408.pdf": {
+      "sha256": "3bffb6afc23d3fbcb638d4d63faff705b39354983c4c137e818b35651e63cf89",
+      "bytes": 389309,
+      "etag": "\"b3c02bc76c308baaf8c83a9fa89a1d35\"",
+      "lastModified": "Wed, 11 Sep 2024 11:45:30 GMT"
+    },
+    "https://www.mlit.go.jp/common/000108409.pdf": {
+      "sha256": "52aaeea9314a34fd455ea4cd47b8ac03e3596e3866ec340d12c4a2a85ab36ed9",
+      "bytes": 349411,
+      "etag": "\"447f06f53d2047ca27be538c3462ddb1\"",
+      "lastModified": "Wed, 11 Sep 2024 11:45:30 GMT"
+    },
+    "https://www.mlit.go.jp/common/000109435.pdf": {
+      "sha256": "c748143bd6f762d6b17c6395dc808bde9d289a6b3d02b369a02b81f6157d95c1",
+      "bytes": 398871,
+      "etag": "\"ff665533f9c501fa01899512e5b3272c\"",
+      "lastModified": "Wed, 11 Sep 2024 11:45:37 GMT"
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-11T08:24:11Z"
+}
