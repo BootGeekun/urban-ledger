@@ -83,6 +83,13 @@ class CollectionIncidentIssuesTest(unittest.TestCase):
             self.github.comments[1][1]["body"],
         )
 
+    def test_replay_uses_the_job_identity_even_if_diagnostic_logs_change(self):
+        first = self.report(key="unclassified")
+        self.report(run_id=43, job_id=92, key="unclassified")
+        self.assertEqual(self.report(key="classified-on-replay"), first)
+        self.assertEqual(self.report(run_id=43, job_id=92, key="classified-on-replay"), first)
+        self.assertEqual(len(self.github.posts), 2)
+
     def test_replay_after_closure_finds_occurrences_on_older_issues(self):
         first = self.report()
         self.report(run_id=43, job_id=92)
@@ -128,10 +135,10 @@ class CollectionIncidentIssuesTest(unittest.TestCase):
 
     def test_independent_keys_with_same_displayed_source_and_stage(self):
         first = self.report()
-        second = self.report(key="retail-rent:alternate")
+        second = self.report(job_id=95, key="retail-rent:alternate")
         self.assertNotEqual(first["number"], second["number"])
         self.assertEqual(self.report(), first)
-        self.assertEqual(self.report(key="retail-rent:alternate"), second)
+        self.assertEqual(self.report(job_id=95, key="retail-rent:alternate"), second)
 
     def test_run_level_fallback_records_attempt_without_a_job_link(self):
         issue = self.report(attempt=2, job_id=None)

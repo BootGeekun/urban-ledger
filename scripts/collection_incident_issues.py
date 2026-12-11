@@ -51,7 +51,7 @@ def upsert_issue(api, repo, key, source, stage, cause, run_id, attempt, job_id):
     job_id = _numeric_id(job_id) if job_id is not None else None
     digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
     incident = f"<!-- collection-incident:v1:{digest} -->"
-    occurrence = f"<!-- collection-occurrence:v1:{digest}:{run_id}:{attempt}:{job_id or 'run'} -->"
+    occurrence = f"<!-- collection-occurrence:v1:{run_id}:{attempt}:{job_id or 'run'} -->"
     run_url = f"https://github.com/{repo}/actions/runs/{run_id}/attempts/{attempt}"
     details = f"[Run {run_id}, attempt {attempt}]({run_url})"
     if job_id is not None:
@@ -62,15 +62,20 @@ def upsert_issue(api, repo, key, source, stage, cause, run_id, attempt, job_id):
     issues_url = f"/repos/{repo}/issues"
     open_issue = None
     for issue in _pages(api, issues_url, "?state=all&sort=created&direction=desc"):
-        if "pull_request" in issue or not _bot_authored(issue) or not _has_marker(issue, incident):
+        if "pull_request" in issue or not _bot_authored(issue):
+            continue
+        # A later replay can have better logs. The same job attempt still belongs to its original issue.
+        if not any(re.fullmatch(r"<!-- collection-incident:v1:[0-9a-f]{64} -->", line)
+                   for line in (issue.get("body") or "").splitlines()):
             continue
         if _has_marker(issue, occurrence):
             return issue
         comments_url = f"{issues_url}/{issue['number']}/comments"
-        if any(_bot_authored(comment) and _has_marker(comment, occurrence)
-               for comment in _pages(api, comments_url)):
+        if issue.get("comments") != 0 and any(
+            _bot_authored(comment) and _has_marker(comment, occurrence) for comment in _pages(api, comments_url)
+        ):
             return issue
-        if issue["state"] == "open" and open_issue is None:
+        if issue["state"] == "open" and open_issue is None and _has_marker(issue, incident):
             open_issue = issue
 
     if open_issue is not None:
