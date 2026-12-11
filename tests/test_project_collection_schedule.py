@@ -14,18 +14,16 @@ sys.path.insert(0, str(SCRIPTS))
 import project_collection_schedule as schedule
 
 
-SHORT = "nagoya-planning-notices"
-SLOW = "tokyo-yurakucho-progress"
+NOTICE = "nagoya-planning-notices"
+RAIL = "tokyo-yurakucho-progress"
 REF = "refs/heads/main"
 
 
-def slot(source, cycle):
-    tick = schedule.SOURCE_PHASES[source] + schedule.period_ticks(source) * cycle
-    return schedule.EPOCH + schedule.TICK * tick
+NOW = schedule.timestamp("2026-12-11T09:13:00Z")
 
 
-def marker(source, time, ref=REF, run=123):
-    return {"key": f"{schedule.SUCCESS_KEY_PREFIX}{source}-{run}-1",
+def marker(source, time, ref=REF, run=123, outcome="success"):
+    return {"key": f"project-collection-{outcome}-v1-{source}-{run}-1",
             "ref": ref, "created_at": time.isoformat()}
 
 
@@ -36,17 +34,16 @@ class ScheduleTest(unittest.TestCase):
 
         self.assertEqual(set(schedule.DISCOVERY_SOURCES), set(discovery.SOURCES))
         self.assertEqual(schedule.HISTORY_SOURCES, set(history.SOURCES))
-        self.assertEqual(len(schedule.SHORT_SOURCES), 3)
-        self.assertEqual(Counter(phase % 7 for phase in schedule.SOURCE_PHASES.values()),
+        self.assertEqual(Counter(schedule.BOOTSTRAP_PHASES.values()),
                          {phase: 2 for phase in range(7)})
         publishers = set()
         hosts = set()
         specs = discovery.SOURCES | history.SOURCES
-        for source, phase in schedule.SOURCE_PHASES.items():
+        for source, phase in schedule.BOOTSTRAP_PHASES.items():
             with self.subTest(source=source):
-                self.assertIn(phase, range(schedule.period_ticks(source)))
-                publisher_slot = (specs[source]["publisher"], phase % 7)
-                host_slot = (urlsplit(specs[source]["url"]).netloc, phase % 7)
+                self.assertIn(phase, range(schedule.BOOTSTRAP_TICKS))
+                publisher_slot = (specs[source]["publisher"], phase)
+                host_slot = (urlsplit(specs[source]["url"]).netloc, phase)
                 self.assertNotIn(publisher_slot, publishers)
                 self.assertNotIn(host_slot, hosts)
                 publishers.add(publisher_slot)
@@ -57,89 +54,92 @@ class ScheduleTest(unittest.TestCase):
         sources = schedule.selected_sources("all", None)
         self.assertEqual(schedule.due_sources(sources, dict.fromkeys(sources, now), now), [])
 
-    def test_late_start_still_selects_the_same_nominal_or_bootstrap_tick(self):
-        nominal = slot(SLOW, 1000)
-        for pause in (timedelta(), timedelta(hours=2, minutes=59)):
-            with self.subTest(pause=pause):
-                now = nominal + pause
-                self.assertEqual(schedule.due_sources([SLOW], {}, now), [SLOW])
-                self.assertEqual(schedule.cycle_number(SLOW, now), 1000)
-
-    def test_manual_success_up_to_three_hours_before_slot_is_credited(self):
-        nominal = slot(SHORT, 1000)
-        manual = nominal - schedule.TICK
-        self.assertEqual(schedule.due_sources([SHORT], {SHORT: manual}, nominal), [])
-        self.assertEqual(schedule.due_sources([SHORT], {SHORT: manual - timedelta(seconds=1)}, nominal),
-                         [SHORT])
-
-    def test_stale_success_retries_next_tick_and_stops_after_success(self):
-        nominal = slot(SLOW, 1000)
-        prior_success = slot(SLOW, 999)
-        self.assertEqual(schedule.due_sources([SLOW], {SLOW: prior_success}, nominal - schedule.TICK), [])
-        self.assertEqual(schedule.due_sources([SLOW], {SLOW: prior_success}, nominal + schedule.TICK), [SLOW])
-        self.assertEqual(schedule.due_sources([SLOW], {SLOW: nominal + schedule.TICK},
-                                              nominal + 2 * schedule.TICK), [])
-
-    def test_missing_markers_retry_in_the_next_bootstrap_window(self):
-        nominal = slot(SLOW, 1000)
-        self.assertEqual(schedule.due_sources([SLOW], {}, nominal), [SLOW])
-        self.assertEqual(schedule.due_sources([SLOW], {}, nominal + schedule.TICK), [])
-        self.assertEqual(schedule.due_sources([SLOW], {}, nominal + 7 * schedule.TICK), [SLOW])
-
-    def test_cycle_numbers_are_continuous_across_dates(self):
-        start = schedule.timestamp("2026-12-31T18:13:00Z")
-        for source in (SHORT, SLOW):
+    def test_every_source_waits_157_hours_from_actual_last_success(self):
+        last = schedule.timestamp("2026-12-28T16:57:49Z")
+        deadline = last + timedelta(days=6, hours=13)
+        for source in schedule.selected_sources("all", None):
             with self.subTest(source=source):
-                next_cycle = start + schedule.period_ticks(source) * schedule.TICK
-                self.assertEqual(schedule.cycle_number(source, next_cycle) -
-                                 schedule.cycle_number(source, start), 1)
+                self.assertEqual(schedule.due_sources([source], {source: last},
+                                                      deadline - timedelta(microseconds=1)), [])
+                self.assertEqual(schedule.due_sources([source], {source: last}, deadline), [source])
+
+    def test_three_hour_ticks_and_manual_success_reset(self):
+        sources = [NOTICE, RAIL]
+        last = NOW
+        successes = dict.fromkeys(sources, last)
+        first_due = last + timedelta(hours=159)
+        self.assertEqual(schedule.due_sources(sources, successes, first_due - schedule.TICK), [])
+        self.assertEqual(schedule.due_sources(sources, successes, first_due), sources)
+        successes[NOTICE] = first_due - timedelta(hours=1)
+        self.assertEqual(schedule.due_sources(sources, successes, first_due), [RAIL])
+        self.assertEqual(schedule.due_sources(sources, successes, first_due + schedule.TICK), [RAIL])
+
+    def test_sources_without_markers_bootstrap_in_their_own_time_slot(self):
+        ticks = [NOW + n * schedule.TICK for n in range(schedule.BOOTSTRAP_TICKS)]
+        batches = [schedule.due_sources(sorted(schedule.BOOTSTRAP_PHASES), {}, t) for t in ticks]
+        self.assertEqual([len(batch) for batch in batches], [2] * 7)
+        self.assertEqual(sorted(s for batch in batches for s in batch), sorted(schedule.BOOTSTRAP_PHASES))
+        for t, batch in zip(ticks, batches):
+            delayed = t + timedelta(hours=2, minutes=59)
+            self.assertEqual(schedule.due_sources(batch, {}, delayed), batch)
+
+    def test_retry_after_first_failure_and_no_reset_on_failed_manual_run(self):
+        failure = marker(NOTICE, NOW, outcome="retry")
+        successes = schedule.last_successes([{"actions_caches": [failure]}], REF, NOW)
+        for n in range(1, 8):
+            self.assertEqual(schedule.due_sources([NOTICE], successes, NOW + n * schedule.TICK), [NOTICE])
+        success = marker(NOTICE, NOW - timedelta(days=1), run=122)
+        for entries in ([failure, success], [success, failure]):
+            successes = schedule.last_successes([{"actions_caches": entries}], REF, NOW)
+            self.assertEqual(schedule.due_sources([NOTICE], successes, NOW), [])
 
     def test_cache_list_filters_ref_version_source_and_future_markers(self):
-        now = slot(SLOW, 1000)
-        old = marker(SLOW, slot(SLOW, 999))
-        recent = marker(SLOW, now - timedelta(hours=2), run=124)
+        now = NOW
+        old = marker(RAIL, NOW - timedelta(days=7))
+        recent = marker(RAIL, now - timedelta(hours=2), run=124)
         pages = [
             {"actions_caches": [
-                recent, marker(SLOW, now, "refs/heads/fix"), marker(SLOW, now + schedule.TICK),
+                recent, marker(RAIL, now, "refs/heads/fix"), marker(RAIL, now + schedule.TICK),
                 {**recent, "key": recent["key"].replace("-v1-", "-v0-"), "created_at": now.isoformat()},
             ]},
             {"actions_caches": [old, marker("unknown-source", now)]},
         ]
-        successes = schedule.latest_successes(pages, REF, now)
-        self.assertEqual(successes, {SLOW: schedule.timestamp(recent["created_at"])})
+        successes = schedule.last_successes(pages, REF, now)
+        self.assertEqual(successes, {RAIL: schedule.timestamp(recent["created_at"])})
 
     def test_force_cli_bypasses_time_cache_and_gh(self):
         result = subprocess.check_output([
             sys.executable, "-B", str(SCRIPTS / "project_collection_schedule.py"),
-            "--mode", "force", "--family", "history", "--source", SLOW,
+            "--mode", "force", "--family", "history", "--source", RAIL,
             "--now", "not a time", "--cache-pages", "missing.json",
         ])
-        self.assertEqual(json.loads(result), [SLOW])
+        self.assertEqual(json.loads(result), [RAIL])
 
     def test_unknown_source_in_family_exits_nonzero(self):
         result = subprocess.run([
             sys.executable, "-B", str(SCRIPTS / "project_collection_schedule.py"),
-            "--mode", "force", "--family", "discovery", "--source", SLOW,
+            "--mode", "force", "--family", "discovery", "--source", RAIL,
         ], capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
         self.assertIn(b"Unknown discovery source", result.stderr)
 
     def test_due_cli_reads_slurped_file_and_emits_empty_array(self):
-        now = slot(SLOW, 1000)
+        now = NOW
         with TemporaryDirectory() as directory:
             file = Path(directory) / "pages.json"
-            file.write_text(json.dumps([{"actions_caches": [marker(SLOW, now)]}]))
+            file.write_text(json.dumps([{"actions_caches": [marker(RAIL, now)]}]))
             result = subprocess.check_output([
                 sys.executable, "-B", str(SCRIPTS / "project_collection_schedule.py"),
-                "--mode", "due", "--family", "history", "--source", SLOW,
+                "--mode", "due", "--family", "history", "--source", RAIL,
                 "--ref", REF, "--now", now.isoformat(), "--cache-pages", str(file),
             ])
         self.assertEqual(json.loads(result), [])
 
     def test_cache_api_uses_default_ref_prefix_and_pagination(self):
-        argv = ["schedule", "--mode", "due", "--family", "history", "--source", SLOW,
-                "--now", slot(SLOW, 1000).isoformat()]
+        first_slot = schedule.EPOCH + schedule.BOOTSTRAP_PHASES[RAIL] * schedule.TICK
+        argv = ["schedule", "--mode", "due", "--family", "history", "--source", RAIL,
+                "--now", first_slot.isoformat()]
         with (
             patch.dict(schedule.os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_REF": REF}),
             patch.object(sys, "argv", argv),
@@ -151,9 +151,9 @@ class ScheduleTest(unittest.TestCase):
         gh.assert_called_once_with([
             "gh", "api", "--method", "GET", "--paginate", "/repos/owner/repo/actions/caches",
             "--jq", "{actions_caches: .actions_caches} | @json",
-            "-f", f"ref={REF}", "-f", f"key={schedule.SUCCESS_KEY_PREFIX}{SLOW}-", "-F", "per_page=100",
+            "-f", f"ref={REF}", "-f", f"key={schedule.MARKER_PREFIX}", "-F", "per_page=100",
         ])
-        output.assert_called_once_with(json.dumps([SLOW]))
+        output.assert_called_once_with(json.dumps([RAIL]))
 
     def test_cache_api_failure_aborts_plan_without_json(self):
         argv = ["schedule", "--mode", "due", "--family", "all", "--ref", REF]

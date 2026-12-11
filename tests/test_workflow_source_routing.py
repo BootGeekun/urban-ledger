@@ -21,7 +21,7 @@ class WorkflowSourceRouting(unittest.TestCase):
         )
 
     def test_dispatch_lists_match_the_reusable_source_handlers(self):
-        self.assertEqual(self.options, ["all", *self.scheduled])
+        self.assertEqual(self.options, ["all", *self.scheduled, "development-projects"])
         self.assertEqual(self.scheduled, self.individual)
         self.assertEqual(len(self.scheduled), len(set(self.scheduled)))
         self.assertIn("default: all", DISPATCH)
@@ -35,6 +35,14 @@ class WorkflowSourceRouting(unittest.TestCase):
             self.assertEqual(set(routes), expected)
             for script in routes.values():
                 self.assertTrue((ROOT / script).is_file(), script)
+
+    def test_project_collection_shares_the_timer_and_skips_the_statistics_matrix_when_selected(self):
+        projects = (WORKFLOWS / "collect-development-discovery.yml").read_text()
+        self.assertNotIn("  schedule:", projects)
+        self.assertIn('cron: "13 */3 * * *"', DISPATCH)
+        self.assertIn("inputs.source != 'development-projects'", DISPATCH)
+        self.assertIn("uses: ./.github/workflows/collect-development-discovery.yml", DISPATCH)
+        self.assertIn("due_only: true", DISPATCH)
 
     def test_unmatched_selection_fails_before_checking_sources(self):
         self.assertEqual(self.invalid, ["invalid-source-selection"])

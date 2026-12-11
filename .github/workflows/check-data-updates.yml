@@ -7,14 +7,14 @@ on:
       source:
         description: Source to check
         type: choice
-        options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey"]
+        options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "development-projects"]
         default: all
 
 permissions: {}
 
 jobs:
   check:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.source != 'development-projects'
     strategy:
       fail-fast: false
       matrix:
@@ -34,3 +34,15 @@ jobs:
     uses: ./.github/workflows/update-source.yml
     with:
       source: ${{ matrix.source }}
+
+  development-projects:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'schedule' || contains(fromJSON('["all","development-projects"]'), inputs.source))
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/collect-development-discovery.yml
+    with:
+      due_only: true
