@@ -1,6 +1,6 @@
 """Discover and follow projects from official registers. Store changes as immutable observations."""
 import argparse
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import fcntl
 from hashlib import sha256
 import json
@@ -11,6 +11,7 @@ import sys
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
 from discovery_fetch import official_fetch
+from project_collection_schedule import SHORT_SOURCES, cycle_number
 
 import discovery_aichi
 import discovery_mlit
@@ -21,13 +22,11 @@ import discovery_tokyo
 MODULES = (discovery_aichi, discovery_mlit, discovery_nagoya, discovery_osaka, discovery_tokyo)
 PARSER = {source: module for module in MODULES for source in module.SOURCES}
 SOURCES = {source: module.SOURCES[source] for source, module in PARSER.items()}
-DAILY = {"nagoya-planning-notices", "osaka-city-planning-inspections", "tokyo-planning-council"}
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / "data/published/project-history"
 ORIGINALS = ROOT / "data/raw/development-discovery"
 DETAIL_LIMIT = 12
 DOCUMENT_LIMIT = 6
-JST = timezone(timedelta(hours=9))
 OSAKA_LICENSE = "https://www.city.osaka.lg.jp/main/site_policy/0000000160.html"
 
 
@@ -130,11 +129,7 @@ def build(source, previous, observed, get, folder, warn):
             current[key] = {**old, "listed": False}
             current[key].pop("finalDetailUrl", None)
     baseline = previous.get("baselineObservedAt", observed)
-    today = datetime.fromisoformat(observed).astimezone(JST).date()
-    first = datetime.fromisoformat(baseline).astimezone(JST).date()
-    days = (today - first).days
-    slot = days if source in DAILY else (today.toordinal() - today.weekday()
-                                         - first.toordinal() + first.weekday()) // 7
+    slot = cycle_number(source, datetime.fromisoformat(observed)) - cycle_number(source, datetime.fromisoformat(baseline))
     keys = sorted((k for k, row in current.items() if row["listed"] and (row.get("trackUrl") or row.get("finalDetailUrl"))),
                   key=natural_id, reverse=True)
     for k in selection(keys, sorted(urgent_details, key=natural_id, reverse=True), slot, DETAIL_LIMIT):
@@ -211,9 +206,9 @@ def main():
     if args.list_sources:
         ids = set(SOURCES)
         if args.list_sources == "daily":
-            ids &= DAILY
+            ids &= SHORT_SOURCES
         elif args.list_sources == "weekly":
-            ids -= DAILY
+            ids -= SHORT_SOURCES
         print(json.dumps(sorted(ids)))
         return
     try:

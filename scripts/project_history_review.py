@@ -32,7 +32,7 @@ COLLECTOR_CODE = (
 )
 PROJECT_COLLECTOR = "scripts/collect_project_history.py"
 DISCOVERY_COLLECTOR = "scripts/collect_development_discovery.py"
-DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, ":(glob)scripts/discovery_*.py",
+DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, "scripts/project_collection_schedule.py", ":(glob)scripts/discovery_*.py",
                   "requirements-development-discovery.txt")
 SOURCE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 SNAPSHOT = re.compile(r"[0-9]{4}(?:-[0-9]{2}){2}T[0-9]{2}(?:-[0-9]{2}){2}Z\.json")
