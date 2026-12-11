@@ -1,0 +1,15 @@
+{
+  "source": "tokyo-yurakucho",
+  "project": "有楽町線延伸（豊洲～住吉）",
+  "areaCodes": [
+    "13108"
+  ],
+  "publisher": "江東区",
+  "url": "https://www.city.koto.lg.jp/397101/kurashi/kotsu/kokyo/53247.html",
+  "observedAt": "2026-12-11T07:18:22Z",
+  "sourceUpdatedOn": "2026-11-27",
+  "pageSha256": "34b9e021e27cdc71a304c4a8a4a30b813b8db60bc3fa0c360e2fc3a8c7215ab6",
+  "facts": {
+    "openingTarget": "2030年代半ば"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "source": "osaka-retail-new-fy2026",
+  "project": "大阪府の大規模小売店舗の新設届出（令和8年度）",
+  "areaCodes": [
+    "27000"
+  ],
+  "publisher": "大阪府",
+  "url": "https://www.pref.osaka.lg.jp/o110060/shogyoshien/daikibokouritenpo/08-5-1.html",
+  "observedAt": "2026-12-11T07:25:26Z",
+  "sourceUpdatedOn": "2026-12-04",
+  "pageSha256": "db02fe9981c36029fc57bb3ade5fedd5620a7d944151a392455f6a240faf857e",
+  "facts": {
+    "fiscalYear": 2026,
+    "notices": [
+      {
+        "storeName": "（仮称）オーケー若江岩田駅前店",
+        "municipality": "東大阪市",
+        "filedOn": "2026-05-22",
+        "prefecturalOpinion": "審査中",
+        "summaryUrl": "https://www.pref.osaka.lg.jp/documents/127949/todokedegaiyou_okwakaeiwataekimaeten5-1_pdf.pdf"
+      },
+      {
+        "storeName": "（仮称）平和堂岸辺店",
+        "municipality": "吹田市",
+        "filedOn": "2026-07-01",
+        "prefecturalOpinion": "審査中",
+        "summaryUrl": "https://www.pref.osaka.lg.jp/documents/127949/todokedegaiyou_heiwadoukisibeten5-1.pdf"
+      },
+      {
+        "storeName": "ドラッグコスモス高柳",
+        "municipality": "寝屋川市",
+        "filedOn": "2026-10-15",
+        "prefecturalOpinion": "審査中",
+        "summaryUrl": "https://www.pref.osaka.lg.jp/documents/127949/todokedegaiyou_dragcosmostakayanagiten.pdf"
+      },
+      {
+        "storeName": "松源寝屋川店",
+        "municipality": "寝屋川市",
+        "filedOn": "2026-10-16",
+        "prefecturalOpinion": "審査中",
+        "summaryUrl": "https://www.pref.osaka.lg.jp/documents/127949/todokedegaiyou_matsugenneyagawaten5-1.pdf"
+      }
+    ]
+  }
+}

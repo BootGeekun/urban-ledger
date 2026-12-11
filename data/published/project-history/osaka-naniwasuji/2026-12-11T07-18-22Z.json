@@ -1,0 +1,15 @@
+{
+  "source": "osaka-naniwasuji",
+  "project": "なにわ筋線",
+  "areaCodes": [
+    "27100"
+  ],
+  "publisher": "大阪府",
+  "url": "https://www.pref.osaka.lg.jp/o130080/toshikotsu/naniwasuzisen/index.html",
+  "observedAt": "2026-12-11T07:18:22Z",
+  "sourceUpdatedOn": "2024-11-01",
+  "pageSha256": "5d33d8911d7b1016feb2c9fd34a9c39e4a6c799dfc020f08e93db3bb2bc1324f",
+  "facts": {
+    "openingTarget": "2031年春（2030年度末）"
+  }
+}

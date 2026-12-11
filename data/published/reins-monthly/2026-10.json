@@ -1,0 +1,250 @@
+{
+  "month": "2026-10",
+  "source_attribution": "出典：公益財団法人不動産流通推進センター「指定流通機構の物件動向」",
+  "source_url": "https://www.retpc.jp/wp-content/uploads/reins/bukken/bukken2610.pdf",
+  "source_terms_url": "https://www.retpc.jp/chosa/reins/#katsuyo",
+  "methodology": {
+    "population": "全国の指定流通機構に当月の月初から月末まで売買の成約報告があった既存住宅。築年数等の欠損値等は原則として集計対象外",
+    "contract_count": "成約報告件数（件）",
+    "average_price_man_yen": "成約物件価格の平均（万円）。原表の整数表示をそのまま収録",
+    "yoy_pct": "前年同月比（％）。原表の小数第2位までの値をそのまま収録"
+  },
+  "regions": {
+    "北海道": [
+      "北海道"
+    ],
+    "東北": [
+      "青森県",
+      "岩手県",
+      "宮城県",
+      "秋田県",
+      "山形県",
+      "福島県"
+    ],
+    "北関東・甲信越": [
+      "茨城県",
+      "栃木県",
+      "群馬県",
+      "新潟県",
+      "山梨県",
+      "長野県"
+    ],
+    "首都圏": [
+      "東京都",
+      "千葉県",
+      "埼玉県",
+      "神奈川県"
+    ],
+    "北陸": [
+      "富山県",
+      "石川県",
+      "福井県"
+    ],
+    "中部圏": [
+      "愛知県",
+      "岐阜県",
+      "三重県",
+      "静岡県"
+    ],
+    "近畿圏": [
+      "滋賀県",
+      "京都府",
+      "大阪府",
+      "兵庫県",
+      "奈良県",
+      "和歌山県"
+    ],
+    "中国": [
+      "鳥取県",
+      "島根県",
+      "岡山県",
+      "広島県",
+      "山口県"
+    ],
+    "四国": [
+      "徳島県",
+      "香川県",
+      "愛媛県",
+      "高知県"
+    ],
+    "九州・沖縄": [
+      "福岡県",
+      "佐賀県",
+      "長崎県",
+      "熊本県",
+      "大分県",
+      "宮崎県",
+      "鹿児島県",
+      "沖縄県"
+    ]
+  },
+  "series": {
+    "existing_condominium": {
+      "label": "既存マンション",
+      "coverage": "中古タウンハウス・中古リゾートマンションを除く",
+      "rows": [
+        {
+          "region": "全国",
+          "average_price_man_yen": 3880,
+          "average_price_yoy_pct": -7.18,
+          "contract_count": 6695,
+          "contract_count_yoy_pct": -14.1
+        },
+        {
+          "region": "北海道",
+          "average_price_man_yen": 2477,
+          "average_price_yoy_pct": 9.12,
+          "contract_count": 254,
+          "contract_count_yoy_pct": -2.31
+        },
+        {
+          "region": "東北",
+          "average_price_man_yen": 2372,
+          "average_price_yoy_pct": -0.71,
+          "contract_count": 138,
+          "contract_count_yoy_pct": -1.43
+        },
+        {
+          "region": "北関東・甲信越",
+          "average_price_man_yen": 2566,
+          "average_price_yoy_pct": -3.79,
+          "contract_count": 130,
+          "contract_count_yoy_pct": 30.0
+        },
+        {
+          "region": "首都圏",
+          "average_price_man_yen": 4989,
+          "average_price_yoy_pct": -6.78,
+          "contract_count": 3385,
+          "contract_count_yoy_pct": -19.86
+        },
+        {
+          "region": "北陸",
+          "average_price_man_yen": 3013,
+          "average_price_yoy_pct": 58.0,
+          "contract_count": 17,
+          "contract_count_yoy_pct": -63.83
+        },
+        {
+          "region": "中部圏",
+          "average_price_man_yen": 2461,
+          "average_price_yoy_pct": 6.68,
+          "contract_count": 545,
+          "contract_count_yoy_pct": -1.62
+        },
+        {
+          "region": "近畿圏",
+          "average_price_man_yen": 3043,
+          "average_price_yoy_pct": -4.43,
+          "contract_count": 1604,
+          "contract_count_yoy_pct": -11.09
+        },
+        {
+          "region": "中国",
+          "average_price_man_yen": 2472,
+          "average_price_yoy_pct": 4.52,
+          "contract_count": 149,
+          "contract_count_yoy_pct": -0.67
+        },
+        {
+          "region": "四国",
+          "average_price_man_yen": 1586,
+          "average_price_yoy_pct": -15.73,
+          "contract_count": 51,
+          "contract_count_yoy_pct": -13.56
+        },
+        {
+          "region": "九州・沖縄",
+          "average_price_man_yen": 2550,
+          "average_price_yoy_pct": -3.59,
+          "contract_count": 422,
+          "contract_count_yoy_pct": -7.46
+        }
+      ]
+    },
+    "existing_detached_house": {
+      "label": "既存戸建住宅",
+      "coverage": "土地権利が所有権の中古一戸建住宅。中古テラスハウスを除く",
+      "rows": [
+        {
+          "region": "全国",
+          "average_price_man_yen": 2625,
+          "average_price_yoy_pct": 1.82,
+          "contract_count": 5307,
+          "contract_count_yoy_pct": -3.91
+        },
+        {
+          "region": "北海道",
+          "average_price_man_yen": 1885,
+          "average_price_yoy_pct": 12.67,
+          "contract_count": 381,
+          "contract_count_yoy_pct": 6.72
+        },
+        {
+          "region": "東北",
+          "average_price_man_yen": 1631,
+          "average_price_yoy_pct": -13.57,
+          "contract_count": 226,
+          "contract_count_yoy_pct": -2.16
+        },
+        {
+          "region": "北関東・甲信越",
+          "average_price_man_yen": 1753,
+          "average_price_yoy_pct": 3.67,
+          "contract_count": 387,
+          "contract_count_yoy_pct": 1.57
+        },
+        {
+          "region": "首都圏",
+          "average_price_man_yen": 3936,
+          "average_price_yoy_pct": 3.09,
+          "contract_count": 1665,
+          "contract_count_yoy_pct": -5.93
+        },
+        {
+          "region": "北陸",
+          "average_price_man_yen": 1678,
+          "average_price_yoy_pct": 4.55,
+          "contract_count": 99,
+          "contract_count_yoy_pct": -23.26
+        },
+        {
+          "region": "中部圏",
+          "average_price_man_yen": 2194,
+          "average_price_yoy_pct": 1.39,
+          "contract_count": 508,
+          "contract_count_yoy_pct": -12.56
+        },
+        {
+          "region": "近畿圏",
+          "average_price_man_yen": 2239,
+          "average_price_yoy_pct": -0.44,
+          "contract_count": 1394,
+          "contract_count_yoy_pct": -1.69
+        },
+        {
+          "region": "中国",
+          "average_price_man_yen": 1517,
+          "average_price_yoy_pct": -3.74,
+          "contract_count": 220,
+          "contract_count_yoy_pct": -13.73
+        },
+        {
+          "region": "四国",
+          "average_price_man_yen": 1473,
+          "average_price_yoy_pct": 12.19,
+          "contract_count": 71,
+          "contract_count_yoy_pct": 22.41
+        },
+        {
+          "region": "九州・沖縄",
+          "average_price_man_yen": 2178,
+          "average_price_yoy_pct": 11.29,
+          "contract_count": 356,
+          "contract_count_yoy_pct": 3.79
+        }
+      ]
+    }
+  },
+  "source_sha256": "0ded9695a9549d70fa6ed96f50bb4cb878899d55ac30ff869b7dc2a11a57b17c"
+}
