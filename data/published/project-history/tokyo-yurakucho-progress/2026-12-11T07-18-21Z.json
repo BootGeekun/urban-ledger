@@ -1,0 +1,24 @@
+{
+  "source": "tokyo-yurakucho-progress",
+  "project": "有楽町線延伸（豊洲～住吉）",
+  "areaCodes": [
+    "13108"
+  ],
+  "publisher": "東京メトロ",
+  "url": "https://www.tokyometro-newline.jp/yurakucho/progress.html",
+  "observedAt": "2026-12-11T07:18:21Z",
+  "sourceUpdatedOn": null,
+  "pageSha256": "df549c85e751f9371d265c50929e547c5d5422914ea6ef99c5294fc7c24a8948",
+  "facts": {
+    "listedReports": [
+      {
+        "asOfMonth": "2025-12",
+        "url": "https://www.tokyometro-newline.jp/yurakucho/pdf/progress/2025/12.pdf"
+      },
+      {
+        "asOfMonth": "2026-04",
+        "url": "https://www.tokyometro-newline.jp/yurakucho/pdf/progress/2026/04.pdf"
+      }
+    ]
+  }
+}
