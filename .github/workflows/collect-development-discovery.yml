@@ -1,14 +1,23 @@
 name: Collect public development notices
 on:
   schedule:
-    - cron: "11 21 * * *" # Daily at 06:11 JST
-    - cron: "17 22 * * 1" # Tuesday at 07:17 JST
+    - cron: "13 */3 * * *" # At :13 every three hours; only due sources contact publishers.
   workflow_dispatch:
     inputs:
       source:
-        description: "出典ID（空欄で全出典）"
+        description: "出典ID（通常の手動実行は空欄で開発計画の10出典）"
         required: false
         type: string
+      due_only:
+        description: "定期実行と同じ条件で、今回対象の出典だけを確認"
+        required: false
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      history_only:
+        type: boolean
+        required: true
 
 permissions: {}
 
@@ -19,41 +28,45 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      actions: read
     outputs:
       sources: ${{ steps.sources.outputs.sources }}
+      mode: ${{ steps.sources.outputs.mode }}
+      history: ${{ steps.sources.outputs.history }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: scripts
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: Install the pinned discovery parser
-        run: >-
-          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all:
-          -r requirements-development-discovery.txt
       - name: Select the sources for this run
         id: sources
         env:
-          EVENT: ${{ github.event_name }}
-          SCHEDULE: ${{ github.event.schedule }}
+          DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.due_only }}
+          HISTORY_ONLY: ${{ inputs.history_only }}
           SOURCE: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          case "$EVENT:$SCHEDULE" in
-            workflow_dispatch:) cadence=all ;;
-            'schedule:11 21 * * *') cadence=daily ;;
-            'schedule:17 22 * * 1') cadence=weekly ;;
-            *) echo "Unknown discovery schedule: $EVENT:$SCHEDULE" >&2; exit 1 ;;
-          esac
-          sources=$(python3 -B scripts/collect_development_discovery.py --list-sources "$cadence")
-          if [[ "$EVENT" == workflow_dispatch && -n "$SOURCE" ]]; then
-            sources=$(jq -ce --arg source "$SOURCE" 'if index($source) != null then [$source] else error("unknown source") end' <<< "$sources")
+          mode=force
+          family=discovery
+          if [[ "$DUE_ONLY" == true ]]; then
+            mode=due
+            family=all
+          elif [[ "$HISTORY_ONLY" == true ]]; then
+            family=history
           fi
-          printf 'sources=%s\n' "$sources" >> "$GITHUB_OUTPUT"
+          args=(--mode "$mode" --family "$family")
+          if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
+          sources=$(python3 -B scripts/project_collection_schedule.py "${args[@]}")
+          history=$(python3 -B scripts/project_collection_schedule.py --mode force --family history)
+          echo "history=$history" >> "$GITHUB_OUTPUT"
+          echo "sources=$sources" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Collection plan ($mode): $sources" >> "$GITHUB_STEP_SUMMARY"
 
   collect:
     needs: plan
+    if: needs.plan.outputs.sources != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -65,6 +78,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      actions: read
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -72,10 +86,26 @@ jobs:
           fetch-depth: 0
           sparse-checkout: scripts
           persist-credentials: false
+      - name: Recheck the interval after acquiring the source lock
+        id: interval
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          SOURCE: ${{ matrix.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sources=$(python3 -B scripts/project_collection_schedule.py --mode "$MODE" --family all --source "$SOURCE")
+          if [[ "$sources" == '[]' ]]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE is no longer due." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.interval.outputs.run == 'true'
         with:
           python-version: "3.12"
       - name: Set up the discovery parser
+        if: steps.interval.outputs.run == 'true' && !contains(fromJSON(needs.plan.outputs.history), matrix.source)
         run: |
           python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: \
             -r requirements-development-discovery.txt
@@ -84,14 +114,23 @@ jobs:
             sudo apt-get install --no-install-recommends -y poppler-utils
           fi
       - name: Collect changed notices and submit them for review
+        if: steps.interval.outputs.run == 'true'
         env:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ matrix.source }}
-        run: python3 -B scripts/project_history_review.py --source "$SOURCE"
+        run: |
+          python3 -B scripts/project_history_review.py --source "$SOURCE"
+          date +%s > "$RUNNER_TEMP/project-collection-success"
+      - name: Record a completed check, including unchanged observations
+        if: success() && steps.interval.outputs.run == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/project-collection-success
+          key: project-collection-success-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   aichi-access:
-    if: github.event_name == 'workflow_dispatch' && (inputs.source == '' || inputs.source == 'aichi-eia') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name == 'workflow_dispatch' && !inputs.history_only && !inputs.due_only && (inputs.source == '' || inputs.source == 'aichi-eia') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions: {}
