@@ -1,0 +1,1572 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-city-eia",
+  "url": "https://www.city.osaka.lg.jp/kankyo/page/0000011055.html",
+  "project": "環境影響評価手続き実施事業一覧",
+  "publisher": "大阪市",
+  "areaCodes": [
+    "27100"
+  ],
+  "baselineObservedAt": "2026-12-11T08:04:49Z",
+  "projects": [
+    {
+      "id": "city-1",
+      "title": "南港発電所建設事業",
+      "location": "住之江区",
+      "projectType": "発電所（火力）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-2",
+      "title": "住之江ごみ焼却場建設事業",
+      "location": "住之江区",
+      "projectType": "廃棄物処理施設（ごみ処理施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-3",
+      "title": "大阪湾圏域広域処理場整備事業（大阪基地）",
+      "location": "堺泉北港 泉大津市地先（大阪基地：西淀川区）",
+      "projectType": "公有水面の埋立て廃棄物処理施設（廃棄物最終処分場）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-4",
+      "title": "淀川左岸線建設事業（I期）",
+      "location": "此花区・福島区",
+      "projectType": "道路",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-5",
+      "title": "大阪市高速電気軌道第7号線京橋～鶴見緑地間建設事業",
+      "location": "都島区・城東区・鶴見区",
+      "projectType": "軌道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-6",
+      "title": "大阪港南港（北地区）埋立事業",
+      "location": "住之江区",
+      "projectType": "公有水面の埋立て",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-7",
+      "title": "南港・港区連絡線建設事業",
+      "location": "住之江区・港区",
+      "projectType": "軌道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-8",
+      "title": "都市高速鉄道片福連絡線建設事業",
+      "location": "都島区・北区・福島区・西淀川区・淀川区・尼崎市",
+      "projectType": "鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-9",
+      "title": "大阪市環境事業局西淀工場建替事業",
+      "location": "西淀川区",
+      "projectType": "廃棄物処理施設（ごみ処理施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-10",
+      "title": "大阪都市計画都市高速鉄道第7号線心斎橋～京橋間建設事業",
+      "location": "西区・中央区・天王寺区・都島区",
+      "projectType": "軌道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-11",
+      "title": "舞洲スポーツアイランド計画",
+      "location": "此花区",
+      "projectType": "レクリエーション施設",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-12",
+      "title": "淀川左岸線建設事業（II期）",
+      "location": "此花区・福島区・北区",
+      "projectType": "道路",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-13",
+      "title": "此花西部臨海地区土地区画整理事業",
+      "location": "此花区",
+      "projectType": "土地区画整理事業",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-14",
+      "title": "大阪都市計画ごみ焼却場舞洲工場建設計画",
+      "location": "此花区",
+      "projectType": "廃棄物処理施設（ごみ処理施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-15",
+      "title": "大阪都市計画下水道舞洲スラッジセンター建設計画",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000057011.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000057011.html",
+      "location": "此花区",
+      "projectType": "工場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-16",
+      "title": "舞洲ヘリポート（仮称）建設事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000057024.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000057024.html",
+      "location": "此花区",
+      "projectType": "飛行場（陸上ヘリポート）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-17",
+      "title": "中山共同発電株式会社発電施設計画（仮称）",
+      "location": "大正区",
+      "projectType": "発電所（火力）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-18",
+      "title": "大阪外環状線（都島～久宝寺）鉄道建設事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000056995.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000056995.html",
+      "location": "都島区・旭区・城東区・鶴見区・平野区・東大阪市・八尾市",
+      "projectType": "鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-19",
+      "title": "ユニバーサル・スタジオ・ジャパン（USJ）建設事業",
+      "location": "此花区",
+      "projectType": "レクリエーション施設駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-20",
+      "title": "大阪都市計画ごみ焼却場平野ごみ焼却場",
+      "location": "平野区",
+      "projectType": "廃棄物処理施設（ごみ処理施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-21",
+      "title": "関西国際空港2期事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000056962.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000056962.html",
+      "location": "大阪湾南東部 泉州沖",
+      "projectType": "飛行場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-22",
+      "title": "酉島エネルギーセンター電力卸供給事業",
+      "location": "此花区",
+      "projectType": "発電所（火力）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-23",
+      "title": "大阪都市計画都市高速鉄道第8号線（井高野～今里）",
+      "location": "東淀川区・旭区・城東区・鶴見区・東成区・守口市",
+      "projectType": "軌道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-24",
+      "title": "（仮称）難波再開発A-1地区建設事業",
+      "location": "浪速区",
+      "projectType": "駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-25",
+      "title": "大阪港新島地区埋立事業及び大阪沖埋立処分場建設事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000056900.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000056900.html",
+      "location": "大阪港港湾区域内",
+      "projectType": "公有水面の埋立て廃棄物処理施設（廃棄物最終処分場）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-26",
+      "title": "咲洲東地区埋立事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000044286.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000044286.html",
+      "location": "住之江区地先",
+      "projectType": "公有水面の埋立て",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-27",
+      "title": "中之島三丁目共同開発",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000056784.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000056784.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-28",
+      "title": "ユニバーサル・スタジオ・ジャパン（USJ）建設事業（残土搬出関連）",
+      "location": "此花区",
+      "projectType": "レクリエーション施設駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-29",
+      "title": "（仮称）NHK大阪新放送会館屋上ヘリポート設置事業",
+      "location": "中央区",
+      "projectType": "飛行場（陸上ヘリポート）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-30",
+      "title": "北港テクノポート線建設事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000044287.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000044287.html",
+      "location": "此花区・住之江区",
+      "projectType": "鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-31",
+      "title": "大阪都市計画下水道夢洲下水処理場",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000048525.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000048525.html",
+      "location": "此花区地先",
+      "projectType": "下水道終末処理場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-32",
+      "title": "大阪外環状線（新大阪～都島）鉄道建設事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000048510.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000048510.html",
+      "location": "都島区・東淀川区・旭区・吹田市",
+      "projectType": "鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-33",
+      "title": "（仮称）廃プラスチック再商品化事業",
+      "location": "大正区",
+      "projectType": "廃棄物処理施設（ごみ処理施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-34",
+      "title": "大阪都市計画都市高速鉄道西大阪延伸線",
+      "location": "此花区・西区・大正区・浪速区",
+      "projectType": "鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-35",
+      "title": "阿倍野地区第二種市街地再開発事業A2棟建設事業",
+      "location": "阿倍野区",
+      "projectType": "駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-36",
+      "title": "（仮称）ダイヤモンドシティ鶴見ショッピングセンター建設事業",
+      "location": "鶴見区",
+      "projectType": "駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-37",
+      "title": "（仮称）IKEA鶴浜建設事業",
+      "location": "大正区",
+      "projectType": "駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-38",
+      "title": "大阪府警察本部ヘリポート（仮称）設置事業",
+      "location": "中央区",
+      "projectType": "飛行場（陸上ヘリポート）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-39",
+      "title": "（仮称）中山エコメルトリサイクル事業",
+      "location": "大正区",
+      "projectType": "廃棄物処理施設（産業廃棄物焼却施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-40",
+      "title": "梅田阪急ビル建替事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000066069.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000066069.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-41",
+      "title": "阿部野橋ターミナルビル旧館建替事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000044295.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000044295.html",
+      "location": "阿倍野区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-42",
+      "title": "大阪駅北地区先行開発区域A地区開発事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000044296.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000044296.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-43",
+      "title": "大阪駅北地区先行開発区域B地区開発事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000047970.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000047970.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-44",
+      "title": "大阪・中之島プロジェクト",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000066071.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000066071.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-45",
+      "title": "梅田3丁目計画（仮称）",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000051228.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000051228.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-46",
+      "title": "（仮称）淀川左岸線延伸部",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000195771.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000195771.html",
+      "location": "北区・都島区・城東区・鶴見区・守口市・門真市",
+      "projectType": "道路",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true
+    },
+    {
+      "id": "city-47",
+      "title": "梅田1丁目1番地計画",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000218798.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000218798.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000218798.html",
+        "facts": {
+          "title": "梅田1丁目1番地計画",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/101-1.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/105-1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/105-2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/105-3.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/106-1.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/111-1.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/113-1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/113-2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/113-3.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/118-1.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/119-1.pdf",
+              "title": "事後調査計画書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/119-2.pdf",
+              "title": "事後調査計画書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/129-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/129-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/R3jigotyousa-HP-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/R3jigotyousa-HP-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/R4-jigo-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/R4-jigo-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/U1_zigo_1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/U1_zigo_2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/chosa2020-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/chosa2020-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/jigocyousa180713-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/jigocyousa180713-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/jigocyousa190822-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/jigocyousa190822-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/u1_jigo_kyoyogo.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/ume1zigyoushakennkai.pdf",
+              "title": "市長意見についての事業者の見解"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-48",
+      "title": "（仮称）梅田曽根崎計画",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000363415.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000363415.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000363415.html",
+        "facts": {
+          "title": "（仮称）梅田曽根崎計画",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/H30.sonezaki1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/H30.sonezaki2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/H30sonezaki-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/H30sonezaki-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/R1.12sonezaki1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/R1.12sonezaki2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/R2.12sonezaki1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/R2.12sonezaki2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/henkounaiyou.pdf",
+              "title": "事業計画の変更内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/henkounaiyoubessi.pdf",
+              "title": "事業計画の変更内容(別紙)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/houhousyoyouyaku.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/hyoukasyoyouyakusyo.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/jigocyousakeikakusyo.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/jyunbisyokenkai.pdf",
+              "title": "市長意見についての事業者の見解"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/jyunbisyoshicyouikenn.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/jyunnbisyoyouyakusyo.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/kentou01.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/kentou02.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/kentou03.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/shicyouikenkennkai.pdf",
+              "title": "市長意見についての事業者の見解"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/sonezaki-kyouyougo.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/sonezakiken01.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/sonezakiken02.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000363/363415/sonezakishicyouikenn2.pdf",
+              "title": "方法書に関する市長意見"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-49",
+      "title": "大阪都市計画都市高速鉄道なにわ筋線",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000423987.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000423987.html",
+      "location": "北区・福島区・西区・中央区・浪速区",
+      "projectType": "鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000423987.html",
+        "facts": {
+          "title": "大阪都市計画都市高速鉄道なにわ筋線",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/H30.5.28shicyouiken.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R2.2.27_Part1.pdf",
+              "title": "環境影響評価書要約書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R2.2.27_Part2.pdf",
+              "title": "環境影響評価書要約書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R2.2.27_Part3.pdf",
+              "title": "環境影響評価書要約書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R3_naniwa_jigo1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R3_naniwa_jigo2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R4_naniwa_jigo1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R4_naniwa_jigo2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R5_naniwa_jigo.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R6_naniwa_jigo-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R6_naniwa_jigo-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R8_naniwa_jigo-1.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R8_naniwa_jigo-2.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/R8_naniwa_jigo-3.pdf",
+              "title": "事後調査報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/houhousyoyouyakusyo.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/junbishoyouyakusho.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/keikakusho1.pdf",
+              "title": "事後調査計画書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/keikakusho2.pdf",
+              "title": "事後調査計画書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/keikakusho3.pdf",
+              "title": "事後調査計画書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/keikakusho4.pdf",
+              "title": "事後調査計画書(その4)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/kentoukekka01.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/kentoukekka02.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/kentoukekka03.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/sichoiken.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/zentai1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/zentai2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000423/423987/zentai3.pdf",
+              "title": "検討結果報告書(その3)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-50",
+      "title": "うめきた2期地区北街区開発事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000468051.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000468051.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000468051.html",
+        "facts": {
+          "title": "うめきた2期地区北街区開発事業",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R3-1jigotyousa.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R3-2jigotyousa.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R4-1jigotyousa.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R4-2jigotyousa.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R4-3jigotyousa.pdf",
+              "title": "事後調査報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R5-jigotyousa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R6-jigochosa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/R7-jigochosa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/chosa-keikaku.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/hoho-kento1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/hoho-kento2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/houhou-youyaku.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/hyoka-yoyaku.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/junbi-sichoiken-kita.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/junbi-youyaku.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/shichoiken_kita.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/umekitakento01.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000468/468051/umekitakento02.pdf",
+              "title": "検討結果報告書(その2)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-51",
+      "title": "うめきた2期地区南街区開発事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000470820.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000470820.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000470820.html",
+        "facts": {
+          "title": "うめきた2期地区南街区開発事業",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R3-1jigotyousa.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R3-2jigotyousa.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R4-1jigotyousa.pdf",
+              "title": "事後調査報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R4-2jigotyousa.pdf",
+              "title": "事後調査報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R4-3jigotyousa.pdf",
+              "title": "事後調査報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R5-jigotyousa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R6-jigochosa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/R7-jigochosa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/chosa-keikaku.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/hoho-kento1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/hoho-kento2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/houhou-youyaku.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/hyoka-yoyaku.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/jun-sichoiken-minami.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/junbi-youyaku.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/shichoiken_minami.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/umekitakento01.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470820/umekitakento02.pdf",
+              "title": "検討結果報告書(その2)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-52",
+      "title": "北陸新幹線（敦賀・新大阪間）",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000470944.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000470944.html",
+      "location": "福井県・京都府・大阪府",
+      "projectType": "新幹線鉄道",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000470944.html",
+        "facts": {
+          "title": "北陸新幹線（敦賀・新大阪間）",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/Part1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/Part2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/Part3.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/Part4.pdf",
+              "title": "検討結果報告書(その4)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/R1.07.12hairyosyoshicyouikenn.pdf",
+              "title": "配慮書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/R2.2.26-3.pdf",
+              "title": "検討結果報告書(その5)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/R2.2.26-4.pdf",
+              "title": "検討結果報告書(その6)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000470/470944/R2.3.6hokurikuhouhoushicyouiken.pdf",
+              "title": "方法書に関する市長意見"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-53",
+      "title": "2025年日本国際博覧会",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000486097.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000486097.html",
+      "location": "此花区",
+      "projectType": "開発行為駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000486097.html",
+        "facts": {
+          "title": "2025年日本国際博覧会",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R1.11.22houhousyoyouyakusyo1.pdf",
+              "title": "環境影響評価方法書要約書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R1.11.22houhousyoyouyakusyo2.pdf",
+              "title": "環境影響評価方法書要約書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R1.11.22houhousyoyouyakusyo3.pdf",
+              "title": "環境影響評価方法書要約書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R1.11.22houhousyoyouyakusyo4.pdf",
+              "title": "環境影響評価方法書要約書(その4)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R2.2.26banpakuhouhoukento2.pdf",
+              "title": "検討結果報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R2.3.6banpakuhouhoushicyouikenn.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R4.2.9_junbisyo-iken.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R5-jigotyousa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R6-jigotyousa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R7-jigotyousa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/R8-jigotyousa.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/henkou_R3-8.pdf",
+              "title": "事業計画の変更内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/henkou_R4-8.pdf",
+              "title": "事業計画の変更内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/jigyoukeikakunonaiyouhenkou.pdf",
+              "title": "事業計画の変更内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/jyunbi_youyaku-1.pdf",
+              "title": "環境影響評価準備書要約書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/jyunbi_youyaku-2.pdf",
+              "title": "環境影響評価準備書要約書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/jyunbi_youyaku-3.pdf",
+              "title": "環境影響評価準備書要約書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/keikaku-1.pdf",
+              "title": "事後調査計画書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/keikaku-2.pdf",
+              "title": "事後調査計画書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/keikaku-3.pdf",
+              "title": "事後調査計画書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/keikaku-4.pdf",
+              "title": "事後調査計画書(その4)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/keikaku-5.pdf",
+              "title": "事後調査計画書(その5)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-3.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-4.pdf",
+              "title": "検討結果報告書(その4)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-5.pdf",
+              "title": "検討結果報告書(その5)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-6.pdf",
+              "title": "検討結果報告書(その6)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/kentou-banpaku-jun-7.pdf",
+              "title": "検討結果報告書(その7)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/koujutuiken.pdf",
+              "title": "公述意見書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/youyaku-1.pdf",
+              "title": "環境影響評価書要約書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/youyaku-2.pdf",
+              "title": "環境影響評価書要約書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/youyaku-3.pdf",
+              "title": "環境影響評価書要約書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000486/486097/youyaku-4.pdf",
+              "title": "環境影響評価書要約書(その4)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-54",
+      "title": "大阪第6地方合同庁舎（仮称）ヘリポート設置事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000498614.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000498614.html",
+      "location": "中央区",
+      "projectType": "飛行場（陸上ヘリポート）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000498614.html",
+        "facts": {
+          "title": "大阪第6地方合同庁舎（仮称）ヘリポート設置事業",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/cyosa-keikaku.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/heri-hikitugi.pdf",
+              "title": "引継届出書の内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/houhou-youyaku.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/hyoka-yoyaku.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/iken.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/jigotyousa-houkokusyo.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/jun-yoyaku.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/kento-ho1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/kento-ho2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/kento-jun-heri.pdf",
+              "title": "検討結果報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000498/498614/sicyoiken-heri.pdf",
+              "title": "方法書に関する市長意見"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-55",
+      "title": "大阪・夢洲地区特定複合観光施設設置運営事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000564236.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000564236.html",
+      "location": "此花区",
+      "projectType": "開発行為駐車場",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000564236.html",
+        "facts": {
+          "title": "大阪・夢洲地区特定複合観光施設設置運営事業",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/IR-houhou-youyaku1.pdf",
+              "title": "環境影響評価方法書要約書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/IR-houhou-youyaku2.pdf",
+              "title": "環境影響評価方法書要約書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/IR-houhou-youyaku3.pdf",
+              "title": "環境影響評価方法書要約書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/IR-hyoukasho_youyaku.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/IR-jigochousakeikakusho.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/R6.1.25_IRjunbisyo_kentou.pdf",
+              "title": "検討結果報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/R6_IR_jigo.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/R7_IR_jigo.pdf",
+              "title": "事後調査報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_1.pdf",
+              "title": "検討結果報告書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_2.pdf",
+              "title": "検討結果報告書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_3.pdf",
+              "title": "検討結果報告書(その3)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_4.pdf",
+              "title": "検討結果報告書(その4)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_5.pdf",
+              "title": "検討結果報告書(その5)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_6.pdf",
+              "title": "検討結果報告書(その6)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-kentou_7.pdf",
+              "title": "検討結果報告書(その7)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/houhou-sityouikenn.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/jigyouhennkou.pdf",
+              "title": "事業計画の変更内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/jigyouhennkou_r6.pdf",
+              "title": "事業計画の変更内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/junbisyo-sityouikenn.pdf",
+              "title": "準備書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/koujutuiken.pdf",
+              "title": "公述意見書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/youyaku_1.pdf",
+              "title": "環境影響評価準備書要約書(その1)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/youyaku_2.pdf",
+              "title": "環境影響評価準備書要約書(その2)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000564/564236/youyaku_3.pdf",
+              "title": "環境影響評価準備書要約書(その3)"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-56",
+      "title": "南港発電所更新計画",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000594006.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000594006.html",
+      "location": "住之江区",
+      "projectType": "発電所（火力）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000594006.html",
+        "facts": {
+          "title": "南港発電所更新計画",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000594/594006/R5.5_sityouiken.pdf",
+              "title": "配慮書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000594/594006/R6.2.21_nankou-houhou-kentou.pdf",
+              "title": "検討結果報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000594/594006/R7.10.10_jyunbi-toushin.pdf",
+              "title": "南港発電所更新計画に係る環境影響評価準備書の調査審議について(答申)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000594/594006/R7.10.10_jyunbi-toushinbetten.pdf",
+              "title": "(別添)大阪市環境影響評価専門委員会(全体会・各部会)における検討結果"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000594/594006/nankou-houhou-shichouiken.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000594/594006/nankou-jyunbi-shichouiken.pdf",
+              "title": "準備書についての市長意見"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-57",
+      "title": "（仮称）中山製鋼所船町工場新製鋼施設建設事業",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000617531.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000617531.html",
+      "location": "大正区",
+      "projectType": "工場（ばい煙発生施設）",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000617531.html",
+        "facts": {
+          "title": "（仮称）中山製鋼所船町工場新製鋼施設建設事業",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-hikitsugi.pdf",
+              "title": "引継届出書の内容"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-houhou-kentou.pdf",
+              "title": "検討結果報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-houhou-shichouiken.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-houhouyouyaku.pdf",
+              "title": "環境影響評価方法書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-hyoukayouyaku.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-jigochousakeikaku.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-jyunbi-shichouiken.pdf",
+              "title": "市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-jyunbi-toushin.pdf",
+              "title": "(仮称)中山製鋼所船町工場新製鋼施設建設事業に係る環境影響評価準備書の調査審議について(答申)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-jyunbi-toushinbetten.pdf",
+              "title": "(別添)大阪市環境影響評価専門委員会(全体会・各部会)における検討結果"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000617/617531/nakayama-zyunbiyouyaku.pdf",
+              "title": "環境影響評価準備書要約書"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    },
+    {
+      "id": "city-58",
+      "title": "（仮称）中之島五丁目3番地計画",
+      "url": "https://www.city.osaka.lg.jp/kankyo/page/0000632408.html",
+      "trackUrl": "https://www.city.osaka.lg.jp/kankyo/page/0000632408.html",
+      "location": "北区",
+      "projectType": "大規模建築物",
+      "firstObservedAt": "2026-12-11T08:04:49Z",
+      "listed": true,
+      "detail": {
+        "url": "https://www.city.osaka.lg.jp/kankyo/page/0000632408.html",
+        "facts": {
+          "title": "（仮称）中之島五丁目3番地計画",
+          "documents": [
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/R6.11.29_houhou-toushin.pdf",
+              "title": "答申文"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/R6.11.29_kentoukekka.pdf",
+              "title": "検討結果報告書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/R7.12.8_nakanoshima5_tyousashingi-toushin.pdf",
+              "title": "(仮称)中之島五丁目3番地計画環境影響評価準備書の調査審議について(答申)"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/R7.12.8_nakanoshima5_tyousashingi-toushinbetten.pdf",
+              "title": "(別添)大阪市環境影響評価専門委員会(全体会・各部会)における検討結果"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/nakanoshima-houhou-shichouiken.pdf",
+              "title": "方法書に関する市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/nakanoshima5-hyoukasho-youyaku.pdf",
+              "title": "環境影響評価書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/nakanoshima5-jigochousakeikakusho.pdf",
+              "title": "事後調査計画書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/nakanoshima5-jyunbi-shichouiken.pdf",
+              "title": "市長意見"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/nakanoshima5-zyunbisho-youyaku.pdf",
+              "title": "環境影響評価準備書要約書"
+            },
+            {
+              "url": "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000632/632408/nakanoshima5_houhousho-youyaku.pdf",
+              "title": "環境影響評価方法書要約書"
+            }
+          ]
+        },
+        "factsObservedAt": "2026-12-11T08:04:49Z"
+      }
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/101-1.pdf": {
+      "sha256": "d07e6e3f75aa4c544da8260696dfd333566620036207967f703e238cd9044c94",
+      "bytes": 791700,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/105-1.pdf": {
+      "sha256": "4975527069e28bdad1a15b08549ba39a86d26fb2d6c95b78b2c382cb33e1bf1c",
+      "bytes": 971046,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/105-2.pdf": {
+      "sha256": "444b7210eafcf3ed093ce1673a3c4091ba2dcfbd3a1a48aaa9a74b715c417bf5",
+      "bytes": 950018,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/105-3.pdf": {
+      "sha256": "bc25590a5abc2566715a4e8c26145e2f4cd0df529185dc498b86da05d6d54a4f",
+      "bytes": 446516
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/106-1.pdf": {
+      "sha256": "55aad6a532b54ca86eb3d50fa5dbcc26a53d9ee1136c05263d4c44d8c72942cb",
+      "bytes": 101027
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/111-1.pdf": {
+      "sha256": "da9722ea06c4f0afa847790a90c5e83951dbb93a7decf6c26f41a1e6cde515a3",
+      "bytes": 702266
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/113-1.pdf": {
+      "sha256": "1a909e94e37090c9d60f167f032218d3d58cc00a5a85a7822e69139b3907bebd",
+      "bytes": 561844,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/113-2.pdf": {
+      "sha256": "39071495011994222f574c7183a7072343b72025abb18f55ae3056b8e587d649",
+      "bytes": 791462,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/113-3.pdf": {
+      "sha256": "2e2681c25e70f77fc9dd814a409f32c53b4445372249da6624d8ddb2e95af5ad",
+      "bytes": 979125,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/118-1.pdf": {
+      "sha256": "8b84f5dcf390d2f0306353c6b8833b3d56c88ca1e6265885ba3263f5d29abec0",
+      "bytes": 580184,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/119-1.pdf": {
+      "sha256": "62fed0f8ec22eb4ee215edef509a1f99c3b89837820465ef8da21bc836a3a8c9",
+      "bytes": 879140,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    },
+    "https://www.city.osaka.lg.jp/kankyo/cmsfiles/contents/0000218/218798/119-2.pdf": {
+      "sha256": "544dae5523d233216311ef55cacc319d9b25224f97df057087946ccbfc5e19d0",
+      "bytes": 885469,
+      "lastModified": "Fri, 25 Aug 2023 10:37:25 GMT"
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-12T13:00:01Z"
+}
