@@ -215,6 +215,15 @@ def sha(output):
     return value
 
 
+def review_commit(base, tree, message, pending_tip=None):
+    """Merge main into the pending review, preserving the PR's first-parent history."""
+    # Reversing the parents can leave GitHub comparing against an older base.
+    parents = ["-p", pending_tip, "-p", base] if pending_tip else ["-p", base]
+    env = {**os.environ, "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
+           "GIT_COMMITTER_NAME": BOT_NAME, "GIT_COMMITTER_EMAIL": BOT_EMAIL}
+    return sha(git("commit-tree", tree, *parents, env=env, input=message.encode()))
+
+
 def patch_tree(source, base, patch):
     """Apply the binary-capable patch to a disposable index rooted at base."""
     with TemporaryDirectory() as temp:
@@ -363,12 +372,15 @@ class Review:
 
     def marker(self, message, parents, author):
         lines = message.rstrip("\n").split("\n")
-        pattern = rf"Source-Update: {self.source} ([0-9a-f]{{64}}) ([0-9a-f]{{40}})"
+        pattern = rf"Source-Update: {self.source} ([0-9a-f]{{64}}) ([0-9a-f]{{40}})(?: ([0-9a-f]{{40}}))?"
         match = re.fullmatch(pattern, lines[-1]) if lines[:2] == [TITLES[self.source], ""] else None
-        if (match and author == BOT_EMAIL and 1 <= len(parents) <= 2 and
-                match.group(2) == parents[0]):
-            return match.groups()
-        return None
+        if not match or author != BOT_EMAIL:
+            return None
+        digest, base, previous = match.groups()
+        if previous:
+            return (digest, base) if parents == [previous, base] and previous != base else None
+        # Initial submissions and older merges put the base first.
+        return (digest, base) if 1 <= len(parents) <= 2 and parents[0] == base else None
 
     def remote_marker(self, commit):
         info = self.api(f"git/commits/{commit}")
@@ -441,14 +453,13 @@ class Review:
                        previous_base, base, "--", *paths)
 
     def commit(self, base, tree, details, tip=None):
-        parents = ["-p", base]
-        if tip and sha(git("merge-base", base, tip)) != tip:
-            parents.extend(("-p", tip))
-        env = {**os.environ, "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
-               "GIT_COMMITTER_NAME": BOT_NAME, "GIT_COMMITTER_EMAIL": BOT_EMAIL}
-        message = "\n".join((TITLES[self.source], "", *details, "",
-                             f"Source-Update: {self.source} {self.digest} {base}", ""))
-        return sha(git("commit-tree", tree, *parents, env=env, input=message.encode()))
+        if tip and sha(git("merge-base", base, tip)) == tip:
+            tip = None
+        marker = f"Source-Update: {self.source} {self.digest} {base}"
+        if tip:
+            marker += f" {tip}"
+        message = "\n".join((TITLES[self.source], "", *details, "", marker, ""))
+        return review_commit(base, tree, message, tip)
 
     def create_pr(self, commit):
         change = "追加・訂正された月次行数" if self.source == "residential-condo-price-index" else "変更地域数"

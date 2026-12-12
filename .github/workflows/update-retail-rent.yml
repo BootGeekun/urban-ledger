@@ -17,6 +17,8 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/update-source.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       source: retail-rent
 

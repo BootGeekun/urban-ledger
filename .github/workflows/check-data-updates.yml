@@ -124,6 +124,8 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/update-source.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       source: ${{ matrix.source }}
       due_only: ${{ inputs.scheduled }}
@@ -141,6 +143,8 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/collect-development-discovery.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       due_only: true
       candidates: ${{ needs.tick.outputs.collectors }}

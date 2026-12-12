@@ -12,6 +12,9 @@ on:
         type: boolean
         default: false
   workflow_call:
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY:
+        required: true
     inputs:
       candidates:
         type: string
@@ -84,6 +87,8 @@ jobs:
       actions: read
       pull-requests: write
     uses: ./.github/workflows/collect-project-source.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       source: ${{ matrix.source }}
       mode: ${{ needs.plan.outputs.mode }}

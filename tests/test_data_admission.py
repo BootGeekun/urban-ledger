@@ -8,6 +8,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import data_admission as policy
+import admission_readiness as readiness
+import refresh_publication as refresh
 
 
 REPO = "owner/ledger"
@@ -50,6 +52,7 @@ class DataAdmissionTests(unittest.TestCase):
             "pulls/2": self.pr, "git/commits/" + HEAD: self.commit,
             "git/ref/heads/main": {"object": {"sha": BASE}}, "pulls/2/reviews?per_page=1": [],
             "rules/branches/main": [{"type": "required_status_checks", "parameters": self.rule}],
+            "git/matching-refs/heads/" + BRANCH: [],
         }
         self.writes = []
         self.enterContext(patch.object(policy, "api", side_effect=self.api))
@@ -71,6 +74,7 @@ class DataAdmissionTests(unittest.TestCase):
         raise AssertionError(command)
 
     def qualify(self):
+        os.environ["ROUTINE_DATA_MERGE"] = "enabled"
         policy.process(self.event, merge=False)
         token = self.output.read_text().strip().removeprefix("candidate=")
         os.environ.update(ASSESSED_CANDIDATE=token, ROUTINE_DATA_MERGE="enabled")
@@ -90,6 +94,66 @@ class DataAdmissionTests(unittest.TestCase):
                 policy.process(self.event, merge=False)
             self.assertEqual(wait.call_count, 3)
         self.assertFalse(self.output.exists())
+
+    def test_disabled_or_non_strict_preflight_never_emits_a_binding(self):
+        self.assertIn("自動マージが無効", policy.process(self.event, merge=False))
+        self.assertFalse(self.output.exists())
+        os.environ["ROUTINE_DATA_MERGE"] = "enabled"
+        self.rule["strict_required_status_checks_policy"] = False
+        self.assertIn("未設定", policy.process(self.event, merge=False))
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
+
+    def test_second_queued_publication_cannot_use_an_earlier_main(self):
+        self.qualify()
+        first = os.environ["ASSESSED_CANDIDATE"]
+        other = "d" * 40
+        self.responses["pulls/3/reviews?per_page=1"] = []
+        self.responses["pulls/3"] = self.pr
+        self.responses["git/commits/" + other] = self.commit
+        self.responses["actions/runs/6"] = self.run
+        with (patch.dict(self.run, head_sha=other, pull_requests=[
+                {"number": 3, "head": {"sha": other}, "base": {"sha": BASE}}]),
+              patch.dict(self.pr["head"], sha=other),
+              patch.dict(self.event["workflow_run"], id=6, head_sha=other)):
+            self.output.unlink()
+            with patch.object(policy, "assess"):
+                self.qualify()
+            second = os.environ["ASSESSED_CANDIDATE"]
+        os.environ["ASSESSED_CANDIDATE"] = first
+        policy.process(self.event, merge=True)
+        self.responses["git/ref/heads/main"]["object"]["sha"] = "e" * 40
+        os.environ["ASSESSED_CANDIDATE"] = second
+        with (patch.dict(self.run, head_sha=other, pull_requests=[
+                {"number": 3, "head": {"sha": other}, "base": {"sha": BASE}}]),
+              patch.dict(self.pr["head"], sha=other),
+              patch.dict(self.event["workflow_run"], id=6, head_sha=other)):
+            with self.assertRaisesRegex(policy.Hold, "再検証"):
+                policy.process(self.event, merge=True)
+            with patch.dict(self.pr, comments=1), self.assertRaisesRegex(policy.Hold, "human review"):
+                policy.process(self.event, merge=True)
+        self.assertEqual(self.writes, [("pulls/2/merge", {"sha": HEAD, "merge_method": "squash"})])
+
+    def test_manual_readiness_reports_both_axes_but_cannot_authorize_any_merge(self):
+        os.environ.update(ROUTINE_DATA_MERGE="enabled", GITHUB_EVENT_NAME="workflow_dispatch")
+        pulls = [dict(self.pr, number=2), dict(self.pr, number=3, head={**self.pr["head"], "repo": None})]
+        self.responses["actions/workflows/verify-public-data.yml/runs?event=pull_request"
+                       f"&head_sha={HEAD}&per_page=2"] = {"total_count": 1, "workflow_runs": [self.run]}
+        with (patch.object(readiness, "api", side_effect=self.api),
+              patch.object(readiness, "git", side_effect=[BASE.encode(), HEAD.encode(), BASE.encode()] * 3)):
+            report = readiness.report(REPO, BASE, pulls)
+            self.assertIn("通常更新の候補", report)
+            self.assertIn("提出条件に一致", report)
+            self.assertNotIn("#3", report)
+            self.check.side_effect = policy.ProjectReviewRequired("Project facts changed")
+            with patch.dict(self.pr, labels=[{}]):
+                report = readiness.report(REPO, BASE, pulls)
+                self.assertIn("Project facts changed", report)
+                self.assertIn("レビュー", report)
+            with patch.dict(self.run, actor={"id": 41898282}):
+                self.assertIn("専用App以外", readiness.report(REPO, BASE, pulls))
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
 
     def test_local_preview_cannot_produce_merge_permission(self):
         self.git.side_effect = [HEAD.encode(), BASE.encode()]
@@ -154,8 +218,15 @@ class DataAdmissionTests(unittest.TestCase):
     def test_writer_does_not_download_artifacts_or_checkout_candidate(self):
         workflow = (ROOT / ".github/workflows/admit-data-update.yml").read_text()
         self.assertNotIn("pull_request_target", workflow)
-        self.assertNotIn("secrets.", workflow)
         self.assertNotIn("download-artifact", workflow)
+        workflow, recovery = workflow.split("\n  refresh:\n")
+        self.assertNotIn("secrets.", workflow)
+        self.assertIn("ref: ${{ github.sha }}", recovery)
+        self.assertIn("needs: [assess, merge]", recovery)
+        self.assertIn("needs.merge.outputs.refresh", recovery)
+        self.assertIn("needs.assess.outputs.refresh", recovery)
+        self.assertIn("queue: max", recovery)
+        self.assertNotIn("--merge", recovery)
         self.assertEqual(workflow.count("ref: ${{ github.sha }}"), 2)
         read, write = workflow.split("\n  merge:\n")
         self.assertNotIn(": write", read)
@@ -163,6 +234,133 @@ class DataAdmissionTests(unittest.TestCase):
         self.assertIn("vars.ROUTINE_DATA_MERGE == 'enabled'", write)
         self.assertIn("needs.assess.outputs.candidate", write)
         self.assertIn("contents: write", write)
+        self.assertIn("queue: max", write)
+        self.assertIn("github.event_name == 'workflow_run'", write)
+        manual, assess = read.split("\n  assess:\n")
+        self.assertIn("workflow_dispatch", manual)
+        self.assertIn("admission_readiness.py", manual)
+        self.assertNotIn("outputs:", manual)
+        self.assertIn("github.event_name == 'workflow_run'", assess)
+
+    def advance(self):
+        latest = "d" * 40
+        self.pr["base"]["sha"] = self.responses["git/ref/heads/main"]["object"]["sha"] = latest
+        self.pr["mergeable_state"] = "behind"
+        return latest
+
+    def test_github_can_report_behind_while_the_pr_base_is_still_old(self):
+        self.qualify()
+        live = "d" * 40
+        self.responses["git/ref/heads/main"]["object"]["sha"] = live
+        self.pr["mergeable_state"] = "behind"
+        os.environ["GITHUB_SHA"] = live
+        for writer in (False, True):
+            with self.assertRaises(policy.Behind) as stale:
+                policy.process(self.event, merge=writer)
+            self.assertEqual(stale.exception.candidate.base, BASE)
+        self.assertEqual(self.writes, [])
+
+    def test_only_remove_the_exact_merged_head_if_no_open_pr_depends_on_it(self):
+        self.qualify()
+        ref = "refs/heads/" + BRANCH
+        tip = {"sha": HEAD}
+        self.responses["git/matching-refs/heads/" + BRANCH] = [{"ref": ref, "object": tip}]
+        as_base = f"pulls?state=open&base={BRANCH}&per_page=1"
+        as_head = f"pulls?state=open&head=owner:{BRANCH}&per_page=1"
+        self.responses.update({as_base: [], as_head: []})
+        with patch.object(policy, "remote_git") as push:
+            with patch.dict(tip, sha="d" * 40):
+                policy.process(self.event, merge=True)
+            for key in (as_base, as_head):
+                with patch.dict(self.responses, {key: [{"number": 7}]}):
+                    policy.process(self.event, merge=True)
+            push.assert_not_called()
+            policy.process(self.event, merge=True)
+            push.assert_called_once_with("push", f"--force-with-lease={ref}:{HEAD}", "origin", ":" + ref)
+            push.side_effect = policy.UpdateError("stale lease")
+            self.assertIn("削除を要確認", policy.process(self.event, merge=True))
+
+    def test_stale_approval_only_requests_reassessment_and_never_writes(self):
+        self.qualify()
+        self.advance()
+        self.output.unlink()
+        for writer in (False, True):
+            with self.assertRaises(policy.Behind) as stale:
+                policy.process(self.event, merge=writer)
+            policy.request_refresh(stale.exception.candidate, writer)
+            self.assertEqual(self.output.read_text().strip(), "refresh=" + os.environ["ASSESSED_CANDIDATE"])
+            self.output.unlink()
+        for key in ("ROUTINE_DATA_MERGE", "ASSESSED_CANDIDATE"):
+            with patch.dict(os.environ, {key: ""}), self.assertRaises(policy.Hold):
+                policy.request_refresh(stale.exception.candidate, True)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
+
+    def test_refresh_preflight_and_publication_recheck_the_exact_proposal(self):
+        self.qualify()
+        new_base, updated = self.advance(), "e" * 40
+        os.environ.update(REFRESH_CANDIDATE=os.environ["ASSESSED_CANDIDATE"])
+        self.output.unlink()
+        self.enterContext(patch.object(refresh, "api", side_effect=self.api))
+        with (patch.object(refresh, "assess") as assess,
+              patch.object(refresh, "prepare_commit", return_value=updated) as build):
+            refresh.prepare(self.event)
+            assess.assert_called_once_with(policy.Candidate(2, SOURCE, BASE, HEAD), refresh_to=new_base)
+            build.assert_called_once_with(SOURCE, BASE, HEAD, new_base)
+        self.assertEqual(self.output.read_text().strip(), f"revision={new_base}:{updated}")
+        os.environ.update(REFRESH_REVISION=f"{new_base}:{updated}", PUBLISHER_TOKEN="publisher")
+        with patch.object(refresh, "git", side_effect=[HEAD.encode(), new_base.encode(), b""]) as push:
+            for key, value in (("comments", 1), ("labels", [{}]), ("draft", True), ("state", "closed")):
+                with patch.dict(self.pr, {key: value}), self.assertRaises(policy.Hold):
+                    refresh.publish(self.event)
+            with patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"}), self.assertRaises(policy.Hold):
+                refresh.publish(self.event)
+            with patch.dict(os.environ, {"PUBLISHER_TOKEN": ""}), self.assertRaises(policy.Hold):
+                refresh.publish(self.event)
+            with patch.dict(self.rule, strict_required_status_checks_policy=False), self.assertRaises(policy.Hold):
+                refresh.publish(self.event)
+            push.assert_not_called()
+            refresh.publish(self.event)
+            self.assertIn(f"--force-with-lease=refs/heads/{BRANCH}:{HEAD}", push.call_args.args)
+            self.assertIn(f"{updated}:refs/heads/{BRANCH}", push.call_args.args)
+            self.assertNotIn("refs/heads/main", push.call_args.args)
+        self.assertEqual(self.writes, [])
+
+    def test_only_new_app_ci_and_identical_delta_can_authorize_a_refresh(self):
+        latest, updated = "d" * 40, "e" * 40
+        self.pr["commits"] = 2
+        self.pr["head"]["sha"] = updated
+        self.pr["base"]["sha"] = self.responses["git/ref/heads/main"]["object"]["sha"] = latest
+        os.environ["GITHUB_SHA"] = latest
+        self.responses["git/commits/" + updated] = {
+            "parents": [{"sha": HEAD}, {"sha": latest}],
+            "message": f"Title\n\nRoutine-Refresh: {HEAD} {latest}\nProject-Collection: {SOURCE} complete"}
+        with self.assertRaises(policy.Hold):
+            self.qualify()  # verification still refers to the previous tip
+        self.run["head_sha"] = self.event["workflow_run"]["head_sha"] = updated
+        self.run["pull_requests"][0].update(head={"sha": updated}, base={"sha": latest})
+        self.git.side_effect = [b"", updated.encode(), latest.encode()] * 2
+        with patch.object(policy, "verify_step", side_effect=policy.UnsafeRefresh("changed")), self.assertRaises(policy.Hold):
+            self.qualify()
+        self.assertFalse(self.output.exists())
+        with patch.object(policy, "verify_step") as verify:
+            self.qualify()
+            verify.assert_called_once_with(SOURCE, BASE, HEAD, latest, updated)
+        self.check.assert_called_once_with(SOURCE, latest, updated)
+        policy.process(self.event, merge=True)
+        self.assertEqual(self.writes, [("pulls/2/merge", {"sha": updated, "merge_method": "squash"})])
+
+    def test_refresh_bound_and_missing_marker_are_holds(self):
+        self.responses["git/commits/" + HEAD] = {
+            "parents": [{"sha": "d" * 40}, {"sha": BASE}], "message": "Ordinary second change"}
+        for commits in (2, policy.MAX_REFRESHES + 2):
+            with patch.dict(self.pr, commits=commits), self.assertRaises(policy.Hold):
+                policy.process(self.event, merge=False)
+        limit = policy.Candidate(2, SOURCE, BASE, HEAD, ((BASE, HEAD),) * policy.MAX_REFRESHES)
+        with self.assertRaisesRegex(policy.Hold, "上限"):
+            policy.request_refresh(limit, False)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
 
 
 if __name__ == "__main__":
