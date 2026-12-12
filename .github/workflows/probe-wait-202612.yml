@@ -1,0 +1,85 @@
+name: Wait timer probe (December 2026)
+run-name: Wait probe ${{ inputs.slot }}
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Reserved sample number from the wait probe controller (1–26)"
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  guard:
+    if: github.repository == 'BootGeekun/urban-ledger' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      minutes: ${{ steps.check.outputs.minutes }}
+    steps:
+      - &probe-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/wait-probe
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.slot }}
+        run: python3 -B .github/wait-probe/probe.py guard
+
+  clock:
+    needs: guard
+    if: needs.guard.outputs.minutes != ''
+    environment: test-wait-${{ needs.guard.outputs.minutes }}m
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      at: ${{ steps.clock.outputs.at }}
+    steps:
+      - id: clock
+        run: echo "at=$(date -u +%s)" >> "$GITHUB_OUTPUT"
+
+  observe:
+    needs: guard
+    if: needs.guard.outputs.minutes != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      since: ${{ steps.watch.outputs.since }}
+    steps:
+      - *probe-checkout
+      - id: watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.slot }}
+        run: python3 -B .github/wait-probe/probe.py observe
+
+  handoff:
+    # Preserve both timestamps in the job list for the final report.
+    name: "Sample ${{ needs.observe.outputs.since }} ${{ needs.clock.outputs.at }}"
+    needs: [clock, observe]
+    concurrency:
+      group: wait-probe-202612-reserve
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - *probe-checkout
+      - name: Measure, then reserve at most one successor
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.slot }}
+          SINCE: ${{ needs.observe.outputs.since }}
+          ACTUAL: ${{ needs.clock.outputs.at }}
+        run: python3 -B .github/wait-probe/probe.py advance

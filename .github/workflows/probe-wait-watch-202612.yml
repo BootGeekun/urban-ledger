@@ -1,0 +1,51 @@
+name: Wait timer probe controller (December 2026)
+run-name: Wait probe controller / ${{ inputs.mode || github.event_name }}
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: "Start once, check for missing reservations, or report only"
+        options: [report, start, recover]
+        default: report
+  workflow_run:
+    workflows: ["Wait timer probe (December 2026)"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    # Backstop only. Do not start an experiment from cron.
+    - cron: "37 0,12 12-15 12 *"
+
+permissions: {}
+
+jobs:
+  supervise:
+    if: >-
+      github.repository == 'BootGeekun/urban-ledger' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        (github.event.workflow_run.run_number == 1 ||
+         github.event.workflow_run.display_title == 'Wait probe 1' ||
+         github.event.workflow_run.run_number >= 26 ||
+         github.event.workflow_run.conclusion != 'success')))
+    concurrency:
+      group: wait-probe-202612-reserve
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          sparse-checkout: .github/wait-probe
+          persist-credentials: false
+      - name: Recheck the timer chain under the reservation lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode || 'recover' }}
+        run: python3 -B .github/wait-probe/probe.py supervise
