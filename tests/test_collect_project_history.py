@@ -112,11 +112,16 @@ class ProjectHistoryTest(unittest.TestCase):
                     self.assertEqual(file.stem, when.strftime("%Y-%m-%dT%H-%M-%SZ"))
                     self.assertRegex(record["pageSha256"], r"^[a-f0-9]{64}$")
                     facts = record["facts"]
-                    self.assertNotEqual(previous, facts)
+                    if source != "osaka-city-retail-inspections":
+                        self.assertNotEqual(previous, facts)
                     if source == "tokyo-yurakucho-progress":
                         months = [r["asOfMonth"] for r in facts["listedReports"]]
                         self.assertTrue(months)
                         self.assertEqual(months, sorted(set(months)))
+                    elif source == "osaka-city-retail-inspections":
+                        self.assertTrue(facts["notices"])
+                        self.assertEqual(record["license"], history_collector.osaka_city_retail.LICENSE)
+                        self.assertRegex(record["workbook"]["sha256"], r"^[a-f0-9]{64}$")
                     elif source == "osaka-retail-new-fy2026":
                         self.assertEqual(facts["fiscalYear"], 2026)
                         self.assertIsInstance(facts["notices"], list)

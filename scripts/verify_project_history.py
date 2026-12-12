@@ -11,6 +11,7 @@ import subprocess
 import unicodedata
 from urllib.parse import urlsplit
 
+import osaka_city_retail
 from collect_development_discovery import OSAKA_LICENSE, SOURCES as DISCOVERY_SOURCES
 from collect_project_history import DATE_TEXT, SOURCES as HISTORY_SOURCES
 from discovery_fetch import MAX_PDF_BYTES as MAX_FINGERPRINT_BYTES, PDF_HEADER, validators
@@ -74,7 +75,9 @@ def verify_facts(source, data):
     if updated is not None or source in {"osaka-naniwasuji", "tokyo-yurakucho"}:
         iso_date(updated)
     facts = data["facts"]
-    if source == RETAIL:
+    if source == osaka_city_retail.SOURCE_ID:
+        osaka_city_retail.validate_record(data)
+    elif source == RETAIL:
         require(facts["fiscalYear"] == FISCAL_YEAR and isinstance(facts["notices"], list), "invalid retail notices")
         for notice in facts["notices"]:
             filed = iso_date(notice["filedOn"])
@@ -210,7 +213,10 @@ def verify(root=ROOT, base=None):
         for path in paths:
             try:
                 require(not path.is_symlink() and path.is_file() and SNAPSHOT.fullmatch(path.name), "invalid observation file")
-                data = json.loads(path.read_bytes())
+                content = path.read_bytes()
+                if source == osaka_city_retail.SOURCE_ID:
+                    osaka_city_retail.validate_candidate(content, path.name)
+                data = json.loads(content)
                 verify_identity(source, data)
                 stamp = data["observedAt"]
                 observed = observation_time(stamp)
@@ -221,6 +227,14 @@ def verify(root=ROOT, base=None):
                     referenced.update(verify_originals(source, data["originals"], proofs))
                 else:
                     verify_facts(source, data)
+                    if source == osaka_city_retail.SOURCE_ID:
+                        if previous:
+                            require(data["sourceUpdatedOn"] >= previous["sourceUpdatedOn"]
+                                    and (data["facts"] != previous["facts"]
+                                         or data["sourceUpdatedOn"] > previous["sourceUpdatedOn"])
+                                    and data["workbook"]["sha256"] != previous["workbook"]["sha256"],
+                                    "older or unchanged Osaka City retail list")
+                        previous = data
             except (AttributeError, KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"{source}/{path.name}: {error}") from error
             relative_path = path.relative_to(root).as_posix()

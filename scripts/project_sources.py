@@ -32,6 +32,7 @@ PROJECT_SOURCES = MappingProxyType({
     "city.osaka.lg.jp": ProjectSource("大阪市", (
         Collector("osaka-city-eia", 1),
         Collector("osaka-city-planning-inspections", 0),
+        Collector("osaka-city-retail-inspections", 7, history=True),
     )),
     "pref.osaka.lg.jp": ProjectSource("大阪府", (
         Collector("osaka-naniwasuji", 4, history=True),

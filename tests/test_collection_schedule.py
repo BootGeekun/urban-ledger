@@ -125,7 +125,8 @@ class BatchTests(unittest.TestCase):
         ):
             now, stats, notices, successes = schedule.read_deadlines(REF)
         self.assertEqual(set(stats.values()), {now})
-        self.assertEqual(len(notices), 2)
+        self.assertEqual(set(notices), set(projects.due_sources(sorted(projects.BOOTSTRAP_PHASES), {}, now)))
+        self.assertIn(len(notices), (1, 2))
         self.assertEqual(successes, {})
         with (
             patch.object(projects, "read_cache_pages", side_effect=[[], {"unexpected": "layout"}]),
@@ -133,7 +134,7 @@ class BatchTests(unittest.TestCase):
         ):
             _, stats, notices, successes = schedule.read_deadlines(REF)
         self.assertEqual(len(stats), 8)
-        self.assertEqual(len(notices), 14)
+        self.assertEqual(len(notices), 15)
         self.assertIsNone(successes)
 
     def test_project_planner_intersects_frozen_ids_with_current_eligibility(self):

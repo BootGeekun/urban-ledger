@@ -41,6 +41,12 @@ class VerifyProjectHistoryTest(unittest.TestCase):
         self.git("-c", "user.name=Verifier Test", "-c", "user.email=verifier@example.com", "commit", "--quiet", "-m", "base")
         return self.git("rev-parse", "HEAD")
 
+    def test_city_retail_candidate_cannot_hide_fields_in_duplicate_keys(self):
+        path = self.latest("osaka-city-retail-inspections")
+        path.write_bytes(path.read_bytes().replace(b'"source":', b'"source":"other","source":', 1))
+        with self.assertRaisesRegex(ValueError, "Invalid Osaka City retail candidate"):
+            verify(self.root)
+
     def test_discovery_projects_are_retained_after_delisting(self):
         count = verify(self.root)
         self.assertGreaterEqual(count, len(SOURCES))

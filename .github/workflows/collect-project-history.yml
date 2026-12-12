@@ -1,6 +1,12 @@
 name: Collect official project history
 on:
   workflow_dispatch:
+    inputs:
+      source:
+        description: "鉄道・大型店の収集対象ID（空欄なら全対象）"
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -16,3 +22,4 @@ jobs:
       DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       history_only: true
+      source: ${{ inputs.source }}

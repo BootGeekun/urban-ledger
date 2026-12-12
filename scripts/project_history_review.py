@@ -12,10 +12,12 @@ import sys
 from tempfile import TemporaryDirectory
 from time import sleep
 
+import osaka_city_retail
 from source_update_pr import BOT_NAME, SHA, UpdateError, git, report, review_commit, run, sha
 
 
 SOURCE_TITLES = {
+    "osaka-city-retail-inspections": "大阪市の大型店届出の縦覧",
     "osaka-retail-new-fy2026": "大阪府の大型店新設届出（令和8年度）",
     "osaka-naniwasuji": "なにわ筋線",
     "tokyo-yurakucho": "有楽町線延伸",
@@ -26,6 +28,7 @@ ORIGINALS = "data/raw/development-discovery"
 PDF_NAME = re.compile(r"[0-9a-f]{64}\.pdf")
 MAX_PDF_BYTES = 20 * 1024 * 1024
 COLLECTOR_CODE = (
+    "scripts/osaka_city_retail.py",
     "scripts/osaka_retail_notices.py",
     "scripts/collect_project_history.py",
     "scripts/project_observation_report.py",
@@ -187,6 +190,27 @@ def await_pull_request_head(pr, endpoint, repo, branch, base, tip):
     raise UpdateError("GitHub has not updated the existing pull request head. Run the workflow again.")
 
 
+def last_closed_review(endpoint, owner, branch, base):
+    closed = json.loads(run("gh", "api", "--method", "GET", endpoint,
+                            "-f", "state=closed", "-f", f"head={owner}:{branch}",
+                            "-f", f"base={base}", "-f", "sort=created",
+                            "-f", "direction=desc", "-f", "per_page=1", remote=True))
+    return closed[0] if closed else None
+
+
+def check_pending_retail_review(review):
+    # The city's workbook has private columns. Do not carry a rejected snapshot
+    # onto a new branch tip, even if another edition has become available.
+    repo = os.environ["GITHUB_REPOSITORY"]
+    owner = repo.split("/", 1)[0]
+    endpoint = f"repos/{repo}/pulls"
+    if open_pull_requests(endpoint, owner, review.branch):
+        return
+    closed = last_closed_review(endpoint, owner, review.branch, review.base_branch)
+    if closed and not closed["merged_at"] and closed["head"]["sha"] == review.tip:
+        raise UpdateError("Closed Osaka City retail review. Inspect the pending branch before collecting another edition.")
+
+
 def ensure_pull_request(branch, base, tip, title):
     repo = os.environ["GITHUB_REPOSITORY"]
     owner = repo.split("/", 1)[0]
@@ -197,15 +221,10 @@ def ensure_pull_request(branch, base, tip, title):
             raise UpdateError("Multiple open pull requests use the review branch")
         pr = await_pull_request_head(prs[0], endpoint, repo, branch, base, tip)
     else:
-        closed = json.loads(run("gh", "api", "--method", "GET", endpoint,
-                                "-f", "state=closed", "-f", f"head={owner}:{branch}",
-                                "-f", f"base={base}", "-f", "sort=created",
-                                "-f", "direction=desc", "-f", "per_page=1", remote=True))
-        if closed:
-            last_review = closed[0]
-            if last_review["head"]["sha"] == tip and not last_review["merged_at"]:
-                report(f"Review closed without merging {last_review['html_url']}")
-                return
+        last_review = last_closed_review(endpoint, owner, branch, base)
+        if last_review and last_review["head"]["sha"] == tip and not last_review["merged_at"]:
+            report(f"Review closed without merging {last_review['html_url']}")
+            return
         body = ("事業者が公表した事業情報に基づく観測記録の追加です。\n\n"
                 "**Verify public data** を実行し、自動採用が有効な場合は対象かどうかを判定します。"
                 "**Approve workflows to run** が表示されたら選んでください。"
@@ -311,6 +330,8 @@ def prepare(source, output):
         if additions.keys() & snapshots.keys():
             raise UpdateError("The collector produced the name of an existing observation")
         for name, content in additions.items():
+            if source == osaka_city_retail.SOURCE_ID:
+                osaka_city_retail.validate_candidate(content, name)
             target = output / "observations" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
@@ -349,7 +370,10 @@ def publish_candidate(source, candidate):
         name = f"{directory}/{path.name}"
         if not SNAPSHOT.fullmatch(path.name) or path.is_symlink() or not path.is_file() or name in existing:
             raise UpdateError(f"Unexpected prepared observation: {path.name!r}")
-        new[name] = sha(git("hash-object", "-w", "--stdin", input=path.read_bytes()))
+        content = path.read_bytes()
+        if source == osaka_city_retail.SOURCE_ID:
+            osaka_city_retail.validate_candidate(content, path.name)
+        new[name] = sha(git("hash-object", "-w", "--stdin", input=content))
     originals = f"{ORIGINALS}/{source}"
     additions = collected_originals(source, candidate, originals, existing) if originals in review.directories else {}
     if additions and not new:
@@ -358,6 +382,8 @@ def publish_candidate(source, candidate):
         raise UpdateError("The prepared update contains no pending or new observations")
     base_ref, ref = f"refs/heads/{review.base_branch}", f"refs/heads/{review.branch}"
     if new:
+        if source == osaka_city_retail.SOURCE_ID and review.pending:
+            check_pending_retail_review(review)
         with TemporaryDirectory() as temp:
             tree = review_tree(base, review.pending | new | additions, Path(temp))
         message = review.title

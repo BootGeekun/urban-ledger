@@ -14,11 +14,11 @@ from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
 TICK = timedelta(hours=3)
 EPOCH = datetime(1970, 1, 1, 0, 13, tzinfo=timezone.utc)
 CHECK_INTERVAL = timedelta(days=6, hours=13)
-BOOTSTRAP_TICKS = 7
 # The persisted marker and matrix keys are collector IDs, including for shared domains.
 COLLECTORS = tuple(target for source in PROJECT_SOURCES.values() for target in source.targets)
 HISTORY_SOURCES = frozenset(target.id for target in COLLECTORS if target.history)
 BOOTSTRAP_PHASES = {target.id: target.phase for target in COLLECTORS}
+BOOTSTRAP_TICKS = max(BOOTSTRAP_PHASES.values()) + 1
 DISCOVERY_SOURCES = BOOTSTRAP_PHASES.keys() - HISTORY_SOURCES
 FAMILIES = {"all": BOOTSTRAP_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "history": HISTORY_SOURCES}
 MARKER_PREFIX = "project-collection-"
@@ -91,11 +91,11 @@ def cache_history(pages, expected_ref, now):
 
 
 def bootstrap_phase(successes, now, attempted):
-    """Reuse an otherwise empty window for the nearest missed pair of new sources."""
+    """Reuse an otherwise empty window for the nearest missed group of new sources."""
     tick = (now - EPOCH) // TICK
     start = EPOCH + tick * TICK
     # Consider the whole roster even when rechecking one source under its lock.
-    # Do not start another pair in the fallback run even if both first attempts failed.
+    # Do not start another group in the fallback run even if all first attempts failed.
     pending = {
         phase for source, phase in BOOTSTRAP_PHASES.items()
         if source not in successes or source in attempted or (successes[source] is not None and successes[source] >= start)
@@ -104,7 +104,7 @@ def bootstrap_phase(successes, now, attempted):
 
 
 def deadlines(sources, successes, now, attempted=()):
-    """Only include the eligible bootstrap pair. Other pairs wait for a new window."""
+    """Only include the eligible bootstrap group. Other groups wait for a new window."""
     phase = bootstrap_phase(successes, now, attempted)
     result = {}
     for source in sources:

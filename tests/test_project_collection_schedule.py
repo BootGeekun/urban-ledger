@@ -29,6 +29,18 @@ def marker(source, time, ref=REF, run=123, outcome="success"):
 
 
 class ScheduleTest(unittest.TestCase):
+    def test_manual_history_can_target_just_the_city_notice_list(self):
+        target = "osaka-city-retail-inspections"
+        workflow = (SCRIPTS.parent / ".github/workflows/collect-project-history.yml").read_text()
+        self.assertIn("history_only: true", workflow)
+        self.assertIn("source: ${{ inputs.source }}", workflow)
+        self.assertEqual(schedule.selected_sources("history", target), [target])
+        self.assertIn(target, schedule.selected_sources("history", None))
+        with self.assertRaises(ValueError):
+            schedule.selected_sources("history", NOTICE)
+        with self.assertRaises(ValueError):
+            schedule.selected_sources("discovery", target)
+
     def test_source_family_coverage_and_balanced_bootstrap(self):
         import collect_development_discovery as discovery
         import collect_project_history as history
@@ -36,7 +48,7 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(set(schedule.DISCOVERY_SOURCES), set(discovery.SOURCES))
         self.assertEqual(schedule.HISTORY_SOURCES, set(history.SOURCES))
         self.assertEqual(Counter(schedule.BOOTSTRAP_PHASES.values()),
-                         {phase: 2 for phase in range(7)})
+                         {**dict.fromkeys(range(7), 2), 7: 1})
         domain_slots = {(COLLECTOR_DOMAINS[key], phase) for key, phase in schedule.BOOTSTRAP_PHASES.items()}
         self.assertEqual(len(domain_slots), len(COLLECTOR_DOMAINS))
         publishers = set()
@@ -58,7 +70,7 @@ class ScheduleTest(unittest.TestCase):
 
         specs = discovery.SOURCES | history.SOURCES
         verify_collector_urls(specs)
-        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 14))
+        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 15))
         tokyo = PROJECT_SOURCES["metro.tokyo.lg.jp"]
         self.assertEqual(set(tokyo.collectors), {"tokyo-eia", "tokyo-planning-council"})
         self.assertEqual(len({urlsplit(specs[key]["url"]).hostname for key in tokyo.collectors}), 2)
@@ -91,7 +103,7 @@ class ScheduleTest(unittest.TestCase):
             ])
             text = target.read_text()
         self.assertEqual(json.loads(result), sorted(COLLECTOR_DOMAINS))
-        self.assertIn("今回 **9出典・14収集対象**", text)
+        self.assertIn("今回 **9出典・15収集対象**", text)
         self.assertEqual(text.count("metro.tokyo.lg.jp"), 1)
         self.assertIn("| 東京都 | `metro.tokyo.lg.jp` | `tokyo-eia`、`tokyo-planning-council` |", text)
         self.assertIn("今回 **0出典・0収集対象**", schedule.plan_summary([], "due"))
@@ -124,14 +136,14 @@ class ScheduleTest(unittest.TestCase):
     def test_sources_without_markers_bootstrap_in_their_own_time_slot(self):
         ticks = [NOW + n * schedule.TICK for n in range(schedule.BOOTSTRAP_TICKS)]
         batches = [schedule.due_sources(sorted(schedule.BOOTSTRAP_PHASES), {}, t) for t in ticks]
-        self.assertEqual([len(batch) for batch in batches], [2] * 7)
+        self.assertEqual(sorted(map(len, batches)), [1] + [2] * 7)
         self.assertEqual(sorted(s for batch in batches for s in batch), sorted(schedule.BOOTSTRAP_PHASES))
         for t, batch in zip(ticks, batches):
             delayed = t + timedelta(hours=2, minutes=59)
             self.assertEqual(schedule.due_sources(batch, {}, delayed), batch)
 
     def test_an_empty_tick_recovers_one_missed_pair_and_rechecks_under_lock(self):
-        now = schedule.timestamp("2026-12-12T03:13:00Z")
+        now = schedule.EPOCH + schedule.TICK * 3
         known = {s: now - timedelta(hours=4) for s, group in schedule.BOOTSTRAP_PHASES.items()
                  if group in {2, 3, 5}}
         sources = sorted(schedule.BOOTSTRAP_PHASES)
@@ -150,12 +162,13 @@ class ScheduleTest(unittest.TestCase):
         now = NOW
         known = {}
         sources = sorted(schedule.BOOTSTRAP_PHASES)
-        for _ in range(7):
+        # A sparse trigger sees only four phases directly. Empty slots must catch the rest.
+        for _ in range(schedule.BOOTSTRAP_TICKS):
             pair = schedule.due_sources(sources, known, now)
-            self.assertEqual(len(pair), 2)
+            self.assertIn(len(pair), (1, 2))
             self.assertTrue(known.keys().isdisjoint(pair))
             known.update(dict.fromkeys(pair, now))
-            now += 7 * schedule.TICK
+            now += 6 * schedule.TICK
         self.assertEqual(sorted(known), sources)
         self.assertEqual(schedule.due_sources(sources, known, now), [])
 
@@ -170,7 +183,9 @@ class ScheduleTest(unittest.TestCase):
             self.assertEqual(schedule.due_sources(sources, successes, backup, attempted), pair)
             next_tick = start + schedule.TICK
             successes, attempted = schedule.cache_history(pages, REF, next_tick)
-            self.assertEqual(len(schedule.due_sources(sources, successes, next_tick, attempted)), 4)
+            first_attempts = schedule.due_sources(sources, {}, next_tick)
+            self.assertEqual(schedule.due_sources(sources, successes, next_tick, attempted),
+                             sorted(pair + first_attempts))
 
     def test_retry_after_first_failure_and_no_reset_on_failed_manual_run(self):
         failure = marker(NOTICE, NOW, outcome="retry")

@@ -115,7 +115,7 @@ class CollectionStatusTest(unittest.TestCase):
 
         projects = report["projects"]
         self.assertEqual(projects["source_count"], 9)
-        self.assertEqual(projects["collector_count"], 14)
+        self.assertEqual(projects["collector_count"], 15)
         domains = projects["sources"]
         self.assertEqual(set(domains), {
             "city.koto.lg.jp", "city.nagoya.jp", "city.osaka.lg.jp", "city.yokohama.lg.jp",

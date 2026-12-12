@@ -14,11 +14,13 @@ import unicodedata
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
+import osaka_city_retail
 import osaka_retail_notices
 from project_observation_report import observation_heading, report_observation, safe_observation_error
 
 
 SOURCES = {
+    osaka_city_retail.SOURCE_ID: osaka_city_retail.IDENTITY,
     osaka_retail_notices.SOURCE_ID: {
         "project": "大阪府の大規模小売店舗の新設届出（令和8年度）", "areaCodes": ["27000"],
         "publisher": "大阪府", "url": osaka_retail_notices.SOURCE_URL,
@@ -143,6 +145,8 @@ def progress_facts(blocks):
 
 
 def fetch_page(url):
+    if url == osaka_city_retail.SOURCE_URL:
+        return osaka_city_retail.fetch(url)
     request = Request(url, headers={"User-Agent": "urban-ledger/1.0 (+https://github.com/BootGeekun/urban-ledger)",
                                     "Accept": "text/html", "Accept-Encoding": "identity"})
     with urlopen(request, timeout=25) as response:
@@ -155,7 +159,16 @@ def fetch_page(url):
 
 
 def append_observation(source, history, body, observed):
-    if source == osaka_retail_notices.SOURCE_ID:
+    evidence = {}
+    if source == osaka_city_retail.SOURCE_ID:
+        url = osaka_city_retail.workbook_url(body)
+        workbook = osaka_city_retail.fetch(url)
+        facts, updated = osaka_city_retail.extract(body, workbook)
+        if osaka_city_retail.url_date(url) > observed.astimezone(osaka_city_retail.JAPAN).date():
+            raise ValueError("Osaka City retail list is dated after the observation")
+        # The workbook also contains personal information. Retain only a reference and digest.
+        evidence["workbook"] = {"url": url, "bytes": len(workbook), "sha256": hashlib.sha256(workbook).hexdigest()}
+    elif source == osaka_retail_notices.SOURCE_ID:
         facts, updated = osaka_retail_notices.extract(body)
     else:
         blocks = ProjectPage(body.decode("utf-8-sig")).blocks
@@ -175,12 +188,20 @@ def append_observation(source, history, body, observed):
             last = json.loads(files[-1].read_bytes())
             if last["source"] != source or files[-1].stem != last["observedAt"].replace(":", "-"):
                 raise ValueError("前回観測の出典・日時が不正です")
-            if last["facts"] == facts:
+            if source == osaka_city_retail.SOURCE_ID and updated < last["sourceUpdatedOn"]:
+                raise ValueError("Osaka City retail list predates the previous source")
+            # An edition confirms which notices are still open on that date.
+            # Retain a later edition even if the same stores are listed, so an
+            # older cached workbook cannot displace a more recent confirmation.
+            newer_edition = source == osaka_city_retail.SOURCE_ID and updated > last["sourceUpdatedOn"]
+            if last["facts"] == facts and not newer_edition:
                 return None
             if stamp <= last["observedAt"]:
                 raise ValueError("前回より古い観測で履歴を変更できません")
         record = {"source": source, **SOURCES[source], "observedAt": stamp, "sourceUpdatedOn": updated,
-                  "pageSha256": hashlib.sha256(body).hexdigest(), "facts": facts}
+                  "pageSha256": hashlib.sha256(body).hexdigest(), **evidence, "facts": facts}
+        if source == osaka_city_retail.SOURCE_ID:
+            osaka_city_retail.validate_record(record)
         dest = directory / (stamp.replace(":", "-") + ".json")
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory, delete=False) as temp:
             pending = Path(temp.name)
