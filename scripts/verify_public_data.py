@@ -25,7 +25,8 @@ STATION_OUTPUTS = ("land-points", "land-station-context", STATION,
 CHECKS = (
     "retail-rent", LAND, LAND_STATION,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",
-    *CENSUS, "census-consistency", "census-daytime", "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
+    "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
+    "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
     "residential-condo-price-index", "prefecture-land-price-survey", "prefecture-land-price-survey-history",
     "project-history",
 )
@@ -45,7 +46,7 @@ class Route:
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
     for name in ("housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
-                 "urban-redevelopment", "residential-condo-price-index")
+                 "migration-by-age", "urban-redevelopment", "residential-condo-price-index")
     for layer in ("raw", "published")
 }
 ROUTES.update({
