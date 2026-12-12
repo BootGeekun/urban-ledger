@@ -1,0 +1,1 @@
+new result 6
