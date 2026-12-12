@@ -1,0 +1,68 @@
+name: Review routine data updates
+on:
+  workflow_run:
+    workflows: ["Verify public data"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  assess:
+    if: >-
+      github.ref == 'refs/heads/main' && github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'automation/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      candidate: ${{ steps.policy.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Allow read-only lazy fetches for the sparse checkout, including private repos.
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+        run: python3 -B scripts/data_admission.py
+
+  merge:
+    needs: assess
+    if: >-
+      vars.ROUTINE_DATA_MERGE == 'enabled' && needs.assess.outputs.candidate != '' &&
+      github.ref == 'refs/heads/main'
+    concurrency:
+      group: verified-data-merge
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Recheck the live PR and merge the assessed revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          ROUTINE_DATA_MERGE: ${{ vars.ROUTINE_DATA_MERGE }}
+          ASSESSED_CANDIDATE: ${{ needs.assess.outputs.candidate }}
+        run: python3 -B scripts/data_admission.py --merge

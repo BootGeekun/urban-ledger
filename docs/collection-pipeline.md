@@ -13,8 +13,10 @@ check-data-updates.yml  定刻・手動
 check-census-small-areas.yml  週次・手動
 └─ update-source.yml (census-small-areas)
 
-各PR → verify-public-data.yml → Verify public data → 人が判断して main に採用
+各PR → verify-public-data.yml → Verify public data → 採用判定（既定は手動） → main
 ```
+
+開発計画にも収集とPR提出の間で[ジョブの分離](../.github/workflows/collect-project-source.yml)を設けています。対象ごとのロックは両ジョブを通じて維持します。確認の成功は差分がないときか、必要なPR提出が成功したときに記録します。権限と採用条件は[通常更新の判定](data-admission.md)にまとめています。
 
 ## 何を共通にするか
 

@@ -1,0 +1,169 @@
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import data_admission as policy
+
+
+REPO = "owner/ledger"
+BASE = "b" * 40
+HEAD = "c" * 40
+SOURCE = "tokyo-eia"
+BRANCH = "automation/project-history-" + SOURCE
+
+
+class DataAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.output = Path(self.enterContext(TemporaryDirectory())) / "output"
+        self.env = {
+            "GITHUB_REPOSITORY": REPO, "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": BASE,
+            "GITHUB_EVENT_NAME": "workflow_run", "GITHUB_OUTPUT": str(self.output),
+            "DATA_PUBLISHER_APP_ID": "321", "DATA_PUBLISHER_BOT_ID": "123",
+        }
+        self.enterContext(patch.dict(os.environ, self.env, clear=True))
+        self.event = {"repository": {"full_name": REPO, "default_branch": "main"}, "action": "completed",
+                      "workflow_run": {"id": 5, "head_sha": HEAD, "run_attempt": 1}}
+        self.run = {
+            "path": ".github/workflows/verify-public-data.yml", "workflow_id": 7, "status": "completed",
+            "conclusion": "success", "head_repository": {"full_name": REPO}, "event": "pull_request",
+            "actor": {"type": "Bot", "id": 123}, "triggering_actor": {"id": 123}, "run_attempt": 1,
+            "head_branch": BRANCH, "head_sha": HEAD,
+            "pull_requests": [{"base": {"sha": BASE}, "head": {"sha": HEAD}, "number": 2}],
+        }
+        self.pr = {
+            "state": "open", "draft": False, "merged": False, "mergeable": True, "mergeable_state": "clean",
+            "user": {"id": 123}, "commits": 1, "comments": 0, "review_comments": 0,
+            "requested_teams": [], "requested_reviewers": [], "labels": [], "assignees": [],
+            "head": {"ref": BRANCH, "repo": {"full_name": REPO}, "sha": HEAD},
+            "base": {"ref": "main", "repo": {"full_name": REPO}, "sha": BASE},
+        }
+        self.commit = {"parents": [{"sha": BASE}], "message": f"Title\n\nProject-Collection: {SOURCE} complete"}
+        self.rule = {"strict_required_status_checks_policy": True, "required_status_checks": [
+            {"context": "Verify public data", "integration_id": 15368}]}
+        self.responses = {
+            "actions/runs/5": self.run, "actions/workflows/verify-public-data.yml": {"id": 7},
+            "pulls/2": self.pr, "git/commits/" + HEAD: self.commit,
+            "git/ref/heads/main": {"object": {"sha": BASE}}, "pulls/2/reviews?per_page=1": [],
+            "rules/branches/main": [{"type": "required_status_checks", "parameters": self.rule}],
+        }
+        self.writes = []
+        self.enterContext(patch.object(policy, "api", side_effect=self.api))
+        self.git = self.enterContext(patch.object(policy, "git", side_effect=self.git_response))
+        self.check = self.enterContext(patch.object(policy, "check_project"))
+
+    def api(self, path, **fields):
+        if fields:
+            self.writes.append((path, fields))
+            return {"merged": True}
+        return self.responses[path]
+
+    @staticmethod
+    def git_response(command, *args):
+        if command == "fetch":
+            return b""
+        if command == "rev-parse":
+            return (BASE if args[0] == "HEAD" else HEAD).encode()
+        raise AssertionError(command)
+
+    def qualify(self):
+        policy.process(self.event, merge=False)
+        token = self.output.read_text().strip().removeprefix("candidate=")
+        os.environ.update(ASSESSED_CANDIDATE=token, ROUTINE_DATA_MERGE="enabled")
+
+    def test_read_only_by_default_and_exact_head_only_after_second_check(self):
+        self.qualify()
+        self.assertEqual(self.writes, [])
+        self.check.assert_called_once_with(SOURCE, BASE, HEAD)
+        self.git.reset_mock()
+        policy.process(self.event, merge=True)
+        self.assertEqual(self.writes, [("pulls/2/merge", {"sha": HEAD, "merge_method": "squash"})])
+        self.git.assert_not_called()
+
+    def test_mergeability_computation_is_bounded(self):
+        with patch.object(policy, "sleep") as wait, patch.dict(self.pr, mergeable=None):
+            with self.assertRaisesRegex(policy.Hold, "not ready"):
+                policy.process(self.event, merge=False)
+            self.assertEqual(wait.call_count, 3)
+        self.assertFalse(self.output.exists())
+
+    def test_local_preview_cannot_produce_merge_permission(self):
+        self.git.side_effect = [HEAD.encode(), BASE.encode()]
+        self.assertIn("通常更新の候補", policy.preview(BRANCH))
+        self.assertEqual(self.writes, [])
+        self.assertFalse(self.output.exists())
+
+    def test_no_implicit_merge_permission(self):
+        self.qualify()
+        for key, value in (("ROUTINE_DATA_MERGE", ""), ("ASSESSED_CANDIDATE", "2:" + HEAD),
+                           ("DATA_PUBLISHER_BOT_ID", ""), ("DATA_PUBLISHER_APP_ID", ""),
+                           ("GITHUB_EVENT_NAME", "workflow_dispatch"), ("GITHUB_REF", "refs/heads/other")):
+            with self.subTest(key=key), patch.dict(os.environ, {key: value}), self.assertRaises(policy.Hold):
+                policy.process(self.event, merge=True)
+        self.assertEqual(self.writes, [])
+
+    def test_stale_forked_untrusted_failed_or_held_candidate_is_never_merged(self):
+        self.qualify()
+        for obj, changes in (
+            (self.run, {"event": "push", "conclusion": "action_required", "head_sha": BASE, "workflow_id": 8,
+                        "head_repository": {"full_name": "other/ledger"}, "head_branch": "automation/fake",
+                        "actor": {"type": "Bot", "id": 41898282}, "triggering_actor": {"id": 99},
+                        "path": ".github/workflows/unrelated.yml", "run_attempt": 2, "pull_requests": []}),
+            (self.pr, {"comments": 1, "labels": [{}], "requested_teams": [{}], "requested_reviewers": [{}],
+                       "user": {"id": 55}, "mergeable": None, "mergeable_state": "blocked", "draft": True,
+                       "merged": True, "state": "closed", "commits": 2}),
+            (self.pr["head"], {"sha": "a" * 40, "repo": {"full_name": "other/ledger"}, "ref": "user/patch"}),
+            (self.pr["base"], {"sha": "a" * 40, "ref": "other"}),
+            (self.commit, {"parents": [{"sha": BASE}, {"sha": HEAD}], "message": "Unattested collection"}),
+            (self.rule, {"strict_required_status_checks_policy": False, "required_status_checks": [
+                {"context": "Verify public data", "integration_id": 1}]}),
+            (self.responses, {"pulls/2/reviews?per_page=1": [{}], "git/ref/heads/main": {"object": {"sha": HEAD}}}),
+        ):
+            for key, value in changes.items():
+                with self.subTest(change=key), patch.dict(obj, {key: value}), patch.object(policy, "sleep"), self.assertRaises(policy.Hold):
+                    policy.process(self.event, merge=True)
+        self.assertEqual(self.writes, [])
+
+    def test_failed_assessment_produces_no_binding(self):
+        self.check.side_effect = policy.ProjectReviewRequired("Project facts changed")
+        with self.assertRaisesRegex(policy.Hold, "Project facts changed"):
+            policy.process(self.event, merge=False)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
+
+    def test_statistics_needs_an_exact_matching_source_trailer(self):
+        self.pr["head"]["ref"] = self.run["head_branch"] = "automation/retail-rent-review"
+        with self.assertRaisesRegex(policy.Hold, "source revision"):
+            policy.process(self.event, merge=False)
+        self.commit["message"] = f"Title\n\nSource-Update: retail-rent {'a' * 64} {BASE}"
+        with patch.object(policy, "check_statistics") as check:
+            policy.process(self.event, merge=False)
+        check.assert_called_once_with("retail-rent", BASE, HEAD)
+        self.check.assert_not_called()
+
+    def test_fetched_head_must_match_verified_head(self):
+        self.git.side_effect = [b"", ("f" * 40).encode()]
+        with self.assertRaisesRegex(policy.Hold, "changed"):
+            policy.process(self.event, merge=False)
+        self.check.assert_not_called()
+
+    def test_writer_does_not_download_artifacts_or_checkout_candidate(self):
+        workflow = (ROOT / ".github/workflows/admit-data-update.yml").read_text()
+        self.assertNotIn("pull_request_target", workflow)
+        self.assertNotIn("secrets.", workflow)
+        self.assertNotIn("download-artifact", workflow)
+        self.assertEqual(workflow.count("ref: ${{ github.sha }}"), 2)
+        read, write = workflow.split("\n  merge:\n")
+        self.assertNotIn(": write", read)
+        self.assertIn("needs: assess", write)
+        self.assertIn("vars.ROUTINE_DATA_MERGE == 'enabled'", write)
+        self.assertIn("needs.assess.outputs.candidate", write)
+        self.assertIn("contents: write", write)
+
+
+if __name__ == "__main__":
+    unittest.main()
