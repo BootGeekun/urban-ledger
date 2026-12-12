@@ -12,5 +12,7 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/collect-development-discovery.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       history_only: true

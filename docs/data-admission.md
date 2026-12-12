@@ -62,6 +62,12 @@ python3 -B scripts/data_admission.py --preview automation/residential-condo-pric
 
 停止するときは `ROUTINE_DATA_MERGE` を外し、実行中の採用ジョブを確認します。特定のPRを確実に止めるにはドラフトに戻すか閉じます。コメントやラベルは最終確認後に変更され得ます。AppでのPR作成も止めるときは `DATA_PUBLISHER_APP_ID` を外します。
 
+### 再利用ワークフローでの秘密鍵の扱い
+
+`DATA_PUBLISHER_PRIVATE_KEY` の保存先は `main` ブランチ専用の Environment `data-publisher` だけです。リポジトリや組織のシークレットに同名の鍵を置くと、環境指定のないジョブでも参照できるため、そこには登録しません。
+
+呼び出し先の `workflow_call.secrets` にこの名前を宣言し、呼び出す各ジョブの `secrets` で同じ名前を明示します。全シークレットの継承は使いません。統計は1段、開発計画は最大2段の呼び出しです。1段でも省くと、提出ジョブで鍵が空になることを [一時環境で再現](https://github.com/BootGeekun/urban-ledger/actions/runs/48967630958) しました。[修正後の確認](https://github.com/BootGeekun/urban-ledger/actions/runs/48967716780) では、環境指定のないジョブにテスト値が届かず、指定したジョブだけが値を取得できました。
+
 ### 定期収集を切り替える前の動作確認
 
 Actions の **Check publisher PR verification** を `main` から手動実行し、入力欄にAppの数値IDを指定します。公式サイトへのアクセスやデータ変更はありません。確認用の公開ドラフトPRを1件作成し、Markdownファイル1個を更新します。ブランチは `check/publisher-<実行ID>-<試行番号>` に固定され、自動採用の対象外です。
@@ -69,3 +75,5 @@ Actions の **Check publisher PR verification** を `main` から手動実行し
 試験中は手動承認や再実行を行いません。概要に `opened` と `synchronize` のリンクが並んだら、両方の `Verify public data` が対象の版で初回から開始したことを示します。検証の完了はリンク先でそれぞれ確認します。再実行、承認待ち、別のボット、別の版、起動の重複は合格にしません。確認できなければ定期収集の設定は変えません。
 
 検証後、実行者が対象のPRとブランチに追加の変更がないことを確認し、下書きを閉じてその検証ブランチだけを削除します。途中で停止した場合も概要のブランチ名を使って残存を確認します。
+
+この試験は直接起動です。切り替えたら、定期収集と同じ入口から実際の更新を確認します。提出ジョブでのトークン発行、専用AppによるPR作成または更新、対象の版の検証、判定結果までを個別に確認します。以前のボットが作ったPRの更新は手動採用のままです。

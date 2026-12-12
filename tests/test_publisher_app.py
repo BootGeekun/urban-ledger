@@ -8,7 +8,7 @@ WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
 
 
 class PublisherBoundaryTests(unittest.TestCase):
-    def test_credentials_are_job_local_and_not_forwarded_by_callers(self):
+    def test_only_the_publisher_job_reads_the_environment_key(self):
         for name, job in (("update-source", "review"), ("collect-project-source", "publish")):
             with self.subTest(workflow=name):
                 workflow = (WORKFLOWS / f"{name}.yml").read_text()
@@ -25,10 +25,32 @@ class PublisherBoundaryTests(unittest.TestCase):
                 self.assertIn("permission-contents: write", publisher)
                 self.assertIn("permission-pull-requests: write", publisher)
                 self.assertNotIn("owner:", publisher)
-        for name in ("check-data-updates", "collect-development-discovery", "verify-public-data", "admit-data-update"):
+        for name in ("verify-public-data", "admit-data-update"):
             workflow = (WORKFLOWS / f"{name}.yml").read_text()
             self.assertNotIn("secrets: inherit", workflow)
             self.assertNotIn("DATA_PUBLISHER_PRIVATE_KEY", workflow)
+
+    def test_every_call_forwards_only_the_publisher_key_by_name(self):
+        # Missing even one hop leaves the Environment secret empty in the final job.
+        routes = {
+            "check-data-updates": ("update-source", "collect-development-discovery"),
+            "check-census-small-areas": ("update-source",),
+            "update-retail-rent": ("update-source",),
+            "collect-project-history": ("collect-development-discovery",),
+            "collect-development-discovery": ("collect-project-source",),
+        }
+        key = "DATA_PUBLISHER_PRIVATE_KEY"
+        mapping = "    secrets:\n      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}\n"
+        for caller, targets in routes.items():
+            with self.subTest(caller=caller):
+                text = (WORKFLOWS / f"{caller}.yml").read_text()
+                self.assertNotIn("secrets: inherit", text)
+                self.assertNotIn("environment: data-publisher", text)
+                self.assertEqual(text.count("secrets."), len(targets))
+                for target in targets:
+                    self.assertIn(f"    uses: ./.github/workflows/{target}.yml\n" + mapping, text)
+                    callee = (WORKFLOWS / f"{target}.yml").read_text()
+                    self.assertIn(f"  workflow_call:\n    secrets:\n      {key}:\n        required: true\n", callee)
 
     def test_project_lock_and_retry_include_publication(self):
         workflow = (WORKFLOWS / "collect-project-source.yml").read_text()

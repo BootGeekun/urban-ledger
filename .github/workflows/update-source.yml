@@ -1,6 +1,9 @@
 name: Check and update one data source
 on:
   workflow_call:
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY:
+        required: true
     inputs:
       source:
         required: true

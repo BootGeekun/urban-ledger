@@ -65,6 +65,8 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/update-source.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       source: ${{ matrix.source }}
       due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
@@ -80,5 +82,7 @@ jobs:
       contents: write
       pull-requests: write
     uses: ./.github/workflows/collect-development-discovery.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       due_only: true
