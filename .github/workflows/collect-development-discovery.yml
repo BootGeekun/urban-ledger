@@ -13,6 +13,9 @@ on:
         default: false
   workflow_call:
     inputs:
+      candidates:
+        type: string
+        default: ""
       due_only:
         type: boolean
         default: false
@@ -46,6 +49,7 @@ jobs:
         id: sources
         env:
           DUE_ONLY: ${{ inputs.due_only }}
+          CANDIDATES: ${{ inputs.candidates }}
           HISTORY_ONLY: ${{ inputs.history_only }}
           SOURCE: ${{ inputs.source }}
           GH_TOKEN: ${{ github.token }}
@@ -60,6 +64,7 @@ jobs:
             family=history
           fi
           args=(--mode "$mode" --family "$family")
+          if [[ -n "$CANDIDATES" ]]; then args+=(--candidates "$CANDIDATES"); fi
           if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
           sources=$(python3 -B scripts/project_collection_schedule.py "${args[@]}" --summary "$GITHUB_STEP_SUMMARY")
           history=$(python3 -B scripts/project_collection_schedule.py --mode force --family history)

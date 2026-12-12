@@ -93,22 +93,20 @@ class WorkflowSourceRouting(unittest.TestCase):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 schedule.selected_sources(source, due)
 
-    def test_backup_can_retry_failed_sources_without_blocking_development(self):
-        self.assertIn('cron: "13 */3 * * *"', DISPATCH)
-        hours = re.findall(r'cron: "43 (\d+) \* \* \*"', DISPATCH)
-        self.assertEqual(sorted(map(int, hours)), list(range(2, 24, 3)))
-        self.assertEqual(DISPATCH.count("cron:"), 9)
-        self.assertNotIn("public-data-tick-v1", DISPATCH)
-        self.assertIn("if: needs.tick.outputs.sources != '[]'", DISPATCH)
+    def test_automatic_batches_and_manual_checks_keep_due_only_source_locks(self):
+        self.assertEqual(re.findall(r'cron: "([^"]+)"', DISPATCH), ["11 2 * * *", "22 13 * * *"])
+        self.assertNotIn("workflow_run:", DISPATCH)
+        self.assertIn("needs.tick.outputs.sources != '[]'", DISPATCH)
         self.assertIn("fromJSON(needs.tick.outputs.sources)", DISPATCH)
         self.assertIn("fail-fast: false", DISPATCH)
-        self.assertIn("due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}", DISPATCH)
+        self.assertIn("due_only: ${{ inputs.scheduled }}", DISPATCH)
         self.assertIn("group: data-update-${{ inputs.source }}", REUSABLE)
         self.assertIn("restore-keys: source-check-v1-${{ inputs.source }}-", REUSABLE)
         self.assertIn("-initial-${{ steps.timing.outputs.state }}", REUSABLE)
         self.assertIn("-complete-${{ needs.check.outputs.checked_at }}", REUSABLE)
         projects = DISPATCH.split("  development-projects:\n", 1)[1]
-        self.assertNotIn("needs:", projects)
+        self.assertIn("candidates: ${{ needs.tick.outputs.collectors }}", projects)
+        self.assertIn("inputs.reservation == '' && !inputs.recover", projects)
         self.assertIn("inputs.source == 'development-projects' && !inputs.scheduled", projects)
         self.assertIn("uses: ./.github/workflows/collect-development-discovery.yml", projects)
         self.assertIn("due_only: true", projects)
