@@ -12,12 +12,14 @@ from time import sleep
 from collection_status import PROJECT_BRANCH, STATISTICS_BRANCHES
 from project_sources import COLLECTOR_DOMAINS
 from project_update_policy import check_project, ProjectReviewRequired
+from refresh_tree import UnsafeRefresh, verify_step
 from source_update_pr import SHA, git, sha
 from statistics_update_policy import check_statistics, ManualReview
 
 
 VERIFY = "Verify public data"
 BRANCHES = {**STATISTICS_BRANCHES, **{PROJECT_BRANCH + key: key for key in COLLECTOR_DOMAINS}}
+MAX_REFRESHES = 3
 
 
 class Hold(Exception):
@@ -35,9 +37,48 @@ class Candidate:
     source: str
     base: str
     head: str
+    previous: tuple[tuple[str, str], ...] = ()
 
     def binding(self):
         return f"{self.number}:{self.source}:{self.base}:{self.head}"
+
+
+class Behind(Hold):
+    """A successful verification is stale. It can never authorize a merge."""
+
+    def __init__(self, candidate):
+        super().__init__("最新のmainで再検証が必要です")
+        self.candidate = candidate
+
+
+def publication(number, source, head, count):
+    """Accept one attested submission followed only by bounded main-only refreshes.
+
+    This is a metadata filter. The read-only assessment also compares every tree.
+    """
+    require(1 <= count <= MAX_REFRESHES + 1, "自動再検証の上限または複数の提出")
+    chain = []
+    tip = head
+    for remaining in reversed(range(count)):
+        commit = api(f"git/commits/{tip}")
+        parents = [p["sha"] for p in commit["parents"]]
+        require(len(parents) == (2 if remaining else 1) and all(SHA.fullmatch(p) for p in parents),
+                "PR requires a single publication")
+        base = parents[-1]
+        lines = commit["message"].rstrip().splitlines()
+        require(lines, "Missing publication record")
+        if remaining:
+            require(len(lines) >= 2 and lines[-2] == f"Routine-Refresh: {parents[0]} {base}",
+                    "Unexpected changes after publication")
+        if source in COLLECTOR_DOMAINS:
+            require(lines[-1] == f"Project-Collection: {source} complete", "Observation incomplete or not attested")
+        else:
+            trailer = rf"Source-Update: {source} [0-9a-f]{{64}} {base}"
+            require(re.fullmatch(trailer + (f" {parents[0]}" if remaining else ""), lines[-1]),
+                    "Missing source revision")
+        chain.append((base, tip))
+        tip = parents[0]
+    return Candidate(number, source, chain[0][0], head, tuple(chain[1:]))
 
 
 def api(path, **fields):
@@ -76,6 +117,7 @@ def verified_candidate(event):
     """Re-read GitHub in both jobs. A Git author or a branch name cannot prove provenance."""
     repo, base = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]
     require(os.environ["GITHUB_EVENT_NAME"] == "workflow_run" and os.environ["GITHUB_REF"] == "refs/heads/main"
+            and os.environ.get("GITHUB_RUN_ATTEMPT", "1") == "1"
             and event["repository"]["full_name"] == repo and event["repository"]["default_branch"] == "main"
             and event["action"] == "completed" and SHA.fullmatch(base), "Expected a main workflow_run")
     trigger = event["workflow_run"]
@@ -114,33 +156,42 @@ def verified_publication(run, repo, base):
             and pr["base"]["ref"] == "main" and pr["head"]["ref"] == branch
             and pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"] == repo
             and pr["head"]["sha"] == head
-            and str(pr["user"]["id"]) == bot and pr["commits"] == 1,
+            and str(pr["user"]["id"]) == bot and not pr.get("auto_merge"),
             "PR no longer matches a single publication")
     require(not any(pr[key] for key in ("labels", "assignees", "requested_reviewers", "requested_teams",
                                         "comments", "review_comments"))
             and not api(f"pulls/{number}/reviews?per_page=1"), "PR has human review activity or a hold")
-    require(target["base"]["sha"] == pr["base"]["sha"] == base,
-            "検証時とmainが異なります。最新のmainで再検証が必要です")
+    candidate = publication(number, BRANCHES[branch], head, pr["commits"])
+    live = api("git/ref/heads/main")["object"]["sha"]
+    require(live == pr["base"]["sha"], "main更新後の再検証が必要です")
+    if candidate.base != live:
+        require(pr["mergeable"] is True and pr["mergeable_state"] in ("behind", "clean"),
+                "PR is not ready to refresh")
+        raise Behind(candidate)
+    require(target["base"]["sha"] == live == base, "検証時とmainが異なります。最新のmainで再検証が必要です")
     require(pr["mergeable"] is True and pr["mergeable_state"] == "clean", "PR is not ready to merge")
-    commit = api(f"git/commits/{head}")
-    source = BRANCHES[branch]
-    require([p["sha"] for p in commit["parents"]] == [base], "PR requires a fresh single-parent update")
-    trailer = commit["message"].strip().rpartition("\n")[2]
-    if source in COLLECTOR_DOMAINS:
-        require(trailer == f"Project-Collection: {source} complete", "Observation incomplete or not attested")
-    else:
-        require(re.fullmatch(rf"Source-Update: {source} [0-9a-f]{{64}} {base}", trailer),
-                "Missing source revision")
-    require(api("git/ref/heads/main")["object"]["sha"] == base, "main更新後の再検証が必要です")
-    return Candidate(number, source, base, head)
+    return candidate
 
 
-def assess(candidate):
+def assess(candidate, refresh_to=None):
     """Read candidate blobs, never check out or execute the proposed branch."""
-    git("fetch", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "--depth=2", "origin",
-        f"refs/pull/{candidate.number}/head:refs/admission/candidate")
+    depth = 64 if candidate.previous or refresh_to else 2
+    git("fetch", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", f"--depth={depth}", "origin",
+        f"refs/pull/{candidate.number}/head:refs/admission/candidate",
+        *(["refs/heads/main:refs/admission/main"] if refresh_to else []))
     require(sha(git("rev-parse", "refs/admission/candidate")) == candidate.head
-            and sha(git("rev-parse", "HEAD")) == candidate.base, "Checkout or PR changed")
+            and sha(git("rev-parse", "HEAD")) == os.environ["GITHUB_SHA"], "Checkout or PR changed")
+    if refresh_to:
+        require(sha(git("rev-parse", "refs/admission/main")) == refresh_to, "main changed during refresh")
+    else:
+        require(candidate.base == os.environ["GITHUB_SHA"], "Unexpected base")
+    base, head = candidate.base, candidate.head
+    for previous_base, previous_head in candidate.previous:
+        try:
+            verify_step(candidate.source, previous_base, previous_head, base, head)
+        except UnsafeRefresh as error:
+            raise Hold("自動再検証の履歴または差分が一致しません") from error
+        base, head = previous_base, previous_head
     check_data(candidate.source, candidate.base, candidate.head)
 
 
@@ -172,7 +223,13 @@ def process(event, merge):
             and os.environ.get("ASSESSED_CANDIDATE") == candidate.binding(), "No matching read-only decision")
     require(strict_protection(api("rules/branches/main")),
             "Require up-to-date branches and the GitHub Actions verification check before enabling merges")
-    result = api(f"pulls/{candidate.number}/merge", sha=candidate.head, merge_method="squash")
+    try:
+        result = api(f"pulls/{candidate.number}/merge", sha=candidate.head, merge_method="squash")
+    except subprocess.CalledProcessError:
+        # Strict branch protection may win the race after the last read.
+        if api("git/ref/heads/main")["object"]["sha"] != candidate.base:
+            verified_candidate(event)
+        raise
     if result.get("merged") is not True:
         raise RuntimeError("GitHub did not merge the verified candidate")
     return f"#{candidate.number} {candidate.source} · 検証済みの版を採用"
@@ -190,6 +247,18 @@ def preview(branch):
     return f"{BRANCHES[branch]} ({base[:8]}…{head[:8]}) · {decision}（差分のみ）"
 
 
+def request_refresh(candidate, merge):
+    """This output can start a fresh assessment only. It cannot authorize a merge."""
+    require(len(candidate.previous) < MAX_REFRESHES, "自動再検証の上限に達しました")
+    if merge:
+        require(os.environ.get("ASSESSED_CANDIDATE") == candidate.binding(), "Assessment changed")
+    blockers = merge_blockers()
+    require(not blockers, "、".join(blockers))
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+        print(f"refresh={candidate.binding()}", file=output)
+    return f"#{candidate.number} · main更新のため元の検証結果を破棄し、再検証の可否を確認します"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -202,7 +271,10 @@ def main():
         return
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
     try:
-        result = process(event, args.merge)
+        try:
+            result = process(event, args.merge)
+        except Behind as stale:
+            result = request_refresh(stale.candidate, args.merge)
     except Hold as error:
         result = f"自動採用を保留 · {error}"
     print(result)

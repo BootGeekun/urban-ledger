@@ -28,6 +28,16 @@ class PublisherBoundaryTests(unittest.TestCase):
         for name in ("verify-public-data", "admit-data-update"):
             workflow = (WORKFLOWS / f"{name}.yml").read_text()
             self.assertNotIn("secrets: inherit", workflow)
+            if name == "admit-data-update":
+                workflow, refresh = workflow.split("\n  refresh:\n")
+                self.assertIn("environment: data-publisher", refresh)
+                self.assertIn("github.ref == 'refs/heads/main'", refresh)
+                self.assertEqual(refresh.count("secrets.DATA_PUBLISHER_PRIVATE_KEY"), 1)
+                self.assertNotIn("permission-pull-requests: write", refresh)
+                self.assertNotIn("contents: write", refresh.split("    steps:", 1)[0])
+                self.assertEqual(refresh.count("if: steps.prepare.outputs.revision != ''"), 2)
+                self.assertLess(refresh.index("scripts/refresh_publication.py"), refresh.index("private-key:"))
+                self.assertIn("PUBLISHER_TOKEN: ${{ steps.publisher-token.outputs.token }}", refresh)
             self.assertNotIn("DATA_PUBLISHER_PRIVATE_KEY", workflow)
 
     def test_every_call_forwards_only_the_publisher_key_by_name(self):

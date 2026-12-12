@@ -48,6 +48,7 @@ jobs:
       pull-requests: read
     outputs:
       candidate: ${{ steps.policy.outputs.candidate }}
+      refresh: ${{ steps.policy.outputs.refresh }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,6 +69,8 @@ jobs:
 
   merge:
     needs: assess
+    outputs:
+      refresh: ${{ steps.final.outputs.refresh }}
     if: >-
       github.event_name == 'workflow_run' &&
       vars.ROUTINE_DATA_MERGE == 'enabled' && needs.assess.outputs.candidate != '' &&
@@ -88,6 +91,7 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
       - name: Recheck the live PR and merge the assessed revision
+        id: final
         env:
           GH_TOKEN: ${{ github.token }}
           DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
@@ -95,3 +99,57 @@ jobs:
           ROUTINE_DATA_MERGE: ${{ vars.ROUTINE_DATA_MERGE }}
           ASSESSED_CANDIDATE: ${{ needs.assess.outputs.candidate }}
         run: python3 -B scripts/data_admission.py --merge
+
+  refresh:
+    needs: [assess, merge]
+    if: >-
+      !cancelled() && github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 && vars.ROUTINE_DATA_MERGE == 'enabled' &&
+      needs.assess.result == 'success' &&
+      ((needs.merge.result == 'skipped' && needs.assess.outputs.refresh != '') ||
+       (needs.merge.result == 'success' && needs.merge.outputs.refresh != ''))
+    concurrency:
+      group: verified-data-merge
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: data-publisher
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    env:
+      DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+      DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+      ROUTINE_DATA_MERGE: ${{ vars.ROUTINE_DATA_MERGE }}
+      REFRESH_CANDIDATE: ${{ needs.merge.outputs.refresh || needs.assess.outputs.refresh }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Check the exact data delta and prepare a local commit on trusted main
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+        run: python3 -B scripts/refresh_publication.py
+      - name: Issue a repository-scoped token only for the prepared refresh
+        if: steps.prepare.outputs.revision != ''
+        id: publisher-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-metadata: read
+      - name: Update the verified head and require a new PR verification
+        if: steps.prepare.outputs.revision != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFRESH_REVISION: ${{ steps.prepare.outputs.revision }}
+          PUBLISHER_TOKEN: ${{ steps.publisher-token.outputs.token }}
+        run: python3 -B scripts/refresh_publication.py --publish

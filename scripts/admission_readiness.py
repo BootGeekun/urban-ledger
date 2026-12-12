@@ -47,7 +47,7 @@ def report_row(repo, base, pr):
         require(str(run["actor"]["id"]) == os.environ.get("DATA_PUBLISHER_BOT_ID"),
                 "専用App以外による検証起動")
         candidate = verified_publication(run, repo, base)
-        require(candidate == Candidate(number, source, base, head), "検証中にPRが更新されました")
+        require(candidate.binding() == Candidate(number, source, base, head).binding(), "検証中にPRが更新されました")
         publication = "提出条件に一致"
     except Hold as error:
         publication = REASONS.get(str(error), str(error))
