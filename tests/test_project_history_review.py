@@ -110,6 +110,24 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.pr.assert_not_called()
         self.assertEqual(self.review_tip(), tip)
 
+    def test_update_keeps_pr_as_first_parent_and_only_observations_in_diff(self):
+        self.publication(SECOND, b'"B"\n')
+        pending = self.review_tip()
+        Path("README.md").write_text("unrelated change\n")
+        self.git("add", "README.md")
+        self.git("commit", "-qm", "Advance main")
+        self.git("push", "-q", "origin", "main")
+        base = self.git("rev-parse", "HEAD")
+
+        self.publication(THIRD, b'"C"\n')
+        tip = self.review_tip()
+        self.assertEqual(self.git("show", "-s", "--format=%P", tip).split(), [pending, base])
+        self.assertEqual(self.git("diff", "--name-status", f"{base}...{tip}").splitlines(), [
+            f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
+        ])
+        self.assertEqual(self.git("show", f"{tip}:README.md"), "unrelated change")
+        self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", tip))
+
     def test_discovery_reads_only_latest_pending_and_keeps_older_observations(self):
         self.publication(SECOND, b'"B"\n')
         previous_tip = self.review_tip()
@@ -182,6 +200,41 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         collector.assert_not_called()
         self.pr.assert_not_called()
 
+    def test_prepared_observations_never_overwrite_a_new_remote_tip(self):
+        candidate = Path(self.enterContext(TemporaryDirectory()))
+        with patch.object(review, "collect", return_value={SECOND: b'"B"\n'}):
+            review.prepare(SOURCE, candidate)
+        self.publication(THIRD, b'"C"\n')
+        tip = self.review_tip()
+        self.pr.reset_mock()
+
+        with self.assertRaisesRegex(review.UpdateError, "review branch changed"):
+            review.publish_candidate(SOURCE, candidate)
+
+        self.assertEqual(self.review_tip(), tip)
+        self.pr.assert_not_called()
+
+    def test_discovery_coverage_must_match_the_source_for_a_complete_trailer(self):
+        settings = (review.DISCOVERY_COLLECTOR, "公表情報", review.DISCOVERY_CODE)
+
+        def observation(source, history, temp_dir, collector):
+            marker = temp_dir / "history" / ".complete"
+            marker.parent.mkdir()
+            marker.write_text("another-source\n")
+            return {SECOND: b'"B"\n'}
+
+        with (patch.object(review, "source_settings", return_value=settings),
+              patch.object(review, "collect", side_effect=observation)):
+            review.publish(SOURCE)
+
+        self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", self.review_tip()))
+
+    def test_successful_history_collection_receives_complete_trailer(self):
+        self.publication(SECOND, b'"B"\n')
+
+        self.assertIn(f"Project-Collection: {SOURCE} complete",
+                      self.git("show", "-s", "--format=%B", self.review_tip()))
+
 
     def test_unrelated_default_branch_advance_preserves_observation(self):
         original_base = self.git("rev-parse", "HEAD")
@@ -224,6 +277,16 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         collector.assert_not_called()
         self.pr.assert_not_called()
         self.assertEqual(self.review_tip(), tip)
+
+        self.git("checkout", "-q", "main")
+        self.publication(THIRD, b'"B"\n')
+        self.assertEqual(self.review_tip(), tip)
+        self.assertEqual(self.pr.call_args.args[2], tip)
+        self.publication(THIRD, b'"C"\n')
+        new_tip = self.review_tip()
+        self.git("merge-base", "--is-ancestor", tip, new_tip)
+        self.assertEqual(self.git("show", f"{new_tip}:{DIRECTORY}/{SECOND}"), '"B"')
+        self.assertEqual(self.git("show", f"{new_tip}:{DIRECTORY}/{THIRD}"), '"C"')
 
 
 class ReviewSourceSettingsTest(unittest.TestCase):
@@ -274,6 +337,26 @@ class ReviewPullRequestTest(unittest.TestCase):
         review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
         self.assertEqual([call.args for call in self.wait.call_args_list], [(1,), (2,)])
         self.assertEqual(self.refs.call_count, 3)
+        self.assert_only_read_pull_requests()
+
+    def test_retries_a_pull_request_created_by_the_configured_app(self):
+        slug = "urban-ledger-publisher"
+        author = f"{slug}[bot]"
+        stale = self.open_review(self.OLD, author=author)
+        self.github([[stale], [self.open_review(self.CURRENT, author=author)]])
+        with patch.dict(os.environ, {"DATA_PUBLISHER_APP_SLUG": slug}):
+            review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+
+        self.wait.assert_called_once_with(1)
+        self.assert_only_read_pull_requests()
+
+    def test_does_not_retry_pull_requests_created_by_an_unrelated_app(self):
+        self.github([[self.open_review(self.OLD, author="unrelated[bot]")]])
+        with patch.dict(os.environ, {"DATA_PUBLISHER_APP_SLUG": "urban-ledger-publisher"}):
+            with self.assertRaisesRegex(review.UpdateError, "existing pull request head changed"):
+                review.ensure_pull_request(REVIEW_BRANCH, "main", self.CURRENT, "Title")
+
+        self.wait.assert_not_called()
         self.assert_only_read_pull_requests()
 
     def test_stale_head_stops_when_the_remote_branch_moves(self):

@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 import re
 
-from project_collection_schedule import BOOTSTRAP_PHASES
+from project_sources import COLLECTOR_DOMAINS
+from source_registry import SCHEDULED_SOURCE_IDS
 
 
 REGULAR = "check-data-updates.yml"
@@ -13,15 +14,12 @@ RETAIL = "update-retail-rent.yml"
 DISCOVERY = "collect-development-discovery.yml"
 HISTORY = "collect-project-history.yml"
 WORKFLOWS = (REGULAR, CENSUS, RETAIL, DISCOVERY, HISTORY)
-REGULAR_SOURCES = frozenset({
-    "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry",
-    "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey",
-    "invalid-source-selection",
-})
+REGULAR_SOURCES = frozenset((*SCHEDULED_SOURCE_IDS, "invalid-source-selection"))
 UPDATE_STAGES = {"check", "prepare", "review"}
 FAILURES = {"failure", "timed_out", "startup_failure"}
 
 COMPARE = "Compare the official source with the accepted and proposed revisions"
+PUBLISH_PROJECT = "Publish the collected project history"
 OBSERVER = "Collect changed notices and submit them for review"
 HISTORY_OBSERVER = "Collect changed observations and submit them for review"
 REVIEW = "Submit the verified data for manual review"
@@ -33,6 +31,7 @@ ATTEMPT_STEPS = {
     "prepare": {PREPARE, "Prepare the source update"},
     "review": {REVIEW},
     "collect": {OBSERVER, HISTORY_OBSERVER},
+    "publish": {PUBLISH_PROJECT},
     "plan": {PLANNER},
     "access": {ACCESS},
 }
@@ -43,7 +42,10 @@ KNOWN_STEPS = {
     REVIEW: "submit-review",
     OBSERVER: "collect-notices",
     HISTORY_OBSERVER: "collect-notices",
+    PUBLISH_PROJECT: "submit-review",
+    "Create the repository publishing token": "publisher-token",
     PLANNER: "select-sources",
+    "Select statistics due for checking": "select-statistics",
     ACCESS: "check-access",
     "Reject an invalid dispatch selection": "validate-dispatch",
     "Check whether 13 hours have elapsed": "check-interval",
@@ -118,13 +120,16 @@ def _job_target(workflow, name):
         if parts[0] == "collect":
             parts = parts[1:]
 
+    # Older runs combined collection and publication in the matrix job itself.
+    if len(parts) in (1, 2) and (matrix := MATRIX_JOB.fullmatch(parts[0])):
+        stage = parts[1] if len(parts) == 2 else "collect"
+        if matrix[1] == "collect" and matrix[2] in COLLECTOR_DOMAINS and stage in {"collect", "publish"}:
+            return matrix[2], stage
     if len(parts) == 1:
         if parts[0] == "aichi-access":
             return "aichi-eia", "access"
         if parts[0] == "plan":
             return "development-projects", "plan"
-        if (matrix := MATRIX_JOB.fullmatch(parts[0])) and matrix[1] == "collect" and matrix[2] in BOOTSTRAP_PHASES:
-            return matrix[2], "collect"
     return None
 
 

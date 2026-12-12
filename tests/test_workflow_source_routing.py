@@ -1,59 +1,183 @@
+"""Check the actual dispatch decisions, including the transition from older cache keys."""
+
+import ast
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from textwrap import dedent
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import statistics_schedule as schedule
+from collection_failure_signals import REGULAR_SOURCES
+from source_registry import SOURCES, SCHEDULED_SOURCE_IDS
+from source_update_pr import COMMON_REVIEW_INPUTS, SOURCE_MODULES, SOURCE_PATHS, TITLES
+from verify_public_data import ROUTES
+
 WORKFLOWS = ROOT / ".github" / "workflows"
 DISPATCH = (WORKFLOWS / "check-data-updates.yml").read_text()
 REUSABLE = (WORKFLOWS / "update-source.yml").read_text()
 WEEKLY = (WORKFLOWS / "check-census-small-areas.yml").read_text()
+REF = "refs/heads/main"
+NOW = datetime(2026, 12, 12, 9, 13, tzinfo=timezone.utc)
+RENT = "retail-rent"
+LAND = "land-prices"
+
+
+def marker(source, age=1, state=None, *, ref=REF, stage="initial"):
+    creation = NOW - timedelta(hours=age)
+    state = int(creation.timestamp()) if state is None else state
+    suffix = f"-{state}" if state else ""
+    return {"key": f"source-check-v1-{source}-12-1-{stage}{suffix}", "ref": ref,
+            "created_at": creation.isoformat()}
+
+
+def shell_step(name):
+    return dedent(REUSABLE.split(f"      - name: {name}\n", 1)[1]
+                  .split("run: |\n", 1)[1].split("\n      - ", 1)[0])
 
 
 class WorkflowSourceRouting(unittest.TestCase):
-    def setUp(self):
-        self.options = json.loads(re.search(r"(?m)^\s*options: (\[[^\n]+\])$", DISPATCH)[1])
-        expression = re.search(r"(?s)source: >-\s+\$\{\{ (fromJSON\(.*?) \}\}", DISPATCH)[1]
-        self.expression = " ".join(expression.split())
-        self.scheduled, self.individual, self.invalid = (
-            json.loads(literal) for literal in re.findall(r"'(\[\"[^']+\])'", self.expression)
-        )
-
-    def test_dispatch_lists_match_the_reusable_source_handlers(self):
-        self.assertEqual(self.options, ["all", *self.scheduled, "development-projects"])
-        self.assertEqual(self.scheduled, self.individual)
-        self.assertEqual(len(self.scheduled), len(set(self.scheduled)))
+    def test_dispatch_registry_and_review_allowlists_agree(self):
+        options = json.loads(re.search(r"(?m)^\s*options: (\[[^\n]+\])$", DISPATCH)[1])
+        self.assertEqual(options, ["all", *SCHEDULED_SOURCE_IDS, "development-projects"])
+        self.assertEqual(set(SOURCES), set(SOURCE_PATHS))
+        self.assertEqual(set(SOURCES), set(TITLES))
+        self.assertEqual(set(SCHEDULED_SOURCE_IDS), REGULAR_SOURCES - {"invalid-source-selection"})
         self.assertIn("default: all", DISPATCH)
         weekly = re.search(r"(?m)^      source: ([a-z-]+)$", WEEKLY)[1]
-        self.assertNotIn(weekly, self.scheduled)
-        expected = set(self.scheduled) | {weekly}
-        handlers = re.findall(r'case "\$SOURCE" in\n(.*?)\n\s*esac', REUSABLE, re.DOTALL)
-        self.assertEqual(len(handlers), 3)
-        for handler in handlers:
-            routes = dict(re.findall(r"(?m)^ +([a-z-]+)\)[^;]*?\b(scripts/[a-z0-9_]+\.py)", handler))
-            self.assertEqual(set(routes), expected)
-            for script in routes.values():
-                self.assertTrue((ROOT / script).is_file(), script)
+        self.assertEqual(set(SOURCES) - set(SCHEDULED_SOURCE_IDS), {weekly})
+        self.assertNotIn('case "$SOURCE"', REUSABLE)
+        self.assertIn("source_pipeline.py check", REUSABLE)
+        self.assertIn("source_pipeline.py prepare", REUSABLE)
 
-    def test_project_collection_shares_the_timer_and_skips_the_statistics_matrix_when_selected(self):
-        projects = (WORKFLOWS / "collect-development-discovery.yml").read_text()
-        self.assertNotIn("  schedule:", projects)
+    def test_generated_data_and_local_imports_are_covered_by_review(self):
+        # Static local imports are a lower bound. Subprocess adapters and input files
+        # still need explicit review when extending a collector.
+        scripts = ROOT / "scripts"
+        imports = {}
+        for source, entry in SOURCES.items():
+            self.assertTrue(all(any(path.startswith(prefix) for prefix in ROUTES)
+                                for path in SOURCE_PATHS[source]), source)
+            pending = [entry.check_script, entry.prepare_script]
+            seen = set()
+            allowed = set(COMMON_REVIEW_INPUTS) | {f"scripts/{name}.py" for name in SOURCE_MODULES[source]}
+            while pending:
+                name = pending.pop()
+                if name in seen:
+                    continue
+                seen.add(name)
+                self.assertIn(f"scripts/{name}", allowed, source)
+                if name not in imports:
+                    nodes = list(ast.walk(ast.parse((scripts / name).read_bytes())))
+                    modules = {n.module for n in nodes if isinstance(n, ast.ImportFrom) and n.module}
+                    modules.update(x.name for n in nodes if isinstance(n, ast.Import) for x in n.names)
+                    imports[name] = [f"{m}.py" for m in modules if (scripts / f"{m}.py").is_file()]
+                pending.extend(imports[name])
+
+    def test_manual_selection_and_recovery(self):
+        self.assertEqual(schedule.selected_sources("all", True), list(SCHEDULED_SOURCE_IDS))
+        self.assertEqual(schedule.selected_sources("all", False), list(SCHEDULED_SOURCE_IDS))
+        self.assertEqual(schedule.selected_sources("development-projects", False), [])
+        for source in SCHEDULED_SOURCE_IDS:
+            self.assertEqual(schedule.selected_sources(source, False), [source])
+        for source, due in [("census-small-areas", False), ("", False), ("other", False),
+                            (LAND, True), ("development-projects", True)]:
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                schedule.selected_sources(source, due)
+
+    def test_backup_can_retry_failed_sources_without_blocking_development(self):
         self.assertIn('cron: "13 */3 * * *"', DISPATCH)
-        self.assertIn("inputs.source != 'development-projects'", DISPATCH)
-        self.assertIn("uses: ./.github/workflows/collect-development-discovery.yml", DISPATCH)
-        self.assertIn("due_only: true", DISPATCH)
+        hours = re.findall(r'cron: "43 (\d+) \* \* \*"', DISPATCH)
+        self.assertEqual(sorted(map(int, hours)), list(range(2, 24, 3)))
+        self.assertEqual(DISPATCH.count("cron:"), 9)
+        self.assertNotIn("public-data-tick-v1", DISPATCH)
+        self.assertIn("if: needs.tick.outputs.sources != '[]'", DISPATCH)
+        self.assertIn("fromJSON(needs.tick.outputs.sources)", DISPATCH)
+        self.assertIn("fail-fast: false", DISPATCH)
+        self.assertIn("due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}", DISPATCH)
+        self.assertIn("group: data-update-${{ inputs.source }}", REUSABLE)
+        self.assertIn("restore-keys: source-check-v1-${{ inputs.source }}-", REUSABLE)
+        self.assertIn("-initial-${{ steps.timing.outputs.state }}", REUSABLE)
+        self.assertIn("-complete-${{ needs.check.outputs.checked_at }}", REUSABLE)
+        projects = DISPATCH.split("  development-projects:\n", 1)[1]
+        self.assertNotIn("needs:", projects)
+        self.assertIn("inputs.source == 'development-projects' && !inputs.scheduled", projects)
+        self.assertIn("uses: ./.github/workflows/collect-development-discovery.yml", projects)
+        self.assertIn("due_only: true", projects)
+        self.assertNotIn("  schedule:", (WORKFLOWS / "collect-development-discovery.yml").read_text())
 
-    def test_unmatched_selection_fails_before_checking_sources(self):
-        self.assertEqual(self.invalid, ["invalid-source-selection"])
-        self.assertNotIn(self.invalid[0], self.options)
-        fallback = re.search(r"\|\|\s*'(\[[^']+\])'\s*\)$", self.expression)
-        self.assertIsNotNone(fallback, "The matrix needs an explicit invalid selection fallback")
-        self.assertEqual(json.loads(fallback[1]), self.invalid)
-        failure = REUSABLE.split("    steps:\n", 1)[1].split("\n\n", 1)[0]
-        self.assertIn("if: inputs.source == 'invalid-source-selection'", failure)
-        self.assertIn("::error title=Invalid source selection::", failure)
-        self.assertIn("exit 1", failure)
+    def test_child_saves_retry_until_preparation_completes_and_rechecks_under_lock(self):
+        interval = shell_step("Check whether 13 hours have elapsed").replace("$(date +%s)", str(int(NOW.timestamp())))
+        timing = shell_step("Set the next check interval")
+        with TemporaryDirectory() as tmp:
+            state = Path(tmp) / "source-check-time"
+            output = Path(tmp) / "out"
+            env = {"RUNNER_TEMP": tmp, "GITHUB_OUTPUT": str(output), "SOURCE": RENT, "DUE_ONLY": "true",
+                   "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary")}
+            def run(script, **values):
+                output.write_text("")
+                subprocess.run(["bash", "-eu", "-c", script], env={**env, **values}, check=True)
+                return output.read_text().strip()
+            self.assertEqual(run(interval), "due=true")
+            for complete, age, due in [("false", 0, True), ("true", -1, True), ("true", 0, False),
+                                       ("true", 13 * 3600 - 1, False), ("true", 13 * 3600, True)]:
+                checked = str(int(NOW.timestamp()) - age)
+                self.assertEqual(run(timing, COMPLETE=complete, CHECKED_AT=checked),
+                                 "state=" + (checked if complete == "true" else "retry"))
+                self.assertEqual(state.read_text().strip(), checked if complete == "true" else "retry")
+                self.assertEqual(run(interval), f"due={str(due).lower()}")
+                self.assertEqual(run(interval, DUE_ONLY="false"), "due=true")
+
+
+class StatisticsScheduleTest(unittest.TestCase):
+    def due(self, *markers):
+        pages = [{"actions_caches": [entry]} for entry in markers]
+        return schedule.due_sources([RENT, LAND], pages, REF, NOW)
+
+    def test_first_run_and_13_hour_boundary(self):
+        self.assertEqual(self.due(), [RENT, LAND])
+        self.assertEqual(self.due(marker(RENT, 12), marker(LAND, 13)), [LAND])
+        self.assertEqual(self.due(marker(RENT), marker(LAND)), [])
+        # A late PR upload uses the original check time, not the cache creation timestamp.
+        self.assertEqual(self.due(marker(RENT, 1, int(NOW.timestamp()) - 13 * 3600, stage="complete")), [RENT, LAND])
+
+    def test_latest_state_across_pages_and_explicit_retry(self):
+        old = marker(RENT, 3)
+        retry = marker(RENT, 2, "retry")
+        complete = marker(RENT, 1, stage="complete")
+        self.assertEqual(self.due(retry, old), [RENT, LAND])
+        self.assertEqual(self.due(old, complete, retry), [LAND])
+        self.assertEqual(self.due(retry, marker(RENT, 2)), [RENT, LAND])
+
+    def test_only_trust_recognized_unambiguous_current_branch_states(self):
+        for entry in [marker(RENT, 1, ""), marker(RENT, 1, "bad"), marker(RENT, -1),
+                      marker(RENT, 1, int(NOW.timestamp()) + 10)]:
+            self.assertEqual(self.due(marker(RENT, 2), entry), [RENT, LAND])
+        self.assertEqual(self.due(marker(RENT, ref="refs/pull/1/merge")), [RENT, LAND])
+        self.assertEqual(self.due(marker(RENT), marker(RENT, 0, "retry", ref="refs/heads/other")), [LAND])
+
+    def test_api_failure_still_delegates_and_manual_selection_never_requires_api(self):
+        with (
+            patch.object(schedule, "read_cache_pages", side_effect=subprocess.TimeoutExpired("gh", 30)) as api,
+            patch("builtins.print") as output,
+            patch.object(sys, "argv", ["schedule", "--due-only", "--ref", REF]),
+        ):
+            schedule.main()
+            api.assert_called_once_with(REF, prefix=schedule.PREFIX, timeout=30)
+            self.assertEqual(json.loads(output.call_args.args[0]), list(SCHEDULED_SOURCE_IDS))
+            self.assertIn("::warning::", output.call_args_list[0].args[0])
+            sys.argv = ["schedule", "--source", LAND]
+            schedule.main()
+            self.assertEqual(json.loads(output.call_args.args[0]), [LAND])
+            self.assertEqual(api.call_count, 1)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,13 @@
 name: Verify public data
+run-name: >-
+  ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'check/publisher-') &&
+      format('Publisher verification · {0} · #{1}', github.event.action, github.event.pull_request.number) || '' }}
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "37 4 * * 0"
 
 permissions:
   contents: read
@@ -16,6 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -35,83 +41,11 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests
           node --test tests/retail-rent.test.mjs
-      - name: Verify rent from retained source files
-        run: python3 -B scripts/prepare_retail_rent_update.py --offline --patch "$RUNNER_TEMP/unused.patch"
-      - name: Rebuild land prices from retained source files
+      - name: Rebuild and verify retained public data
         run: |
-          python3 -B scripts/ingest_land_prices.py --offline --output "$RUNNER_TEMP/derived-land-prices"
-          diff -qr data/derived/land-prices "$RUNNER_TEMP/derived-land-prices"
-          through=$(jq -er '.archives | map(.year) | max' data/raw/land-prices/manifest.json)
-          python3 -B scripts/publish_land_prices.py --through "$through" --output "$RUNNER_TEMP/land-prices"
-          diff -qr data/published/land-prices "$RUNNER_TEMP/land-prices"
-          python3 -B scripts/publish_land_rollups.py --through "$through" --output "$RUNNER_TEMP/land-rollups"
-          diff -qr data/published/land-rollups "$RUNNER_TEMP/land-rollups"
-          python3 -B scripts/publish_land_points.py --output "$RUNNER_TEMP/land-points"
-          diff -qr data/published/land-points "$RUNNER_TEMP/land-points"
-          python3 -B scripts/publish_land_station_context.py --land "$RUNNER_TEMP/land-points" \
-            --output "$RUNNER_TEMP/land-station-context" --pilot-output "$RUNNER_TEMP/station-passengers" \
-            --directory-output "$RUNNER_TEMP/station-directory"
-          diff -qr data/published/land-station-context "$RUNNER_TEMP/land-station-context"
-          diff -qr data/published/station-passengers "$RUNNER_TEMP/station-passengers"
-          diff -qr data/published/station-directory "$RUNNER_TEMP/station-directory"
-          python3 -B scripts/publish_station_land_areas.py --context "$RUNNER_TEMP/land-station-context" \
-            --directory "$RUNNER_TEMP/station-directory" --output "$RUNNER_TEMP/station-land-areas"
-          diff -qr data/published/station-land-areas "$RUNNER_TEMP/station-land-areas"
-      - name: Rebuild housing survey rents from retained workbooks
-        run: |
-          python3 -B scripts/publish_housing_rent.py --output "$RUNNER_TEMP/housing-rent"
-          diff -qr data/published/housing-rent "$RUNNER_TEMP/housing-rent"
-      - name: Rebuild construction-period rents from retained workbooks
-        run: |
-          python3 -B scripts/publish_construction_period_rent.py --output "$RUNNER_TEMP/construction-period-rent"
-          diff -qr data/published/construction-period-rent "$RUNNER_TEMP/construction-period-rent"
-      - name: Rebuild housing stock and vacancy from retained workbooks
-        run: |
-          python3 -B scripts/publish_housing_stock.py --output "$RUNNER_TEMP/housing-stock"
-          diff -qr data/published/housing-stock "$RUNNER_TEMP/housing-stock"
-      - name: Rebuild nationwide housing starts from retained workbooks
-        run: |
-          python3 -B scripts/publish_housing_starts.py --output "$RUNNER_TEMP/housing-starts"
-          diff -qr data/published/housing-starts "$RUNNER_TEMP/housing-starts"
-      - name: Rebuild resident registry counts from retained workbooks
-        run: |
-          python3 -B scripts/publish_resident_registry.py --output "$RUNNER_TEMP/resident-registry"
-          diff -qr data/published/resident-registry "$RUNNER_TEMP/resident-registry"
-      - name: Rebuild census boundary comparisons from the retained workbook
-        run: |
-          python3 -B scripts/publish_census_boundary_totals.py --output "$RUNNER_TEMP/census-boundary-totals"
-          diff -qr data/published/census-boundary-totals "$RUNNER_TEMP/census-boundary-totals"
-      - name: Rebuild resident ages from retained workbooks
-        run: |
-          python3 -B scripts/publish_resident_ages.py --output "$RUNNER_TEMP/resident-ages"
-          diff -qr data/published/resident-ages "$RUNNER_TEMP/resident-ages"
-      - name: Rebuild census small-area counts from retained CSVs
-        run: |
-          python3 -B scripts/publish_census_small_areas.py --output "$RUNNER_TEMP/census-small-areas"
-          diff -qr data/published/census-small-areas "$RUNNER_TEMP/census-small-areas"
-      - name: Verify census rental-tenure data against the retained CSVs
-        run: python3 -B scripts/publish_census_rental_tenure.py --verify
-      - name: Rebuild municipal redevelopment from the corrected retained workbook
-        run: |
-          python3 -B scripts/publish_urban_redevelopment.py --output "$RUNNER_TEMP/urban-redevelopment"
-          diff -qr data/published/urban-redevelopment "$RUNNER_TEMP/urban-redevelopment"
-      - name: Rebuild municipal district plans from the retained workbook
-        run: |
-          python3 -B scripts/publish_urban_district_plans.py --output "$RUNNER_TEMP/urban-district-plans"
-          diff -qr data/published/urban-district-plans "$RUNNER_TEMP/urban-district-plans"
-      - name: Rebuild district-plan changes between the retained surveys
-        run: |
-          python3 -B scripts/publish_urban_district_plans_comparison.py --output "$RUNNER_TEMP/urban-district-plans-comparison"
-          diff -qr data/published/urban-district-plans-comparison "$RUNNER_TEMP/urban-district-plans-comparison"
-      - name: Rebuild the condominium price index from the retained workbook
-        run: |
-          python3 -B scripts/publish_residential_condo_price_index.py --output "$RUNNER_TEMP/residential-condo-price-index.json"
-          cmp data/published/residential-condo-price-index/current.json "$RUNNER_TEMP/residential-condo-price-index.json"
-      - name: Rebuild the prefecture land price survey from the retained L02 archive
-        run: |
-          python3 -B scripts/publish_prefecture_land_price_survey.py --output "$RUNNER_TEMP/prefecture-land-price-survey"
-          diff -qr data/published/prefecture-land-price-survey "$RUNNER_TEMP/prefecture-land-price-survey"
-      - name: Rebuild prefecture land price history from the retained annual L02 archives
-        run: |
-          python3 -B scripts/publish_prefecture_land_price_survey_history.py --output "$RUNNER_TEMP/prefecture-land-price-survey-history"
-          diff -qr data/published/prefecture-land-price-survey-history "$RUNNER_TEMP/prefecture-land-price-survey-history"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # The first parent of GitHub's test merge is the PR base.
+            python3 -B scripts/verify_public_data.py --base 'HEAD^1'
+          else
+            python3 -B scripts/verify_public_data.py
+          fi

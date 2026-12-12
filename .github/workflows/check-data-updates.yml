@@ -2,6 +2,15 @@ name: Check public data sources
 on:
   schedule:
     - cron: "13 */3 * * *" # 00:13, 03:13, …, 21:13 JST
+    # Give the primary timer 2 h 30 min. Register each fallback separately.
+    - cron: "43 2 * * *"
+    - cron: "43 5 * * *"
+    - cron: "43 8 * * *"
+    - cron: "43 11 * * *"
+    - cron: "43 14 * * *"
+    - cron: "43 17 * * *"
+    - cron: "43 20 * * *"
+    - cron: "43 23 * * *"
   workflow_dispatch:
     inputs:
       source:
@@ -9,40 +18,71 @@ on:
         type: choice
         options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "development-projects"]
         default: all
+      scheduled:
+        description: "定刻処理の補完（all限定。出典ごとに前回の成功と再試行を確認）"
+        type: boolean
+        default: false
 
 permissions: {}
 
 jobs:
+  tick:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sources: ${{ steps.plan.outputs.sources }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Select statistics due for checking
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event_name == 'schedule' && 'all' || inputs.source }}
+          DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled }}
+        run: |
+          args=(--source "$SOURCE")
+          if [[ "$DUE_ONLY" == true ]]; then args+=(--due-only); fi
+          sources=$(python3 -B scripts/statistics_schedule.py "${args[@]}")
+          echo "sources=$sources" >> "$GITHUB_OUTPUT"
+          echo "Statistics selected for the locked check: $sources" >> "$GITHUB_STEP_SUMMARY"
+
   check:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.source != 'development-projects'
+    needs: tick
+    if: needs.tick.outputs.sources != '[]'
     strategy:
       fail-fast: false
       matrix:
-        source: >-
-          ${{ fromJSON(
-            (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.source == 'all'))
-            && '["retail-rent","land-prices","housing-starts","station-passengers","resident-registry","resident-ages","residential-condo-price-index","prefecture-land-price-survey"]'
-            || (github.event_name == 'workflow_dispatch'
-              && contains(fromJSON('["retail-rent","land-prices","housing-starts","station-passengers","resident-registry","resident-ages","residential-condo-price-index","prefecture-land-price-survey"]'), inputs.source)
-              && format('[{0}]', toJSON(inputs.source)))
-            || '["invalid-source-selection"]'
-          ) }}
+        source: ${{ fromJSON(needs.tick.outputs.sources) }}
     permissions:
       actions: read
       contents: write
       pull-requests: write
     uses: ./.github/workflows/update-source.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       source: ${{ matrix.source }}
+      due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
 
+  # Keep the development planner independent, even if the statistics planner fails.
   development-projects:
     if: >-
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (github.event_name == 'schedule' || contains(fromJSON('["all","development-projects"]'), inputs.source))
+      (github.event_name == 'schedule' || inputs.source == 'all' ||
+       (inputs.source == 'development-projects' && !inputs.scheduled))
     permissions:
       actions: read
       contents: write
       pull-requests: write
     uses: ./.github/workflows/collect-development-discovery.yml
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       due_only: true

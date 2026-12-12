@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import project_collection_schedule as schedule
+from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES, collector_domains, verify_collector_urls
 
 
 NOTICE = "nagoya-planning-notices"
@@ -36,6 +37,8 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(schedule.HISTORY_SOURCES, set(history.SOURCES))
         self.assertEqual(Counter(schedule.BOOTSTRAP_PHASES.values()),
                          {phase: 2 for phase in range(7)})
+        domain_slots = {(COLLECTOR_DOMAINS[key], phase) for key, phase in schedule.BOOTSTRAP_PHASES.items()}
+        self.assertEqual(len(domain_slots), len(COLLECTOR_DOMAINS))
         publishers = set()
         hosts = set()
         specs = discovery.SOURCES | history.SOURCES
@@ -48,6 +51,50 @@ class ScheduleTest(unittest.TestCase):
                 self.assertNotIn(host_slot, hosts)
                 publishers.add(publisher_slot)
                 hosts.add(host_slot)
+
+    def test_registered_domains_match_live_adapters_and_reject_lookalikes(self):
+        import collect_development_discovery as discovery
+        import collect_project_history as history
+
+        specs = discovery.SOURCES | history.SOURCES
+        verify_collector_urls(specs)
+        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 14))
+        tokyo = PROJECT_SOURCES["metro.tokyo.lg.jp"]
+        self.assertEqual(set(tokyo.collectors), {"tokyo-eia", "tokyo-planning-council"})
+        self.assertEqual(len({urlsplit(specs[key]["url"]).hostname for key in tokyo.collectors}), 2)
+        with self.assertRaisesRegex(ValueError, "Duplicate project collector"):
+            collector_domains({**PROJECT_SOURCES, "duplicate.example": tokyo})
+        with self.assertRaisesRegex(ValueError, "differ"):
+            verify_collector_urls({**specs, "unknown": specs["tokyo-eia"]})
+        for host in ("fakemetro.tokyo.lg.jp", "metro.tokyo.lg.jp.example", "city.koto.lg.jp"):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "tokyo-eia"):
+                verify_collector_urls({**specs, "tokyo-eia": {"url": f"https://{host}/"}})
+
+    def test_same_domain_retries_only_failed_collector(self):
+        success, failure = "tokyo-planning-council", "tokyo-eia"
+        pages = [{"actions_caches": [marker(success, NOW), marker(failure, NOW, outcome="retry")]}]
+        next_tick = NOW + schedule.TICK
+        successes, attempted = schedule.cache_history(pages, REF, next_tick)
+        due = schedule.due_sources([success, failure], successes, next_tick, attempted)
+        self.assertEqual(due, [failure])
+        plan = schedule.plan_summary(due, "due")
+        self.assertIn("1出典・1収集対象", plan)
+        self.assertIn(failure, plan)
+        self.assertNotIn(success, plan)
+
+    def test_summary_groups_the_flat_collector_matrix_without_changing_it(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "summary.md"
+            result = subprocess.check_output([
+                sys.executable, "-B", str(SCRIPTS / "project_collection_schedule.py"),
+                "--mode", "force", "--family", "all", "--summary", str(target),
+            ])
+            text = target.read_text()
+        self.assertEqual(json.loads(result), sorted(COLLECTOR_DOMAINS))
+        self.assertIn("今回 **9出典・14収集対象**", text)
+        self.assertEqual(text.count("metro.tokyo.lg.jp"), 1)
+        self.assertIn("| 東京都 | `metro.tokyo.lg.jp` | `tokyo-eia`、`tokyo-planning-council` |", text)
+        self.assertIn("今回 **0出典・0収集対象**", schedule.plan_summary([], "due"))
 
     def test_zero_jobs_after_success(self):
         now = schedule.timestamp("2026-12-11T00:13:00Z")
@@ -83,14 +130,56 @@ class ScheduleTest(unittest.TestCase):
             delayed = t + timedelta(hours=2, minutes=59)
             self.assertEqual(schedule.due_sources(batch, {}, delayed), batch)
 
+    def test_an_empty_tick_recovers_one_missed_pair_and_rechecks_under_lock(self):
+        now = schedule.timestamp("2026-12-12T03:13:00Z")
+        known = {s: now - timedelta(hours=4) for s, group in schedule.BOOTSTRAP_PHASES.items()
+                 if group in {2, 3, 5}}
+        sources = sorted(schedule.BOOTSTRAP_PHASES)
+        first = ["nagoya-eia", "osaka-city-eia"]
+        self.assertEqual(schedule.due_sources(sources, known, now), first)
+        known[first[0]] = now + timedelta(minutes=1)
+        check = now + timedelta(minutes=2)
+        self.assertEqual(schedule.due_sources([first[0]], known, check), [])
+        self.assertEqual(schedule.due_sources([first[1]], known, check), [first[1]])
+        known[first[1]] = check
+        self.assertEqual(schedule.due_sources(sources, known, check), [])
+        self.assertEqual(schedule.due_sources(sources, known, now + schedule.TICK),
+                         ["osaka-naniwasuji", "tokyo-planning-council"])
+
+    def test_repeated_missed_windows_cannot_starve_unchecked_sources(self):
+        now = NOW
+        known = {}
+        sources = sorted(schedule.BOOTSTRAP_PHASES)
+        for _ in range(7):
+            pair = schedule.due_sources(sources, known, now)
+            self.assertEqual(len(pair), 2)
+            self.assertTrue(known.keys().isdisjoint(pair))
+            known.update(dict.fromkeys(pair, now))
+            now += 7 * schedule.TICK
+        self.assertEqual(sorted(known), sources)
+        self.assertEqual(schedule.due_sources(sources, known, now), [])
+
+    def test_backup_retries_both_failed_first_attempts_without_adding_a_second_pair(self):
+        sources = sorted(schedule.BOOTSTRAP_PHASES)
+        for offset in range(schedule.BOOTSTRAP_TICKS):
+            start = NOW + schedule.TICK * offset
+            pair = schedule.due_sources(sources, {}, start)
+            pages = [{"actions_caches": [marker(source, start, outcome="retry") for source in pair]}]
+            backup = start + timedelta(hours=2, minutes=30)
+            successes, attempted = schedule.cache_history(pages, REF, backup)
+            self.assertEqual(schedule.due_sources(sources, successes, backup, attempted), pair)
+            next_tick = start + schedule.TICK
+            successes, attempted = schedule.cache_history(pages, REF, next_tick)
+            self.assertEqual(len(schedule.due_sources(sources, successes, next_tick, attempted)), 4)
+
     def test_retry_after_first_failure_and_no_reset_on_failed_manual_run(self):
         failure = marker(NOTICE, NOW, outcome="retry")
-        successes = schedule.last_successes([{"actions_caches": [failure]}], REF, NOW)
+        successes, _ = schedule.cache_history([{"actions_caches": [failure]}], REF, NOW)
         for n in range(1, 8):
             self.assertEqual(schedule.due_sources([NOTICE], successes, NOW + n * schedule.TICK), [NOTICE])
         success = marker(NOTICE, NOW - timedelta(days=1), run=122)
         for entries in ([failure, success], [success, failure]):
-            successes = schedule.last_successes([{"actions_caches": entries}], REF, NOW)
+            successes, _ = schedule.cache_history([{"actions_caches": entries}], REF, NOW)
             self.assertEqual(schedule.due_sources([NOTICE], successes, NOW), [])
 
     def test_cache_list_filters_ref_version_source_and_future_markers(self):
@@ -104,7 +193,7 @@ class ScheduleTest(unittest.TestCase):
             ]},
             {"actions_caches": [old, marker("unknown-source", now)]},
         ]
-        successes = schedule.last_successes(pages, REF, now)
+        successes, _ = schedule.cache_history(pages, REF, now)
         self.assertEqual(successes, {RAIL: schedule.timestamp(recent["created_at"])})
 
     def test_force_cli_bypasses_time_cache_and_gh(self):
@@ -152,7 +241,7 @@ class ScheduleTest(unittest.TestCase):
             "gh", "api", "--method", "GET", "--paginate", "/repos/owner/repo/actions/caches",
             "--jq", "{actions_caches: .actions_caches} | @json",
             "-f", f"ref={REF}", "-f", f"key={schedule.MARKER_PREFIX}", "-F", "per_page=100",
-        ])
+        ], timeout=30)
         output.assert_called_once_with(json.dumps([RAIL]))
 
     def test_cache_api_failure_aborts_plan_without_json(self):
