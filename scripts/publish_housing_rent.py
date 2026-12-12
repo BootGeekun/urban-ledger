@@ -11,7 +11,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
-from extract_housing_rent_2013 import extract_table84
+from extract_housing_rent_2013 import RENT_BANDS, extract_table84, read_rent_band_counts
 from extract_housing_rent_2013_geographies import SURVEY_RESULTS, extract_geographies
 from ingest_land_prices import sha256
 from publish_land_prices import package_release
@@ -41,6 +41,15 @@ EXCLUDE_ZERO = "2_家賃０円を含まない"
 XLSX_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 REL_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 SHEET_PATH = "xl/worksheets/sheet1.xml"
+RENT_BAND_COUNT_UNIT = "戸"
+RENT_BAND_COLUMNS_2018 = (*"KLMNOPQRSTUVWXYZ", "AA", "AB", "AC", "AD", "AE")
+RENT_BAND_COLUMNS_2023 = tuple("EFGHIJKLMNOPQRSTUVWXY")
+
+
+def rent_band_headers(columns, measure_row, dimension_row, band_row, unit_row):
+    return {f"{column}{row}": label for column, band in zip(columns, RENT_BANDS, strict=True)
+            for row, label in ((measure_row, "借家（専用住宅）数"), (dimension_row, MEASURE),
+                               (band_row, f"{band['code']}_{band['label']}"), (unit_row, RENT_BAND_COUNT_UNIT))}
 
 
 @dataclass(frozen=True)
@@ -49,7 +58,7 @@ class Layout:
     stat_info_id: str
     view_id: str
     first_data_row: int
-    columns: tuple[str, str, str, str, str]
+    columns: tuple[str, ...]
     survey_title_cell: str
     table_title_cell: str
     headers: dict[str, str]
@@ -57,16 +66,18 @@ class Layout:
 
 LAYOUTS = {
     2018: Layout(
-        "131", "000031865913", "0003356469", 12, ("E", "F", "H", "J", "AG"), "D2", "D3", {
+        "131", "000031865913", "0003356469", 12, ("E", "F", "H", "J", *RENT_BAND_COLUMNS_2018, "AG"), "D2", "D3", {
             "AG6": MEASURE, "AG7": MEAN, "AG9": EXCLUDE_ZERO, "AG10": "円",
             "E11": "地域識別コード", "F11": "地域区分－全国・都道府県・市区町村",
             "H11": "住宅の建て方", "J11": "住宅の延べ面積",
+            **rent_band_headers(RENT_BAND_COLUMNS_2018, 6, 7, 9, 10),
         },
     ),
     2023: Layout(
-        "130", "000040210078", "0004021532", 10, ("A", "B", "C", "D", "AA"), "A1", "A2", {
+        "130", "000040210078", "0004021532", 10, ("A", "B", "C", "D", *RENT_BAND_COLUMNS_2023, "AA"), "A1", "A2", {
             "AA5": MEASURE, "AA6": MEAN, "AA7": EXCLUDE_ZERO, "AA8": "円",
             "A9": "地域識別コード", "B9": "地域区分", "C9": "住宅の建て方", "D9": "住宅の延べ面積",
+            **rent_band_headers(RENT_BAND_COLUMNS_2023, 5, 6, 7, 8),
         },
     ),
 }
@@ -181,7 +192,7 @@ def read_table(path, entry, layout):
                 selected_headers.update({f"{column}{number}": value for column, value in cells.items()
                                          if f"{column}{number}" in headers})
                 continue
-            area_type, area, building, floor, value = (cells.get(column) for column in layout.columns)
+            area_type, area, building, floor, *band_counts, value = (cells.get(column) for column in layout.columns)
             # XLSX stores a as text and the numeric geography codes as numbers.
             area_type = str(area_type)
             area_code, _, area_name = area.partition("_") if isinstance(area, str) else ("", "", "")
@@ -189,11 +200,15 @@ def read_table(path, entry, layout):
                 raise ValueError(f"{path.name} row {number}: unexpected area code, name or type")
             building_code = coded_label(building, BUILDINGS)
             floor_code = coded_label(floor, FLOOR_AREAS)
-            name, kind, values = areas.setdefault(area_code, (area_name, area_type, {}))
+            name, kind, values, rent_band_counts = areas.setdefault(area_code, (area_name, area_type, {}, {}))
             bucket = values.setdefault(building_code, {})
             if name != area_name or kind != area_type or floor_code in bucket:
                 raise ValueError(f"{path.name} row {number}: inconsistent or duplicate area/category")
             bucket[floor_code] = mean_value(value)
+            try:
+                rent_band_counts.setdefault(building_code, {})[floor_code] = read_rent_band_counts(band_counts)
+            except ValueError as error:
+                raise ValueError(f"{path.name} row {number}: {error}") from error
             if value is None:
                 counts["blank"] += 1
             elif type(value) is int:
@@ -203,10 +218,10 @@ def read_table(path, entry, layout):
                 counts[value] += 1
 
     if selected_headers != headers:
-        raise ValueError(f"{path.name}: table identity, dimensions or zero-excluded mean header changed")
+        raise ValueError(f"{path.name}: table identity, dimensions, rent band count or zero-excluded mean header changed")
     if len(areas) != entry["areaCount"]:
         raise ValueError(f"{path.name}: expected {entry['areaCount']} survey areas, found {len(areas)}")
-    for code, (_, _, values) in areas.items():
+    for code, (_, _, values, _) in areas.items():
         if {building: set(floors) for building, floors in values.items()} != COMBINATIONS:
             raise ValueError(f"{path.name}: incomplete or unexpected building/floor-area coverage for {code}")
     return areas, counts
@@ -244,13 +259,17 @@ def legacy_edition(raw_dir, reference, geography_reference):
         "scope": "全国・都道府県・市区（特別区部の合計を含む）。",
         "defaultAreaSource": {key: manifest[key] for key in ("source", "tableNumber", "tableTitle", "viewTableNumber")},
         "areaSources": area_sources,
+        "municipalArchiveSources": {
+            item["prefectureCode"]: item["archiveSource"] for item in manifest["archives"]
+        },
         "archiveManifest": f"data/raw/{DATASET}/{reference['manifest']}", "archiveManifestSha256": reference["manifestSha256"],
         "aggregateArchiveManifest": f"data/raw/{DATASET}/{geography_reference['manifest']}",
         "aggregateArchiveManifestSha256": geography_reference["manifestSha256"],
         "archiveCount": len(archives), "archiveBytes": sum(item["archiveBytes"] for item in archives),
         "geographyCountByAreaTypeCode": dict(Counter(row["areaTypeCode"] for row in records.values())),
         "majorCityComparisonCount": city_comparisons,
-        "areaCount": len(records), "meanColumn": "AF", "cellsPerArea": sum(map(len, COMBINATIONS.values())),
+        "areaCount": len(records), "meanColumn": "AF", "rentBandCountColumns": "J:AD",
+        "cellsPerArea": sum(map(len, COMBINATIONS.values())),
         "publishedValueCount": sum(count for value, count in counts.items() if type(value) is int),
         "zeroValueCount": counts[0], "blankValueCount": counts[None],
         "markerCounts": {marker: counts[marker] for marker in MARKERS},
@@ -271,10 +290,12 @@ def build_release(raw_dir):
         layout = LAYOUTS[year]
         path = archived_workbook(raw_dir, entry, layout)
         areas, counts = read_table(path, entry, layout)
-        for code, (name, kind, values) in areas.items():
-            annual[code].append({"year": year, "areaName": name, "areaTypeCode": kind, "values": values})
+        for code, (name, kind, values, rent_band_counts) in areas.items():
+            annual[code].append({"year": year, "areaName": name, "areaTypeCode": kind, "values": values,
+                                 "rentBandCounts": rent_band_counts})
         verification.append({
             **entry, "meanColumn": layout.columns[-1], "cellsPerArea": sum(map(len, COMBINATIONS.values())),
+            "rentBandCountColumns": f"{layout.columns[4]}:{layout.columns[-2]}",
             "publishedValueCount": counts["published"], "zeroValueCount": counts["zero"],
             "blankValueCount": counts["blank"], "markerCounts": {marker: counts[marker] for marker in MARKERS},
         })
@@ -283,6 +304,8 @@ def build_release(raw_dir):
         "publisher": raw["publisher"], "survey": raw["survey"], "terms": raw["terms"],
         "buildingTypes": [{"code": code, "label": label} for code, label in BUILDINGS.items()],
         "floorAreaBands": [{"code": code, "label": label} for code, label in FLOOR_AREAS.items()],
+        "rentBandCountsUnit": RENT_BAND_COUNT_UNIT,
+        "rentBands": RENT_BANDS,
         "markers": MARKERS, "yearlyVerification": verification,
         "methods": {
             "price": "住宅・土地統計調査の民営借家（専用住宅）の1住戸当たり1か月の平均家賃。各原表の「家賃０円を含まない」平均列の値を使用。",
@@ -290,6 +313,7 @@ def build_release(raw_dir):
             "geography": "原表の5桁地域コードと調査年ごとの地域名・地域識別コードを保持。",
             "historicalGeography": "2013年は第113表の全国、第96表の47都道府県、第84表の988市区（特別区部の合計を含む）。原表に掲載のない地域には2013年の年次行がない。",
             "coverage": "平均の数値と原表の記号を区別し、空欄は null とする。数値0は原表の表章単位未満の集計値。原表に行がない組み合わせはキーを持たない。",
+            "rentBandCounts": "同じ原表の民営借家（専用住宅）の月額家賃階級別戸数を掲載。総数は家賃０円と不詳を含む。標本調査による推計値で、四捨五入により内訳の和と総数は一致しない場合がある。数値０・原表記号・空欄を区別する。2013年の21大都市は市区の収録元である第84表の戸数を掲載する。",
         },
     }, annual)
 

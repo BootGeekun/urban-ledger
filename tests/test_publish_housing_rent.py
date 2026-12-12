@@ -48,6 +48,62 @@ class HousingRentPublicationTest(unittest.TestCase):
                     self.assertEqual(sum(map(len, row["values"].values())), 36)
                     self.assertEqual(set(row["values"]["5"]), {"0"})
 
+    def test_rent_band_definitions_and_counts_match_original_tables(self):
+        self.assertEqual(self.manifest["rentBandCountsUnit"], "戸")
+        bands = self.manifest["rentBands"]
+        self.assertEqual([band["code"] for band in bands], [*(f"{i:02d}" for i in range(20)), "99"])
+        self.assertEqual([(bands[index]["lowerYen"], bands[index]["upperYenExclusive"])
+                          for index in (0, 1, 2, 14, 15, 19, 20)],
+                         [(None, None), (0, 1), (1, 5000), (90000, 100000), (100000, 110000),
+                          (200000, None), (None, None)])
+        self.assertEqual([entry["rentBandCountColumns"] for entry in self.manifest["yearlyVerification"]],
+                         ["J:AD", "K:AE", "E:Y"])
+        rows = json.loads(self.payloads["27127"])["annual"]
+        self.assertEqual([row["rentBandCounts"]["0"]["2"] for row in rows], [
+            [11030, 10, "-", 140, 30, "-", "-", 20, 40, 170, 1550, 1910, 1670, 3100, 760, 1010, 420, 130, 40, 20, 20],
+            [10880, 90, "-", "-", 420, 50, 20, "-", "-", 310, 840, 1830, 2150, 2280, 1370, 540, 90, 650, "-", "-", 250],
+            [12600, 240, "-", "-", 120, "-", 150, 40, 190, 450, 1040, 1370, 2360, 3040, 1290, 1230, 470, 500, 90, 30, 20],
+        ])
+        city_2013 = json.loads(self.payloads["27100"])["annual"][0]
+        self.assertEqual(city_2013["rentBandCounts"]["0"]["2"][:3], [164560, 890, 210])
+        self.assertEqual(json.loads(self.payloads["27144"])["annual"][2]["rentBandCounts"]["1"]["1"], ["-"] * 21)
+
+    def test_band_counts_cover_the_same_keys_as_means_across_all_areas(self):
+        for blob in self.payloads.values():
+            for row in json.loads(blob)["annual"]:
+                distributions = row["rentBandCounts"]
+                self.assertEqual(distributions.keys(), row["values"].keys())
+                for building, floors in row["values"].items():
+                    self.assertEqual(distributions[building].keys(), floors.keys())
+                    self.assertTrue(all(len(counts) == 21 for counts in distributions[building].values()))
+
+    def test_modern_workbook_validates_count_headers_and_units(self):
+        entries = json.loads((self.archive / "manifest.json").read_bytes())["sources"]
+        for entry, column in zip(entries, ("K10", "S7"), strict=True):
+            layout = housing.LAYOUTS[entry["year"]]
+            path = self.archive / entry["archive"]
+            row_number = int(column[1:])
+            headers_by_row = {}
+            for cell, label in {**layout.headers, layout.survey_title_cell: entry["surveyTitle"],
+                                layout.table_title_cell: entry["tableTitle"]}.items():
+                name = cell.rstrip("0123456789")
+                headers_by_row.setdefault(int(cell[len(name):]), {})[name] = label
+            headers_by_row[row_number][column[0]] = "誤った見出し"
+            with self.subTest(year=entry["year"]), patch.object(housing, "worksheet_rows", return_value=headers_by_row.items()):
+                with self.assertRaisesRegex(ValueError, "rent band count.*header changed"):
+                    housing.read_table(path, entry, layout)
+
+    def test_modern_workbook_rejects_rent_band_count_above_published_total(self):
+        entries = json.loads((self.archive / "manifest.json").read_bytes())["sources"]
+        for entry in entries:
+            layout = housing.LAYOUTS[entry["year"]]
+            path = self.archive / entry["archive"]
+            row = dict(zip(layout.columns[:7], ("a", "00000_全国", "0_総数", "2_30～49ｍ2", 1000, 10, 1010), strict=True))
+            with (self.subTest(year=entry["year"]),
+                  patch.object(housing, "worksheet_rows", return_value=[(layout.first_data_row, row)]),
+                  self.assertRaisesRegex(ValueError, "Rent band count exceeds the published total")):
+                housing.read_table(path, entry, layout)
+
     def test_legacy_excludes_unpublished_geographies_and_keeps_source_names(self):
         lacking_2013 = {code for code, content in self.payloads.items()
                         if json.loads(content)["annual"][0]["year"] != 2013}
@@ -69,6 +125,9 @@ class HousingRentPublicationTest(unittest.TestCase):
         default = edition["defaultAreaSource"]
         self.assertEqual((default["source"], default["tableNumber"], default["viewTableNumber"]),
                          ("https://www.e-stat.go.jp/dbview?sid=0003105143", "84", "203-1-2"))
+        municipal = edition["municipalArchiveSources"]
+        self.assertEqual(set(municipal), {f"{p:02d}" for p in range(1, 48)})
+        self.assertEqual(municipal["27"], "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000028113354&fileKind=0")
         sources = edition["areaSources"]
         self.assertEqual(set(sources), {f"{p:02d}000" for p in range(48)})
         for code, number, file_id in (("00000", "113", "000028504577"), ("01000", "96", "000028109980"),

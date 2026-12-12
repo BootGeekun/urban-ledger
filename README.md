@@ -10,7 +10,7 @@
 |---|---|---|
 | 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。拡張版は平均値と比較可能な地点の前年比も収録。[地域別目録](data/published/land-prices/current.json)・[拡張版](data/published/land-rollups/current.json) |
 | 総務省「小売物価統計調査」の民営家賃 | 2000年1月〜2026年10月。過去の掲載地域を含む95コード | 調査対象都市における住宅3.3㎡当たりの月額（円）。[地域別目録](data/published/retail-rent/current.json) |
-| 総務省「住宅・土地統計調査」の民営借家の平均家賃 | 2013年は全国・47都道府県・988市区、2018年・2023年は原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均。[地域別目録](data/published/housing-rent/current.json) |
+| 総務省「住宅・土地統計調査」の民営借家の平均家賃・家賃帯別戸数 | 2013年は全国・47都道府県・988市区、2018年・2023年は原表各1,039地域 | 建て方・延べ面積別の1住戸当たり月額（円）。家賃0円を除く公式平均と家賃帯別の公表戸数（0円・不詳を含む）。[地域別目録](data/published/housing-rent/current.json) |
 | 総務省「住宅・土地統計調査」の建築時期別家賃 | 全国・47都道府県・21大都市。全構造は2018年・2023年、木造・非木造は2013年も掲載 | 民営借家の居住室1畳当たり月額（円、共益費・管理費を除く）。[地域別目録](data/published/construction-period-rent/current.json) |
 | 総務省「住宅・土地統計調査」の住宅数と空き家 | 2013年・2018年・2023年の全国・47都道府県・原表掲載市区町村 | 総住宅数、居住世帯あり・なし、空き家、空き家のうち賃貸用（戸）。[地域別目録](data/published/housing-stock/current.json) |
 | 総務省「住民基本台帳に基づく人口、人口動態及び世帯数調査」 | 全国・都道府県・市区町村・郡・島しょ | 2014〜2026年の各年1月1日現在の登録人口・世帯数と、2013〜2025年の人口動態。転入・転出は国内・国外別にも収録。[地域別目録](data/published/resident-registry/current.json) |
@@ -123,9 +123,11 @@ python3 -B scripts/publish_land_rollups.py --through 2026
 
 `current.json` に調査年・定義・区分コード・公表記号・原本と各地域ファイルのSHA-256を掲載します。`areas/<5桁地域コード>.json` の `annual` は、調査年ごとの原表の地域名、地域識別コード、建て方と延べ面積をキーとする `values` を持ちます。原表の数値0（表章単位未満）、記号 `-`（該当数値がない、または数値が得られない）、空欄（`null`）、掲載行のない組み合わせ（キーなし）を区別します。建て方「その他」は延べ面積総数だけ掲載されます。例えば2023年の建て方総数・30〜49㎡は大阪市北区（`27127`）79,427円、堺市西区（`27144`）59,262円、横浜市西区（`14103`）93,718円です。[公表目録](data/published/housing-rent/current.json)・[2018年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2018/pdf/riyou.pdf)・[2023年の利用上の注意](https://www.stat.go.jp/data/jyutaku/2023/pdf/riyou.pdf)
 
-2013年は第113表から全国、第96表から47都道府県の原表値を収録します。第96表の21大都市は第84表の市区データとの照合に使います。各地域の地名と7桁の原表地域識別子 `sourceAreaIdentifier` を保持します。`yearlyVerification` の2013年欄では `areaSources` が全国・都道府県ごとの出典、`defaultAreaSource` が市区の出典です。2013年に原表がない3市は `annual` に2013年の行がありません。建て方総数・30〜49㎡は全国58,869円、北海道45,579円、大阪府59,571円です。[全国の第113表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000028504577)・[大阪府の第96表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000028111167)・[市区の第84表](docs/housing-rent-2013-table84.md)
+同じ地域・年・建て方・延べ面積の `rentBandCounts` には、`current.json` の `rentBands` 順に、家賃の総数、0円、金額帯、不詳の公表戸数を収録します。金額帯の下端は含み、上端は含みません。例として2023年の大阪市北区・建て方総数・30〜49㎡は総数12,600戸、月8万円以上9万円未満3,040戸です。平均家賃の集計対象からは家賃0円が除かれます。記号・空欄を0戸に置き換えず、表示単位に丸めた内訳の合計から総数を求めません。2013年の21大都市は、他の市区と同じ第84表の戸数を使います。例えば大阪市・30〜49㎡の総数は第84表で164,560戸、第96表では164,600戸です。
 
-出典は総務省統計局「住宅・土地統計調査」（e-Stat）です。2013年のXLS 95冊と2018年・2023年のXLSX各1冊を取得時の内容で保存し、街模様が平均欄と地域・分類情報を抽出しました。原本目録に閲覧ページと原本ごとの取得URL、取得日、サイズ、SHA-256を記載しています。[原本目録](data/raw/housing-rent/manifest.json)・[2013年の市区原本目録](data/raw/housing-rent/2013/manifest.json)・[2013年の全国・都道府県原本目録](data/raw/housing-rent/2013-geographies/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+2013年は第113表から全国、第96表から47都道府県の原表値を収録します。第96表の21大都市は第84表の市区データとの照合に使います。各地域の地名と7桁の原表地域識別子 `sourceAreaIdentifier` を保持します。`yearlyVerification` の2013年欄では `areaSources` が全国・都道府県ごとの出典、`defaultAreaSource` が市区の平均家賃表です。市区の家賃帯別戸数は、`municipalArchiveSources` から都道府県コードで第84表の原本を選びます。2013年に原表がない3市は `annual` に2013年の行がありません。建て方総数・30〜49㎡は全国58,869円、北海道45,579円、大阪府59,571円です。[全国の第113表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000028504577)・[大阪府の第96表](https://www.e-stat.go.jp/stat-search/files?stat_infid=000028111167)・[市区の第84表](docs/housing-rent-2013-table84.md)
+
+出典は総務省統計局「住宅・土地統計調査」（e-Stat）です。2013年のXLS 95冊と2018年・2023年のXLSX各1冊を取得時の内容で保存し、街模様が平均欄、家賃帯別の戸数と地域・分類情報を抽出しました。原本目録に閲覧ページと原本ごとの取得URL、取得日、サイズ、SHA-256を記載しています。[原本目録](data/raw/housing-rent/manifest.json)・[2013年の市区原本目録](data/raw/housing-rent/2013/manifest.json)・[2013年の全国・都道府県原本目録](data/raw/housing-rent/2013-geographies/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 ```sh
 python3 -m venv /tmp/housing-rent-env

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize official 2013 table 84 rent means from pinned prefecture workbooks."""
+"""Normalize official 2013 table 84 rents from pinned prefecture workbooks."""
 
 import argparse
 from collections import Counter
@@ -28,6 +28,55 @@ FLOOR_AREAS = (
     ("29㎡以下", "and under"), ("30～49㎡", ""), ("50～69", ""),
     ("70～99", ""), ("100～149", ""), ("150㎡以上", "and over"),
 )
+RENT_BAND_EDGES = (0, 1, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 60000,
+                   70000, 80000, 90000, 100000, 110000, 120000, 150000, 200000)
+
+
+def rent_band_label(lower, upper):
+    if lower == 0:
+        return "0円"
+    if upper is None:
+        return f"{lower:,}円以上"
+    return f"{lower:,}～{upper:,}円未満"
+
+
+RENT_BANDS = (
+    {"code": "00", "label": "総数", "lowerYen": None, "upperYenExclusive": None},
+    *({"code": f"{index:02d}", "label": rent_band_label(lower, upper),
+       "lowerYen": lower, "upperYenExclusive": upper}
+      for index, (lower, upper) in enumerate(zip(RENT_BAND_EDGES, (*RENT_BAND_EDGES[1:], None), strict=True), 1)),
+    {"code": "99", "label": "不詳", "lowerYen": None, "upperYenExclusive": None},
+)
+LEGACY_BAND_LABELS = (
+    "0円", "1～5,000円未満", *(band["label"].removesuffix("円未満") for band in RENT_BANDS[3:19]),
+    "200,000円以上", "不詳",
+)
+
+
+def read_rent_band_counts(values):
+    if len(values) != len(RENT_BANDS):
+        raise ValueError("Unexpected number of rent band count cells")
+    counts = []
+    for value in values:
+        if value is None or value == "":
+            counts.append(None)
+        elif value == "-":
+            counts.append(value)
+        elif (type(value) is int or type(value) is float and value.is_integer()) and 0 <= value <= 2**53 - 1:
+            counts.append(int(value))
+        else:
+            raise ValueError(f"Unexpected rent band count {value!r}")
+    total = counts[0]
+    if type(total) is int and any(type(count) is int and count > total for count in counts[1:]):
+        raise ValueError("Rent band count exceeds the published total")
+    return counts
+
+
+def check_legacy_band_headers(sheet, offset=0):
+    total, measure = ("".join(str(sheet.cell_value(7 + offset, column)).split()) for column in (9, 10))
+    labels = tuple("".join(str(value).split()) for value in sheet.row_values(9 + offset)[10:30])
+    if (total, measure, labels) != ("総数", "１か月当たり家賃", LEGACY_BAND_LABELS):
+        raise ValueError("Unexpected 2013 rent band count headers")
 
 
 def read_mean(value):
@@ -57,7 +106,7 @@ def read_region(sheet, heading, prefecture):
         "areaName": "".join(name[2].split()),
         "areaTypeCode": AREA_TYPES[match[2]],
         "sourceAreaIdentifier": source_id,
-        "values": read_values(sheet, heading, source_id),
+        **read_values(sheet, heading, source_id),
     }
 
 
@@ -68,19 +117,30 @@ def read_values(sheet, heading, source_id):
             "203", source_id, position, label, short_label,
         ):
             raise ValueError(f"row {heading + position + 1}: unexpected building or floor-area code")
-        return row[31]
+        return row
+
+    def read_rent_row(position, label, short_label):
+        row = check_row(position, label, short_label)
+        try:
+            return read_mean(row[31]), read_rent_band_counts(row[9:30])
+        except ValueError as error:
+            raise ValueError(f"row {heading + position + 1}: {error}") from error
 
     values = {}
+    rent_band_counts = {}
     for index, (label, short_label) in enumerate(BUILDINGS):
         position = 1 + index * 8
-        floors = {"0": read_mean(check_row(position, label, short_label))}
+        mean, counts = read_rent_row(position, label, short_label)
+        floors = {"0": mean}
+        count_floors = {"0": counts}
         if label != "その他":
             for code, (floor_label, floor_short_label) in enumerate(FLOOR_AREAS, 1):
-                floors[str(code)] = read_mean(check_row(position + code, floor_label, floor_short_label))
-            if check_row(position + 7, "１住宅当たり延べ面積(㎡)", "AV-2") != "-":
+                floors[str(code)], count_floors[str(code)] = read_rent_row(position + code, floor_label, floor_short_label)
+            if check_row(position + 7, "１住宅当たり延べ面積(㎡)", "AV-2")[31] != "-":
                 raise ValueError(f"row {heading + position + 8}: unexpected rent on average-area row")
         values[str(index)] = floors
-    return values
+        rent_band_counts[str(index)] = count_floors
+    return {"values": values, "rentBandCounts": rent_band_counts}
 
 
 def extract_sheet(sheet, prefecture):
@@ -90,6 +150,7 @@ def extract_sheet(sheet, prefecture):
             or sheet.cell_value(7, 30) != "１か月当たり家賃(円)"
             or "".join(sheet.cell_value(9, 31).split()) != "家賃0円を含まない"):
         raise ValueError("unexpected Table 84 worksheet layout or rent definition")
+    check_legacy_band_headers(sheet)
     for heading in range(17, sheet.nrows, 42):
         yield read_region(sheet, heading, prefecture)
 
