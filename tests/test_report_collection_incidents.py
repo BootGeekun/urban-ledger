@@ -48,6 +48,34 @@ def report(api, dry_run=False):
 
 
 class CollectionIncidentReporting(unittest.TestCase):
+    @patch.dict(reporter.os.environ, GITHUB_EVENT_NAME="schedule", GITHUB_RUN_ATTEMPT="1",
+                GITHUB_WORKFLOW_REF=f"{REPO}/{RUN['path']}@refs/heads/main")
+    def test_recovery_audit_only_replays_completed_scheduler_failures(self):
+        api = FakeGitHub()
+        bot = {**RUN, "event": "workflow_dispatch", "run_number": 5, "run_attempt": 1,
+               "display_title": "Scheduler 24/0m", "actor": {"login": "github-actions[bot]", "id": 41898282}}
+        excluded = [{"conclusion": "success"}, {"conclusion": "cancelled"}, {"run_attempt": 2},
+                    {"head_branch": "other"}, {"head_repository": None}, {"status": "waiting"},
+                    {"event": "schedule"}, {"actor": {"login": "operator"}}, {"display_title": "Manual check (all)"},
+                    {"display_title": "Scheduler 24/9m"}, {"path": ".github/workflows/another.yml"}]
+        rows = [bot, *({**bot, "id": 100 + i, **entry} for i, entry in enumerate(excluded))]
+        with patch.object(reporter, "run_history", return_value=rows), patch.object(
+                reporter, "report", return_value=["incident"]) as replay:
+            self.assertEqual(reporter.audit_scheduler_failures(api, REPO, "main"), ["incident"])
+            replay.assert_called_once_with(api, REPO, "main", 43, 1, dry_run=False)
+            for change in ({"GITHUB_EVENT_NAME": "workflow_dispatch"}, {"GITHUB_RUN_ATTEMPT": "2"},
+                           {"GITHUB_WORKFLOW_REF": f"{REPO}/{RUN['path']}@refs/heads/topic"}):
+                with patch.dict(reporter.os.environ, change), self.assertRaises(ValueError):
+                    reporter.audit_scheduler_failures(api, REPO, "main")
+            self.assertEqual(replay.call_count, 1)
+
+        with patch.object(reporter, "run_history", return_value=[bot, {**bot, "run_number": 6, "id": 44}]), \
+                patch.object(reporter, "report", side_effect=[URLError("unavailable"), []]) as replay:
+            with self.assertRaisesRegex(RuntimeError, "runs 43"):
+                reporter.audit_scheduler_failures(api, REPO, "main")
+            self.assertEqual(replay.call_count, 2)
+            replay.assert_called_with(api, REPO, "main", 44, 1, dry_run=False)
+
     def test_dispatch_with_a_real_candidate_has_no_writes(self):
         api = FakeGitHub()
         self.assertIn("would open", report(api, True)[0])

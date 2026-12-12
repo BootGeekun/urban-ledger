@@ -1,16 +1,12 @@
 name: Check public data sources
+run-name: >-
+  ${{ inputs.reservation && format('Scheduler {0}', inputs.reservation) ||
+      (github.event_name == 'schedule' || inputs.recover) && 'Scheduler recovery' ||
+      format('Manual check ({0})', inputs.source) }}
 on:
   schedule:
-    - cron: "13 */3 * * *" # 00:13, 03:13, …, 21:13 JST
-    # Give the primary timer 2 h 30 min. Register each fallback separately.
-    - cron: "43 2 * * *"
-    - cron: "43 5 * * *"
-    - cron: "43 8 * * *"
-    - cron: "43 11 * * *"
-    - cron: "43 14 * * *"
-    - cron: "43 17 * * *"
-    - cron: "43 20 * * *"
-    - cron: "43 23 * * *"
+    - cron: "11 2 * * *"  # 11:11 JST
+    - cron: "22 13 * * *" # 22:22 JST
   workflow_dispatch:
     inputs:
       source:
@@ -22,30 +18,96 @@ on:
         description: "定刻処理の補完（all限定。出典ごとに前回の成功と再試行を確認）"
         type: boolean
         default: false
+      recover:
+        description: "予約がない場合に定期収集を開始・復旧（all 限定）"
+        type: boolean
+        default: false
+      reservation:
+        description: "自動予約専用。手動操作では空欄"
+        type: string
+        default: ""
 
 permissions: {}
 
 jobs:
-  tick:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+  control:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      github.run_attempt == '1' && vars.COLLECTION_SCHEDULER_PAUSED != 'true' &&
+      (github.event_name == 'schedule' || inputs.recover || inputs.reservation != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    concurrency: &reservation-lock
+      group: collection-reservation
+      queue: max
+    permissions:
+      actions: write
+      contents: read
+    outputs:
+      timer: ${{ steps.admit.outputs.timer }}
+      not_before: ${{ steps.admit.outputs.not_before }}
+      collect: ${{ steps.admit.outputs.collect }}
+    steps:
+      - &scheduler-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Validate the reservation or recover a stopped chain
+        id: admit
+        env: &scheduler-env
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SOURCE: ${{ github.event_name == 'schedule' && 'all' || inputs.source }}
+          SCHEDULED: ${{ inputs.scheduled }}
+          RECOVER: ${{ github.event_name == 'schedule' || inputs.recover }}
+          RESERVATION: ${{ inputs.reservation }}
+        run: python3 -B scripts/collection_reservation.py admit
+
+  # No runner or reservation lock is held while GitHub waits.
+  clock:
+    needs: control
+    if: github.run_attempt == '1' && needs.control.outputs.timer != ''
+    environment: ${{ needs.control.outputs.timer }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record the timer completion
+        run: date -u
+
+  tick:
+    needs: control
+    if: >-
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.run_attempt == '1' && needs.control.outputs.collect == 'true') ||
+       (github.event_name == 'workflow_dispatch' && !inputs.recover && inputs.reservation == ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read
     outputs:
-      sources: ${{ steps.plan.outputs.sources }}
+      sources: ${{ steps.plan.outputs.sources || steps.manual.outputs.sources }}
+      collectors: ${{ steps.plan.outputs.collectors }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: scripts
-      - name: Select statistics due for checking
+      - *scheduler-checkout
+      - name: Freeze the batch and wait at most thirteen minutes
+        if: needs.control.outputs.collect == 'true'
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ github.event_name == 'schedule' && 'all' || inputs.source }}
-          DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled }}
+        run: python3 -B scripts/collection_schedule.py
+      - name: Confirm the current reservation before starting collectors
+        if: needs.control.outputs.collect == 'true'
+        env: *scheduler-env
+        run: python3 -B scripts/collection_reservation.py confirm
+      - name: Select statistics due for checking
+        if: inputs.reservation == ''
+        id: manual
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source }}
+          DUE_ONLY: ${{ inputs.scheduled }}
         run: |
           args=(--source "$SOURCE")
           if [[ "$DUE_ONLY" == true ]]; then args+=(--due-only); fi
@@ -55,7 +117,10 @@ jobs:
 
   check:
     needs: tick
-    if: needs.tick.outputs.sources != '[]'
+    if: >-
+      !cancelled() && needs.tick.result == 'success' &&
+      (inputs.reservation == '' || github.run_attempt == '1') &&
+      needs.tick.outputs.sources != '' && needs.tick.outputs.sources != '[]'
     strategy:
       fail-fast: false
       matrix:
@@ -69,14 +134,16 @@ jobs:
       DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       source: ${{ matrix.source }}
-      due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
+      due_only: ${{ inputs.scheduled }}
 
-  # Keep the development planner independent, even if the statistics planner fails.
   development-projects:
+    needs: [control, tick]
     if: >-
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (github.event_name == 'schedule' || inputs.source == 'all' ||
-       (inputs.source == 'development-projects' && !inputs.scheduled))
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      ((github.run_attempt == '1' && needs.control.outputs.collect == 'true' && needs.tick.result == 'success' &&
+        needs.tick.outputs.collectors != '' && needs.tick.outputs.collectors != '[]') ||
+       (github.event_name == 'workflow_dispatch' && inputs.reservation == '' && !inputs.recover &&
+        (inputs.source == 'all' || (inputs.source == 'development-projects' && !inputs.scheduled))))
     permissions:
       actions: read
       contents: write
@@ -86,3 +153,48 @@ jobs:
       DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
     with:
       due_only: true
+      candidates: ${{ needs.tick.outputs.collectors }}
+
+  # Re-read the markers even when a collector failed or all the matrices were empty.
+  advance:
+    needs: [control, clock, tick, check, development-projects]
+    if: >-
+      !cancelled() && github.run_attempt == '1' && vars.COLLECTION_SCHEDULER_PAUSED != 'true' &&
+      needs.control.result == 'success' &&
+      (needs.clock.result == 'success' || needs.control.outputs.collect == 'true')
+    concurrency: *reservation-lock
+    env:
+      NOT_BEFORE: ${{ needs.control.outputs.not_before }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - *scheduler-checkout
+      - name: Recheck ownership and dispatch one successor
+        env: *scheduler-env
+        run: python3 -B scripts/collection_reservation.py advance
+
+  # A bot dispatch may complete without a corresponding workflow_run event.
+  # Run independently so an incident-reporting outage cannot block recovery.
+  audit:
+    if: >-
+      github.event_name == 'schedule' && github.run_attempt == '1' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: collection-incident-writer
+      queue: max
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - *scheduler-checkout
+      - name: Reconcile missing scheduler incident reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 -B scripts/report_collection_incidents.py

@@ -30,7 +30,7 @@ def selected_sources(source, due_only):
     return [source]
 
 
-def due_sources(sources, pages, ref, now):
+def deadlines(sources, pages, ref, now):
     """Use the newest *state* per source, including a retry after an earlier success."""
     if not isinstance(pages, list):
         raise ValueError("Expected a list of GitHub cache pages")
@@ -56,12 +56,18 @@ def due_sources(sources, pages, ref, now):
                 elif created == latest[source][0] and checked != latest[source][1]:
                     latest[source] = created, None
                 break
-    result = []
+    result = {}
     for source in sources:
         checked = latest.get(source, (None, None))[1]
         if checked is None or not 0 <= now.timestamp() - checked < INTERVAL_SECONDS:
-            result.append(source)
+            result[source] = now
+        else:
+            result[source] = datetime.fromtimestamp(checked + INTERVAL_SECONDS, timezone.utc)
     return result
+
+
+def due_sources(sources, pages, ref, now):
+    return [key for key, due in deadlines(sources, pages, ref, now).items() if due <= now]
 
 
 def main():

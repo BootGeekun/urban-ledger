@@ -1,5 +1,6 @@
 """Record failures from trusted default-branch collection runs. Dispatch is read-only."""
 
+from datetime import datetime, timezone
 from functools import lru_cache
 import json
 import os
@@ -9,8 +10,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from collection_failure_history import previous_matches
-from collection_failure_signals import WORKFLOWS, classify_failure, failed_jobs
-from collection_incident_issues import upsert_issue
+from collection_failure_signals import FAILURES, REGULAR, WORKFLOWS, classify_failure, failed_jobs
+from collection_incident_issues import BOT_ID, BOT_LOGIN, upsert_issue
+from collection_reservation import TIMERS, TITLE, run_history
 
 
 API_ROOT = "https://api.github.com"
@@ -79,7 +81,7 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
             or run.get("head_branch") != branch or run.get("event") not in {"schedule", "workflow_dispatch"}
             or (run.get("id"), run.get("run_attempt"), run.get("status")) != (run_id, attempt, "completed")):
         raise ValueError("Expected a completed collection attempt from the default branch of this repository")
-    if run["conclusion"] not in {"failure", "timed_out", "startup_failure"}:
+    if run["conclusion"] not in FAILURES:
         return []
 
     jobs = []
@@ -120,13 +122,44 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
     return results
 
 
+def audit_scheduler_failures(api, repo, branch):
+    """Replay bot failures under the same writer lock and occurrence keys as workflow_run."""
+    path = f".github/workflows/{REGULAR}"
+    if (os.environ["GITHUB_EVENT_NAME"] != "schedule" or os.environ["GITHUB_RUN_ATTEMPT"] != "1"
+            or os.environ["GITHUB_WORKFLOW_REF"] != f"{repo}/{path}@refs/heads/{branch}"):
+        raise ValueError("Expected the scheduled default-branch collection audit")
+    results = []
+    errors = []
+    for row in sorted(run_history(datetime.now(timezone.utc)), key=lambda item: item["run_number"]):
+        actor = row.get("actor") or {}
+        match = TITLE.fullmatch(row.get("display_title") or "")
+        if (not match or int(match[2]) not in (0, *TIMERS) or row["path"] != path
+                or (actor.get("login"), actor.get("id")) != (BOT_LOGIN, BOT_ID)
+                or (row.get("head_repository") or {}).get("full_name") != repo
+                or row["head_branch"] != branch or row["event"] != "workflow_dispatch"
+                or row["status"] != "completed" or row["conclusion"] not in FAILURES or row["run_attempt"] != 1):
+            continue
+        try:
+            results.extend(report(api, repo, branch, row["id"], 1, dry_run=False))
+        except (RuntimeError, ValueError, URLError, OSError):
+            errors.append(str(row["id"]))
+    if errors:
+        raise RuntimeError("Could not reconcile scheduler runs " + ", ".join(errors))
+    return results
+
+
 def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     event = os.environ["GITHUB_EVENT_NAME"]
-    if event not in {"workflow_dispatch", "workflow_run"}:
+    branch = os.environ["DEFAULT_BRANCH"]
+    api = GitHub(os.environ["GH_TOKEN"], repo)
+    if event == "schedule":
+        results = audit_scheduler_failures(api, repo, branch)
+    elif event in {"workflow_dispatch", "workflow_run"}:
+        results = report(api, repo, branch, os.environ["RUN_ID"], os.environ["ATTEMPT"],
+                         dry_run=event == "workflow_dispatch")
+    else:
         raise ValueError("Unexpected event")
-    results = report(GitHub(os.environ["GH_TOKEN"], repo), repo, os.environ["DEFAULT_BRANCH"], os.environ["RUN_ID"],
-                     os.environ["ATTEMPT"], dry_run=event == "workflow_dispatch")
     rows = results or ["No reportable collection failure."]
     print("\n".join(rows))
     if summary := os.getenv("GITHUB_STEP_SUMMARY"):

@@ -23,6 +23,7 @@ DISCOVERY_SOURCES = BOOTSTRAP_PHASES.keys() - HISTORY_SOURCES
 FAMILIES = {"all": BOOTSTRAP_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "history": HISTORY_SOURCES}
 MARKER_PREFIX = "project-collection-"
 MARKER = re.compile(rf"{MARKER_PREFIX}(success|retry)-v1-([a-z0-9-]+)-[0-9]+-[0-9]+")
+CACHE_PAGE_SIZE = 100
 
 
 def selected_sources(family, source):
@@ -102,28 +103,53 @@ def bootstrap_phase(successes, now, attempted):
     return min(pending, key=lambda phase: (tick - phase) % BOOTSTRAP_TICKS, default=None)
 
 
-def due_sources(sources, successes, now, attempted=()):
+def deadlines(sources, successes, now, attempted=()):
+    """Only include the eligible bootstrap pair. Other pairs wait for a new window."""
     phase = bootstrap_phase(successes, now, attempted)
-    due = []
+    result = {}
     for source in sources:
-        if source not in successes:
-            if BOOTSTRAP_PHASES[source] == phase:
-                due.append(source)
+        if source not in successes and BOOTSTRAP_PHASES[source] != phase:
             continue
-        last = successes[source]
-        if last is None or now - last >= CHECK_INTERVAL:
-            due.append(source)
-    return due
+        last = successes.get(source)
+        result[source] = last + CHECK_INTERVAL if last else now
+    return result
+
+
+def due_sources(sources, successes, now, attempted=()):
+    return [key for key, due in deadlines(sources, successes, now, attempted).items() if due <= now]
 
 
 def read_cache_pages(expected_ref, *, prefix=MARKER_PREFIX, timeout=30):
     repo = os.environ["GITHUB_REPOSITORY"]
     response = subprocess.check_output([
         "gh", "api", "--method", "GET", "--paginate", f"/repos/{repo}/actions/caches",
-        "--jq", "{actions_caches: .actions_caches} | @json",
-        "-f", f"ref={expected_ref}", "-f", f"key={prefix}", "-F", "per_page=100",
+        "--jq", "{total_count, actions_caches} | @json",
+        "-f", f"ref={expected_ref}", "-f", f"key={prefix}",
+        "-f", "sort=created_at", "-f", "direction=desc", "-F", f"per_page={CACHE_PAGE_SIZE}",
     ], timeout=timeout)
-    return [json.loads(page) for page in response.splitlines()]
+    pages = [json.loads(line) for line in response.splitlines()]
+    if not pages:
+        raise ValueError("Missing GitHub Actions cache pages")
+    total = None
+    seen = set()
+    for page in pages:
+        if not isinstance(page, dict) or not isinstance(page.get("actions_caches"), list):
+            raise ValueError("Invalid GitHub Actions cache page")
+        count = page.get("total_count")
+        if type(count) is not int or count < 0 or (total is not None and count != total):
+            raise ValueError("Inconsistent GitHub Actions cache count")
+        total = count
+        entries = page["actions_caches"]
+        if len(entries) != min(CACHE_PAGE_SIZE, total - len(seen)) or (not entries and len(pages) != 1):
+            raise ValueError("Incomplete GitHub Actions cache pages")
+        for entry in entries:
+            cache_id = entry.get("id") if isinstance(entry, dict) else None
+            if type(cache_id) is not int or cache_id <= 0 or cache_id in seen:
+                raise ValueError("Invalid or repeated GitHub Actions cache ID")
+            seen.add(cache_id)
+    if len(seen) != total:
+        raise ValueError("Incomplete GitHub Actions cache pages")
+    return pages
 
 
 def main():
@@ -131,6 +157,7 @@ def main():
     parser.add_argument("--mode", required=True, choices=("due", "force"))
     parser.add_argument("--family", required=True, choices=FAMILIES)
     parser.add_argument("--source", help="Select a single collector ID")
+    parser.add_argument("--candidates", help="Limit the due check to a frozen JSON list of collector IDs")
     parser.add_argument("--summary", type=Path, help="Append the plan grouped by source domain")
     parser.add_argument("--cache-pages", type=Path)
     parser.add_argument("--now", help="ISO 8601 time with timezone (defaults to current UTC)")
@@ -139,6 +166,11 @@ def main():
     args = parser.parse_args()
     try:
         sources = selected_sources(args.family, args.source)
+        if args.candidates is not None:
+            candidates = json.loads(args.candidates)
+            if args.mode != "due" or not isinstance(candidates, list) or not set(candidates) <= set(sources):
+                raise ValueError("Invalid scheduled collector selection")
+            sources = [key for key in sources if key in candidates]
         if args.mode == "due":
             if not (args.ref or "").startswith("refs/heads/"):
                 raise ValueError("A default branch ref is required to read cache pages")

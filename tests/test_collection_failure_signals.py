@@ -15,6 +15,17 @@ def job(name, conclusion="success", steps=(), job_id=101):
 
 
 class JobSignalsTest(unittest.TestCase):
+    def test_scheduler_failures_are_distinct_from_source_failures(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows" / signals.REGULAR).read_text()
+        for stage, steps in signals.SCHEDULER_STEPS.items():
+            for name, label in steps.items():
+                self.assertIn(f"- name: {name}\n", workflow.split(f"\n  {stage}:\n")[1].split("\n\n", 1)[0])
+                failure = job(stage, "failure", [step(name, "failure")])
+                self.assertEqual(signals.failed_jobs(signals.REGULAR, [failure], "failure"),
+                                 [signals.FailedJob(101, "collection-scheduler", stage, label, "failure")])
+                self.assertEqual(signals.succeeded_attempts(signals.REGULAR, [job(stage, steps=[step(name)])]),
+                                 {("collection-scheduler", stage)})
+
     def test_regular_and_manual_retail_share_source_and_stage(self):
         steps = [step(signals.COMPARE, "failure")]
         regular = signals.failed_jobs(".github/workflows/check-data-updates.yml", [

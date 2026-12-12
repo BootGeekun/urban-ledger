@@ -3,12 +3,15 @@
 たとえば家賃と地価の確認日が重なると、GitHub Actionsの実行一覧には **Check public data sources** が1件表示されます。詳細を開くと、家賃と地価のジョブをそれぞれ追えます。両方に更新があれば、家賃用と地価用のPRを別々に作ります。
 
 ```text
-check-data-updates.yml  定刻・手動
-├─ tick  統計の対象を選ぶ
+check-data-updates.yml  復旧・待機・収集は同じ定義の別々の実行
+├─ control  復旧時の生存確認と自動予約の照合
+├─ clock    タイマー満了後に advance から新しい収集を起動
+├─ tick     収集対象を確定し、最長13分待つ
 │  ├─ update-source.yml (retail-rent)   → 照会 → 取り込み → 家賃のPR
-│  └─ update-source.yml (land-prices)   → 照会 → 取り込み → 地価のPR
-└─ collect-development-discovery.yml  開発計画などの対象を選ぶ
-   └─ collect (収集対象ID)  対象ごとの観測と履歴PR
+│  ├─ update-source.yml (land-prices)   → 照会 → 取り込み → 地価のPR
+│  └─ collect-development-discovery.yml → 対象ごとの観測と履歴PR
+├─ advance  収集後の成功記録から次のタイマーを予約
+└─ audit    定刻起動時に自動予約の障害報告漏れを照合
 
 check-census-small-areas.yml  週次・手動
 └─ update-source.yml (census-small-areas)
@@ -45,7 +48,7 @@ python3 -B scripts/project_collection_schedule.py --mode force --family all --su
 
 ## 二重実行と失敗時の扱い
 
-1. 通常と予備の起動時に、統計の親ジョブが既定ブランチのActionsキャッシュ一覧を読みます。公式サイトへの照会は各出典で行います。
+1. 収集開始時に[親ジョブ](../scripts/collection_schedule.py)が既定ブランチのActionsキャッシュ一覧を読み、13分以内に期限を迎える対象を一度だけ選びます。公式サイトへの照会は各出典で行います。
 2. 出典ごとに作成時刻が最新のキーを選び、末尾が照会成功時刻なら期限を計算します。新しい `retry` があれば、以前の成功で上書きしません。旧形式や記録の欠落、API障害、同時刻で矛盾する記録は子ジョブに判定を委ねます。
 3. 同じ出典の実行を直列化し、子ジョブでキャッシュ本文を復元して期限を再確認します。旧形式の本文も利用できます。照会も取り込みも完了していない状態では成功時刻を進めません。キャッシュ自体が失われると、余分な照会が生じる場合があります。
 4. 開発計画は専用の[分散と再試行](development-discovery.md)を使います。任意の明細や添付だけが取れなかった場合の `partial` は、一覧全体を取り直す理由にはしません。起動自体がなかった場合、実行完了に連動する障害Issueでは検知できません。

@@ -26,7 +26,17 @@ REVIEW = "Submit the verified data for manual review"
 PREPARE = "Run set -euo pipefail"
 PLANNER = "Select the sources for this run"
 ACCESS = "Check the Aichi listings and Nagoya control"
+SCHEDULER_STEPS = {
+    "control": {"Validate the reservation or recover a stopped chain": "admit"},
+    "clock": {"Record the timer completion": "finish-timer"},
+    "tick": {"Freeze the batch and wait at most thirteen minutes": "plan-batch",
+             "Confirm the current reservation before starting collectors": "confirm-owner",
+             "Select statistics due for checking": "select-statistics"},
+    "advance": {"Recheck ownership and dispatch one successor": "dispatch"},
+    "audit": {"Reconcile missing scheduler incident reports": "audit-incidents"},
+}
 ATTEMPT_STEPS = {
+    **{stage: set(steps) for stage, steps in SCHEDULER_STEPS.items()},
     "check": {COMPARE},
     "prepare": {PREPARE, "Prepare the source update"},
     "review": {REVIEW},
@@ -45,7 +55,7 @@ KNOWN_STEPS = {
     PUBLISH_PROJECT: "submit-review",
     "Create the repository publishing token": "publisher-token",
     PLANNER: "select-sources",
-    "Select statistics due for checking": "select-statistics",
+    **{step: label for steps in SCHEDULER_STEPS.values() for step, label in steps.items()},
     ACCESS: "check-access",
     "Reject an invalid dispatch selection": "validate-dispatch",
     "Check whether 13 hours have elapsed": "check-interval",
@@ -103,6 +113,8 @@ class Cause:
 def _job_target(workflow, name):
     parts = name.split(" / ")
     if workflow == REGULAR:
+        if name in SCHEDULER_STEPS:
+            return "collection-scheduler", name
         if len(parts) == 2 and (matrix := MATRIX_JOB.fullmatch(parts[0])):
             kind, source = matrix.groups()
             if kind == "check" and source in REGULAR_SOURCES and parts[1] in UPDATE_STAGES:
