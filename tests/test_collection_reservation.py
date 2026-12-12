@@ -217,6 +217,40 @@ class ReservationTests(unittest.TestCase):
         self.assertEqual(sleep.call_count, 9)
         self.assertEqual(self.outputs, {})
 
+    def test_dispatch_waits_for_run_name_after_id_without_resending(self):
+        # A POST can return an ID before the workflow's run-name is evaluated.
+        for delay in (0, 193):
+            with self.subTest(delay=delay), patch.object(scheduler.time, "sleep") as sleep:
+                self.runs.clear()
+                self.posts.clear()
+                pending = run(11, "Check public data sources", "queued")
+                ready = run(11, f"Scheduler 10/{delay}m", "queued")
+                with patch.object(scheduler, "run_history", side_effect=[[], [pending], [ready]]):
+                    scheduler.dispatch(delay)
+                self.assertEqual(self.posts, [f"10/{delay}m"])
+                self.assertEqual(sleep.call_count, 2)
+
+    def test_recovery_waits_for_an_unnamed_bot_run_before_declaring_chain_missing(self):
+        pending = run(11, "Check public data sources", "queued")
+        with patch.object(scheduler, "run_history", side_effect=[[pending], [run(11, "Scheduler 10/0m")]]), \
+                patch.object(scheduler.time, "sleep") as sleep:
+            scheduler.main("admit")
+        sleep.assert_called_once_with(2)
+        self.assertEqual(self.posts, [])
+
+    def test_unresolved_bot_title_blocks_recovery_after_bounded_reads(self):
+        self.runs = [run(11, "Check public data sources", "queued")]
+        with patch.object(scheduler.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "title"):
+            scheduler.main("admit")
+        self.assertEqual(sleep.call_count, 9)
+        self.assertEqual(self.posts, [])
+
+    def test_finished_and_manual_workflow_titles_do_not_block_recovery(self):
+        self.runs = [run(1, "Check public data sources", "completed"),
+                     run(2, "Check public data sources", "queued", actor="operator")]
+        scheduler.main("admit")
+        self.assertEqual(self.posts, ["10/0m"])
+
     def test_user_input_other_branches_and_reruns_cannot_join_the_chain(self):
         for changes in (dict(GITHUB_REF="refs/heads/other"), dict(GITHUB_RUN_ATTEMPT="2"),
                         dict(RESERVATION="1/73m", RECOVER="false", SCHEDULED="true"), dict(SOURCE="land-prices")):
@@ -226,6 +260,7 @@ class ReservationTests(unittest.TestCase):
 
     def test_reservation_mutex_never_spans_wait_or_parent_sleep(self):
         workflow = (ROOT / ".github/workflows/check-data-updates.yml").read_text()
+        self.assertEqual(workflow.splitlines()[0], f"name: {scheduler.WORKFLOW_NAME}")
         control, tail = workflow.split("  clock:\n")
         before_advance, advance = tail.split("  advance:\n")
         self.assertIn("concurrency: &reservation-lock", control)

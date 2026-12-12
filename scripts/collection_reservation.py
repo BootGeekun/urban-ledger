@@ -18,6 +18,7 @@ from project_collection_schedule import timestamp
 
 
 WORKFLOW = "check-data-updates.yml"
+WORKFLOW_NAME = "Check public data sources"
 RUNS = f"actions/workflows/{WORKFLOW}"
 TITLE = re.compile(r"Scheduler ([1-9][0-9]*)/(0|[1-9][0-9]*)m")
 ENVIRONMENTS = {minutes: f"scheduler-{minutes // 60}h13m" for minutes in TIMERS}
@@ -64,7 +65,7 @@ def latest_reservation(rows, now, *, completed_clock_id=None):
     seen = set()
     latest = None
     for row in sorted(rows, key=lambda r: r["run_number"]):
-        match = TITLE.fullmatch(row["display_title"])
+        match = TITLE.fullmatch(row["display_title"] or "")
         if not match or row["actor"]["login"] != "github-actions[bot]":
             continue
         parent, delay = map(int, match.groups())
@@ -134,14 +135,22 @@ def run_history(now):
 
 
 def owner(expected_id=None, *, completed_clock=False):
-    attempts = 10 if expected_id is not None else 1
+    attempts = 10
     for attempt in range(attempts):
         now = datetime.now(timezone.utc)
         rows = run_history(now)
-        if expected_id is None or any(row["id"] == expected_id for row in rows):
+        # GitHub may list a new dispatch under the static workflow name before
+        # evaluating run-name. Recovery must not mistake it for an empty queue.
+        pending_title = any(
+            row["actor"]["login"] == "github-actions[bot]" and row["status"] in LIVE_STATES
+            and row["display_title"] in (None, "", WORKFLOW_NAME) for row in rows
+        )
+        if not pending_title and (expected_id is None or any(row["id"] == expected_id for row in rows)):
             return latest_reservation(rows, now, completed_clock_id=expected_id if completed_clock else None)
         if attempt + 1 < attempts:
             time.sleep(2)
+    if pending_title:
+        raise RuntimeError("Scheduler run title is still pending. No immediate resend.")
     raise RuntimeError(f"Scheduler run {expected_id} is missing from history")
 
 
