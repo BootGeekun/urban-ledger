@@ -259,6 +259,9 @@ def legacy_edition(raw_dir, reference, geography_reference):
         "scope": "全国・都道府県・市区（特別区部の合計を含む）。",
         "defaultAreaSource": {key: manifest[key] for key in ("source", "tableNumber", "tableTitle", "viewTableNumber")},
         "areaSources": area_sources,
+        "municipalArchiveSources": {
+            item["prefectureCode"]: item["archiveSource"] for item in manifest["archives"]
+        },
         "archiveManifest": f"data/raw/{DATASET}/{reference['manifest']}", "archiveManifestSha256": reference["manifestSha256"],
         "aggregateArchiveManifest": f"data/raw/{DATASET}/{geography_reference['manifest']}",
         "aggregateArchiveManifestSha256": geography_reference["manifestSha256"],

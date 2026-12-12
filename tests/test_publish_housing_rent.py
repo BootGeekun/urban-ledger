@@ -125,6 +125,9 @@ class HousingRentPublicationTest(unittest.TestCase):
         default = edition["defaultAreaSource"]
         self.assertEqual((default["source"], default["tableNumber"], default["viewTableNumber"]),
                          ("https://www.e-stat.go.jp/dbview?sid=0003105143", "84", "203-1-2"))
+        municipal = edition["municipalArchiveSources"]
+        self.assertEqual(set(municipal), {f"{p:02d}" for p in range(1, 48)})
+        self.assertEqual(municipal["27"], "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000028113354&fileKind=0")
         sources = edition["areaSources"]
         self.assertEqual(set(sources), {f"{p:02d}000" for p in range(48)})
         for code, number, file_id in (("00000", "113", "000028504577"), ("01000", "96", "000028109980"),
