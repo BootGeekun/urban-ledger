@@ -1,0 +1,100 @@
+name: Schedule probe report (December 2026)
+on:
+  workflow_dispatch:
+  # First check 10 minutes after the window, with backups for delayed schedules.
+  schedule:
+    - cron: "23 6 14 12 *"
+    - cron: "23 18 14 12 *"
+    - cron: "23 6 15 12 *"
+
+permissions: {}
+
+jobs:
+  report:
+    if: github.repository == 'BootGeekun/urban-ledger' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Compare scheduled runs and first job starts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os, subprocess
+          from datetime import datetime, timedelta, timezone
+          from statistics import median
+
+          def api(path):
+              url = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/{path}"
+              return json.loads(subprocess.check_output(["gh", "api", url]))
+
+          def stats(seconds):
+              return f"{median(seconds):.0f} / {max(seconds):.0f}" if seconds else "—"
+
+          start = datetime(2026, 12, 12, 6, 13, tzinfo=timezone.utc)
+          end = start + timedelta(hours=48)
+          now = datetime.now(timezone.utc)
+          slots = [start + timedelta(hours=3*i) for i in range(16)]
+          print("## 定刻実行の比較（日本時間 12/12 15:13 ～ 12/14 15:13）")
+          print("集計時刻", now.astimezone(timezone(timedelta(hours=9))).strftime("%m/%d %H:%M"), "JST")
+          print("各枠の最初の自動起動のみ。手動実行と再実行は除外。時間は中央値 / 最大値（秒）。\n")
+          print("|ランナー|期間内の記録 / 予定済み|期間後の到着|予定→記録|記録→ジョブ開始|")
+          print("|---|---:|---:|---:|---:|")
+          details = ["\n|ランナー|予定 JST|予定→記録（秒）|記録→開始（秒）|初回結果|", "|---|---|---:|---:|---|"]
+          for runner in ("ubuntu-latest", "ubuntu-slim", "ubuntu-24.04-arm"):
+              file = f"probe-202612-{runner}.yml"
+              runs = api(f"workflows/{file}/runs?branch=main&event=schedule&per_page=100")
+              by_slot = {}
+              for run in sorted(runs["workflow_runs"], key=lambda x: x["created_at"]):
+                  by_slot.setdefault(run["display_title"].split(" / ")[0], run)
+              delays, waits = [], []
+              due = late = 0
+              for slot in slots:
+                  if slot > now:
+                      continue
+                  due += 1
+                  row = f"|{runner}|{(slot + timedelta(hours=9)):%m/%d %H:%M}|"
+                  run = by_slot.get(f"13 {slot.hour} {slot.day} 12 *")
+                  if not run:
+                      details.append(row + "—|—|記録なし|")
+                      continue
+                  created = datetime.fromisoformat(run["created_at"])
+                  delay = int((created - slot).total_seconds())
+                  link = run["html_url"]
+                  if created >= end:
+                      late += 1
+                      details.append(row + f"{delay}|—|[期間後]({link})|")
+                      continue
+                  delays.append(delay)
+                  jobs = api(f"runs/{run['id']}/attempts/1/jobs")["jobs"]
+                  wait, result = "—", "未開始"
+                  if jobs:
+                      job = jobs[0]
+                      result = job["conclusion"] or job["status"]
+                      if job["started_at"] and result != "skipped":
+                          wait = int((datetime.fromisoformat(job["started_at"]) - created).total_seconds())
+                          waits.append(wait)
+                  details.append(row + f"{delay}|{wait}|[{result}]({link})|")
+              print(f"|{runner}|{len(delays)} / {due}|{late}|{stats(delays)}|{stats(waits)}|")
+          print(*details, sep="\n")
+          print("\n記録なしは集計時点での未確認。遅延と欠落は区別できません。")
+          PY
+
+  finish:
+    needs: report
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Disable only the four experiment workflows after the window
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(date +%s)" -ge "$(date -ud '2026-12-14 06:13' +%s)"
+          for name in ubuntu-latest ubuntu-slim ubuntu-24.04-arm report; do
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/probe-202612-$name.yml/disable"
+          done
