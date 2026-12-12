@@ -10,11 +10,14 @@ class ResidentAgePublicationTest(unittest.TestCase):
     def test_missing_cells_preserve_partial_published_subtotals_and_zero(self):
         row = ("123456", "県", "市", "計", 12, 0, "***", 4) + (None,) * 10 + (3,) + ("-",) * 7
         self.assertEqual(ages.age_counts(row, "sample"), {
-            "population": 12, "age0To14": 4, "age15To64": None, "age65Plus": 3,
+            "population": 12, "age0To4": 0, "age5To9": None, "age10To14": 4,
+            "age0To14": 4, "age15To64": None, "age65Plus": 3,
             "unallocatedPopulation": 5, "missingAgeBandCount": 18,
         })
         self.assertEqual(ages.age_counts((*row[:5], 0, *(None,) * 20), "sample")["age0To14"], 0)
-        self.assertIsNone(ages.age_counts((*row[:5], *(None,) * 21), "sample")["unallocatedPopulation"])
+        missing = ages.age_counts((*row[:5], *(None,) * 21), "sample")
+        for field in ("age0To4", "age5To9", "age10To14", "age0To14", "unallocatedPopulation"):
+            self.assertIsNone(missing[field])
 
     def test_official_count_comes_from_total_sex_row(self):
         rows = [(None, "合計", None, sex, population) + (0,) * 21

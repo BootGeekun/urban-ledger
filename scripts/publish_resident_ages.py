@@ -162,13 +162,15 @@ def published_count(value, label):
 def age_counts(row, label):
     population = published_count(row[4], label)
     ages = [published_count(value, label) for value in row[5:]]
+    age0_to4, age5_to9, age10_to14 = ages[:3]
     groups = [[value for value in values if value is not None] for values in (ages[:3], ages[3:13], ages[13:])]
     age0_to14, age15_to64, age65_plus = (sum(group) if group else None for group in groups)
     subtotal = sum(sum(group) for group in groups)
     if population is not None and subtotal > population:
         raise ValueError(f"{label}: age bands exceed the official total")
     return {
-        "population": population, "age0To14": age0_to14, "age15To64": age15_to64, "age65Plus": age65_plus,
+        "population": population, "age0To4": age0_to4, "age5To9": age5_to9, "age10To14": age10_to14,
+        "age0To14": age0_to14, "age15To64": age15_to64, "age65Plus": age65_plus,
         "unallocatedPopulation": population - subtotal if population is not None and any(groups) else None,
         "missingAgeBandCount": ages.count(None),
     }
@@ -279,6 +281,7 @@ def build_release(raw_dir):
         "methods": {
             "population": "各年1月1日の住民基本台帳年齢階級別人口の総計（日本人住民・外国人住民）の男女計行。男女別の値から合算しない。",
             "ageBands": "原表の公表階級を0〜14歳、15〜64歳、65歳以上に集計。非公表や欠測の階級は数値を補わず、公表階級がない年齢区分はnull。",
+            "childAgeBands": "0〜4歳、5〜9歳、10〜14歳は原表の各公表値を収録。欠測はnull。数値のある階級を合計すると0〜14歳の公表内訳になる。",
             "unallocated": "総数と公表年齢階級合計の差。総数または全階級が欠測ならnull。差を非公表・不詳に分解せず、年齢区分への配分もしない。",
             "geography": "団体コードのチェック数字を除いた5桁コードと各年の名称を使用。全国は00000。名称に付く原表の注記記号はsourceLabelMarkerに記録。",
             "coverage": "原表にない地域・年は収録しない。東京都特別区は各区を個別収録。行政区再編前後の異なるコードは別系列。",
