@@ -134,6 +134,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/project-collection-check
+          # Optional detail or linked PDF failures appear as partial coverage in the step summary.
           key: project-collection-${{ steps.observation.outcome == 'success' && 'success' || 'retry' }}-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   aichi-access:

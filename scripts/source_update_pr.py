@@ -35,6 +35,72 @@ SOURCE_PATHS = {
         "data/published/retail-rent/",
     ),
 }
+# A pending patch can stay in review only while its inputs and outputs match its base.
+SOURCE_INPUTS = {
+    "housing-starts": (
+        "data/published/resident-registry/current.json",
+        "data/published/resident-registry/catalog.json",
+    ),
+    "land-prices": (
+        "data/reference/land-prices/area-names.json",
+        "data/raw/station-passengers/manifest.json",
+        ":(glob)data/raw/station-passengers/S12-??_GML.zip",
+        "data/published/station-directory/current.json",
+        "data/published/station-directory/index.json",
+    ),
+    "prefecture-land-price-survey": ("data/raw/resident-registry",),
+    "station-passengers": ("data/published/land-points",),
+}
+AREA_RELEASE_MODULES = ("historical_land_links", "ingest_land_prices", "publish_land_prices")
+ESTAT_XLS_MODULES = (
+    *AREA_RELEASE_MODULES, "check_housing_starts_update", "extract_housing_rent_2013",
+    "housing_starts_source", "prepare_housing_starts_update", "publish_housing_starts",
+)
+REGISTRY_MODULES = (
+    *ESTAT_XLS_MODULES, "check_resident_registry_update", "extract_housing_rent_2013_geographies",
+    "prepare_resident_registry_update", "publish_housing_rent", "publish_resident_registry",
+)
+LAND_STATION_MODULES = (
+    *AREA_RELEASE_MODULES, "check_land_prices_update", "prepare_land_prices_update",
+    "publish_land_points", "publish_land_rollups", "publish_land_station_context",
+    "publish_station_directory", "publish_station_land_areas", "publish_station_passengers",
+)
+MLIT_XLS_MODULES = (
+    *ESTAT_XLS_MODULES, "check_urban_redevelopment_sources", "extract_housing_rent_2013_geographies",
+    "publish_housing_rent", "publish_resident_registry", "publish_urban_district_plans",
+    "publish_urban_district_plans_comparison", "publish_urban_redevelopment",
+)
+SOURCE_MODULES = {
+    "resident-registry": REGISTRY_MODULES,
+    "resident-ages": (*REGISTRY_MODULES, "check_resident_ages_update", "prepare_resident_ages_update",
+                      "publish_resident_ages"),
+    "residential-condo-price-index": (*MLIT_XLS_MODULES, "publish_residential_condo_price_index",
+                                      "update_residential_condo_price_index"),
+    "census-small-areas": (*ESTAT_XLS_MODULES, "check_census_small_areas_catalog",
+                           "prepare_census_small_areas_update", "publish_census_small_areas"),
+    "station-passengers": (*LAND_STATION_MODULES, "check_station_passengers_update",
+                           "prepare_station_passengers_update"),
+    "housing-starts": ESTAT_XLS_MODULES,
+    "land-prices": LAND_STATION_MODULES,
+    "prefecture-land-price-survey": (
+        *MLIT_XLS_MODULES, "check_land_prices_update", "publish_land_points",
+        "publish_prefecture_land_price_survey", "publish_prefecture_land_price_survey_history",
+        "update_prefecture_land_price_survey",
+    ),
+    "retail-rent": ("check_retail_rent_update", "extract_retail_rent", "fetch_retail_rent",
+                    "prepare_retail_rent_update"),
+}
+COMMON_REVIEW_INPUTS = (
+    ".github/workflows/update-source.yml",
+    ".github/workflows/verify-public-data.yml",
+    "requirements-housing-rent.txt",
+    "scripts/publish_retail_rent.py",
+    "scripts/source_pipeline.py",
+    "scripts/source_registry.py",
+    "scripts/source_update_errors.py",
+    "scripts/source_update_pr.py",
+    "scripts/verify_public_data.py",
+)
 TITLES = {
     "resident-registry": "住民基本台帳の全国データを更新",
     "resident-ages": "住民基本台帳の年齢別人口を更新",
@@ -224,6 +290,7 @@ class Review:
         self.branch = f"automation/{source}-review"
         self.ref = f"refs/heads/{self.branch}"
         self.server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+        self.repository = f"{self.server}/{self.repo}.git"
         self.hostname = urlparse(self.server).netloc
         git("check-ref-format", f"refs/heads/{self.base}")
 
@@ -312,7 +379,19 @@ class Review:
         tip = pr["head"]["sha"] if pr else self.branch_tip()
         marker = self.review_marker(tip)
         if pr:
-            pending = marker[0] == self.digest
+            pending = False
+            if marker[0] == self.digest:
+                base = sha(git("rev-parse", "HEAD"))
+                previous_base = marker[1]
+                if previous_base != base and git(
+                        "cat-file", "--batch-check=%(objecttype)",
+                        env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+                        input=f"{previous_base}\n".encode()) != b"commit\n":
+                    # The check job has a shallow, sparse checkout. Fetch only committed trees.
+                    self.remote_git("fetch", "--no-tags", "--no-write-fetch-head", "--depth=1",
+                                    "--filter=blob:none", self.repository, previous_base)
+                pending = self.same_inputs(previous_base, base)
+                self.verify_base(base)
             return {"pending": pending, "held": False, "url": pr["html_url"] if pending else None}
         url = self.held_review()
         return {"pending": False, "held": bool(url), "url": url}
@@ -351,6 +430,14 @@ class Review:
     def remote_git(self, action, *args):
         return git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
                    "-c", "credential.interactive=false", action, *args, remote=True)
+
+    def same_inputs(self, previous_base, base):
+        if previous_base == base:
+            return True
+        paths = (*SOURCE_PATHS[self.source], *SOURCE_INPUTS.get(self.source, ()), *COMMON_REVIEW_INPUTS,
+                 *(f"scripts/{module}.py" for module in SOURCE_MODULES[self.source]))
+        return not git("diff-tree", "--name-only", "--no-commit-id", "--no-renames", "-r", "-z",
+                       previous_base, base, "--", *paths)
 
     def commit(self, base, tree, details, tip=None):
         parents = ["-p", base]
@@ -391,26 +478,27 @@ class Review:
         if pr and pr["head"]["sha"] != tip:
             raise UpdateError("The review branch changed during discovery. Run the workflow again.")
         marker = self.review_marker(tip)
-        if pr and marker[0] == self.digest:
-            report(f"This revision is already awaiting review: {pr['html_url']}")
-            return
         if not pr and (url := self.held_review()):
             report(f"This revision's review was closed without merging: {url}")
             return
 
         self.verify_base(base)
-        tree, paths = patch_tree(self.source, base, patch)
-        details = self.details(base, tree, paths)
-        repository = f"{self.server}/{self.repo}.git"
-        commit = None
         if tip:
-            self.remote_git("fetch", "--no-tags", "--no-write-fetch-head", repository, tip)
+            self.remote_git("fetch", "--no-tags", "--no-write-fetch-head", self.repository, tip)
             previous_base = marker[1]
             if sha(git("merge-base", base, previous_base)) != previous_base:
                 raise UpdateError("The default branch history diverged from the review branch")
             validate_paths(self.source, previous_base, tip)
-            if marker == (self.digest, base) and sha(git("rev-parse", f"{tip}^{{tree}}")) == tree:
-                commit = tip
+            if pr and marker[0] == self.digest and self.same_inputs(previous_base, base):
+                self.verify_base(base)
+                report(f"This revision is already awaiting review: {pr['html_url']}")
+                return
+
+        tree, paths = patch_tree(self.source, base, patch)
+        details = self.details(base, tree, paths)
+        commit = None
+        if marker == (self.digest, base) and sha(git("rev-parse", f"{tip}^{{tree}}")) == tree:
+            commit = tip
 
         current = self.open_pr()
         if (current and (current["number"], current["head"]["sha"])) != (
@@ -421,7 +509,7 @@ class Review:
             commit = self.commit(base, tree, details, tip)
             # The lease also covers creation. Each new commit contains the previous tip.
             self.remote_git("push", f"--force-with-lease={self.ref}:{tip or ''}",
-                            repository, f"{commit}:{self.ref}")
+                            self.repository, f"{commit}:{self.ref}")
         if self.branch_tip() != commit:
             raise UpdateError("The review branch changed after publication. Run the workflow again.")
         self.verify_base(base)

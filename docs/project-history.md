@@ -24,7 +24,7 @@ python3 scripts/collect_project_history.py --source tokyo-yurakucho-progress
 python3 scripts/collect_project_history.py --source osaka-retail-new-fy2026
 ```
 
-[定期収集](../.github/workflows/check-data-updates.yml) は3時間ごとの13分に、鉄道・大型店の4出典を含む開発計画14出典の最終成功時刻を確認します。前回の成功から6日13時間以上たった出典を照会します。[Collect official project history](../.github/workflows/collect-project-history.yml) を手動実行すると鉄道・大型店の4出典をすぐに確認できます。前回のPRが未マージの場合もレビューブランチ上の観測を含めて比較し、変更があれば出典別のPRに追記します。検証・採用後に `main` に入ります。[初回・再試行の扱い](development-discovery.md)
+[定期収集](../.github/workflows/check-data-updates.yml) は通常と予備の起動時に、鉄道・大型店の4出典を含む開発計画14出典の最終成功時刻を確認します。前回の成功から6日13時間以上たった出典を照会します。[Collect official project history](../.github/workflows/collect-project-history.yml) を手動実行すると鉄道・大型店の4出典をすぐに確認できます。前回のPRが未マージの場合もレビューブランチ上の観測を含めて比較し、変更があれば出典別のPRに追記します。検証・採用後に `main` に入ります。[初回・再試行の扱い](development-discovery.md)
 
 公開するのは公表事実と出典の所在。自治体ページの全文、工事写真、図面、進捗PDFは格納しない。[大阪府のサイト利用条件](https://www.pref.osaka.lg.jp/o070050/koho/information/use.html#a1) · [江東区公式サイトの利用条件](https://www.city.koto.lg.jp/011501/8787.html) · [東京メトロのサイト利用条件](https://www.tokyometro.jp/terms/index.html)
 

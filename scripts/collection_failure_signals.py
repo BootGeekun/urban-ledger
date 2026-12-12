@@ -5,6 +5,7 @@ from pathlib import PurePosixPath
 import re
 
 from project_collection_schedule import BOOTSTRAP_PHASES
+from source_registry import SCHEDULED_SOURCE_IDS
 
 
 REGULAR = "check-data-updates.yml"
@@ -13,11 +14,7 @@ RETAIL = "update-retail-rent.yml"
 DISCOVERY = "collect-development-discovery.yml"
 HISTORY = "collect-project-history.yml"
 WORKFLOWS = (REGULAR, CENSUS, RETAIL, DISCOVERY, HISTORY)
-REGULAR_SOURCES = frozenset({
-    "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry",
-    "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey",
-    "invalid-source-selection",
-})
+REGULAR_SOURCES = frozenset((*SCHEDULED_SOURCE_IDS, "invalid-source-selection"))
 UPDATE_STAGES = {"check", "prepare", "review"}
 FAILURES = {"failure", "timed_out", "startup_failure"}
 
@@ -44,6 +41,7 @@ KNOWN_STEPS = {
     OBSERVER: "collect-notices",
     HISTORY_OBSERVER: "collect-notices",
     PLANNER: "select-sources",
+    "Select statistics due for checking": "select-statistics",
     ACCESS: "check-access",
     "Reject an invalid dispatch selection": "validate-dispatch",
     "Check whether 13 hours have elapsed": "check-interval",

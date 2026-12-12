@@ -19,7 +19,7 @@ on:
         options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "development-projects"]
         default: all
       scheduled:
-        description: "定刻処理の補完（all限定。同じ3時間枠での重複と出典ごとの間隔を確認）"
+        description: "定刻処理の補完（all限定。出典ごとに前回の成功と再試行を確認）"
         type: boolean
         default: false
 
@@ -30,57 +30,36 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    # Serialize only the short check and its post-job cache save, never the collectors.
-    concurrency:
-      group: public-data-tick-${{ (github.event_name == 'schedule' || inputs.scheduled) && 'scheduled' || github.run_id }}
-      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      proceed: ${{ steps.seen.outputs.cache-hit != 'true' }}
+      sources: ${{ steps.plan.outputs.sources }}
     steps:
-      - name: Identify the current three-hour window
-        id: window
-        env:
-          SCHEDULED: ${{ github.event_name == 'schedule' || inputs.scheduled }}
-          SOURCE: ${{ inputs.source }}
-          CRON: ${{ github.event.schedule }}
-        run: |
-          if [[ "$SCHEDULED" != true ]]; then exit 0; fi
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$SOURCE" != all ]]; then
-            echo "::error::Use source=all to recover a scheduled check."
-            exit 1
-          fi
-          now=$(date +%s)
-          start=$(( (now - 13*60) / 10800 * 10800 + 13*60 ))
-          echo "start=$start" >> "$GITHUB_OUTPUT"
-          echo "$GITHUB_RUN_ID" > "$RUNNER_TEMP/public-data-tick"
-          echo "Trigger: ${CRON:-manual recovery}. Window: $(date -ud "@$start" -Iseconds)." >> "$GITHUB_STEP_SUMMARY"
-      - name: Reserve this window if it has not been checked
-        if: steps.window.outputs.start != ''
-        id: seen
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ${{ runner.temp }}/public-data-tick
-          key: public-data-tick-v1-${{ steps.window.outputs.start }}
-          lookup-only: true
-      - name: Report duplicate timer
-        if: steps.seen.outputs.cache-hit == 'true'
-        run: echo "This window was already started. Skipping both collections." >> "$GITHUB_STEP_SUMMARY"
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Select statistics due for checking
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event_name == 'schedule' && 'all' || inputs.source }}
+          DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled }}
+        run: |
+          args=(--source "$SOURCE")
+          if [[ "$DUE_ONLY" == true ]]; then args+=(--due-only); fi
+          sources=$(python3 -B scripts/statistics_schedule.py "${args[@]}")
+          echo "sources=$sources" >> "$GITHUB_OUTPUT"
+          echo "Statistics selected for the locked check: $sources" >> "$GITHUB_STEP_SUMMARY"
 
   check:
     needs: tick
-    if: needs.tick.outputs.proceed == 'true' && inputs.source != 'development-projects'
+    if: needs.tick.outputs.sources != '[]'
     strategy:
       fail-fast: false
       matrix:
-        source: >-
-          ${{ fromJSON(
-            (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.source == 'all'))
-            && '["retail-rent","land-prices","housing-starts","station-passengers","resident-registry","resident-ages","residential-condo-price-index","prefecture-land-price-survey"]'
-            || (github.event_name == 'workflow_dispatch'
-              && contains(fromJSON('["retail-rent","land-prices","housing-starts","station-passengers","resident-registry","resident-ages","residential-condo-price-index","prefecture-land-price-survey"]'), inputs.source)
-              && format('[{0}]', toJSON(inputs.source)))
-            || '["invalid-source-selection"]'
-          ) }}
+        source: ${{ fromJSON(needs.tick.outputs.sources) }}
     permissions:
       actions: read
       contents: write
@@ -90,11 +69,12 @@ jobs:
       source: ${{ matrix.source }}
       due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
 
+  # Keep the development planner independent, even if the statistics planner fails.
   development-projects:
-    needs: tick
     if: >-
-      needs.tick.outputs.proceed == 'true' &&
-      (github.event_name == 'schedule' || contains(fromJSON('["all","development-projects"]'), inputs.source))
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'schedule' || inputs.source == 'all' ||
+       (inputs.source == 'development-projects' && !inputs.scheduled))
     permissions:
       actions: read
       contents: write

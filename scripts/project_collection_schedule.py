@@ -49,11 +49,13 @@ def timestamp(value):
     return parsed.astimezone(timezone.utc)
 
 
-def last_successes(pages, expected_ref, now):
+def cache_history(pages, expected_ref, now):
     """An explicit None marks a source attempted but without a retained success."""
     if not isinstance(pages, list):
         raise ValueError("Expected an array of GitHub Actions cache pages")
     successes = {}
+    attempted = set()
+    start = EPOCH + ((now - EPOCH) // TICK) * TICK
     for page in pages:
         if not isinstance(page, dict) or not isinstance(page.get("actions_caches"), list):
             raise ValueError("Invalid GitHub Actions cache page")
@@ -67,27 +69,29 @@ def last_successes(pages, expected_ref, now):
             created = timestamp(entry["created_at"])
             if created > now:
                 continue
+            if created >= start:
+                attempted.add(source)
             last = successes.setdefault(source, None)
             if outcome == "success" and (last is None or last < created):
                 successes[source] = created
-    return successes
+    return successes, attempted
 
 
-def bootstrap_phase(successes, now):
+def bootstrap_phase(successes, now, attempted):
     """Reuse an otherwise empty window for the nearest missed pair of new sources."""
     tick = (now - EPOCH) // TICK
     start = EPOCH + tick * TICK
     # Consider the whole roster even when rechecking one source under its lock.
-    # Keep a pair selected after one or both members succeed in this same window.
+    # Do not start another pair in the fallback run even if both first attempts failed.
     pending = {
         phase for source, phase in BOOTSTRAP_PHASES.items()
-        if source not in successes or (successes[source] is not None and successes[source] >= start)
+        if source not in successes or source in attempted or (successes[source] is not None and successes[source] >= start)
     }
     return min(pending, key=lambda phase: (tick - phase) % BOOTSTRAP_TICKS, default=None)
 
 
-def due_sources(sources, successes, now):
-    phase = bootstrap_phase(successes, now)
+def due_sources(sources, successes, now, attempted=()):
+    phase = bootstrap_phase(successes, now, attempted)
     due = []
     for source in sources:
         if source not in successes:
@@ -100,13 +104,13 @@ def due_sources(sources, successes, now):
     return due
 
 
-def read_cache_pages(expected_ref):
+def read_cache_pages(expected_ref, *, prefix=MARKER_PREFIX, timeout=30):
     repo = os.environ["GITHUB_REPOSITORY"]
     response = subprocess.check_output([
         "gh", "api", "--method", "GET", "--paginate", f"/repos/{repo}/actions/caches",
         "--jq", "{actions_caches: .actions_caches} | @json",
-        "-f", f"ref={expected_ref}", "-f", f"key={MARKER_PREFIX}", "-F", "per_page=100",
-    ])
+        "-f", f"ref={expected_ref}", "-f", f"key={prefix}", "-F", "per_page=100",
+    ], timeout=timeout)
     return [json.loads(page) for page in response.splitlines()]
 
 
@@ -130,8 +134,9 @@ def main():
                 pages = json.loads(args.cache_pages.read_text(encoding="utf-8"))
             else:
                 pages = read_cache_pages(args.ref)
-            sources = due_sources(sources, last_successes(pages, args.ref, now), now)
-    except (KeyError, OSError, subprocess.CalledProcessError, TypeError, ValueError) as error:
+            successes, attempted = cache_history(pages, args.ref, now)
+            sources = due_sources(sources, successes, now, attempted)
+    except (KeyError, OSError, subprocess.SubprocessError, TypeError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(sources))
 

@@ -112,14 +112,27 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(sorted(known), sources)
         self.assertEqual(schedule.due_sources(sources, known, now), [])
 
+    def test_backup_retries_both_failed_first_attempts_without_adding_a_second_pair(self):
+        sources = sorted(schedule.BOOTSTRAP_PHASES)
+        for offset in range(schedule.BOOTSTRAP_TICKS):
+            start = NOW + schedule.TICK * offset
+            pair = schedule.due_sources(sources, {}, start)
+            pages = [{"actions_caches": [marker(source, start, outcome="retry") for source in pair]}]
+            backup = start + timedelta(hours=2, minutes=30)
+            successes, attempted = schedule.cache_history(pages, REF, backup)
+            self.assertEqual(schedule.due_sources(sources, successes, backup, attempted), pair)
+            next_tick = start + schedule.TICK
+            successes, attempted = schedule.cache_history(pages, REF, next_tick)
+            self.assertEqual(len(schedule.due_sources(sources, successes, next_tick, attempted)), 4)
+
     def test_retry_after_first_failure_and_no_reset_on_failed_manual_run(self):
         failure = marker(NOTICE, NOW, outcome="retry")
-        successes = schedule.last_successes([{"actions_caches": [failure]}], REF, NOW)
+        successes, _ = schedule.cache_history([{"actions_caches": [failure]}], REF, NOW)
         for n in range(1, 8):
             self.assertEqual(schedule.due_sources([NOTICE], successes, NOW + n * schedule.TICK), [NOTICE])
         success = marker(NOTICE, NOW - timedelta(days=1), run=122)
         for entries in ([failure, success], [success, failure]):
-            successes = schedule.last_successes([{"actions_caches": entries}], REF, NOW)
+            successes, _ = schedule.cache_history([{"actions_caches": entries}], REF, NOW)
             self.assertEqual(schedule.due_sources([NOTICE], successes, NOW), [])
 
     def test_cache_list_filters_ref_version_source_and_future_markers(self):
@@ -133,7 +146,7 @@ class ScheduleTest(unittest.TestCase):
             ]},
             {"actions_caches": [old, marker("unknown-source", now)]},
         ]
-        successes = schedule.last_successes(pages, REF, now)
+        successes, _ = schedule.cache_history(pages, REF, now)
         self.assertEqual(successes, {RAIL: schedule.timestamp(recent["created_at"])})
 
     def test_force_cli_bypasses_time_cache_and_gh(self):
@@ -181,7 +194,7 @@ class ScheduleTest(unittest.TestCase):
             "gh", "api", "--method", "GET", "--paginate", "/repos/owner/repo/actions/caches",
             "--jq", "{actions_caches: .actions_caches} | @json",
             "-f", f"ref={REF}", "-f", f"key={schedule.MARKER_PREFIX}", "-F", "per_page=100",
-        ])
+        ], timeout=30)
         output.assert_called_once_with(json.dumps([RAIL]))
 
     def test_cache_api_failure_aborts_plan_without_json(self):

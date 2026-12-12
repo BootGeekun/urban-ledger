@@ -1,11 +1,16 @@
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timedelta, timezone
+from io import StringIO
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import collect_project_history as history_collector
 from collect_project_history import HISTORY, SOURCES, append_observation
 
 
@@ -31,6 +36,24 @@ def progress(month):
 class ProjectHistoryTest(unittest.TestCase):
     def setUp(self):
         self.history = Path(self.enterContext(TemporaryDirectory()))
+
+    def test_cli_reports_unchanged_required_source_check(self):
+        source = "osaka-naniwasuji"
+        body = osaka("2032年度末")
+        append_observation(source, self.history, body, START)
+        summary = self.history / "summary.md"
+        argv = ["collector", "--source", source, "--history-dir", str(self.history)]
+        with (
+            patch.object(sys, "argv", argv),
+            patch.object(history_collector, "fetch_page", return_value=body),
+            patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
+            redirect_stdout(StringIO()) as output,
+            redirect_stderr(StringIO()) as errors,
+        ):
+            history_collector.main()
+        self.assertEqual(output.getvalue(), f"{source}: 前回と同じ公表内容です\n")
+        self.assertEqual(errors.getvalue(), summary.read_text())
+        self.assertIn("Required source check succeeded **1**. Observation **unchanged**.", errors.getvalue())
 
     def test_osaka_changes_and_reversion_preserve_first_observation(self):
         a, b = osaka("2031年春（2030年度末）"), osaka("2032年度末")

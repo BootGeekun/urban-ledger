@@ -1,0 +1,64 @@
+"""Routing and capabilities for the maintained public statistics sources."""
+
+from dataclasses import dataclass
+from pathlib import Path
+import re
+from types import MappingProxyType
+
+
+SCRIPTS = Path(__file__).resolve().parent
+XLS_REQUIREMENTS = "requirements-housing-rent.txt"
+EXCEL_OBSERVATION = "residential-excel-observation.json"
+
+
+@dataclass(frozen=True)
+class Source:
+    id: str
+    check_script: str
+    prepare_script: str
+    check_args: tuple[str, ...] = ()
+    uses_plan: bool = True
+    scheduled: bool = True
+    requirements: str | None = None
+    observation: str | None = None
+    offline: bool = False
+
+
+def build_registry(entries):
+    sources = {}
+    for source in entries:
+        if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", source.id) or source.id in sources:
+            raise ValueError(f"Invalid or duplicate source ID: {source.id!r}")
+        for script in (source.check_script, source.prepare_script):
+            if not re.fullmatch(r"[a-z][a-z0-9_]*\.py", script):
+                raise ValueError(f"Invalid source script for {source.id}: {script!r}")
+        if source.check_args not in ((), ("--check",)):
+            raise ValueError(f"Invalid check arguments for {source.id}")
+        if source.requirements not in (None, XLS_REQUIREMENTS):
+            raise ValueError(f"Invalid requirements for {source.id}")
+        if source.observation not in (None, EXCEL_OBSERVATION):
+            raise ValueError(f"Invalid observation file for {source.id}")
+        sources[source.id] = source
+    return MappingProxyType(sources)
+
+
+SOURCES = build_registry((
+    Source("retail-rent", "check_retail_rent_update.py", "prepare_retail_rent_update.py",
+           uses_plan=False, offline=True),
+    Source("land-prices", "check_land_prices_update.py", "prepare_land_prices_update.py"),
+    Source("housing-starts", "check_housing_starts_update.py", "prepare_housing_starts_update.py",
+           requirements=XLS_REQUIREMENTS),
+    Source("station-passengers", "check_station_passengers_update.py", "prepare_station_passengers_update.py"),
+    Source("resident-registry", "check_resident_registry_update.py", "prepare_resident_registry_update.py",
+           requirements=XLS_REQUIREMENTS),
+    Source("resident-ages", "check_resident_ages_update.py", "prepare_resident_ages_update.py",
+           requirements=XLS_REQUIREMENTS),
+    Source("residential-condo-price-index", "update_residential_condo_price_index.py",
+           "update_residential_condo_price_index.py", check_args=("--check",), observation=EXCEL_OBSERVATION),
+    Source("prefecture-land-price-survey", "update_prefecture_land_price_survey.py",
+           "update_prefecture_land_price_survey.py", check_args=("--check",), requirements=XLS_REQUIREMENTS),
+    Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
+           check_args=("--check",), scheduled=False),
+))
+
+SCHEDULED_SOURCE_IDS = tuple(source.id for source in SOURCES.values() if source.scheduled)
