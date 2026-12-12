@@ -8,6 +8,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import data_admission as policy
+import admission_readiness as readiness
 
 
 REPO = "owner/ledger"
@@ -71,6 +72,7 @@ class DataAdmissionTests(unittest.TestCase):
         raise AssertionError(command)
 
     def qualify(self):
+        os.environ["ROUTINE_DATA_MERGE"] = "enabled"
         policy.process(self.event, merge=False)
         token = self.output.read_text().strip().removeprefix("candidate=")
         os.environ.update(ASSESSED_CANDIDATE=token, ROUTINE_DATA_MERGE="enabled")
@@ -90,6 +92,66 @@ class DataAdmissionTests(unittest.TestCase):
                 policy.process(self.event, merge=False)
             self.assertEqual(wait.call_count, 3)
         self.assertFalse(self.output.exists())
+
+    def test_disabled_or_non_strict_preflight_never_emits_a_binding(self):
+        self.assertIn("自動マージが無効", policy.process(self.event, merge=False))
+        self.assertFalse(self.output.exists())
+        os.environ["ROUTINE_DATA_MERGE"] = "enabled"
+        self.rule["strict_required_status_checks_policy"] = False
+        self.assertIn("未設定", policy.process(self.event, merge=False))
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
+
+    def test_second_queued_publication_cannot_use_an_earlier_main(self):
+        self.qualify()
+        first = os.environ["ASSESSED_CANDIDATE"]
+        other = "d" * 40
+        self.responses["pulls/3/reviews?per_page=1"] = []
+        self.responses["pulls/3"] = self.pr
+        self.responses["git/commits/" + other] = self.commit
+        self.responses["actions/runs/6"] = self.run
+        with (patch.dict(self.run, head_sha=other, pull_requests=[
+                {"number": 3, "head": {"sha": other}, "base": {"sha": BASE}}]),
+              patch.dict(self.pr["head"], sha=other),
+              patch.dict(self.event["workflow_run"], id=6, head_sha=other)):
+            self.output.unlink()
+            with patch.object(policy, "assess"):
+                self.qualify()
+            second = os.environ["ASSESSED_CANDIDATE"]
+        os.environ["ASSESSED_CANDIDATE"] = first
+        policy.process(self.event, merge=True)
+        self.responses["git/ref/heads/main"]["object"]["sha"] = "e" * 40
+        os.environ["ASSESSED_CANDIDATE"] = second
+        with (patch.dict(self.run, head_sha=other, pull_requests=[
+                {"number": 3, "head": {"sha": other}, "base": {"sha": BASE}}]),
+              patch.dict(self.pr["head"], sha=other),
+              patch.dict(self.event["workflow_run"], id=6, head_sha=other)):
+            with self.assertRaisesRegex(policy.Hold, "再検証"):
+                policy.process(self.event, merge=True)
+            with patch.dict(self.pr, comments=1), self.assertRaisesRegex(policy.Hold, "human review"):
+                policy.process(self.event, merge=True)
+        self.assertEqual(self.writes, [("pulls/2/merge", {"sha": HEAD, "merge_method": "squash"})])
+
+    def test_manual_readiness_reports_both_axes_but_cannot_authorize_any_merge(self):
+        os.environ.update(ROUTINE_DATA_MERGE="enabled", GITHUB_EVENT_NAME="workflow_dispatch")
+        pulls = [dict(self.pr, number=2), dict(self.pr, number=3, head={**self.pr["head"], "repo": None})]
+        self.responses["actions/workflows/verify-public-data.yml/runs?event=pull_request"
+                       f"&head_sha={HEAD}&per_page=2"] = {"total_count": 1, "workflow_runs": [self.run]}
+        with (patch.object(readiness, "api", side_effect=self.api),
+              patch.object(readiness, "git", side_effect=[BASE.encode(), HEAD.encode(), BASE.encode()] * 3)):
+            report = readiness.report(REPO, BASE, pulls)
+            self.assertIn("通常更新の候補", report)
+            self.assertIn("提出条件に一致", report)
+            self.assertNotIn("#3", report)
+            self.check.side_effect = policy.ProjectReviewRequired("Project facts changed")
+            with patch.dict(self.pr, labels=[{}]):
+                report = readiness.report(REPO, BASE, pulls)
+                self.assertIn("Project facts changed", report)
+                self.assertIn("レビュー", report)
+            with patch.dict(self.run, actor={"id": 41898282}):
+                self.assertIn("専用App以外", readiness.report(REPO, BASE, pulls))
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
 
     def test_local_preview_cannot_produce_merge_permission(self):
         self.git.side_effect = [HEAD.encode(), BASE.encode()]
@@ -163,6 +225,13 @@ class DataAdmissionTests(unittest.TestCase):
         self.assertIn("vars.ROUTINE_DATA_MERGE == 'enabled'", write)
         self.assertIn("needs.assess.outputs.candidate", write)
         self.assertIn("contents: write", write)
+        self.assertIn("queue: max", write)
+        self.assertIn("github.event_name == 'workflow_run'", write)
+        manual, assess = read.split("\n  assess:\n")
+        self.assertIn("workflow_dispatch", manual)
+        self.assertIn("admission_readiness.py", manual)
+        self.assertNotIn("outputs:", manual)
+        self.assertIn("github.event_name == 'workflow_run'", assess)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 name: Review routine data updates
 on:
+  workflow_dispatch:
   workflow_run:
     workflows: ["Verify public data"]
     types: [completed]
@@ -7,9 +8,35 @@ on:
 permissions: {}
 
 jobs:
+  readiness:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect open collection PRs without authorizing a merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          ROUTINE_DATA_MERGE: ${{ vars.ROUTINE_DATA_MERGE }}
+        run: python3 -B scripts/admission_readiness.py
+
   assess:
     if: >-
-      github.ref == 'refs/heads/main' && github.event.workflow_run.event == 'pull_request' &&
+      github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       startsWith(github.event.workflow_run.head_branch, 'automation/')
@@ -36,16 +63,18 @@ jobs:
           GIT_CONFIG_VALUE_0: '!gh auth git-credential'
           DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
           DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          ROUTINE_DATA_MERGE: ${{ vars.ROUTINE_DATA_MERGE }}
         run: python3 -B scripts/data_admission.py
 
   merge:
     needs: assess
     if: >-
+      github.event_name == 'workflow_run' &&
       vars.ROUTINE_DATA_MERGE == 'enabled' && needs.assess.outputs.candidate != '' &&
       github.ref == 'refs/heads/main'
     concurrency:
       group: verified-data-merge
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
