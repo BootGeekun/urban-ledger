@@ -19,6 +19,7 @@ UPDATE_STAGES = {"check", "prepare", "review"}
 FAILURES = {"failure", "timed_out", "startup_failure"}
 
 COMPARE = "Compare the official source with the accepted and proposed revisions"
+PUBLISH_PROJECT = "Publish the collected project history"
 OBSERVER = "Collect changed notices and submit them for review"
 HISTORY_OBSERVER = "Collect changed observations and submit them for review"
 REVIEW = "Submit the verified data for manual review"
@@ -30,6 +31,7 @@ ATTEMPT_STEPS = {
     "prepare": {PREPARE, "Prepare the source update"},
     "review": {REVIEW},
     "collect": {OBSERVER, HISTORY_OBSERVER},
+    "publish": {PUBLISH_PROJECT},
     "plan": {PLANNER},
     "access": {ACCESS},
 }
@@ -40,6 +42,8 @@ KNOWN_STEPS = {
     REVIEW: "submit-review",
     OBSERVER: "collect-notices",
     HISTORY_OBSERVER: "collect-notices",
+    PUBLISH_PROJECT: "submit-review",
+    "Create the repository publishing token": "publisher-token",
     PLANNER: "select-sources",
     "Select statistics due for checking": "select-statistics",
     ACCESS: "check-access",
@@ -116,13 +120,16 @@ def _job_target(workflow, name):
         if parts[0] == "collect":
             parts = parts[1:]
 
+    # Older runs combined collection and publication in the matrix job itself.
+    if len(parts) in (1, 2) and (matrix := MATRIX_JOB.fullmatch(parts[0])):
+        stage = parts[1] if len(parts) == 2 else "collect"
+        if matrix[1] == "collect" and matrix[2] in COLLECTOR_DOMAINS and stage in {"collect", "publish"}:
+            return matrix[2], stage
     if len(parts) == 1:
         if parts[0] == "aichi-access":
             return "aichi-eia", "access"
         if parts[0] == "plan":
             return "development-projects", "plan"
-        if (matrix := MATRIX_JOB.fullmatch(parts[0])) and matrix[1] == "collect" and matrix[2] in COLLECTOR_DOMAINS:
-            return matrix[2], "collect"
     return None
 
 

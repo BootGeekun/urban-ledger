@@ -39,6 +39,16 @@ class JobSignalsTest(unittest.TestCase):
         self.assertEqual(signals.succeeded_attempts(signals.HISTORY, [older_history]),
                          {("tokyo-yurakucho-progress", "collect")})
 
+    def test_project_publication_failure_is_independent_of_collection(self):
+        for workflow, prefix in ((signals.REGULAR, "development-projects / "),
+                                 (signals.HISTORY, "collect / "), (signals.DISCOVERY, "")):
+            name = prefix + "collect (tokyo-yurakucho-progress) / "
+            publication = job(name + "publish", "failure", [step(signals.PUBLISH_PROJECT, "failure")])
+            jobs = [job(name + "collect", steps=[step(signals.OBSERVER)]), publication]
+            self.assertEqual(signals.failed_jobs(workflow, jobs, "failure"), [
+                signals.FailedJob(101, "tokyo-yurakucho-progress", "publish", "submit-review", "failure")])
+            self.assertEqual(signals.succeeded_attempts(workflow, jobs), {("tokyo-yurakucho-progress", "collect")})
+
     def test_census_prepare_and_review_are_independent_attempts(self):
         jobs = [job("check / compare", steps=[step(signals.COMPARE)]),
                 job("check / prepare", steps=[step(signals.PREPARE)]),

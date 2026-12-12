@@ -1,4 +1,4 @@
-"""Publish source data patches to a shared, manually reviewed branch per source."""
+"""Publish source data patches to a shared review branch per source."""
 
 import argparse
 import hashlib
@@ -453,10 +453,10 @@ class Review:
         change = "追加・訂正された月次行数" if self.source == "residential-condo-price-index" else "変更地域数"
         body = ("公式統計の原本、集計データ、配信用JSONの更新案です。"
                 f"最新版の収録期間、{change}、起点コミットは最新のコミットメッセージに記載しています。"
-                "\n\nPRのマージ欄に **Approve workflows to run** が表示されたら選び、"
-                "**Checks** で最新の差分に対する必須の **Verify public data** の成功を確認してください。"
-                "\n\n**Files changed** で収録期間、対象地域、原本・加工値の差分を確認し、"
-                "採用する場合はマージしてください。")
+                "\n\n**Verify public data** を実行し、自動採用が有効な場合は対象かどうかを判定します。"
+                "PRのマージ欄に **Approve workflows to run** が表示されたら選んでください。"
+                "\n\n手動確認が必要な場合は、**Checks** と **Files changed** で検証結果、収録期間、"
+                "対象地域、原本・加工値の差分を確認し、採用する場合はマージしてください。")
         try:
             return self.api("pulls", f"head={self.branch}", f"base={self.base}",
                             f"title={TITLES[self.source]}", f"body={body}", method="POST")
@@ -522,7 +522,7 @@ class Review:
             created = self.create_pr(commit)
             if created["head"]["sha"] != commit:
                 raise UpdateError("The review branch changed while opening the pull request.")
-            report(f"Opened a pull request for manual review: {created['html_url']}")
+            report(f"Opened a pull request for review: {created['html_url']}")
         report("\n" + "\n".join(f"- {detail}" for detail in details))
 
 

@@ -316,7 +316,7 @@ class SourceUpdateTests(unittest.TestCase):
         self.host.lose_creation_response = True
         self.publish('a', self.patch('a'))
         self.assertEqual(self.host.pushes, 1)
-        self.assertIn('Opened a pull request for manual review', self.out.getvalue())
+        self.assertIn('Opened a pull request for review', self.out.getvalue())
 
     def test_reconciliation_failure_does_not_mask_creation_permission_error(self):
         self.host.fail_creation = True
