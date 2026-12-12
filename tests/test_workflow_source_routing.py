@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 import re
+import subprocess
+from tempfile import TemporaryDirectory
+from textwrap import dedent
 import unittest
 
 
@@ -43,6 +46,41 @@ class WorkflowSourceRouting(unittest.TestCase):
         self.assertIn("inputs.source != 'development-projects'", DISPATCH)
         self.assertIn("uses: ./.github/workflows/collect-development-discovery.yml", DISPATCH)
         self.assertIn("due_only: true", DISPATCH)
+
+    def test_individual_backups_cover_the_same_eight_windows(self):
+        hours = re.findall(r'cron: "43 (\d+) \* \* \*"', DISPATCH)
+        self.assertEqual(sorted(map(int, hours)), list(range(2, 24, 3)))
+        self.assertEqual(DISPATCH.count("cron:"), 9)
+        self.assertEqual(DISPATCH.count("needs.tick.outputs.proceed == 'true'"), 2)
+        self.assertIn("steps.seen.outputs.cache-hit != 'true'", DISPATCH)
+        self.assertIn("key: public-data-tick-v1-${{ steps.window.outputs.start }}", DISPATCH)
+        self.assertIn("due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}", DISPATCH)
+        self.assertEqual(REUSABLE.count("github.event_name == 'schedule' || inputs.due_only"), 3)
+
+    def test_scheduled_window_shell_uses_actual_time_and_only_reserves_full_checks(self):
+        shell = dedent(DISPATCH.split("id: window", 1)[1].split("run: |\n", 1)[1].split("      - name:", 1)[0])
+        # Freeze the clock without changing the workflow's interval calculation.
+        shell = shell.replace("now=$(date +%s)", "now=$TEST_NOW")
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "outputs"
+            def simulate(now, timer="true", source="all", event="schedule"):
+                output.write_text("")
+                result = subprocess.run(["bash", "-eu", "-c", shell], env={
+                    "TEST_NOW": str(now), "SCHEDULED": timer, "GITHUB_EVENT_NAME": event,
+                    "SOURCE": source, "GITHUB_RUN_ID": "123", "RUNNER_TEMP": folder,
+                    "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(Path(folder) / "summary"),
+                }, capture_output=True)
+                return result.returncode, output.read_text().strip()
+
+            for hour in range(0, 24, 3):
+                start = (24 + hour) * 3600 + 13 * 60
+                expected = (0, f"start={start}")
+                self.assertEqual(simulate(start), expected)
+                self.assertEqual(simulate(start + 150 * 60), expected)
+                self.assertEqual(simulate(start + 10800 - 1, event="workflow_dispatch"), expected)
+                self.assertEqual(simulate(start + 10800), (0, f"start={start + 10800}"))
+            self.assertEqual(simulate(start, "false", "retail-rent", "workflow_dispatch"), (0, ""))
+            self.assertEqual(simulate(start, "true", "retail-rent", "workflow_dispatch"), (1, ""))
 
     def test_unmatched_selection_fails_before_checking_sources(self):
         self.assertEqual(self.invalid, ["invalid-source-selection"])

@@ -5,6 +5,9 @@ on:
       source:
         required: true
         type: string
+      due_only:
+        type: boolean
+        default: false
 
 permissions: {}
 concurrency:
@@ -41,7 +44,7 @@ jobs:
           exit 1
 
       - name: Read the last successful check for this source
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.due_only
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -50,9 +53,11 @@ jobs:
           restore-keys: source-check-v1-${{ inputs.source }}-
       - name: Check whether 13 hours have elapsed
         id: interval
+        env:
+          DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.due_only }}
         run: |
           due=true
-          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "$RUNNER_TEMP/source-check-time" ]]; then
+          if [[ "$DUE_ONLY" == true && -f "$RUNNER_TEMP/source-check-time" ]]; then
             last=$(cat "$RUNNER_TEMP/source-check-time")
             now=$(date +%s)
             if [[ "$last" =~ ^[1-9][0-9]{0,9}$ ]] && (( last <= now && now - last < 13 * 3600 )); then
@@ -159,7 +164,7 @@ jobs:
           key: residential-excel-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Check for a validation failure in this source revision
         id: hold
-        if: steps.compare.outputs.collect == 'true' && github.event_name == 'schedule'
+        if: steps.compare.outputs.collect == 'true' && (github.event_name == 'schedule' || inputs.due_only)
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/source-needs-review
