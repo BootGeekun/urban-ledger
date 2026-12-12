@@ -10,15 +10,17 @@ import subprocess
 from time import sleep
 
 from collection_status import PROJECT_BRANCH, STATISTICS_BRANCHES
+from project_history_review import remote_git
 from project_sources import COLLECTOR_DOMAINS
 from project_update_policy import check_project, ProjectReviewRequired
 from refresh_tree import UnsafeRefresh, verify_step
-from source_update_pr import SHA, git, sha
+from source_update_pr import SHA, UpdateError, git, sha
 from statistics_update_policy import check_statistics, ManualReview
 
 
 VERIFY = "Verify public data"
 BRANCHES = {**STATISTICS_BRANCHES, **{PROJECT_BRANCH + key: key for key in COLLECTOR_DOMAINS}}
+SOURCE_BRANCH = {source: branch for branch, source in BRANCHES.items()}
 MAX_REFRESHES = 3
 
 
@@ -163,12 +165,14 @@ def verified_publication(run, repo, base):
             and not api(f"pulls/{number}/reviews?per_page=1"), "PR has human review activity or a hold")
     candidate = publication(number, BRANCHES[branch], head, pr["commits"])
     live = api("git/ref/heads/main")["object"]["sha"]
-    require(live == pr["base"]["sha"], "main更新後の再検証が必要です")
+    # GitHub can keep the old PR base SHA even after reporting "behind".
+    # Use the live ref to request another check, never to waive a merge check.
     if candidate.base != live:
         require(pr["mergeable"] is True and pr["mergeable_state"] in ("behind", "clean"),
                 "PR is not ready to refresh")
         raise Behind(candidate)
-    require(target["base"]["sha"] == live == base, "検証時とmainが異なります。最新のmainで再検証が必要です")
+    require(target["base"]["sha"] == pr["base"]["sha"] == live == base,
+            "検証時とmainが異なります。最新のmainで再検証が必要です")
     require(pr["mergeable"] is True and pr["mergeable_state"] == "clean", "PR is not ready to merge")
     return candidate
 
@@ -205,6 +209,21 @@ def check_data(source, base, head):
         raise Hold("Unexpected data format or scope") from error
 
 
+def remove_merged_branch(candidate):
+    """An Actions-token squash may leave the original automation branch behind."""
+    branch = SOURCE_BRANCH[candidate.source]
+    ref = "refs/heads/" + branch
+    refs = api("git/matching-refs/heads/" + branch)
+    if not any(item["ref"] == ref and item["object"]["sha"] == candidate.head for item in refs):
+        return
+    owner = os.environ["GITHUB_REPOSITORY"].split("/")[0]
+    if (api(f"pulls?state=open&base={branch}&per_page=1")
+            or api(f"pulls?state=open&head={owner}:{branch}&per_page=1")):
+        return
+    # A newer publication must survive even if it races the two GETs above.
+    remote_git("push", f"--force-with-lease={ref}:{candidate.head}", "origin", ":" + ref)
+
+
 def process(event, merge):
     candidate = verified_candidate(event)
     if not merge:
@@ -232,6 +251,10 @@ def process(event, merge):
         raise
     if result.get("merged") is not True:
         raise RuntimeError("GitHub did not merge the verified candidate")
+    try:
+        remove_merged_branch(candidate)
+    except (UpdateError, subprocess.SubprocessError):
+        return f"#{candidate.number} · 検証済みの版を採用。更新ブランチの削除を要確認"
     return f"#{candidate.number} {candidate.source} · 検証済みの版を採用"
 
 

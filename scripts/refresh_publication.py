@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from data_admission import (BRANCHES, MAX_REFRESHES, Behind, Hold, api, assess,
+from data_admission import (MAX_REFRESHES, SOURCE_BRANCH, Behind, Hold, api, assess,
                             merge_blockers, require, verified_candidate)
 from refresh_tree import UnsafeRefresh, prepare_commit
 from source_update_pr import SHA, git, report, sha
@@ -50,8 +50,7 @@ def publish(event):
     candidate = stale_publication(event)
     require(sha(git("rev-parse", commit + "^1")) == candidate.head
             and sha(git("rev-parse", commit + "^2")) == base, "Refresh parents changed")
-    branch, = (ref for ref, source in BRANCHES.items() if source == candidate.source)
-    ref = f"refs/heads/{branch}"
+    ref = "refs/heads/" + SOURCE_BRANCH[candidate.source]
     require(api("git/ref/heads/main")["object"]["sha"] == base, "再検証の準備中にmainが進みました")
     git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
         "-c", "credential.interactive=false", "push", f"--force-with-lease={ref}:{candidate.head}",

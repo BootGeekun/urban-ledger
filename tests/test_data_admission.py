@@ -52,6 +52,7 @@ class DataAdmissionTests(unittest.TestCase):
             "pulls/2": self.pr, "git/commits/" + HEAD: self.commit,
             "git/ref/heads/main": {"object": {"sha": BASE}}, "pulls/2/reviews?per_page=1": [],
             "rules/branches/main": [{"type": "required_status_checks", "parameters": self.rule}],
+            "git/matching-refs/heads/" + BRANCH: [],
         }
         self.writes = []
         self.enterContext(patch.object(policy, "api", side_effect=self.api))
@@ -246,6 +247,38 @@ class DataAdmissionTests(unittest.TestCase):
         self.pr["base"]["sha"] = self.responses["git/ref/heads/main"]["object"]["sha"] = latest
         self.pr["mergeable_state"] = "behind"
         return latest
+
+    def test_github_can_report_behind_while_the_pr_base_is_still_old(self):
+        self.qualify()
+        live = "d" * 40
+        self.responses["git/ref/heads/main"]["object"]["sha"] = live
+        self.pr["mergeable_state"] = "behind"
+        os.environ["GITHUB_SHA"] = live
+        for writer in (False, True):
+            with self.assertRaises(policy.Behind) as stale:
+                policy.process(self.event, merge=writer)
+            self.assertEqual(stale.exception.candidate.base, BASE)
+        self.assertEqual(self.writes, [])
+
+    def test_only_remove_the_exact_merged_head_if_no_open_pr_depends_on_it(self):
+        self.qualify()
+        ref = "refs/heads/" + BRANCH
+        tip = {"sha": HEAD}
+        self.responses["git/matching-refs/heads/" + BRANCH] = [{"ref": ref, "object": tip}]
+        as_base = f"pulls?state=open&base={BRANCH}&per_page=1"
+        as_head = f"pulls?state=open&head=owner:{BRANCH}&per_page=1"
+        self.responses.update({as_base: [], as_head: []})
+        with patch.object(policy, "remote_git") as push:
+            with patch.dict(tip, sha="d" * 40):
+                policy.process(self.event, merge=True)
+            for key in (as_base, as_head):
+                with patch.dict(self.responses, {key: [{"number": 7}]}):
+                    policy.process(self.event, merge=True)
+            push.assert_not_called()
+            policy.process(self.event, merge=True)
+            push.assert_called_once_with("push", f"--force-with-lease={ref}:{HEAD}", "origin", ":" + ref)
+            push.side_effect = policy.UpdateError("stale lease")
+            self.assertIn("削除を要確認", policy.process(self.event, merge=True))
 
     def test_stale_approval_only_requests_reassessment_and_never_writes(self):
         self.qualify()
