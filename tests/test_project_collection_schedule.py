@@ -229,20 +229,55 @@ class ScheduleTest(unittest.TestCase):
         first_slot = schedule.EPOCH + schedule.BOOTSTRAP_PHASES[RAIL] * schedule.TICK
         argv = ["schedule", "--mode", "due", "--family", "history", "--source", RAIL,
                 "--now", first_slot.isoformat()]
+        pages = [
+            {"total_count": 101, "actions_caches": [
+                {**marker("unknown-source", first_slot, run=number), "id": number} for number in range(1, 101)
+            ]},
+            {"total_count": 101, "actions_caches": [{**marker(RAIL, first_slot), "id": 101}]},
+        ]
+        response = "\n".join(json.dumps(page) for page in pages).encode()
         with (
             patch.dict(schedule.os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_REF": REF}),
             patch.object(sys, "argv", argv),
-            patch.object(schedule.subprocess, "check_output",
-                         return_value=b'{"actions_caches": []}\n{"actions_caches": []}\n') as gh,
+            patch.object(schedule.subprocess, "check_output", return_value=response) as gh,
             patch("builtins.print") as output,
         ):
             schedule.main()
         gh.assert_called_once_with([
             "gh", "api", "--method", "GET", "--paginate", "/repos/owner/repo/actions/caches",
-            "--jq", "{actions_caches: .actions_caches} | @json",
-            "-f", f"ref={REF}", "-f", f"key={schedule.MARKER_PREFIX}", "-F", "per_page=100",
+            "--jq", "{total_count, actions_caches} | @json",
+            "-f", f"ref={REF}", "-f", f"key={schedule.MARKER_PREFIX}",
+            "-f", "sort=created_at", "-f", "direction=desc", "-F", "per_page=100",
         ], timeout=30)
-        output.assert_called_once_with(json.dumps([RAIL]))
+        output.assert_called_once_with("[]")
+
+    def test_cache_api_accepts_explicitly_empty_history(self):
+        with (
+            patch.dict(schedule.os.environ, {"GITHUB_REPOSITORY": "owner/repo"}),
+            patch.object(schedule.subprocess, "check_output", return_value=b'{"total_count": 0, "actions_caches": []}\n'),
+        ):
+            self.assertEqual(schedule.read_cache_pages(REF), [{"total_count": 0, "actions_caches": []}])
+
+    def test_cache_api_rejects_incomplete_or_shifting_pages(self):
+        first = {"total_count": 101, "actions_caches": [{"id": number} for number in range(1, 101)]}
+        cases = {
+            "no response": [],
+            "missing count": [{"actions_caches": []}],
+            "missing page": [first],
+            "missing entries": [first, {"total_count": 101, "actions_caches": []}],
+            "changed count": [first, {"total_count": 102, "actions_caches": [{"id": 101}]}],
+            "overlapping pages": [first, {"total_count": 101, "actions_caches": [{"id": 100}]}],
+            "missing cache ID": [{"total_count": 1, "actions_caches": [{}]}],
+        }
+        with patch.dict(schedule.os.environ, {"GITHUB_REPOSITORY": "owner/repo"}):
+            for name, pages in cases.items():
+                response = "\n".join(json.dumps(page) for page in pages).encode()
+                with (
+                    self.subTest(name=name),
+                    patch.object(schedule.subprocess, "check_output", return_value=response),
+                    self.assertRaises(ValueError),
+                ):
+                    schedule.read_cache_pages(REF)
 
     def test_cache_api_failure_aborts_plan_without_json(self):
         argv = ["schedule", "--mode", "due", "--family", "all", "--ref", REF]

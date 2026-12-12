@@ -10,7 +10,8 @@ check-data-updates.yml  復旧・待機・収集は同じ定義の別々の実�
 │  ├─ update-source.yml (retail-rent)   → 照会 → 取り込み → 家賃のPR
 │  ├─ update-source.yml (land-prices)   → 照会 → 取り込み → 地価のPR
 │  └─ collect-development-discovery.yml → 対象ごとの観測と履歴PR
-└─ advance  収集後の成功記録から次のタイマーを予約
+├─ advance  収集後の成功記録から次のタイマーを予約
+└─ audit    定刻起動時に自動予約の障害報告漏れを照合
 
 check-census-small-areas.yml  週次・手動
 └─ update-source.yml (census-small-areas)

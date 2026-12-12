@@ -67,18 +67,19 @@ jobs:
   # No runner or reservation lock is held while GitHub waits.
   clock:
     needs: control
-    if: needs.control.outputs.timer != ''
+    if: github.run_attempt == '1' && needs.control.outputs.timer != ''
     environment: ${{ needs.control.outputs.timer }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - run: date -u
+      - name: Record the timer completion
+        run: date -u
 
   tick:
     needs: control
     if: >-
       !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (needs.control.outputs.collect == 'true' ||
+      ((github.run_attempt == '1' && needs.control.outputs.collect == 'true') ||
        (github.event_name == 'workflow_dispatch' && !inputs.recover && inputs.reservation == ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -96,6 +97,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 -B scripts/collection_schedule.py
+      - name: Confirm the current reservation before starting collectors
+        if: needs.control.outputs.collect == 'true'
+        env: *scheduler-env
+        run: python3 -B scripts/collection_reservation.py confirm
       - name: Select statistics due for checking
         if: inputs.reservation == ''
         id: manual
@@ -114,6 +119,7 @@ jobs:
     needs: tick
     if: >-
       !cancelled() && needs.tick.result == 'success' &&
+      (inputs.reservation == '' || github.run_attempt == '1') &&
       needs.tick.outputs.sources != '' && needs.tick.outputs.sources != '[]'
     strategy:
       fail-fast: false
@@ -134,7 +140,7 @@ jobs:
     needs: [control, tick]
     if: >-
       !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      ((needs.control.outputs.collect == 'true' && needs.tick.result == 'success' &&
+      ((github.run_attempt == '1' && needs.control.outputs.collect == 'true' && needs.tick.result == 'success' &&
         needs.tick.outputs.collectors != '' && needs.tick.outputs.collectors != '[]') ||
        (github.event_name == 'workflow_dispatch' && inputs.reservation == '' && !inputs.recover &&
         (inputs.source == 'all' || (inputs.source == 'development-projects' && !inputs.scheduled))))
@@ -169,3 +175,26 @@ jobs:
       - name: Recheck ownership and dispatch one successor
         env: *scheduler-env
         run: python3 -B scripts/collection_reservation.py advance
+
+  # A bot dispatch may complete without a corresponding workflow_run event.
+  # Run independently so an incident-reporting outage cannot block recovery.
+  audit:
+    if: >-
+      github.event_name == 'schedule' && github.run_attempt == '1' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: collection-incident-writer
+      queue: max
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - *scheduler-checkout
+      - name: Reconcile missing scheduler incident reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 -B scripts/report_collection_incidents.py

@@ -24,8 +24,7 @@ def timer_for(remaining):
     return TIMERS[-1]
 
 
-def project_deadlines(pages, ref, now):
-    successes, attempted = projects.cache_history(pages, ref, now)
+def project_deadlines(now, successes, attempted):
     sources = sorted(projects.BOOTSTRAP_PHASES)
     deadlines = projects.deadlines(sources, successes, now, attempted)
     # A pair already started in this window. Do not postpone all remaining
@@ -56,11 +55,13 @@ def read_deadlines(ref):
         print("::warning::Cannot read statistics history. Rechecking under each source lock.")
         stats = dict.fromkeys(SCHEDULED_SOURCE_IDS, now)
     try:
-        notices = project_deadlines(notices, ref, now)
+        successes, attempted = projects.cache_history(notices, ref, now)
+        notices = project_deadlines(now, successes, attempted)
     except CACHE_ERRORS:
         print("::warning::Cannot read collector history. Delegating to the project planner.")
         notices = dict.fromkeys(projects.BOOTSTRAP_PHASES, now)
-    return now, stats, notices
+        successes = None
+    return now, stats, notices, successes
 
 
 def batch(now, stats, notices):
@@ -73,12 +74,17 @@ def batch(now, stats, notices):
 
 
 def next_timer(ref):
-    now, stats, notices = read_deadlines(ref)
+    now, stats, notices, _ = read_deadlines(ref)
     return timer_for(min(*stats.values(), *notices.values()) - now)
 
 
 def plan():
-    sources, collectors, wake = batch(*read_deadlines(os.environ["GITHUB_REF"]))
+    now, stats, notices, successes = read_deadlines(os.environ["GITHUB_REF"])
+    sources, collectors, wake = batch(now, stats, notices)
+    if successes is not None and (wake - projects.EPOCH) // projects.TICK != (now - projects.EPOCH) // projects.TICK:
+        # Bootstrap eligibility changes at the boundary. The snapshot contains
+        # no attempts in the new window, and the existing wake time still applies.
+        collectors = projects.due_sources(sorted(projects.BOOTSTRAP_PHASES), successes, wake)
     pause = max(0, min(WINDOW.total_seconds(), wake.timestamp() - time.time()))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
         print(f"統計 {len(sources)}件、開発計画 {len(collectors)}件。まとめて確認するため {pause:.1f}秒待機。", file=summary)

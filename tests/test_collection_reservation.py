@@ -32,6 +32,7 @@ class ReservationTests(unittest.TestCase):
         self.runs = []
         self.posts = []
         self.outputs = {}
+        self.pending_deployments = {}
         self.timers = {f"scheduler-{m // 60}h13m": m for m in (73, 133, 193, 373, 613, 793)}
         self.enterContext(patch.dict(os.environ, GITHUB_RUN_ID="10", GITHUB_RUN_ATTEMPT="1",
                                      GITHUB_ACTOR="operator", GITHUB_REF="refs/heads/main", DEFAULT_BRANCH="main",
@@ -48,6 +49,8 @@ class ReservationTests(unittest.TestCase):
             self.assertIn("event=workflow_dispatch", path)
             self.assertIn("branch=main", path)
             return page(*reversed(self.runs))
+        if path.endswith("/pending_deployments"):
+            return self.pending_deployments.get(int(path.split("/")[2]), [])
         self.assertEqual(path, scheduler.RUNS + "/dispatches")
         self.assertEqual(payload["ref"], "main")
         self.assertIs(payload["inputs"]["scheduled"], True)
@@ -91,8 +94,17 @@ class ReservationTests(unittest.TestCase):
                 scheduler.main("admit")
         self.assertEqual(self.posts, [])
 
-    def test_completed_or_stalled_run_recovers_and_late_wakeup_does_nothing(self):
+    def test_delayed_wait_uses_actual_start_before_allowing_recovery(self):
         self.runs = [run(2, "Scheduler 1/73m", "waiting", age=194)]
+        self.pending_deployments[2] = [{
+            "environment": {"name": "scheduler-1h13m"},
+            "wait_timer": 73,
+            "wait_timer_started_at": (NOW - timedelta(minutes=190)).isoformat(),
+        }]
+        scheduler.main("admit")
+        self.assertEqual(self.posts, [])
+
+        self.pending_deployments[2][0]["wait_timer_started_at"] = self.runs[0]["created_at"]
         scheduler.main("admit")
         self.assertEqual(self.posts, ["10/0m"])
         self.runs[-1]["status"] = "completed"
@@ -102,6 +114,44 @@ class ReservationTests(unittest.TestCase):
         os.environ.update(GITHUB_RUN_ID="18", RECOVER="true", RESERVATION="")
         scheduler.main("admit")
         self.assertEqual(self.posts, ["10/0m", "18/0m"])
+
+    def test_successful_late_clock_can_advance_only_until_superseded(self):
+        self.runs = [run(2, "Scheduler 1/73m", "in_progress", age=204)]
+        self.enter_run(2, "1/73m")
+        os.environ["NOT_BEFORE"] = str(int(NOW.timestamp()) - 10)
+        scheduler.main("advance")
+        scheduler.main("advance")
+        self.assertEqual(self.posts, ["2/0m"])
+
+    def test_overdue_wait_without_start_proof_blocks_recovery(self):
+        timer = run(2, "Scheduler 1/73m", "waiting", age=194)
+        self.runs = [timer]
+        with self.assertRaisesRegex(ValueError, "verify the pending"):
+            scheduler.main("admit")
+        self.api.side_effect = [page(timer), subprocess.TimeoutExpired("gh", 30)]
+        with self.assertRaises(subprocess.TimeoutExpired):
+            scheduler.main("admit")
+        self.assertEqual(self.posts, [])
+
+    def test_late_collection_blocks_recovery_and_can_advance(self):
+        self.runs = [run(2, "Scheduler 1/0m", "in_progress", age=1440)]
+        scheduler.main("admit")
+        self.assertEqual(self.posts, [])
+        self.enter_run(2, "1/0m")
+        scheduler.main("confirm")
+        with patch.object(scheduler, "next_timer", return_value=73):
+            scheduler.main("advance")
+        self.assertEqual(self.posts, ["2/73m"])
+
+    def test_confirm_rejects_a_superseded_or_closed_collection(self):
+        collector = run(2, "Scheduler 1/0m")
+        self.enter_run(2, "1/0m")
+        self.runs = [collector, run(3, "Scheduler 2/73m")]
+        with self.assertRaisesRegex(RuntimeError, "no longer owns"):
+            scheduler.main("confirm")
+        self.runs = [dict(collector, status="completed")]
+        with self.assertRaisesRegex(RuntimeError, "no longer owns"):
+            scheduler.main("confirm")
 
     def test_first_reservation_wins_and_unrelated_runs_do_not_block_it(self):
         self.runs = [run(2, "Scheduler 1/73m"), run(3, "Scheduler 1/73m"),
@@ -149,6 +199,24 @@ class ReservationTests(unittest.TestCase):
         scheduler.main("admit")
         self.assertEqual(self.posts, ["10/0m"])
 
+    def test_admission_waits_for_its_own_run_to_appear(self):
+        self.enter_run(11, "10/0m")
+        old = run(2, "Scheduler 1/73m", "completed")
+        self.api.side_effect = [page(old), page(old, run(11, "Scheduler 10/0m"))]
+        with patch.object(scheduler.time, "sleep") as sleep:
+            scheduler.main("admit")
+        sleep.assert_called_once_with(2)
+        self.assertEqual(self.outputs, {"collect": "true"})
+
+    def test_missing_self_after_bounded_reads_fails_admission(self):
+        self.enter_run(11, "10/0m")
+        with patch.object(scheduler.time, "sleep") as sleep:
+            with self.assertRaisesRegex(RuntimeError, "missing from history"):
+                scheduler.main("admit")
+        self.assertEqual(self.api.call_count, 10)
+        self.assertEqual(sleep.call_count, 9)
+        self.assertEqual(self.outputs, {})
+
     def test_user_input_other_branches_and_reruns_cannot_join_the_chain(self):
         for changes in (dict(GITHUB_REF="refs/heads/other"), dict(GITHUB_RUN_ATTEMPT="2"),
                         dict(RESERVATION="1/73m", RECOVER="false", SCHEDULED="true"), dict(SOURCE="land-prices")):
@@ -167,4 +235,16 @@ class ReservationTests(unittest.TestCase):
         self.assertIn("environment: ${{ needs.control.outputs.timer }}", before_advance)
         self.assertIn("needs: [control, clock, tick, check, development-projects]", advance)
         self.assertIn("!cancelled()", advance)
-        self.assertNotIn("secrets.", workflow)
+        # #77 explicitly forwards the Environment key through the two
+        # collection calls. No scheduling or incident job may read it.
+        for name in ("control", "clock", "tick", "advance", "audit"):
+            job = workflow.split(f"\n  {name}:\n", 1)[1].split("\n\n", 1)[0]
+            self.assertNotIn("secrets.", job)
+            self.assertNotIn("data-publisher", job)
+            self.assertIn("github.run_attempt == '1'", job)
+        self.assertEqual(workflow.count("secrets.DATA_PUBLISHER_PRIVATE_KEY"), 2)
+        self.assertIn("scripts/collection_reservation.py confirm", before_advance)
+        self.assertLess(before_advance.index("scripts/collection_schedule.py"),
+                        before_advance.index("scripts/collection_reservation.py confirm"))
+        self.assertEqual(workflow.count("issues: write"), 1)
+        self.assertIn("group: collection-incident-writer", advance.split("  audit:\n")[1])
