@@ -199,7 +199,7 @@ python3 -m venv /tmp/resident-registry-env
 
 ### 住民基本台帳の年齢階級別人口
 
-`resident-ages` は、全国の年齢別原表13冊から各年1月1日の総計（日本人住民・外国人住民）の男女計を抽出します。`areas/<地域コード>.json` の年次行に `population` と `age0To14`、`age15To64`、`age65Plus` が入ります。例えば登録人口に対する0〜14歳の公表内訳の割合は、同じ年次行の `age0To14` を正の `population` で割って求めます。[年次出典と地域目録](data/published/resident-ages/current.json)・[原本目録](data/raw/resident-ages/manifest.json)
+`resident-ages` は、全国の年齢別原表13冊から各年1月1日の総計（日本人住民・外国人住民）の男女計を抽出します。`areas/<地域コード>.json` の年次行に `population` と `age0To14`、`age15To64`、`age65Plus` が入ります。0〜4歳、5〜9歳、10〜14歳は原表の公表値をそれぞれ `age0To4`、`age5To9`、`age10To14` に収録します。例えば登録人口に対する0〜14歳の公表内訳の割合は、同じ年次行の `age0To14` を正の `population` で割って求めます。[年次出典と地域目録](data/published/resident-ages/current.json)・[原本目録](data/raw/resident-ages/manifest.json)
 
 年齢内訳は公表された階級の合計です。原表の注記によると、少数の外国人住民の年齢内訳が非公表の場合や年齢不詳者がいる場合、年齢階級の合計は総数と一致しないことがあります。`unallocatedPopulation` に同じ行の総数と公表階級合計の差を収録します。欠測セルは `missingAgeBandCount` で数え、公表数値がない区分と算出できない差は `null` です。年齢階級の記載が異なる年も、2014年の80歳以上と2015年以降の80歳以上の各階級をそれぞれ65歳以上の内訳に含めます。
 
