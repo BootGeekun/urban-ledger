@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import project_collection_schedule as schedule
+from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES, collector_domains, verify_collector_urls
 
 
 NOTICE = "nagoya-planning-notices"
@@ -36,6 +37,8 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(schedule.HISTORY_SOURCES, set(history.SOURCES))
         self.assertEqual(Counter(schedule.BOOTSTRAP_PHASES.values()),
                          {phase: 2 for phase in range(7)})
+        domain_slots = {(COLLECTOR_DOMAINS[key], phase) for key, phase in schedule.BOOTSTRAP_PHASES.items()}
+        self.assertEqual(len(domain_slots), len(COLLECTOR_DOMAINS))
         publishers = set()
         hosts = set()
         specs = discovery.SOURCES | history.SOURCES
@@ -48,6 +51,50 @@ class ScheduleTest(unittest.TestCase):
                 self.assertNotIn(host_slot, hosts)
                 publishers.add(publisher_slot)
                 hosts.add(host_slot)
+
+    def test_registered_domains_match_live_adapters_and_reject_lookalikes(self):
+        import collect_development_discovery as discovery
+        import collect_project_history as history
+
+        specs = discovery.SOURCES | history.SOURCES
+        verify_collector_urls(specs)
+        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 14))
+        tokyo = PROJECT_SOURCES["metro.tokyo.lg.jp"]
+        self.assertEqual(set(tokyo.collectors), {"tokyo-eia", "tokyo-planning-council"})
+        self.assertEqual(len({urlsplit(specs[key]["url"]).hostname for key in tokyo.collectors}), 2)
+        with self.assertRaisesRegex(ValueError, "Duplicate project collector"):
+            collector_domains({**PROJECT_SOURCES, "duplicate.example": tokyo})
+        with self.assertRaisesRegex(ValueError, "differ"):
+            verify_collector_urls({**specs, "unknown": specs["tokyo-eia"]})
+        for host in ("fakemetro.tokyo.lg.jp", "metro.tokyo.lg.jp.example", "city.koto.lg.jp"):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "tokyo-eia"):
+                verify_collector_urls({**specs, "tokyo-eia": {"url": f"https://{host}/"}})
+
+    def test_same_domain_retries_only_failed_collector(self):
+        success, failure = "tokyo-planning-council", "tokyo-eia"
+        pages = [{"actions_caches": [marker(success, NOW), marker(failure, NOW, outcome="retry")]}]
+        next_tick = NOW + schedule.TICK
+        successes, attempted = schedule.cache_history(pages, REF, next_tick)
+        due = schedule.due_sources([success, failure], successes, next_tick, attempted)
+        self.assertEqual(due, [failure])
+        plan = schedule.plan_summary(due, "due")
+        self.assertIn("1出典・1収集対象", plan)
+        self.assertIn(failure, plan)
+        self.assertNotIn(success, plan)
+
+    def test_summary_groups_the_flat_collector_matrix_without_changing_it(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "summary.md"
+            result = subprocess.check_output([
+                sys.executable, "-B", str(SCRIPTS / "project_collection_schedule.py"),
+                "--mode", "force", "--family", "all", "--summary", str(target),
+            ])
+            text = target.read_text()
+        self.assertEqual(json.loads(result), sorted(COLLECTOR_DOMAINS))
+        self.assertIn("今回 **9出典・14収集対象**", text)
+        self.assertEqual(text.count("metro.tokyo.lg.jp"), 1)
+        self.assertIn("| 東京都 | `metro.tokyo.lg.jp` | `tokyo-eia`、`tokyo-planning-council` |", text)
+        self.assertIn("今回 **0出典・0収集対象**", schedule.plan_summary([], "due"))
 
     def test_zero_jobs_after_success(self):
         now = schedule.timestamp("2026-12-11T00:13:00Z")

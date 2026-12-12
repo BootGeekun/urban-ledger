@@ -17,7 +17,7 @@ from lxml.etree import ParserError
 
 from discovery_fetch import official_fetch
 from project_collection_schedule import CHECK_INTERVAL
-from project_observation_report import report_observation, safe_observation_error
+from project_observation_report import observation_heading, report_observation, safe_observation_error
 
 import discovery_aichi
 import discovery_mlit
@@ -68,7 +68,7 @@ class ObservationCoverage:
         elif self.details.failed or self.pdfs.failed:
             result = "partial"
         lines = [
-            f"## Observation coverage for `{source}`",
+            observation_heading(source),
             "",
             f"Result **{result}**",
             "",

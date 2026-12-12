@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 import re
 
-from project_collection_schedule import BOOTSTRAP_PHASES
+from project_sources import COLLECTOR_DOMAINS
 from source_registry import SCHEDULED_SOURCE_IDS
 
 
@@ -121,7 +121,7 @@ def _job_target(workflow, name):
             return "aichi-eia", "access"
         if parts[0] == "plan":
             return "development-projects", "plan"
-        if (matrix := MATRIX_JOB.fullmatch(parts[0])) and matrix[1] == "collect" and matrix[2] in BOOTSTRAP_PHASES:
+        if (matrix := MATRIX_JOB.fullmatch(parts[0])) and matrix[1] == "collect" and matrix[2] in COLLECTOR_DOMAINS:
             return matrix[2], "collect"
     return None
 

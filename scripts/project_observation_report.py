@@ -6,6 +6,13 @@ import socket
 import sys
 from urllib.error import HTTPError, URLError
 
+from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
+
+
+def observation_heading(collector):
+    domain = COLLECTOR_DOMAINS[collector]
+    return f"## {PROJECT_SOURCES[domain].name} (`{domain}`) · `{collector}`"
+
 
 def report_observation(message):
     text = f"{message}\n\n"

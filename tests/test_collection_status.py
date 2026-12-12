@@ -99,6 +99,48 @@ class CollectionStatusTest(unittest.TestCase):
         self.assertEqual(sources["aichi-eia"], {"accepted": None, "pending": []})
         self.assertNotIn("unknown", sources)
 
+    def test_groups_project_collectors_by_management_domain(self):
+        self.observe("tokyo-yurakucho", "2026-12-09T08:00:00Z")
+        accepted = self.commit()
+        self.git("update-ref", "refs/remotes/origin/main", accepted)
+
+        report = self.status([
+            self.pull(31, "automation/project-history-osaka-naniwasuji", accepted),
+            self.pull(32, "automation/project-history-osaka-pref-eia", "e" * 40),
+            self.pull(33, "automation/project-history-osaka-retail-new-fy2026", accepted, state="closed"),
+            self.pull(34, "automation/project-history-tokyo-eia", accepted),
+            self.pull(35, "automation/project-history-tokyo-yurakucho", accepted),
+            self.pull(36, "automation/retail-rent-review", accepted),
+        ])
+
+        projects = report["projects"]
+        self.assertEqual(projects["source_count"], 9)
+        self.assertEqual(projects["collector_count"], 14)
+        domains = projects["sources"]
+        self.assertEqual(set(domains), {
+            "city.koto.lg.jp", "city.nagoya.jp", "city.osaka.lg.jp", "city.yokohama.lg.jp",
+            "metro.tokyo.lg.jp", "mlit.go.jp", "pref.aichi.jp", "pref.osaka.lg.jp", "tokyometro-newline.jp",
+        })
+        self.assertEqual(domains["pref.osaka.lg.jp"], {
+            "name": "大阪府",
+            "collectors": ["osaka-naniwasuji", "osaka-pref-eia", "osaka-retail-new-fy2026"],
+            "pending_pr_count": 2,
+        })
+        self.assertEqual(domains["city.osaka.lg.jp"]["pending_pr_count"], 0)
+        self.assertEqual(domains["metro.tokyo.lg.jp"], {
+            "name": "東京都", "collectors": ["tokyo-eia", "tokyo-planning-council"], "pending_pr_count": 1,
+        })
+        self.assertEqual(domains["city.koto.lg.jp"], {
+            "name": "江東区", "collectors": ["tokyo-yurakucho"], "pending_pr_count": 1,
+        })
+        self.assertEqual(domains["tokyometro-newline.jp"], {
+            "name": "東京メトロ", "collectors": ["tokyo-yurakucho-progress"], "pending_pr_count": 0,
+        })
+        self.assertEqual(sum(domain["pending_pr_count"] for domain in domains.values()), 4)
+        self.assertEqual([pr["number"] for pr in report["sources"]["osaka-naniwasuji"]["pending"]], [31])
+        self.assertEqual([pr["number"] for pr in report["sources"]["osaka-pref-eia"]["pending"]], [32])
+        self.assertEqual(report["sources"]["osaka-retail-new-fy2026"]["pending"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

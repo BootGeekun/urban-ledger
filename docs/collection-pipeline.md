@@ -8,7 +8,7 @@ check-data-updates.yml  定刻・手動
 │  ├─ update-source.yml (retail-rent)   → 照会 → 取り込み → 家賃のPR
 │  └─ update-source.yml (land-prices)   → 照会 → 取り込み → 地価のPR
 └─ collect-development-discovery.yml  開発計画などの対象を選ぶ
-   └─ collect (出典ID)  出典ごとの観測と履歴PR
+   └─ collect (収集対象ID)  対象ごとの観測と履歴PR
 
 check-census-small-areas.yml  週次・手動
 └─ update-source.yml (census-small-areas)
@@ -23,11 +23,23 @@ check-census-small-areas.yml  週次・手動
 | いつ実行するか | [定期起動](../.github/workflows/check-data-updates.yml) と [統計の判定](../scripts/statistics_schedule.py) | 最後の成功から13時間以上か、再試行が必要か |
 | 何を取りに行くか | [統計の出典定義](../scripts/source_registry.py) と [共通コマンド](../scripts/source_pipeline.py) | 出典IDから照会と取り込みのプログラムを選ぶ。公表版や表の読み取りは各プログラムが担当 |
 | どこまで進めるか | [統計の共通ワークフロー](../.github/workflows/update-source.yml) | 変更なしで終了、レビュー中の版を維持、原本から再生成、または検証失敗で保留 |
-| 掲載内容が変化したか | [開発計画などの収集](../.github/workflows/collect-development-discovery.yml) | 一覧・明細・PDFの確認状況と案件の変化を区別。157時間ごとに対象になる |
+| 掲載内容が変化したか | [開発計画などの収集](../.github/workflows/collect-development-discovery.yml) | 一覧・明細・PDFの確認状況と案件の変化を区別。各収集対象の前回成功から157時間以上で確認する |
 | 何を一緒に検証するか | [公開前の検証](../scripts/verify_public_data.py) | 地価と駅の片方が変わったら両方から作る周辺地価も検証 |
-| どこまで採用されたか | [状態確認](../scripts/collection_status.py) | 取得済みの `origin/main` と出典別PRを照合。街模様の配信状況は別途確認 |
+| どこまで採用されたか | [状態確認](../scripts/collection_status.py) | 取得済みの `origin/main` と統計の出典別PR・開発計画の収集対象別PRを照合。街模様の配信状況は別途確認 |
 
-統計は出典ごとに共通ワークフローを呼び、各出典内で照会、取り込み、PR提出の順に進みます。照会権限とPRの書き込み権限を分けています。開発計画は掲載中の事実を記録するため、専用の収集と検証を使います。どちらの並列処理も `fail-fast: false` です。一部の失敗は全体の実行結果に残り、他の出典の処理は継続します。
+統計は出典ごとに共通ワークフローを呼び、各出典内で照会、取り込み、PR提出の順に進みます。照会権限とPRの書き込み権限を分けています。開発計画は掲載中の事実を記録するため、専用の収集と検証を使います。どちらの並列処理も `fail-fast: false` です。一部の失敗は全体の実行結果に残り、他のジョブは継続します。
+
+## 開発計画の出典と収集対象
+
+開発計画などは[9出典・14収集対象](development-discovery.md)です。東京都の例では、環境影響評価と都市計画審議会を `metro.tokyo.lg.jp` の1出典にまとめます。二つの収集対象は独立して動き、環境影響評価だけが失敗すれば、その対象だけを再試行します。一つの対象から複数の案件や観測記録を得ることもあります。
+
+- [出典の定義](../scripts/project_sources.py)にドメイン、提供元名、収集対象ID、初回の実行枠を登録します。収集の起点URLを定義と照合します。ドメインの集約で各処理がアクセスできるホストやパスは広がりません。
+- Actionsの実行概要では、今回の予定を出典別にまとめ、各ジョブの観測結果にドメインと収集対象IDを表示します。実行の排他制御、成功時刻、障害の判定、履歴、PRは収集対象別です。
+- 従来の手動入力 `source`、保存済みJSONの `source`、コマンドの `--source` は引き続き収集対象IDです。次のコマンドは全対象の予定表をファイルに追記し、標準出力にはジョブ用のID一覧を返します。公表元への通信は発生しません。
+
+```sh
+python3 -B scripts/project_collection_schedule.py --mode force --family all --summary /tmp/urban-ledger-plan.md
+```
 
 ## 二重実行と失敗時の扱い
 
@@ -63,6 +75,8 @@ PRではテスト用マージコミットの第一親と比較し、変更範囲
 git fetch origin
 python3 -B scripts/collection_status.py
 ```
+
+結果の `projects.sources` に、開発計画の出典ごとの収集対象IDと未マージのPR数が入ります。各対象の採用版とPR候補は、従来どおり最上位の `sources` から収集対象IDで引けます。たとえば東京都の集計は `projects.sources["metro.tokyo.lg.jp"]`、環境影響評価の履歴情報は `sources["tokyo-eia"]` にあります。
 
 GitHub CLIで開いているPRのメタデータを照会します。既に取得したGitHub REST APIのPR一覧があれば `--pulls-json ファイル名` を指定できます。レビュー候補のコミットが手元にない場合、`proposed` は `null` です。`age_days` はPR作成からの経過日数で、データの古さとは異なります。履歴の `latest_observation` は最後に差分が記録された日時です。確認に成功しても内容が変わらないと記録は増えません。
 

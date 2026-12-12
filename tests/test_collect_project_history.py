@@ -53,6 +53,7 @@ class ProjectHistoryTest(unittest.TestCase):
             history_collector.main()
         self.assertEqual(output.getvalue(), f"{source}: 前回と同じ公表内容です\n")
         self.assertEqual(errors.getvalue(), summary.read_text())
+        self.assertIn("大阪府 (`pref.osaka.lg.jp`) · `osaka-naniwasuji`", errors.getvalue())
         self.assertIn("Required source check succeeded **1**. Observation **unchanged**.", errors.getvalue())
 
     def test_osaka_changes_and_reversion_preserve_first_observation(self):

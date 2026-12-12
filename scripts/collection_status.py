@@ -9,8 +9,9 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
-from project_collection_schedule import BOOTSTRAP_PHASES, timestamp
+from project_collection_schedule import timestamp
 from project_history_review import PUBLISHED, SNAPSHOT
+from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
 from source_update_pr import SHA, SOURCE_PATHS
 
 
@@ -57,7 +58,7 @@ def pull_source(branch):
     if re.fullmatch(r"automation/retail-rent-[0-9]+-[0-9]+", branch):
         return "retail-rent"
     source = branch.removeprefix(PROJECT_BRANCH)
-    if source != branch and source in BOOTSTRAP_PHASES:
+    if source != branch and source in COLLECTOR_DOMAINS:
         return source
     return None
 
@@ -72,7 +73,7 @@ def read_json(commit, path):
 
 
 def source_version(commit, source):
-    if source in BOOTSTRAP_PHASES:
+    if source in COLLECTOR_DOMAINS:
         directory = f"{PUBLISHED}/{source}/"
         paths = git("ls-tree", "--full-tree", "-r", "-z", "--name-only", commit, "--", directory)
         names = (path.removeprefix(directory) for path in (paths or "").split("\0"))
@@ -106,7 +107,7 @@ def collection_status(main_sha, pulls, repository, now):
         raise ValueError("Expected an array of GitHub REST pull requests")
     sources = {
         source: {"accepted": source_version(main_sha, source), "pending": []}
-        for source in sorted(SOURCE_PATHS.keys() | BOOTSTRAP_PHASES.keys())
+        for source in sorted(SOURCE_PATHS.keys() | COLLECTOR_DOMAINS.keys())
     }
     for pr in pulls:
         if pr["state"] != "open" or pr["base"]["ref"] != "main":
@@ -131,6 +132,21 @@ def collection_status(main_sha, pulls, repository, now):
     return sources
 
 
+def project_status(sources):
+    return {
+        "source_count": len(PROJECT_SOURCES),
+        "collector_count": len(COLLECTOR_DOMAINS),
+        "sources": {
+            domain: {
+                "name": project.name,
+                "collectors": list(project.collectors),
+                "pending_pr_count": sum(len(sources[collector]["pending"]) for collector in project.collectors),
+            }
+            for domain, project in sorted(PROJECT_SOURCES.items())
+        },
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Accepted data is read from the local main ref. PR versions require the exact head commit "
@@ -148,12 +164,13 @@ def main():
         pulls = (json.loads(args.pulls_json.read_text(encoding="utf-8")) if args.pulls_json
                  else read_pulls(host, repository))
         sources = collection_status(main_sha, pulls, repository, now)
+        projects = project_status(sources)
     except (KeyError, OSError, subprocess.SubprocessError, TypeError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps({
         "repository": repository, "as_of": now.isoformat(),
         "accepted_main_ref": args.main_ref, "accepted_main_sha": main_sha,
-        "worker_deployment": "unknown", "sources": sources,
+        "worker_deployment": "unknown", "sources": sources, "projects": projects,
     }, indent=2))
 
 

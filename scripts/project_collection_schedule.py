@@ -1,4 +1,4 @@
-"""Select project sources by elapsed time since their last successful check."""
+"""Select project collectors by elapsed time since their last successful check."""
 
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -8,25 +8,17 @@ from pathlib import Path
 import re
 import subprocess
 
+from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
+
 
 TICK = timedelta(hours=3)
 EPOCH = datetime(1970, 1, 1, 0, 13, tzinfo=timezone.utc)
 CHECK_INTERVAL = timedelta(days=6, hours=13)
 BOOTSTRAP_TICKS = 7
-HISTORY_SOURCES = frozenset({
-    "osaka-naniwasuji", "osaka-retail-new-fy2026", "tokyo-yurakucho", "tokyo-yurakucho-progress",
-})
-
-# Sources without any timing record start two at a time on different hosts.
-BOOTSTRAP_PHASES = {
-    "osaka-city-planning-inspections": 0, "osaka-pref-eia": 0,
-    "osaka-city-eia": 1, "nagoya-eia": 1,
-    "nagoya-planning-notices": 2, "aichi-eia": 2,
-    "mlit-urban-certifications": 3, "osaka-retail-new-fy2026": 3,
-    "tokyo-planning-council": 4, "osaka-naniwasuji": 4,
-    "tokyo-eia": 5, "tokyo-yurakucho": 5,
-    "yokohama-eia": 6, "tokyo-yurakucho-progress": 6,
-}
+# The persisted marker and matrix keys are collector IDs, including for shared domains.
+COLLECTORS = tuple(target for source in PROJECT_SOURCES.values() for target in source.targets)
+HISTORY_SOURCES = frozenset(target.id for target in COLLECTORS if target.history)
+BOOTSTRAP_PHASES = {target.id: target.phase for target in COLLECTORS}
 DISCOVERY_SOURCES = BOOTSTRAP_PHASES.keys() - HISTORY_SOURCES
 FAMILIES = {"all": BOOTSTRAP_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "history": HISTORY_SOURCES}
 MARKER_PREFIX = "project-collection-"
@@ -40,6 +32,26 @@ def selected_sources(family, source):
     if source not in selected:
         raise ValueError(f"Unknown {family} source: {source!r}")
     return [source]
+
+
+def plan_summary(collectors, mode):
+    """Group the human-readable plan only. The job matrix stays flat."""
+    selected = set(collectors)
+    domains = {COLLECTOR_DOMAINS[collector] for collector in selected}
+    lines = [
+        f"## 開発計画の収集予定（{mode}）",
+        "",
+        f"今回 **{len(domains)}出典・{len(selected)}収集対象**"
+        f"　登録全体 {len(PROJECT_SOURCES)}出典・{len(COLLECTOR_DOMAINS)}収集対象",
+        "",
+    ]
+    if selected:
+        lines.extend(["| 出典 | ドメイン | 今回の収集対象ID |", "|---|---|---|"])
+        for domain in sorted(domains):
+            source = PROJECT_SOURCES[domain]
+            ids = "、".join(f"`{key}`" for key in source.collectors if key in selected)
+            lines.append(f"| {source.name} | `{domain}` | {ids} |")
+    return "\n".join(lines) + "\n"
 
 
 def timestamp(value):
@@ -118,7 +130,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", required=True, choices=("due", "force"))
     parser.add_argument("--family", required=True, choices=FAMILIES)
-    parser.add_argument("--source")
+    parser.add_argument("--source", help="Select a single collector ID")
+    parser.add_argument("--summary", type=Path, help="Append the plan grouped by source domain")
     parser.add_argument("--cache-pages", type=Path)
     parser.add_argument("--now", help="ISO 8601 time with timezone (defaults to current UTC)")
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF"),
@@ -136,6 +149,9 @@ def main():
                 pages = read_cache_pages(args.ref)
             successes, attempted = cache_history(pages, args.ref, now)
             sources = due_sources(sources, successes, now, attempted)
+        if args.summary:
+            with args.summary.open("a", encoding="utf-8") as summary:
+                summary.write(plan_summary(sources, args.mode))
     except (KeyError, OSError, subprocess.SubprocessError, TypeError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(sources))

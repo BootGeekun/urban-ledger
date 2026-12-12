@@ -17,6 +17,7 @@ from discovery_fetch import MAX_PDF_BYTES as MAX_FINGERPRINT_BYTES, PDF_HEADER, 
 from discovery_osaka import PLANNING
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import MAX_PDF_BYTES, ORIGINALS, PUBLISHED, SNAPSHOT
+from project_sources import PROJECT_SOURCES, verify_collector_urls
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -191,6 +192,7 @@ def verify_base(root, base, snapshots, latest_identity):
 
 
 def verify(root=ROOT, base=None):
+    verify_collector_urls(SOURCES)
     history = root / PUBLISHED
     require(not history.is_symlink() and {path.name for path in history.iterdir()} == SOURCES.keys(),
             "project history source directories differ from the collector roster")
@@ -239,7 +241,7 @@ def main():
         count = verify(base=args.base)
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
-    print(f"Verified {count} project observations across {len(SOURCES)} sources")
+    print(f"Verified {count} project observations across {len(PROJECT_SOURCES)} sources and {len(SOURCES)} collectors")
 
 
 if __name__ == "__main__":

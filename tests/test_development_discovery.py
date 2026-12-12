@@ -121,6 +121,7 @@ class DiscoveryTests(unittest.TestCase):
             text = summary.read_text()
             self.assertEqual(output.getvalue(), f"{observation}\n")
             self.assertIn(text, errors.getvalue())
+            self.assertIn("東京都 (`metro.tokyo.lg.jp`) · `tokyo-eia`", text)
             self.assertIn("Result **partial**", text)
             self.assertIn("| Required register | 1 | 1 | 1 | 0 | 0 |", text)
             self.assertIn("| Project details | 15 | 12 | 11 | 1 | 3 |", text)
