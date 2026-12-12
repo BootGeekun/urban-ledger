@@ -15,6 +15,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 import osaka_retail_notices
+from project_observation_report import observation_heading, report_observation, safe_observation_error
 
 
 SOURCES = {
@@ -200,11 +201,16 @@ def main():
     parser.add_argument("--source", required=True, choices=SOURCES)
     parser.add_argument("--history-dir", type=Path, default=HISTORY)
     args = parser.parse_args()
+    heading = observation_heading(args.source) + "\n\n"
     try:
         body = fetch_page(SOURCES[args.source]["url"])
         added = append_observation(args.source, args.history_dir, body, datetime.now(timezone.utc))
-    except (OSError, ValueError, KeyError) as error:
-        parser.exit(1, f"{args.source}: {error}\n")
+    except Exception as error:
+        report_observation(f"{heading}Result **failed**. Required source check failed **1**.")
+        parser.exit(1, f"{args.source}: {safe_observation_error(error)}\n")
+    observation = "project facts changed" if added else "unchanged"
+    report_observation(f"{heading}Result **successful**. Required source check succeeded **1**. "
+                       f"Observation **{observation}**.")
     print(added if added else f"{args.source}: 前回と同じ公表内容です")
 
 

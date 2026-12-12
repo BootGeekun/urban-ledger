@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "出典ID（通常の手動実行は空欄で開発計画の10出典）"
+        description: "収集対象ID（通常の手動実行で空欄なら開発計画の一覧10件）"
         required: false
         type: string
       due_only:
-        description: "定期実行と同じ条件で、今回対象の出典だけを確認"
+        description: "定期実行と同じ条件で、確認時期を迎えた収集対象だけを実行"
         required: false
         type: boolean
         default: false
@@ -61,12 +61,11 @@ jobs:
           fi
           args=(--mode "$mode" --family "$family")
           if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
-          sources=$(python3 -B scripts/project_collection_schedule.py "${args[@]}")
+          sources=$(python3 -B scripts/project_collection_schedule.py "${args[@]}" --summary "$GITHUB_STEP_SUMMARY")
           history=$(python3 -B scripts/project_collection_schedule.py --mode force --family history)
           echo "history=$history" >> "$GITHUB_OUTPUT"
           echo "sources=$sources" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "Collection plan ($mode): $sources" >> "$GITHUB_STEP_SUMMARY"
 
   collect:
     needs: plan
@@ -134,6 +133,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/project-collection-check
+          # Optional detail or linked PDF failures appear as partial coverage in the step summary.
           key: project-collection-${{ steps.observation.outcome == 'success' && 'success' || 'retry' }}-v1-${{ matrix.source }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   aichi-access:

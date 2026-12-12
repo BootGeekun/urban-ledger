@@ -1,0 +1,181 @@
+from pathlib import Path
+from subprocess import run
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import call, patch
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import verify_public_data as verifier
+
+
+class VerificationRoutes(unittest.TestCase):
+    def test_land_and_station_updates_rebuild_the_shared_publications(self):
+        shared = "data/published/station-land-areas/current.json"
+        land = "data/raw/land-prices/manifest.json"
+        station = "data/raw/station-passengers/manifest.json"
+        self.assertEqual(verifier.select_checks([shared, land])[0], ("land-prices", "land-station"))
+        self.assertEqual(verifier.select_checks([shared, station])[0], ("land-station",))
+        self.assertEqual(verifier.select_checks([land, station])[0], verifier.CHECKS)
+
+    def test_district_reader_catches_new_editions_before_publication(self):
+        current = {"version": "a" * 64, "asOf": "2025-03-31"}
+        overlay = {"districtPlansVersion": current["version"], "asOf": current["asOf"],
+                   "previousEdition": {"correctedOn": None}, "counts": {"currentOnlyDistrictCount": 0}}
+        verifier.verify_district_reader(current, overlay)
+        for change in ({"districtPlansVersion": "b" * 64}, {"asOf": "2024-03-31"},
+                       {"previousEdition": {"correctedOn": "2025-10-01"}}, {"counts": {"currentOnlyDistrictCount": 1}}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "District comparison|reader"):
+                verifier.verify_district_reader(current, {**overlay, **change})
+        checks, _ = verifier.select_checks(["data/published/urban-district-plans/current.json"])
+        self.assertIn("urban-district-plans-comparison", checks)
+
+    def test_routes_include_shared_inputs_and_census_consistency(self):
+        self.assertEqual(
+            verifier.select_checks(["data/raw/resident-registry/juki2025.xlsx"])[0],
+            ("resident-registry", "housing-starts", "urban-redevelopment", "urban-district-plans",
+             "urban-district-plans-comparison", "prefecture-land-price-survey"),
+        )
+        for census in verifier.CENSUS:
+            for layer in ("raw", "published"):
+                with self.subTest(census=census, layer=layer):
+                    checks, _ = verifier.select_checks([f"data/{layer}/{census}/manifest.json"])
+                    self.assertEqual(checks, (census, "census-consistency"))
+
+    def test_discovery_archives_and_project_publications_share_a_check(self):
+        checks, _ = verifier.select_checks([
+            "data/raw/development-discovery/review.json",
+            "data/published/project-history/current.json",
+        ])
+        self.assertEqual(checks, ("project-history",))
+
+    def test_append_only_project_history_check_receives_the_resolved_base(self):
+        with patch.object(verifier, "script") as script:
+            verifier.verify(("project-history",), Path("stage"), base_commit="9" * 40)
+        script.assert_called_once_with("verify_project_history", "--base", "9" * 40)
+
+    def test_station_land_areas_use_the_rebuilt_context_and_directory(self):
+        stage = Path("stage")
+        with patch.object(verifier, "script") as script, patch.object(verifier, "compare_output") as compare:
+            verifier.verify_land_station(stage)
+        self.assertEqual(script.call_args_list, [
+            call("publish_land_points", "--output", stage / "land-points"),
+            call("publish_land_station_context", "--land", stage / "land-points",
+                 "--output", stage / "land-station-context", "--pilot-output", stage / "station-passengers",
+                 "--directory-output", stage / "station-directory"),
+            call("publish_station_land_areas", "--context", stage / "land-station-context",
+                 "--directory", stage / "station-directory", "--output", stage / "station-land-areas"),
+        ])
+        self.assertEqual(compare.call_args_list, [
+            call(verifier.PUBLISHED / name, stage / name) for name in verifier.STATION_OUTPUTS
+        ])
+
+    def test_comparison_reports_extra_files_and_equal_size_content_changes(self):
+        with TemporaryDirectory() as folder:
+            retained, rebuilt = (Path(folder) / name for name in ("retained", "rebuilt"))
+            retained.mkdir()
+            rebuilt.mkdir()
+            (retained / "one.json").write_bytes(b"1")
+            (rebuilt / "one.json").write_bytes(b"2")
+            with self.assertRaisesRegex(ValueError, "one.json"):
+                verifier.compare_output(retained, rebuilt)
+            (rebuilt / "one.json").write_bytes(b"1")
+            (rebuilt / "two.json").touch()
+            with self.assertRaisesRegex(ValueError, "extra.*two.json"):
+                verifier.compare_output(retained, rebuilt)
+            (rebuilt / "two.json").unlink()
+            verifier.compare_output(retained, rebuilt)
+
+
+class VerificationDiff(unittest.TestCase):
+    def setUp(self):
+        self.repo = Path(self.enterContext(TemporaryDirectory()))
+        self.git("init", "--quiet", "--initial-branch=main")
+        self.git("config", "user.name", "Verification test")
+        self.git("config", "user.email", "test@example.test")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "diff.renames", "true")
+
+    def git(self, *args):
+        return run(["git", *args], cwd=self.repo, check=True, capture_output=True)
+
+    def write(self, filename):
+        file = self.repo / filename
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("fixture", encoding="utf-8")
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "--quiet", "-m", "Fixture")
+
+    def test_moved_path_is_classified_at_both_locations(self):
+        path = "scripts/former-input.py"
+        dest = "data/raw/station-passengers/table.zip"
+        self.write(path)
+        self.commit()
+        (self.repo / dest).parent.mkdir(parents=True)
+        self.git("mv", path, dest)
+        self.commit()
+        plan = verifier.verification_plan(self.repo, "HEAD^1", "HEAD")
+        self.assertEqual(plan.checks, verifier.CHECKS)
+        self.assertEqual(plan.base_commit, self.git("rev-parse", "HEAD^1").stdout.decode().strip())
+        self.assertIn(path, plan.reason)
+
+    def test_deleted_path_is_included_with_other_changed_source_files(self):
+        deleted = "data/raw/resident-ages/table.xlsx"
+        self.write(deleted)
+        self.commit()
+        self.git("rm", deleted)
+        self.commit()
+        plan = verifier.verification_plan(self.repo, "HEAD^1", "HEAD")
+        self.assertEqual(plan.checks, ("resident-ages",))
+        self.write("data/raw/housing-rent/other.xlsx")
+        self.commit()
+        plan = verifier.verification_plan(self.repo, "HEAD~2", "HEAD")
+        self.assertEqual(plan.checks, verifier.CHECKS)
+
+    def test_diff_includes_an_unknown_path_after_more_than_300_known_paths(self):
+        self.write("data/raw/housing-rent/manifest.json")
+        self.commit()
+        for year in range(350):
+            self.write(f"data/raw/housing-rent/workbook-{year}.xls")
+        self.write("zz-unknown\n::error::example.json")
+        self.commit()
+        plan = verifier.verification_plan(self.repo, "HEAD^1", "HEAD")
+        self.assertEqual(plan.checks, verifier.CHECKS)
+        self.assertIn("zz-unknown\\n::error::example.json", plan.reason)
+        self.assertNotIn("\n", plan.reason)
+
+    def test_depth_two_checkout_uses_the_test_merge_first_parent(self):
+        self.write("README.md")
+        self.commit()
+        self.git("switch", "-c", "pull-request")
+        self.write("data/raw/station-passengers/manifest.json")
+        self.commit()
+        self.git("switch", "main")
+        self.write("scripts/new-on-main.py")
+        self.commit()
+        self.git("merge", "--no-ff", "pull-request", "-m", "Test merge")
+        checkout = Path(self.enterContext(TemporaryDirectory()))
+        self.git("clone", "--depth=2", "--no-local", str(self.repo), str(checkout))
+        plan = verifier.verification_plan(checkout, "HEAD^1", "HEAD")
+        self.assertEqual(plan.checks, ("land-station",))
+
+    def test_missing_base_or_dirty_checkout_cannot_narrow_the_plan(self):
+        self.write("data/raw/resident-ages/first.xlsx")
+        self.commit()
+        self.write("data/raw/resident-ages/second.xlsx")
+        self.commit()
+        plan = verifier.verification_plan(self.repo, "not-a-ref", "HEAD")
+        self.assertEqual(plan.checks, verifier.CHECKS)
+        self.assertIsNone(plan.base_commit)
+        self.assertIn("complete diff", plan.reason)
+        self.write("scripts/local.py")
+        plan = verifier.verification_plan(self.repo, "HEAD^1", "HEAD")
+        self.assertEqual(plan.checks, verifier.CHECKS)
+        self.assertIn("local changes", plan.reason)
+
+
+if __name__ == "__main__":
+    unittest.main()

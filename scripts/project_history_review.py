@@ -27,6 +27,8 @@ MAX_PDF_BYTES = 20 * 1024 * 1024
 COLLECTOR_CODE = (
     "scripts/osaka_retail_notices.py",
     "scripts/collect_project_history.py",
+    "scripts/project_observation_report.py",
+    "scripts/project_sources.py",
     "scripts/project_history_review.py",
     "scripts/source_update_pr.py",
 )

@@ -225,6 +225,16 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.pr.assert_not_called()
         self.assertEqual(self.review_tip(), tip)
 
+        self.git("checkout", "-q", "main")
+        self.publication(THIRD, b'"B"\n')
+        self.assertEqual(self.review_tip(), tip)
+        self.assertEqual(self.pr.call_args.args[2], tip)
+        self.publication(THIRD, b'"C"\n')
+        new_tip = self.review_tip()
+        self.git("merge-base", "--is-ancestor", tip, new_tip)
+        self.assertEqual(self.git("show", f"{new_tip}:{DIRECTORY}/{SECOND}"), '"B"')
+        self.assertEqual(self.git("show", f"{new_tip}:{DIRECTORY}/{THIRD}"), '"C"')
+
 
 class ReviewSourceSettingsTest(unittest.TestCase):
     def test_legacy_source_works_without_discovery_dependencies(self):

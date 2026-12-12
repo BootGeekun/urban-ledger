@@ -37,12 +37,6 @@ jobs:
       checked_at: ${{ steps.compare.outputs.checked_at }}
       attempt: ${{ steps.compare.outputs.attempt }}
     steps:
-      - name: Reject an invalid dispatch selection
-        if: inputs.source == 'invalid-source-selection'
-        run: |
-          echo "::error title=Invalid source selection::Choose all or one of the sources listed in Check public data sources."
-          exit 1
-
       - name: Read the last successful check for this source
         if: github.event_name == 'schedule' || inputs.due_only
         continue-on-error: true
@@ -109,22 +103,8 @@ jobs:
         run: |
           set -euo pipefail
           plan="$RUNNER_TEMP/plan.json"
-          case "$SOURCE" in
-            retail-rent) python3 -B scripts/check_retail_rent_update.py > "$plan" ;;
-            land-prices) python3 -B scripts/check_land_prices_update.py > "$plan" ;;
-            prefecture-land-price-survey) python3 -B scripts/update_prefecture_land_price_survey.py --check > "$plan" ;;
-            housing-starts) python3 -B scripts/check_housing_starts_update.py > "$plan" ;;
-            station-passengers) python3 -B scripts/check_station_passengers_update.py > "$plan" ;;
-            resident-registry) python3 -B scripts/check_resident_registry_update.py > "$plan" ;;
-            resident-ages) python3 -B scripts/check_resident_ages_update.py > "$plan" ;;
-            census-small-areas) python3 -B scripts/prepare_census_small_areas_update.py --check > "$plan" ;;
-            residential-condo-price-index)
-              python3 -B scripts/update_residential_condo_price_index.py --check \
-                --observation "$RUNNER_TEMP/residential-excel-observation.json" > "$plan" ;;
-            *)
-              echo "::error title=Unsupported source::This source has no matching update handler."
-              exit 1 ;;
-          esac || {
+          python3 -B scripts/source_pipeline.py check --source "$SOURCE" --output "$plan" \
+            --observation-dir "$RUNNER_TEMP" || {
             rc=$?
             if [[ "$rc" == 65 ]]; then
               if [[ "$SOURCE" == housing-starts && -s "$plan" ]]; then
@@ -134,7 +114,6 @@ jobs:
             fi
             exit "$rc"
           }
-          jq -e '(.changed | type == "boolean") and (.revision | type == "string" and test("^[a-zA-Z0-9._:+-]{1,160}$"))' "$plan" >/dev/null
           revision=$(jq -r '.revision' "$plan")
           collect=false
           if jq -e .changed "$plan" >/dev/null; then
@@ -146,7 +125,7 @@ jobs:
             else
               jq -e '.pending == false and .held == false' <<< "$pending" >/dev/null
               collect=true
-              echo "$SOURCE: new source revision detected." >> "$GITHUB_STEP_SUMMARY"
+              echo "$SOURCE: new source revision or changed inputs require preparation." >> "$GITHUB_STEP_SUMMARY"
             fi
           else
             echo "$SOURCE: no new source revision detected." >> "$GITHUB_STEP_SUMMARY"
@@ -190,23 +169,26 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Set the next check interval
+        id: timing
         if: "!cancelled() && steps.interval.outputs.due == 'true'"
         env:
           COMPLETE: ${{ steps.compare.outcome == 'success' && (steps.compare.outputs.collect == 'false' || steps.hold.outputs.cache-hit == 'true') }}
           CHECKED_AT: ${{ steps.compare.outputs.checked_at }}
         run: |
           if [[ "$COMPLETE" == true ]]; then
-            echo "$CHECKED_AT" > "$RUNNER_TEMP/source-check-time"
+            state="$CHECKED_AT"
           else
-            echo retry > "$RUNNER_TEMP/source-check-time"
+            state=retry
           fi
+          echo "$state" > "$RUNNER_TEMP/source-check-time"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
       - name: Save this source's timing state
-        if: "!cancelled() && steps.interval.outputs.due == 'true'"
+        if: "!cancelled() && steps.timing.outcome == 'success'"
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/source-check-time
-          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial-${{ steps.timing.outputs.state }}
 
   prepare:
     needs: check
@@ -229,27 +211,20 @@ jobs:
           name: plan-${{ inputs.source }}-${{ needs.check.outputs.attempt }}
           path: ${{ runner.temp }}/source-plan
       - name: Install the pinned XLS reader
-        if: inputs.source == 'housing-starts' || inputs.source == 'resident-registry' || inputs.source == 'resident-ages' || inputs.source == 'prefecture-land-price-survey'
         run: |
-          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
-      - id: prepare
+          requirements=$(python3 -B scripts/source_pipeline.py requirements --source "$SOURCE")
+          if [[ -n "$requirements" ]]; then
+            python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
+          fi
+      - name: Prepare the source update
+        id: prepare
         env:
           REVISION: ${{ needs.check.outputs.revision }}
         run: |
           set -euo pipefail
           patch="$RUNNER_TEMP/source-update.patch"
-          case "$SOURCE" in
-            retail-rent) python3 -B scripts/prepare_retail_rent_update.py --expected-revision "$REVISION" --patch "$patch" ;;
-            land-prices) python3 -B scripts/prepare_land_prices_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            prefecture-land-price-survey) python3 -B scripts/update_prefecture_land_price_survey.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            housing-starts) python3 -B scripts/prepare_housing_starts_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            station-passengers) python3 -B scripts/prepare_station_passengers_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            resident-registry) python3 -B scripts/prepare_resident_registry_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            resident-ages) python3 -B scripts/prepare_resident_ages_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            census-small-areas) python3 -B scripts/prepare_census_small_areas_update.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            residential-condo-price-index) python3 -B scripts/update_residential_condo_price_index.py --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision "$REVISION" --patch "$patch" ;;
-            *) exit 1 ;;
-          esac || {
+          python3 -B scripts/source_pipeline.py prepare --source "$SOURCE" \
+            --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision="$REVISION" --patch "$patch" || {
             rc=$?
             if [[ "$rc" == 65 ]]; then
               echo "manual_review=true" >> "$GITHUB_OUTPUT"
@@ -305,18 +280,7 @@ jobs:
         env:
           REVISION: ${{ needs.check.outputs.revision }}
         run: |
-          case "$SOURCE" in
-            retail-rent) plan=$(python3 -B scripts/check_retail_rent_update.py) ;;
-            land-prices) plan=$(python3 -B scripts/check_land_prices_update.py) ;;
-            prefecture-land-price-survey) plan=$(python3 -B scripts/update_prefecture_land_price_survey.py --check) ;;
-            housing-starts) plan=$(python3 -B scripts/check_housing_starts_update.py) ;;
-            station-passengers) plan=$(python3 -B scripts/check_station_passengers_update.py) ;;
-            resident-registry) plan=$(python3 -B scripts/check_resident_registry_update.py) ;;
-            resident-ages) plan=$(python3 -B scripts/check_resident_ages_update.py) ;;
-            census-small-areas) plan=$(python3 -B scripts/prepare_census_small_areas_update.py --check) ;;
-            residential-condo-price-index) plan=$(python3 -B scripts/update_residential_condo_price_index.py --check) ;;
-            *) exit 1 ;;
-          esac
+          plan=$(python3 -B scripts/source_pipeline.py check --source "$SOURCE")
           if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then
             echo "::error::The source edition changed. Start a fresh check on the default branch."
             exit 75
@@ -358,4 +322,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/source-check-time
-          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-complete
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-complete-${{ needs.check.outputs.checked_at }}

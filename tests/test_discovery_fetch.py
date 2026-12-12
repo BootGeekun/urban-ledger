@@ -117,7 +117,7 @@ class OfficialFetchTest(unittest.TestCase):
             previous = transport.fingerprint(DOCUMENT)
             self.assertEqual(previous, {"sha256": sha256(payload).hexdigest(), "bytes": len(payload),
                                         "etag": '"initial"', "lastModified": date})
-            self.assertEqual(transport.fingerprint(DOCUMENT, previous), previous)
+            self.assertEqual(transport.observe_pdf(DOCUMENT, previous), (previous, True))
             self.assertEqual(transport.fingerprint(DOCUMENT, previous), {
                 "sha256": sha256(changed.prefix).hexdigest(), "bytes": len(changed.prefix), "etag": '"revised"',
             })
