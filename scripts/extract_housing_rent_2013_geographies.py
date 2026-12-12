@@ -1,8 +1,10 @@
-"""Extract direct 2013 national and prefectural rent means from tables 113 and 96."""
+"""Extract direct 2013 national and prefectural rents from tables 113 and 96."""
 
 import re
 
-from extract_housing_rent_2013 import DOWNLOAD, PREFECTURES, TABLE_TITLE, open_pinned_workbook, read_region, read_values
+from extract_housing_rent_2013 import (
+    DOWNLOAD, PREFECTURES, TABLE_TITLE, check_legacy_band_headers, open_pinned_workbook, read_region, read_values,
+)
 
 
 AREA_CODES = ("00000", *(f"{prefecture}000" for prefecture in PREFECTURES))
@@ -38,6 +40,7 @@ def read_geography_archive(archive_dir, entry, expected_name):
                 or sheet.cell_value(6 + offset, 30) != "１か月当たり家賃(円)"
                 or "".join(sheet.cell_value(8 + offset, 31).split()) != "家賃0円を含まない"):
             raise ValueError("unexpected worksheet layout, area coverage or rent definition")
+        check_legacy_band_headers(sheet, offset - 1)
 
         expected_caption = expected_name if national else area[:2] + expected_name
         source_id = area + ("00" if national else "24")
@@ -46,7 +49,7 @@ def read_geography_archive(archive_dir, entry, expected_name):
             raise ValueError("original aggregate code or geographic caption differs")
         observation = {
             "year": 2013, "areaName": expected_name, "areaTypeCode": "a", "sourceAreaIdentifier": source_id,
-            "values": read_values(sheet, heading, source_id),
+            **read_values(sheet, heading, source_id),
         }
         cities = [read_region(sheet, start, area[:2]) for start in range(heading + 42, sheet.nrows, 42)]
         return observation, cities
@@ -75,7 +78,10 @@ def extract_geographies(archive_dir, manifest, city_records, prefecture_names):
             comparison[code] = record
     if comparison.keys() != {code for code, row in city_records.items() if row["areaTypeCode"] == "1"}:
         raise ValueError("Table 96 and Table 84 major-city coverage differs")
-    differences = [code for code, record in comparison.items() if record != city_records[code]]
+    # Tables 84 and 96 publish different rounded counts for the major cities.
+    # Keep their table 84 counts and compare the geography and average only.
+    differences = [code for code, record in comparison.items()
+                   if any(value != city_records[code][key] for key, value in record.items() if key != "rentBandCounts")]
     if differences:
         raise ValueError(f"Table 96 and Table 84 major-city records differ: {', '.join(sorted(differences))}")
     return records, regional_sources, len(comparison)

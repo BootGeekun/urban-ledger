@@ -15,7 +15,14 @@ class Sheet:
     def __init__(self):
         self.rows = [[""] * self.ncols for _ in range(self.nrows)]
         self.rows[3][8:10] = ["第84表　", rent.TABLE_TITLE]
+        self.rows[7][9:11] = ["総　数", "１か月当たり家賃"]
         self.rows[7][30] = "１か月当たり家賃(円)"
+        self.rows[9][10:30] = [
+            "0円", "1～5,000円\n未満", "5,000\n～10,000", "10,000～15,000", "15,000～20,000",
+            "20,000～25,000", "25,000～30,000", "30,000～40,000", "40,000～50,000", "50,000～60,000",
+            "60,000～70,000", "70,000～80,000", "80,000～90,000", "90,000～100,000", "100,000～110,000",
+            "110,000～120,000", "120,000～150,000", "150,000～200,000", "200,000円\n以上", "不　詳",
+        ]
         self.rows[9][31] = "家賃0円を\n含まない"
         self.rows[17][7] = "127   北　　区"
         labels = [
@@ -33,6 +40,8 @@ class Sheet:
                 row[0], row[1], row[5], row[7], row[8], row[31] = "203", "2712756    ", float(number), name, short_name, "-"
         self.rows[18][30:32] = [69821.0, 70246.0]
         self.rows[20][30:32] = [76750.0, 77227.0]
+        self.rows[20][9:14] = [1000.0, 10.0, "-", "", 0.0]
+        self.rows[20][29] = 100.0
         self.rows[23][31] = 0.0
         self.rows[24][31] = ""
 
@@ -44,7 +53,7 @@ class Sheet:
 
 
 class ExtractTable84Test(unittest.TestCase):
-    def test_reads_only_official_means_and_retains_geography_and_markers(self):
+    def test_reads_official_means_and_counts_and_retains_geography_and_markers(self):
         [(code, annual)] = list(rent.extract_sheet(Sheet(), "27"))
         self.assertEqual(code, "27127")
         self.assertEqual((annual["year"], annual["areaName"], annual["areaTypeCode"], annual["sourceAreaIdentifier"]),
@@ -54,6 +63,8 @@ class ExtractTable84Test(unittest.TestCase):
         })
         self.assertEqual(annual["values"]["5"], {"0": "-"})
         self.assertEqual(sum(map(len, annual["values"].values())), 36)
+        self.assertEqual(annual["rentBandCounts"]["0"]["2"], [1000, 10, "-", None, 0, *([None] * 15), 100])
+        self.assertEqual(annual["rentBandCounts"]["5"], {"0": [None] * 21})
 
     def test_rejects_misaligned_area_categories_and_the_other_measure_column(self):
         for row, column, value, pattern in [
@@ -61,6 +72,9 @@ class ExtractTable84Test(unittest.TestCase):
             (20, 7, "50 ～ 69", "floor-area code"),
             (25, 31, 35.6, "average-area row"),
             (9, 31, "家賃0円を含む", "rent definition"),
+            (9, 24, "90,000～100,000", "rent band count headers"),
+            (20, 12, 12.5, "Unexpected rent band count"),
+            (20, 12, 1010.0, "Rent band count exceeds the published total"),
             (20, 31, "x", "unexpected nonzero-rent mean"),
         ]:
             with self.subTest(row=row, column=column):
@@ -68,6 +82,14 @@ class ExtractTable84Test(unittest.TestCase):
                 sheet.rows[row][column] = value
                 with self.assertRaisesRegex(ValueError, pattern):
                     list(rent.extract_sheet(sheet, "27"))
+
+    def test_rounding_and_unpublished_counts_are_preserved(self):
+        for total, published_total in ((1000.0, 1000), ("-", "-"), ("", None)):
+            with self.subTest(total=total):
+                sheet = Sheet()
+                sheet.rows[20][9:12] = [total, 550.0, 460.0]
+                [(_, annual)] = list(rent.extract_sheet(sheet, "27"))
+                self.assertEqual(annual["rentBandCounts"]["0"]["2"][:3], [published_total, 550, 460])
 
     def test_archive_hash_is_checked_before_workbook_parsing(self):
         with TemporaryDirectory() as directory:
