@@ -239,7 +239,8 @@ class SourceUpdateTests(unittest.TestCase):
         self.base = self.host.base = sha(git('rev-parse', 'HEAD'))
         self.publish('b', self.patch('b'))
         refreshed = self.host.tip(review.ref)
-        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [self.base, first])
+        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [first, self.base])
+        self.assertNotIn(b'README.md', git('diff', '--name-only', f'{self.base}...{refreshed}'))
         self.assertEqual(git('show', f'{refreshed}:README.md'), b'advanced base\n')
         self.assertEqual(self.host.pr['body'], 'Review notes')
         self.assertEqual(self.host.pr['number'], 1)
@@ -247,6 +248,33 @@ class SourceUpdateTests(unittest.TestCase):
         self.assertFalse(review.status()['pending'])
         self.publish('b', self.root / 'missing.patch')
         self.assertEqual(self.host.pushes, 2)
+
+    def test_merge_markers_bind_both_parents_and_preserve_legacy_holds(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('b')
+        first = self.host.tip(review.ref)
+        self.advance_main('README.md', 'advanced base\n')
+        self.publish('b', self.patch('b'))
+        refreshed = self.host.tip(review.ref)
+        info = review.api(f'git/commits/{refreshed}')
+        author = info['author']['email']
+        message = info['message']
+        self.assertTrue(message.endswith(f' {self.base} {first}'))
+        expected = (review.digest, self.base)
+        self.assertEqual(review.marker(message, [first, self.base], author), expected)
+        for parents in ([self.base, first], [first], ['0' * 40, self.base],
+                        [first, '0' * 40], [first, self.base, first]):
+            with self.subTest(parents=parents):
+                self.assertIsNone(review.marker(message, parents, author))
+        self.assertIsNone(review.marker(message, [first, self.base], 'other@example.org'))
+        legacy = message.removesuffix(f' {first}')
+        self.assertEqual(review.marker(legacy, [self.base, first], author), expected)
+        self.assertIsNone(review.marker(legacy, [first, self.base], author))
+        self.host.closed.append(review.open_pr())
+        self.host.pr = None
+        self.assertTrue(review.status()['held'])
+        with patch.object(review, 'remote_marker', return_value=review.marker(legacy, [self.base, first], author)):
+            self.assertTrue(review.status()['held'])
 
     def test_orphan_is_reused_and_closed_revision_is_not_reopened(self):
         candidate = self.patch('a')
@@ -278,7 +306,7 @@ class SourceUpdateTests(unittest.TestCase):
         self.assertFalse(review.status()['pending'])
         review.publish(self.base, self.data_patch(path, '{"station": "new"}\n'))
         refreshed = self.host.tip(review.ref)
-        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [self.base, first])
+        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [first, self.base])
         self.assertEqual(git('show', f'{refreshed}:{station_input}'), b'{"station": "new"}\n')
         self.assertEqual(git('show', f'{refreshed}:{path}'), b'{"station": "new"}\n')
         self.assertEqual(self.host.pr['body'], 'Review notes')
