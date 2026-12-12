@@ -60,6 +60,18 @@ def strict_protection(rules):
     )
 
 
+def merge_blockers():
+    blockers = []
+    bot = os.environ.get("DATA_PUBLISHER_BOT_ID", "")
+    if not (bot.isdecimal() and bot != "41898282" and os.environ.get("DATA_PUBLISHER_APP_ID", "").isdecimal()):
+        blockers.append("専用Appの識別情報が未設定")
+    if os.environ.get("ROUTINE_DATA_MERGE") != "enabled":
+        blockers.append("自動マージが無効")
+    if not strict_protection(api("rules/branches/main")):
+        blockers.append("最新のmainでの検証を必須にするブランチ保護が未設定")
+    return blockers
+
+
 def verified_candidate(event):
     """Re-read GitHub in both jobs. A Git author or a branch name cannot prove provenance."""
     repo, base = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]
@@ -69,11 +81,18 @@ def verified_candidate(event):
     trigger = event["workflow_run"]
     run_id = int(trigger["id"])
     run = api(f"actions/runs/{run_id}")
+    require(run["run_attempt"] == trigger["run_attempt"] and run["head_sha"] == trigger["head_sha"],
+            "Verification changed after the workflow event")
+    return verified_publication(run, repo, base)
+
+
+def verified_publication(run, repo, base):
+    """Shared read-only checks. Manual reports cannot produce a merge binding."""
     require(run["event"] == "pull_request" and run["status"] == "completed" and run["conclusion"] == "success"
             and run["path"] == ".github/workflows/verify-public-data.yml"
             and run["workflow_id"] == api("actions/workflows/verify-public-data.yml")["id"]
-            and run["head_repository"]["full_name"] == repo and run["run_attempt"] == trigger["run_attempt"] == 1
-            and run["head_sha"] == trigger["head_sha"] and SHA.fullmatch(run["head_sha"]),
+            and run["head_repository"]["full_name"] == repo and run["run_attempt"] == 1
+            and SHA.fullmatch(run["head_sha"]),
             "No matching successful first verification")
     bot = os.environ.get("DATA_PUBLISHER_BOT_ID", "")
     require(bot.isdecimal() and bot != "41898282" and os.environ.get("DATA_PUBLISHER_APP_ID", "").isdecimal(),
@@ -84,7 +103,7 @@ def verified_candidate(event):
     require(branch in BRANCHES and len(run["pull_requests"]) == 1, "Unrecognized collector or ambiguous PR")
     target = run["pull_requests"][0]
     number = int(target["number"])
-    require(target["base"]["sha"] == base and target["head"]["sha"] == head, "Verification is stale")
+    require(target["head"]["sha"] == head, "PRの先端が検証後に変更されました")
     for pause in (0, 1, 2, 4):
         if pause:
             sleep(pause)
@@ -94,12 +113,14 @@ def verified_candidate(event):
     require(pr["state"] == "open" and pr["draft"] is False and not pr["merged"]
             and pr["base"]["ref"] == "main" and pr["head"]["ref"] == branch
             and pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"] == repo
-            and pr["base"]["sha"] == base and pr["head"]["sha"] == head
+            and pr["head"]["sha"] == head
             and str(pr["user"]["id"]) == bot and pr["commits"] == 1,
             "PR no longer matches a single publication")
     require(not any(pr[key] for key in ("labels", "assignees", "requested_reviewers", "requested_teams",
                                         "comments", "review_comments"))
             and not api(f"pulls/{number}/reviews?per_page=1"), "PR has human review activity or a hold")
+    require(target["base"]["sha"] == pr["base"]["sha"] == base,
+            "検証時とmainが異なります。最新のmainで再検証が必要です")
     require(pr["mergeable"] is True and pr["mergeable_state"] == "clean", "PR is not ready to merge")
     commit = api(f"git/commits/{head}")
     source = BRANCHES[branch]
@@ -110,7 +131,7 @@ def verified_candidate(event):
     else:
         require(re.fullmatch(rf"Source-Update: {source} [0-9a-f]{{64}} {base}", trailer),
                 "Missing source revision")
-    require(api("git/ref/heads/main")["object"]["sha"] == base, "Main changed since verification")
+    require(api("git/ref/heads/main")["object"]["sha"] == base, "main更新後の再検証が必要です")
     return Candidate(number, source, base, head)
 
 
@@ -137,9 +158,13 @@ def process(event, merge):
     candidate = verified_candidate(event)
     if not merge:
         assess(candidate)
+        decision = f"#{candidate.number} {candidate.source} · 通常更新の条件に一致"
+        blockers = merge_blockers()
+        if blockers:
+            return decision + "（判定のみ） · " + "、".join(blockers)
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
             print(f"candidate={candidate.binding()}", file=output)
-        return f"#{candidate.number} {candidate.source} · 通常更新の条件に一致（判定のみ）"
+        return decision + " · マージ直前に再確認"
 
     # The privileged job never fetches PR code or artifacts. Only the earlier
     # read-only job can produce this exact binding in this workflow run.
