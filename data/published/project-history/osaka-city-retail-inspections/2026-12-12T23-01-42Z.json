@@ -1,0 +1,295 @@
+{
+  "source": "osaka-city-retail-inspections",
+  "project": "大阪市の大規模小売店舗の届出書縦覧一覧",
+  "areaCodes": [
+    "27100"
+  ],
+  "publisher": "大阪市",
+  "url": "https://www.city.osaka.lg.jp/keizaisenryaku/page/0000373985.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+  "credit": "大阪市「大規模小売店舗立地法 届出書縦覧一覧」をもとに街模様が公開項目を抽出・加工",
+  "observedAt": "2026-12-12T23:01:42Z",
+  "sourceUpdatedOn": "2026-12-11",
+  "pageSha256": "c2836ea7d5ed20d2643111fc8d47f620793d6e5df7989ca2c1cde16dd1d9dcb0",
+  "workbook": {
+    "url": "https://www.city.osaka.lg.jp/keizaisenryaku/cmsfiles/contents/0000373/373985/ju_20261211.xlsx",
+    "bytes": 27299,
+    "sha256": "63a97189ae15b74e76fde887f3dc7b5a3297cfc8fe97f195e3429b22dcae32e2"
+  },
+  "facts": {
+    "notices": [
+      {
+        "noticeId": "R8-21",
+        "storeName": "万代天王寺店",
+        "wardName": "阿倍野区",
+        "wardCode": "27119",
+        "filedOn": "2026-07-06",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-22",
+        "storeName": "CHASKA茶屋町",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-07-08",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-23",
+        "storeName": "あべのキューズタウン",
+        "wardName": "阿倍野区",
+        "wardCode": "27119",
+        "filedOn": "2026-07-10",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-24",
+        "storeName": "フレスポ阿波座",
+        "wardName": "西区",
+        "wardCode": "27106",
+        "filedOn": "2026-07-17",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-25",
+        "storeName": "近鉄阿部野橋ターミナルビル",
+        "wardName": "阿倍野区",
+        "wardCode": "27119",
+        "filedOn": "2026-07-22",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-26",
+        "storeName": "レクサス大阪福島",
+        "wardName": "福島区",
+        "wardCode": "27103",
+        "filedOn": "2026-07-24",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-27",
+        "storeName": "IKEA鶴浜",
+        "wardName": "大正区",
+        "wardCode": "27108",
+        "filedOn": "2026-07-27",
+        "lawArticle": "6条2項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-28",
+        "storeName": "アルペンアウトドアーズ鶴見緑地公園店",
+        "wardName": "鶴見区",
+        "wardCode": "27124",
+        "filedOn": "2026-07-27",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-29",
+        "storeName": "松下IMPビル",
+        "wardName": "中央区",
+        "wardCode": "27128",
+        "filedOn": "2026-07-31",
+        "lawArticle": "附則5条1項",
+        "inspectionStartsOn": "2026-08-18",
+        "inspectionEndsOn": "2026-12-18"
+      },
+      {
+        "noticeId": "R8-30",
+        "storeName": "KOHYO淀川三国店",
+        "wardName": "淀川区",
+        "wardCode": "27123",
+        "filedOn": "2026-08-06",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-31",
+        "storeName": "大阪ベイタワー",
+        "wardName": "港区",
+        "wardCode": "27107",
+        "filedOn": "2026-08-17",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-32",
+        "storeName": "ヤンマー本社ビル",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-08-26",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-33",
+        "storeName": "京阪シティモール",
+        "wardName": "中央区",
+        "wardCode": "27128",
+        "filedOn": "2026-09-03",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-34",
+        "storeName": "京阪モール",
+        "wardName": "都島区",
+        "wardCode": "27102",
+        "filedOn": "2026-09-03",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-35",
+        "storeName": "阪急オアシス高殿店",
+        "wardName": "旭区",
+        "wardCode": "27117",
+        "filedOn": "2026-09-16",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-36",
+        "storeName": "阪急オアシス神崎川店",
+        "wardName": "淀川区",
+        "wardCode": "27123",
+        "filedOn": "2026-09-16",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-37",
+        "storeName": "エコール・高見プラザ",
+        "wardName": "此花区",
+        "wardCode": "27104",
+        "filedOn": "2026-09-28",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-38",
+        "storeName": "（仮称）此花梅香物販店舗建設工事",
+        "wardName": "此花区",
+        "wardCode": "27104",
+        "filedOn": "2026-09-29",
+        "lawArticle": "5条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16",
+        "storeAreaM2": 1895,
+        "plannedOpeningOn": "2027-05-30"
+      },
+      {
+        "noticeId": "R8-39",
+        "storeName": "アクロスプラザ住之江",
+        "wardName": "住之江区",
+        "wardCode": "27125",
+        "filedOn": "2026-10-07",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-40",
+        "storeName": "淀川区新高商業施設",
+        "wardName": "淀川区",
+        "wardCode": "27123",
+        "filedOn": "2026-10-07",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-41",
+        "storeName": "ＮＵ茶屋町",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-10-08",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-42",
+        "storeName": "ＩＫＥＡ鶴浜",
+        "wardName": "大正区",
+        "wardCode": "27108",
+        "filedOn": "2026-10-09",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-43",
+        "storeName": "フレンドタウン深江橋",
+        "wardName": "城東区",
+        "wardCode": "27118",
+        "filedOn": "2026-10-20",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-44",
+        "storeName": "サウスゲートビルディング",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-11-05",
+        "lawArticle": "6条2項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-45",
+        "storeName": "阪急グランドビル",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-11-10",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-47",
+        "storeName": "かみしんプラザ",
+        "wardName": "東淀川区",
+        "wardCode": "27114",
+        "filedOn": "2026-11-26",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-48",
+        "storeName": "道頓座",
+        "wardName": "中央区",
+        "wardCode": "27128",
+        "filedOn": "2026-11-30",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      }
+    ]
+  }
+}

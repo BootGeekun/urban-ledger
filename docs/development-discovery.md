@@ -1,15 +1,15 @@
 # 都市圏の開発計画を発見して履歴を残す
 
-[Check public data sources](../.github/workflows/check-data-updates.yml) は、開発計画10件と鉄道・大型店4件の収集対象を定期確認します。出典は公式サイトの管理ドメイン、収集対象は一覧・公式ページ等を取得する処理、案件は掲載された事業、観測記録は確認時点の事実です。収集対象は9出典に属し、案件ごとの観測記録を保存して対象ごとの差分をPRに残します。初回は2026年12月11日時点の一覧を基準とします。
+[Check public data sources](../.github/workflows/check-data-updates.yml) は、開発計画10件と鉄道・大型店5件の収集対象を定期確認します。出典は公式サイトの管理ドメイン、収集対象は一覧・公式ページ等を取得する処理、案件は掲載された事業、観測記録は確認時点の事実です。収集対象は9出典に属し、案件ごとの観測記録を保存して対象ごとの差分をPRに残します。初回は2026年12月11日時点の一覧を基準とします。
 
-## 9出典・14収集対象の対応表
+## 9出典・15収集対象の対応表
 
 | 管理用ドメイン | 収集対象ID | 公式URL |
 |---|---|---|
 | `metro.tokyo.lg.jp`（東京都） | `tokyo-planning-council`, `tokyo-eia` | [都市計画審議会](https://www.toshiseibi.metro.tokyo.lg.jp/basic/singikai/aramashi)・[環境影響評価](https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/ja_list.html) |
 | `city.koto.lg.jp`（江東区） | `tokyo-yurakucho` | [地下鉄8号線（有楽町線）の延伸](https://www.city.koto.lg.jp/397101/kurashi/kotsu/kokyo/53247.html) |
 | `tokyometro-newline.jp`（東京メトロ） | `tokyo-yurakucho-progress` | [有楽町線延伸の工事進捗](https://www.tokyometro-newline.jp/yurakucho/progress.html) |
-| `city.osaka.lg.jp`（大阪市） | `osaka-city-planning-inspections`, `osaka-city-eia` | [都市計画案等の縦覧](https://www.city.osaka.lg.jp/toshikeikaku/page/0000444122.html)・[環境影響評価](https://www.city.osaka.lg.jp/kankyo/page/0000011055.html) |
+| `city.osaka.lg.jp`（大阪市） | `osaka-city-planning-inspections`, `osaka-city-eia`, `osaka-city-retail-inspections` | [都市計画案等の縦覧](https://www.city.osaka.lg.jp/toshikeikaku/page/0000444122.html)・[環境影響評価](https://www.city.osaka.lg.jp/kankyo/page/0000011055.html)・[大型店の届出書縦覧一覧](https://www.city.osaka.lg.jp/keizaisenryaku/page/0000373985.html) |
 | `pref.osaka.lg.jp`（大阪府） | `osaka-pref-eia`, `osaka-naniwasuji`, `osaka-retail-new-fy2026` | [環境アセスメント](https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/jigyou.html)・[なにわ筋線](https://www.pref.osaka.lg.jp/o130080/toshikotsu/naniwasuzisen/index.html)・[令和8年度の大型店新設届出](https://www.pref.osaka.lg.jp/o110060/shogyoshien/daikibokouritenpo/08-5-1.html) |
 | `city.yokohama.lg.jp`（横浜市） | `yokohama-eia` | [環境影響評価](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/index.html) |
 | `city.nagoya.jp`（名古屋市） | `nagoya-eia`, `nagoya-planning-notices` | [環境アセスメント](https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/index.html)・[都市計画関係の縦覧等](https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/index.html) |
@@ -31,9 +31,9 @@
 
 [共通の定刻処理](update-timing.md#定期照会と再試行)は前回の成功から157時間（6日13時間）以上たった収集対象を選びます。成功時刻、再試行、失敗判定、PRは収集対象ごとに管理します。ロック取得後に期限を再確認し、待機中に同じ対象の収集が成功していればアクセスしません。遅延や起動漏れで間隔が延びる場合があります。短期間で掲載が終了する告知は、確認の間に見逃すことがあります。
 
-変更が0件でも収集対象ごとに成功時刻を記録し、手動収集の成功も次回の起点にします。今回選ばれなかった対象にはアクセスしません。失敗した対象は次の定期収集で再判定します。初回やGitHub側のキャッシュ失効で記録がない収集対象は、3時間ごとの7枠に2対象ずつ割り当てます。この枠は初回の負荷分散にだけ使います。初回の組が両方失敗しても同じ枠の再実行で別の組を追加しません。その枠の2対象がすでに記録済みなら、直近の未確認の組を1組だけ繰り上げます。たとえば6:13の枠が抜け、9:13の組がすでに確認済みなら、9:13に6:13の組を確認できます。
+変更が0件でも収集対象ごとに成功時刻を記録し、手動収集の成功も次回の起点にします。今回選ばれなかった対象にはアクセスしません。失敗した対象は次の定期収集で再判定します。初回やGitHub側のキャッシュ失効で記録がない収集対象は、3時間ごとの8枠に最大2対象ずつ割り当てます。この枠は初回の負荷分散にだけ使います。初回の組がすべて失敗しても同じ枠の再実行で別の組を追加しません。その枠の対象がすでに記録済みなら、直近の未確認の組を1組だけ繰り上げます。たとえば6:13の枠が抜け、9:13の組がすでに確認済みなら、9:13に6:13の組を確認できます。
 
-共通ワークフローの `development-projects` は、全14収集対象のうち、定期起動と同じ条件で期限を迎えた対象や再試行が必要な対象を確認します。[開発計画の手動収集](../.github/workflows/collect-development-discovery.yml) を既定の設定で直接実行すると、指定した収集対象IDをすぐに確認し、空欄なら開発計画の一覧10件をすべて確認します。鉄道・大型店の4対象は [Collect official project history](../.github/workflows/collect-project-history.yml) から即時確認できます。
+共通ワークフローの `development-projects` は、全15収集対象のうち、定期起動と同じ条件で期限を迎えた対象や再試行が必要な対象を確認します。[開発計画の手動収集](../.github/workflows/collect-development-discovery.yml) を既定の設定で直接実行すると、指定した収集対象IDをすぐに確認し、空欄なら開発計画の一覧10件をすべて確認します。鉄道・大型店の5対象は [Collect official project history](../.github/workflows/collect-project-history.yml) から即時確認できます。
 
 ## 収集結果の読み方
 

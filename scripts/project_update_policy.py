@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from collect_project_history import SOURCES as HISTORY_SOURCES
 from discovery_fetch import MAX_PDF_BYTES, PDF_HEADER, validators
+from osaka_city_retail import SOURCE_ID as OSAKA_CITY_RETAIL
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import PUBLISHED, SNAPSHOT, accepted_files, append_only_changes
 from project_sources import COLLECTOR_DOMAINS
@@ -162,6 +163,7 @@ def check_project(source: str, base: str, head: str) -> None:
     require(isinstance(source, str) and source in COLLECTOR_DOMAINS, "Unknown project collector")
     require(all(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit) for commit in (base, head)),
             "Invalid project revision")
+    require(source != OSAKA_CITY_RETAIL, "Osaka City retail inspection changes require review")
     directory = f"{PUBLISHED}/{source}"
     paths = {directory: SNAPSHOT}
     try:
