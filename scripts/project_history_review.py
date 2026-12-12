@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import sleep
 
-from source_update_pr import BOT_EMAIL, BOT_NAME, SHA, UpdateError, git, report, run, sha
+from source_update_pr import BOT_NAME, SHA, UpdateError, git, report, review_commit, run, sha
 
 
 SOURCE_TITLES = {
@@ -360,15 +360,10 @@ def publish_candidate(source, candidate):
     if new:
         with TemporaryDirectory() as temp:
             tree = review_tree(base, review.pending | new | additions, Path(temp))
-        parents = ["-p", base]
-        if tip and review.common != tip:
-            parents.extend(["-p", tip])
-        env = {**os.environ, "GIT_AUTHOR_NAME": BOT_NAME, "GIT_AUTHOR_EMAIL": BOT_EMAIL,
-               "GIT_COMMITTER_NAME": BOT_NAME, "GIT_COMMITTER_EMAIL": BOT_EMAIL}
         message = review.title
         if plan.get("complete") is True and not review.pending:
             message += f"\n\nProject-Collection: {source} complete"
-        commit = sha(git("commit-tree", tree, *parents, "-m", message, env=env))
+        commit = review_commit(base, tree, message + "\n", tip if review.common != tip else None)
         confirm_publication_refs(base_ref, base, ref, tip, review.directories, review.code_paths)
         remote_git("push", f"--force-with-lease={ref}:{tip or ''}", "origin", f"{commit}:{ref}")
         tip = commit

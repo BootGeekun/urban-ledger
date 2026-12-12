@@ -110,6 +110,24 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.pr.assert_not_called()
         self.assertEqual(self.review_tip(), tip)
 
+    def test_update_keeps_pr_as_first_parent_and_only_observations_in_diff(self):
+        self.publication(SECOND, b'"B"\n')
+        pending = self.review_tip()
+        Path("README.md").write_text("unrelated change\n")
+        self.git("add", "README.md")
+        self.git("commit", "-qm", "Advance main")
+        self.git("push", "-q", "origin", "main")
+        base = self.git("rev-parse", "HEAD")
+
+        self.publication(THIRD, b'"C"\n')
+        tip = self.review_tip()
+        self.assertEqual(self.git("show", "-s", "--format=%P", tip).split(), [pending, base])
+        self.assertEqual(self.git("diff", "--name-status", f"{base}...{tip}").splitlines(), [
+            f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
+        ])
+        self.assertEqual(self.git("show", f"{tip}:README.md"), "unrelated change")
+        self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", tip))
+
     def test_discovery_reads_only_latest_pending_and_keeps_older_observations(self):
         self.publication(SECOND, b'"B"\n')
         previous_tip = self.review_tip()
