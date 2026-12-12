@@ -84,7 +84,7 @@ e-Statの調査 `00200241`・年次・「調査の結果」から、完全表題
 
 ### 導入前の確認
 
-既定ブランチへの反映前に、次の6個の GitHub Environment を管理者が用意する。各環境の保護ルールは表の Wait timer だけにし、シークレットを置かない。実験用の `test-wait-*` とPR提出用の `data-publisher` は使わない。
+既定ブランチへの反映前に、次の6個の GitHub Environment を管理者が用意する。各環境の保護ルールは表の Wait timer だけにし、シークレットを置かない。PR提出用の `data-publisher` は使わない。
 
 | Environment | 待機時間 | 設定値（分） |
 |---|---:|---:|

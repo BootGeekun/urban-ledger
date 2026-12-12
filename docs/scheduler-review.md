@@ -41,6 +41,30 @@
 4. 自動復旧の試験は予定に余裕があるときに待機だけをキャンセルし、次の定刻で後継が1本だけできることを確認する。欠落時は手動復旧する。二重起動や未設定環境への連続起動があれば停止する。
 5. 停止はリポジトリ変数 `COLLECTION_SCHEDULER_PAUSED=true` を設定し、既存の自動予約・収集を確認してキャンセルする。待機中の実行が自動で消えるとは限らない。通常の手動照会と障害照合は別に動く。旧方式へ戻す場合は #75 のマージ差分を戻すPRでCIを通し、旧cronの復帰を確認する。必要なら `gh workflow run check-data-updates.yml --ref main -f source=all -F scheduled=true` で期限分だけ補完する。履歴と提出済みPRは維持する。
 
-## 実験の片付け
+## Wait timer 実験の結果
 
-Wait timer 実験は全26件または12月15日09時の新規予約終了後に、残っている待機の完了を確認する。実行ID、予定と実測の差、復旧の結果を保存し、別PRで `probe-wait-202612.yml`、`probe-wait-watch-202612.yml` と `.github/wait-probe/` を取り除く。参照がなくなった後に実験用の `test-wait-*` 4環境だけを整理する。別の定刻比較実験は12月14日15時13分以降の集計結果と3ランナーの停止を確認してから、報告用を含む `probe-202612-*.yml` を整理する。
+2026年12月12日から13日にかけて、5分を10回、30分・60分・180分を各1回測定した。13回とも予定時刻を過ぎてからジョブが動き、ランナーが最初に時刻を記録したのは予定の2〜6秒後だった。下表は日本時間で、差にはランナーの割り当て時間を含む。
+
+| 回 | 待機（分） | 待機開始 | 終了予定 | 時刻記録 | 差（秒） |
+|---:|---:|---|---|---|---:|
+| [1](https://github.com/BootGeekun/urban-ledger/actions/runs/48958609375) | 5 | 12/12 18:36:46 | 12/12 18:41:46 | 12/12 18:41:51 | +5 |
+| [2](https://github.com/BootGeekun/urban-ledger/actions/runs/48989212573) | 5 | 12/13 00:05:08 | 12/13 00:10:08 | 12/13 00:10:11 | +3 |
+| [3](https://github.com/BootGeekun/urban-ledger/actions/runs/48989766056) | 5 | 12/13 00:10:34 | 12/13 00:15:34 | 12/13 00:15:39 | +5 |
+| [4](https://github.com/BootGeekun/urban-ledger/actions/runs/48990337898) | 5 | 12/13 00:16:07 | 12/13 00:21:07 | 12/13 00:21:10 | +3 |
+| [5](https://github.com/BootGeekun/urban-ledger/actions/runs/48990904652) | 5 | 12/13 00:21:36 | 12/13 00:26:36 | 12/13 00:26:40 | +4 |
+| [6](https://github.com/BootGeekun/urban-ledger/actions/runs/48991456271) | 5 | 12/13 00:27:02 | 12/13 00:32:02 | 12/13 00:32:05 | +3 |
+| [7](https://github.com/BootGeekun/urban-ledger/actions/runs/48992000649) | 5 | 12/13 00:32:24 | 12/13 00:37:24 | 12/13 00:37:28 | +4 |
+| [8](https://github.com/BootGeekun/urban-ledger/actions/runs/48992547137) | 5 | 12/13 00:37:46 | 12/13 00:42:46 | 12/13 00:42:50 | +4 |
+| [9](https://github.com/BootGeekun/urban-ledger/actions/runs/48993093202) | 5 | 12/13 00:43:07 | 12/13 00:48:07 | 12/13 00:48:13 | +6 |
+| [10](https://github.com/BootGeekun/urban-ledger/actions/runs/48993639907) | 5 | 12/13 00:48:37 | 12/13 00:53:37 | 12/13 00:53:41 | +4 |
+| [11](https://github.com/BootGeekun/urban-ledger/actions/runs/48994179308) | 30 | 12/13 00:54:07 | 12/13 01:24:07 | 12/13 01:24:09 | +2 |
+| [12](https://github.com/BootGeekun/urban-ledger/actions/runs/48997319581) | 60 | 12/13 01:24:44 | 12/13 02:24:44 | 12/13 02:24:50 | +6 |
+| [13](https://github.com/BootGeekun/urban-ledger/actions/runs/49003598132) | 180 | 12/13 02:25:18 | 12/13 05:25:18 | 12/13 05:25:21 | +3 |
+
+初回は引き継ぎを意図的に省き、[手動復旧](https://github.com/BootGeekun/urban-ledger/actions/runs/48989199381)で2回目を起動した。その後は自動で次の回を予約した。全4種類の実測がそろったため、当初予定した26回のうち[14回目](https://github.com/BootGeekun/urban-ledger/actions/runs/49022139508)を待機中にキャンセルし、試験を終了した。停止からの定刻復旧はこの実験では確認できていない。
+
+本番では[133分の待機](https://github.com/BootGeekun/urban-ledger/actions/runs/48996875222)から[次の収集](https://github.com/BootGeekun/urban-ledger/actions/runs/49010701376)と[793分の予約](https://github.com/BootGeekun/urban-ledger/actions/runs/49010839521)まで自動で引き継いだ。運用用の6環境は引き続き使用する。
+
+## 定刻起動の比較実験
+
+定刻比較実験は12月14日15時13分以降の集計結果と3ランナーの停止を確認してから、報告用を含む `probe-202612-*.yml` を整理する。
