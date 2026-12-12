@@ -1,0 +1,34 @@
+name: Schedule probe (ubuntu-24.04-arm)
+run-name: ${{ github.event.schedule || 'manual' }} / ubuntu-24.04-arm
+on:
+  workflow_dispatch:
+  # Separate UTC slots identify late events without rounding to the nearest hour.
+  # The companion report disables these temporary workflows after 48 hours.
+  schedule:
+    - cron: "13 6 12 12 *"
+    - cron: "13 9 12 12 *"
+    - cron: "13 12 12 12 *"
+    - cron: "13 15 12 12 *"
+    - cron: "13 18 12 12 *"
+    - cron: "13 21 12 12 *"
+    - cron: "13 0 13 12 *"
+    - cron: "13 3 13 12 *"
+    - cron: "13 6 13 12 *"
+    - cron: "13 9 13 12 *"
+    - cron: "13 12 13 12 *"
+    - cron: "13 15 13 12 *"
+    - cron: "13 18 13 12 *"
+    - cron: "13 21 13 12 *"
+    - cron: "13 0 14 12 *"
+    - cron: "13 3 14 12 *"
+
+permissions: {}
+
+jobs:
+  clock:
+    if: github.repository == 'BootGeekun/urban-ledger' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 2
+    steps:
+      - name: Record UTC time
+        run: date -u '+%Y-%m-%dT%H:%M:%SZ'
