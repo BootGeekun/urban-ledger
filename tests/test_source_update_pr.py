@@ -189,6 +189,33 @@ class SourceUpdateTests(unittest.TestCase):
         with self.assertRaisesRegex(UpdateError, 'Unexpected L02 update path'):
             patch_tree(source, base, patch_path)
 
+    def test_brief_pr_sync_delay_does_not_repeat_a_push(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('b')
+        read = review.open_pr
+        stale = read()
+        def delayed():
+            if self.host.pushes == 2 and not pause.called:
+                return stale
+            return read()
+        with patch('source_update_pr.sleep') as pause, patch.object(review, 'open_pr', side_effect=delayed):
+            review.publish(self.base, self.patch('b'))
+            pause.assert_called_once_with(1)
+        self.assertEqual(self.host.pushes, 2)
+        self.assertTrue(review.status()['pending'])
+
+    def test_pr_sync_only_waits_for_the_previous_head_and_has_a_deadline(self):
+        review = self.host.review('b')
+        old = {'number': 1, 'head': {'sha': 'old'}}
+        with patch('source_update_pr.sleep') as pause, patch.object(review, 'branch_tip', return_value='new'):
+            for other in (None, dict(old, number=2), dict(old, head={'sha': 'unexpected'})):
+                with patch.object(review, 'open_pr', return_value=other), self.assertRaises(UpdateError):
+                    review.await_updated_pr(old, 'new', self.base)
+            pause.assert_not_called()
+            with patch.object(review, 'open_pr', return_value=old), self.assertRaises(RetryableUpdateError):
+                review.await_updated_pr(old, 'new', self.base)
+            self.assertEqual([call.args[0] for call in pause.call_args_list], [1, 2, 4, 8])
+
     def test_refresh_advancing_base_preserves_review_and_appends_commit(self):
         self.publish('a', self.patch('a'))
         for label in ('Approve workflows to run', 'Checks', 'Verify public data', 'Files changed'):

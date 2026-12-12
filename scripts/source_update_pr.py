@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
+from time import sleep
 from urllib.parse import quote, urlparse
 
 
@@ -470,6 +471,23 @@ class Review:
                 return pr
             raise
 
+    def await_updated_pr(self, original, commit, base):
+        """The PR API can still show the previous head just after a successful push."""
+        for pause in (0, 1, 2, 4, 8):
+            if pause:
+                sleep(pause)
+                self.verify_base(base)
+            current = self.open_pr()
+            if not current or current["number"] != original["number"]:
+                raise UpdateError("The pull request changed after publication. Run the workflow again.")
+            if pause and self.branch_tip() != commit:
+                raise UpdateError("The review branch changed while waiting for the pull request.")
+            if current["head"]["sha"] == commit:
+                return current
+            if current["head"]["sha"] != original["head"]["sha"]:
+                raise UpdateError("The pull request head changed after publication.")
+        raise RetryableUpdateError("GitHub has not updated the pull request head yet.")
+
     def publish(self, base, patch):
         if not SHA.fullmatch(base) or sha(git("rev-parse", "HEAD")) != base:
             raise UpdateError("The patch base must match the review checkout's HEAD")
@@ -514,9 +532,7 @@ class Review:
             raise UpdateError("The review branch changed after publication. Run the workflow again.")
         self.verify_base(base)
         if pr:
-            current = self.open_pr()
-            if not current or current["number"] != pr["number"] or current["head"]["sha"] != commit:
-                raise UpdateError("The pull request changed after publication. Run the workflow again.")
+            current = self.await_updated_pr(pr, commit, base)
             report(f"Updated the existing review pull request: {current['html_url']}")
         else:
             created = self.create_pr(commit)
