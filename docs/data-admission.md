@@ -56,6 +56,15 @@ python3 -B scripts/data_admission.py --preview automation/residential-condo-pric
 
 2026年12月12日の検証では、開発計画の #56、#57、#58、#59、#60 は差分のみで通常候補でした。#54 は通信情報のみ、#55 は新規の明細あり、#64 は4か月分の追加と既存45行の訂正で保留です。8件とも従来のボットが作成したPRで、実行を承認後に必須チェックが成功しました。自動採用の対象には入りません。
 
+## 自動マージを有効にする前の確認
+
+Actions の **Review routine data updates** で **Run workflow** を選び、`main` から手動実行します。実行概要に、設定上の保留理由と未採用の収集PRが並びます。対象は同じリポジトリ内の登録済み収集ブランチから `main` に向けたPRです。手動実行は読み取り専用で、提出用の秘密鍵とマージ権限を使いません。
+
+- **データ差分**は分岐した時点のデータと比較します。通常更新の候補でも、提出元や検証結果によっては人の確認が必要です。
+- **提出条件**は専用Appの初回検証、現在のPR・mainの版、レビュー状態などを確認します。最初に該当した保留理由を表示します。手動実行では採用の許可を発行しません。
+
+自動実行でも、スイッチが無効な場合や、最新のmainでの必須チェックが設定されていない場合は、検証済みの版をマージジョブに渡しません。並行するマージは [GitHub Actions の待ち行列](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) に最大100件まで保持します。先に別のPRが入った場合は、待機していたPRの古い検証結果を使わず、再検証が必要なことを実行概要に表示します。ブランチの自動更新は行いません。
+
 ## 段階的に導入する
 
 1. **実行承認の扱いを変える。** GitHubは組み込みの `GITHUB_TOKEN` が作成・更新したPRの実行に承認を求めます。[GitHubが案内する方法](https://docs.github.com/en/actions/concepts/security/github_token)に従い、専用GitHub Appをこのリポジトリだけにインストールします。権限は Contents と Pull requests の読み書き、Metadata の読み取りだけです。Appの権限はリポジトリ全体に及ぶため、対象リポジトリと秘密鍵の利用範囲を絞ります。
