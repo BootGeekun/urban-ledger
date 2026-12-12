@@ -17,7 +17,7 @@ EVENTS = {"schedule", "workflow_dispatch"}
 
 
 def _parents(source, stage):
-    if stage in {"plan", "collect"}:
+    if stage in {"plan", "collect", "publish"}:
         return REGULAR, DISCOVERY, HISTORY
     if stage == "access":
         return (DISCOVERY,)

@@ -82,6 +82,19 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(current, previous)
             self.assertEqual(len(warnings), 2)
 
+    def test_coverage_marker_is_only_for_a_fresh_successful_collection(self):
+        with TemporaryDirectory() as tmp:
+            history = Path(tmp) / "history"
+            args = ["collector", "--source", "tokyo-eia", "--history-dir", str(history), "--record-coverage"]
+            with (patch.dict(discovery.PARSER, {"tokyo-eia": ExampleRegister()}),
+                  patch.object(discovery, "official_fetch", return_value=lambda url: b"%PDF-text"),
+                  patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}),
+                  patch.object(sys, "argv", args), redirect_stdout(StringIO()), redirect_stderr(StringIO())):
+                discovery.main()
+                self.assertEqual((history / ".complete").read_text(), "tokyo-eia\n")
+                with self.assertRaises(SystemExit):
+                    discovery.main()
+
     def test_cli_reports_budget_and_partial_coverage_without_echoing_input(self):
         source = "tokyo-eia"
         registry = ExampleRegister()
@@ -106,7 +119,7 @@ class DiscoveryTests(unittest.TestCase):
             summary = root / "summary.md"
             history = root / "history"
             originals = root / "originals"
-            argv = ["collector", "--source", source, "--history-dir", str(history), "--originals-dir", str(originals)]
+            argv = ["collector", "--source", source, "--history-dir", str(history), "--originals-dir", str(originals), "--record-coverage"]
             with (
                 patch.dict(discovery.PARSER, {source: registry}),
                 patch.object(discovery, "official_fetch", return_value=get),
@@ -116,6 +129,7 @@ class DiscoveryTests(unittest.TestCase):
                 redirect_stderr(StringIO()) as errors,
             ):
                 discovery.main()
+            self.assertFalse((history / ".complete").exists())
             self.assertEqual(len(requests), 18)
             observation, = (history / source).glob("*.json")
             text = summary.read_text()

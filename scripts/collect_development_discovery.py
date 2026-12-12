@@ -360,12 +360,17 @@ def main():
     action.add_argument("--list-sources", choices=["all", "daily", "weekly"])
     parser.add_argument("--history-dir", type=Path, default=HISTORY)
     parser.add_argument("--originals-dir", type=Path, default=ORIGINALS)
+    parser.add_argument("--record-coverage", action="store_true",
+                        help="Mark complete checks in an isolated, temporary history directory")
     args = parser.parse_args()
     if args.list_sources:
         # Retain the legacy selectors for callers listing by frequency.
         print(json.dumps([] if args.list_sources == "daily" else sorted(SOURCES)))
         return
     coverage = ObservationCoverage()
+    marker = args.history_dir / ".complete"
+    if args.record_coverage and (args.history_dir.resolve() == HISTORY.resolve() or marker.exists()):
+        parser.error("Recording coverage requires a fresh, temporary directory")
     try:
         extra_hosts = ("www.kankyo.metro.tokyo.lg.jp",) if args.source == "tokyo-eia" else ()
         get = official_fetch(SOURCES[args.source]["url"], extra_hosts)
@@ -373,6 +378,8 @@ def main():
     except Exception as error:
         report_observation(coverage.summary(args.source, failed=True))
         parser.exit(1, f"{args.source}: {safe_observation_error(error)}\n")
+    if args.record_coverage and path and not (coverage.details.failed or coverage.pdfs.failed):
+        immutable_write(marker, f"{args.source}\n".encode())
     report_observation(coverage.summary(args.source, failed=False))
     print(path or f"{args.source}: no changed observations")
 

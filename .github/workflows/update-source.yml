@@ -259,10 +259,12 @@ jobs:
   review:
     needs: [check, prepare]
     if: >-
-      !cancelled() && needs.check.result == 'success' && needs.check.outputs.collect == 'true' &&
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      needs.check.result == 'success' && needs.check.outputs.collect == 'true' &&
       (needs.prepare.result == 'success' || (needs.prepare.result == 'skipped' && needs.check.outputs.artifact_id != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: data-publisher
     permissions:
       actions: read
       contents: write
@@ -293,12 +295,26 @@ jobs:
           run-id: ${{ needs.check.outputs.run_id || github.run_id }}
           merge-multiple: true
           path: ${{ runner.temp }}/source-patch
+      - name: Create the repository publishing token
+        id: publisher-token
+        if: env.PATCH_ID != '' && vars.DATA_PUBLISHER_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-metadata: read
       - name: Submit the verified data for manual review
         if: env.PATCH_ID != ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ vars.DATA_PUBLISHER_APP_ID == '' && github.token || steps.publisher-token.outputs.token }}
           REVISION: ${{ needs.check.outputs.revision }}
         run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::The publishing token is unavailable.'
+            exit 1
+          fi
           if [[ "$(cat "$RUNNER_TEMP/source-patch/base-commit.txt")" != "$GITHUB_SHA" ]]; then
             echo "::error::The recorded patch base does not match the current run."
             exit 1
