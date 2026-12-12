@@ -1,0 +1,96 @@
+"""Select statistics jobs cheaply. Only the locked child may decide to contact a source."""
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from project_collection_schedule import read_cache_pages, timestamp
+from source_registry import SCHEDULED_SOURCE_IDS
+
+
+PREFIX = "source-check-v1-"
+INTERVAL_SECONDS = 13 * 3600
+MARKER = re.compile(r"[0-9]+-[0-9]+-(?:initial|complete)-([1-9][0-9]{0,9})")
+
+
+def selected_sources(source, due_only):
+    if source == "all":
+        return list(SCHEDULED_SOURCE_IDS)
+    if due_only:
+        raise ValueError("Scheduled recovery requires source=all")
+    if source == "development-projects":
+        return []
+    if source not in SCHEDULED_SOURCE_IDS:
+        raise ValueError("Unknown statistics source")
+    return [source]
+
+
+def due_sources(sources, pages, ref, now):
+    """Use the newest *state* per source, including a retry after an earlier success."""
+    if not isinstance(pages, list):
+        raise ValueError("Expected a list of GitHub cache pages")
+    latest = {}
+    for page in pages:
+        if not isinstance(page, dict) or not isinstance(page.get("actions_caches"), list):
+            raise ValueError("Invalid GitHub cache page")
+        for entry in page["actions_caches"]:
+            if not isinstance(entry, dict) or entry["ref"] != ref:
+                continue
+            key = entry["key"]
+            for source in sources:
+                prefix = f"{PREFIX}{source}-"
+                if not key.startswith(prefix):
+                    continue
+                created = timestamp(entry["created_at"])
+                match = MARKER.fullmatch(key[len(prefix):])
+                # Old markers didn't expose the file contents in their name.
+                # An old/unknown key, a retry, or an ambiguous tie must reach the child.
+                checked = int(match[1]) if match and created <= now else None
+                if source not in latest or created > latest[source][0]:
+                    latest[source] = created, checked
+                elif created == latest[source][0] and checked != latest[source][1]:
+                    latest[source] = created, None
+                break
+    result = []
+    for source in sources:
+        checked = latest.get(source, (None, None))[1]
+        if checked is None or not 0 <= now.timestamp() - checked < INTERVAL_SECONDS:
+            result.append(source)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", default="all")
+    parser.add_argument("--due-only", action="store_true")
+    parser.add_argument("--ref", default=os.environ.get("GITHUB_REF"))
+    parser.add_argument("--now", help="ISO 8601 with timezone for offline simulations")
+    parser.add_argument("--cache-pages", type=Path, help="Use a local JSON array of Actions cache pages")
+    args = parser.parse_args()
+    try:
+        sources = selected_sources(args.source, args.due_only)
+        now = timestamp(args.now) if args.now else datetime.now(timezone.utc)
+        if args.due_only and not (args.ref or "").startswith("refs/heads/"):
+            raise ValueError("Expected the default branch ref")
+    except ValueError as error:
+        parser.error(str(error))
+    if args.due_only:
+        try:
+            pages = (json.loads(args.cache_pages.read_text(encoding="utf-8")) if args.cache_pages
+                     else read_cache_pages(args.ref, prefix=PREFIX, timeout=30))
+            sources = due_sources(sources, pages, args.ref, now)
+        except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError, AttributeError):
+            if args.cache_pages:
+                parser.error("Invalid cache fixture")
+            print("::warning::Cannot read statistics timing metadata. Checking each source under its lock.",
+                  file=sys.stderr)
+    print(json.dumps(sources, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

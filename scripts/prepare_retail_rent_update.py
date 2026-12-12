@@ -92,13 +92,7 @@ def main():
         fail(parser, error)
 
 
-def prepare(args):
-    patch = args.patch.resolve()
-    if patch.is_relative_to(REPO) or patch.exists():
-        raise ValueError("The patch path must be outside the checkout and must not already exist")
-    if status():
-        raise ValueError("A clean checkout is required")
-
+def verify_retained_release():
     script("fetch_retail_rent.py", "--offline")
     previous = read_current(RAW)
     with TemporaryDirectory() as temp_dir:
@@ -111,6 +105,17 @@ def prepare(args):
     verify_flat(FLAT, *previous_release)
     archived_files = [CURRENT, OUTPUT, *(FLAT / name for name in previous_files)]
     git("ls-files", "--error-unmatch", "--", *map(str, archived_files))
+    return previous, previous_files
+
+
+def prepare(args):
+    patch = args.patch.resolve()
+    if patch.is_relative_to(REPO) or patch.exists():
+        raise ValueError("The patch path must be outside the checkout and must not already exist")
+    if status():
+        raise ValueError("A clean checkout is required")
+
+    previous, previous_files = verify_retained_release()
     if args.offline:
         print("The retained archive, derived CSV, and published JSON agree.")
         return

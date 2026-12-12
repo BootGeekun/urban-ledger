@@ -26,6 +26,7 @@ class FakeGitHub:
         self.lose_creation_response = False
         self.fail_open_pr = False
         self.before_push = None
+        self.fetches = 0
         self.pushes = 0
         self.created_body = None
 
@@ -80,6 +81,7 @@ class FakeGitHub:
             if action == 'push' and self.before_push:
                 self.before_push()
             git(action, *(self.remote if arg.endswith('.git') else arg for arg in args))
+            self.fetches += action == 'fetch'
             self.pushes += action == 'push'
 
         review.api = api
@@ -142,6 +144,25 @@ class SourceUpdateTests(unittest.TestCase):
     def publish(self, revision, patch):
         self.host.review(revision).publish(self.base, patch)
 
+    def advance_main(self, path, value):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value)
+        git('add', str(path))
+        git('commit', '-m', f'Update {path}')
+        self.base = self.host.base = sha(git('rev-parse', 'HEAD'))
+        git('push', self.host.remote, 'HEAD:main')
+
+    def data_patch(self, path, value):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value)
+        git('add', str(path))
+        target = self.root / 'source.patch'
+        target.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+        git('reset', '--hard', 'HEAD')
+        return target
+
     def test_l02_patch_accepts_both_releases_and_keeps_archives_immutable(self):
         source = 'prefecture-land-price-survey'
         raw = Path('data/raw') / source
@@ -168,6 +189,33 @@ class SourceUpdateTests(unittest.TestCase):
         with self.assertRaisesRegex(UpdateError, 'Unexpected L02 update path'):
             patch_tree(source, base, patch_path)
 
+    def test_brief_pr_sync_delay_does_not_repeat_a_push(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('b')
+        read = review.open_pr
+        stale = read()
+        def delayed():
+            if self.host.pushes == 2 and not pause.called:
+                return stale
+            return read()
+        with patch('source_update_pr.sleep') as pause, patch.object(review, 'open_pr', side_effect=delayed):
+            review.publish(self.base, self.patch('b'))
+            pause.assert_called_once_with(1)
+        self.assertEqual(self.host.pushes, 2)
+        self.assertTrue(review.status()['pending'])
+
+    def test_pr_sync_only_waits_for_the_previous_head_and_has_a_deadline(self):
+        review = self.host.review('b')
+        old = {'number': 1, 'head': {'sha': 'old'}}
+        with patch('source_update_pr.sleep') as pause, patch.object(review, 'branch_tip', return_value='new'):
+            for other in (None, dict(old, number=2), dict(old, head={'sha': 'unexpected'})):
+                with patch.object(review, 'open_pr', return_value=other), self.assertRaises(UpdateError):
+                    review.await_updated_pr(old, 'new', self.base)
+            pause.assert_not_called()
+            with patch.object(review, 'open_pr', return_value=old), self.assertRaises(RetryableUpdateError):
+                review.await_updated_pr(old, 'new', self.base)
+            self.assertEqual([call.args[0] for call in pause.call_args_list], [1, 2, 4, 8])
+
     def test_refresh_advancing_base_preserves_review_and_appends_commit(self):
         self.publish('a', self.patch('a'))
         for label in ('Approve workflows to run', 'Checks', 'Verify public data', 'Files changed'):
@@ -191,7 +239,8 @@ class SourceUpdateTests(unittest.TestCase):
         self.base = self.host.base = sha(git('rev-parse', 'HEAD'))
         self.publish('b', self.patch('b'))
         refreshed = self.host.tip(review.ref)
-        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [self.base, first])
+        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [first, self.base])
+        self.assertNotIn(b'README.md', git('diff', '--name-only', f'{self.base}...{refreshed}'))
         self.assertEqual(git('show', f'{refreshed}:README.md'), b'advanced base\n')
         self.assertEqual(self.host.pr['body'], 'Review notes')
         self.assertEqual(self.host.pr['number'], 1)
@@ -199,6 +248,33 @@ class SourceUpdateTests(unittest.TestCase):
         self.assertFalse(review.status()['pending'])
         self.publish('b', self.root / 'missing.patch')
         self.assertEqual(self.host.pushes, 2)
+
+    def test_merge_markers_bind_both_parents_and_preserve_legacy_holds(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('b')
+        first = self.host.tip(review.ref)
+        self.advance_main('README.md', 'advanced base\n')
+        self.publish('b', self.patch('b'))
+        refreshed = self.host.tip(review.ref)
+        info = review.api(f'git/commits/{refreshed}')
+        author = info['author']['email']
+        message = info['message']
+        self.assertTrue(message.endswith(f' {self.base} {first}'))
+        expected = (review.digest, self.base)
+        self.assertEqual(review.marker(message, [first, self.base], author), expected)
+        for parents in ([self.base, first], [first], ['0' * 40, self.base],
+                        [first, '0' * 40], [first, self.base, first]):
+            with self.subTest(parents=parents):
+                self.assertIsNone(review.marker(message, parents, author))
+        self.assertIsNone(review.marker(message, [first, self.base], 'other@example.org'))
+        legacy = message.removesuffix(f' {first}')
+        self.assertEqual(review.marker(legacy, [self.base, first], author), expected)
+        self.assertIsNone(review.marker(legacy, [first, self.base], author))
+        self.host.closed.append(review.open_pr())
+        self.host.pr = None
+        self.assertTrue(review.status()['held'])
+        with patch.object(review, 'remote_marker', return_value=review.marker(legacy, [self.base, first], author)):
+            self.assertTrue(review.status()['held'])
 
     def test_orphan_is_reused_and_closed_revision_is_not_reopened(self):
         candidate = self.patch('a')
@@ -210,18 +286,92 @@ class SourceUpdateTests(unittest.TestCase):
         self.assertEqual(self.host.pushes, 1)
         self.host.closed.append(self.host.pr)
         self.host.pr = None
+        self.advance_main('scripts/publish_retail_rent.py', '# Changed builder\n')
         self.assertEqual(self.host.review('a').status(),
                          {'pending': False, 'held': True, 'url': self.host.closed[-1]['html_url']})
         self.assertEqual(self.host.review('b').status(), {'pending': False, 'held': False, 'url': None})
-        self.publish('a', candidate)
+        self.publish('a', self.root / 'missing.patch')
         self.assertIsNone(self.host.pr)
+        self.assertEqual(self.host.pushes, 1)
+
+    def test_same_revision_refreshes_with_accepted_station_inputs(self):
+        review = self.host.review('a', 'land-prices')
+        path = 'data/published/land-station-context/current.json'
+        review.publish(self.base, self.data_patch(path, '{"station": "old"}\n'))
+        first = self.host.tip(review.ref)
+        self.advance_main('data/raw/station-passengers/source-observation.json', '{}\n')
+        self.assertTrue(review.status()['pending'])
+        station_input = 'data/raw/station-passengers/manifest.json'
+        self.advance_main(station_input, '{"station": "new"}\n')
+        self.assertFalse(review.status()['pending'])
+        review.publish(self.base, self.data_patch(path, '{"station": "new"}\n'))
+        refreshed = self.host.tip(review.ref)
+        self.assertEqual(git('show', '-s', '--format=%P', refreshed).decode().split(), [first, self.base])
+        self.assertEqual(git('show', f'{refreshed}:{station_input}'), b'{"station": "new"}\n')
+        self.assertEqual(git('show', f'{refreshed}:{path}'), b'{"station": "new"}\n')
+        self.assertEqual(self.host.pr['body'], 'Review notes')
+        self.assertEqual(self.host.pr['number'], 1)
+        self.assertTrue(review.status()['pending'])
+
+    def test_pending_detection_uses_trees_beyond_sparse_shallow_checkout(self):
+        source = 'station-passengers'
+        review = self.host.review('a', source)
+        path = 'data/published/station-land-areas/current.json'
+        review.publish(self.base, self.data_patch(path, '{}\n'))
+        self.advance_main('README.md', 'unrelated\n')
+        self.advance_main('scripts/extract_retail_rent.py', '# Unrelated builder\n')
+        self.assertTrue(review.status()['pending'])
+        self.advance_main('data/published/land-points/areas/27127.json', '{}\n')
+        self.assertFalse(review.status()['pending'])
+
+        checkout = self.root / 'sparse'
+        remote_url = Path(self.host.remote).as_uri()
+        git('--git-dir', self.host.remote, 'config', 'uploadpack.allowFilter', 'true')
+        git('clone', '--depth=1', '--filter=blob:none', '--no-checkout', remote_url, str(checkout))
+        previous = Path.cwd()
+        os.chdir(checkout)
+        try:
+            git('sparse-checkout', 'set', 'scripts')
+            git('checkout', 'main')
+            self.assertEqual(git('rev-parse', '--is-shallow-repository'), b'true\n')
+            self.assertFalse(Path('data').exists())
+            self.assertFalse(review.status()['pending'])
+            self.assertEqual(self.host.fetches, 1)
+            self.assertFalse(review.status()['pending'])
+            self.assertEqual(self.host.fetches, 1)
+            self.assertFalse(Path('data').exists())
+        finally:
+            os.chdir(previous)
+
+    def test_same_revision_refreshes_after_publisher_change(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('a')
+        self.advance_main('README.md', 'unrelated\n')
+        self.assertTrue(review.status()['pending'])
+        review.publish(self.base, self.root / 'missing.patch')
+        self.assertEqual(self.host.pushes, 1)
+        self.advance_main('scripts/publish_retail_rent.py', '# Changed builder\n')
+        self.assertFalse(review.status()['pending'])
+        self.publish('a', self.patch('regenerated'))
+        refreshed = self.host.tip(review.ref)
+        self.assertEqual(self.host.pushes, 2)
+        self.assertEqual(git('show', f'{refreshed}:{self.data}/archive.zip'), b'\0regenerated')
+
+    def test_same_revision_does_not_reuse_review_from_outdated_checkout(self):
+        self.publish('a', self.patch('a'))
+        review = self.host.review('a')
+        self.host.base = '1' * 40
+        with self.assertRaisesRegex(RetryableUpdateError, 'default branch advanced'):
+            review.status()
+        with self.assertRaisesRegex(RetryableUpdateError, 'default branch advanced'):
+            self.publish('a', self.root / 'missing.patch')
         self.assertEqual(self.host.pushes, 1)
 
     def test_lost_creation_response_recovers_existing_review(self):
         self.host.lose_creation_response = True
         self.publish('a', self.patch('a'))
         self.assertEqual(self.host.pushes, 1)
-        self.assertIn('Opened a pull request for manual review', self.out.getvalue())
+        self.assertIn('Opened a pull request for review', self.out.getvalue())
 
     def test_reconciliation_failure_does_not_mask_creation_permission_error(self):
         self.host.fail_creation = True

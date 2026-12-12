@@ -1,0 +1,54 @@
+name: Report collection incidents
+on:
+  workflow_run:
+    workflows:
+      - Check public data sources
+      - Check census small-area revisions
+      - Update nationwide retail rent
+      - Collect public development notices
+      - Collect official project history
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "収集Run ID（判定の確認のみ）"
+        type: string
+        required: true
+      attempt:
+        description: "確認する実行回"
+        type: string
+        required: true
+        default: "1"
+
+permissions: {}
+
+jobs:
+  report:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+         contains(fromJSON('["schedule","workflow_dispatch"]'), github.event.workflow_run.event) &&
+         contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: collection-incident-writer
+      queue: max
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Identify the failed collections and record new occurrences
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt || inputs.attempt }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 -B scripts/report_collection_incidents.py

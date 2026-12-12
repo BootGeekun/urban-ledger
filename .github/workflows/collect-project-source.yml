@@ -1,0 +1,164 @@
+name: Collect one public project source
+on:
+  workflow_call:
+    secrets:
+      DATA_PUBLISHER_PRIVATE_KEY:
+        required: true
+    inputs:
+      source:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+      history:
+        required: true
+        type: boolean
+
+permissions: {}
+concurrency:
+  group: project-history-${{ inputs.source }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact_id: ${{ steps.candidate.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Recheck the interval after acquiring the source lock
+        id: interval
+        env:
+          MODE: ${{ inputs.mode }}
+          SOURCE: ${{ inputs.source }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sources=$(python3 -B scripts/project_collection_schedule.py --mode "$MODE" --family all --source "$SOURCE")
+          if [[ "$sources" == '[]' ]]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE is no longer due." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.interval.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+      - name: Set up the discovery parser
+        if: steps.interval.outputs.run == 'true' && !inputs.history
+        run: |
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: \
+            -r requirements-development-discovery.txt
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y poppler-utils
+          fi
+      - name: Collect changed notices and submit them for review
+        id: observation
+        if: steps.interval.outputs.run == 'true'
+        env:
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          result=0
+          python3 -B scripts/project_history_review.py --source "$SOURCE" \
+            --prepare "$RUNNER_TEMP/project-update" || result=$?
+          if [[ -f "$RUNNER_TEMP/project-update/candidate.json" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          fi
+          exit "$result"
+      - name: Save the prepared project history
+        id: candidate
+        if: "!cancelled() && steps.observation.outputs.publish == 'true'"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: project-update-${{ inputs.source }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/project-update
+          if-no-files-found: error
+          retention-days: 14
+      - name: Prepare the check result
+        id: marker
+        if: "!cancelled() && steps.interval.outputs.run == 'true' && steps.candidate.outputs.artifact-id == ''"
+        run: date +%s > "$RUNNER_TEMP/project-collection-check"
+      - name: Record success or keep the source eligible to retry
+        if: "!cancelled() && steps.marker.outcome == 'success'"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/project-collection-check
+          # Optional detail or linked PDF failures appear as partial coverage in the step summary.
+          key: project-collection-${{ steps.observation.outcome == 'success' && steps.candidate.outcome != 'failure' && 'success' || 'retry' }}-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  publish:
+    needs: collect
+    if: >-
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      needs.collect.outputs.artifact_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: data-publisher
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned discovery parser
+        if: "!inputs.history"
+        run: >-
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all:
+          -r requirements-development-discovery.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.collect.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/project-update
+      - name: Create the repository publishing token
+        id: publisher-token
+        if: vars.DATA_PUBLISHER_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-metadata: read
+      - name: Publish the collected project history
+        id: observation
+        env:
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          GH_TOKEN: ${{ vars.DATA_PUBLISHER_APP_ID == '' && github.token || steps.publisher-token.outputs.token }}
+          DATA_PUBLISHER_APP_SLUG: ${{ steps.publisher-token.outputs.app-slug }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::The publishing token is unavailable.'
+            exit 1
+          fi
+          python3 -B scripts/project_history_review.py --source "$SOURCE" --publish "$RUNNER_TEMP/project-update"
+      - name: Prepare the check result
+        id: marker
+        if: "!cancelled()"
+        run: date +%s > "$RUNNER_TEMP/project-collection-check"
+      - name: Record success or keep the source eligible to retry
+        if: "!cancelled() && steps.marker.outcome == 'success'"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/project-collection-check
+          key: project-collection-${{ steps.observation.outcome == 'success' && needs.collect.result == 'success' && 'success' || 'retry' }}-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}

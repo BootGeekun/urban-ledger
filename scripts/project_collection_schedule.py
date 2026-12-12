@@ -1,9 +1,4 @@
-"""Plan official project checks on a continuous three-hour UTC clock.
-
-Sources with no success marker bootstrap on their phase modulo seven, including
-retries until their first recorded success. A stale marker instead makes the
-source eligible on every tick after its nominal slot until it succeeds.
-"""
+"""Select project collectors by elapsed time since their last successful check."""
 
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -13,40 +8,21 @@ from pathlib import Path
 import re
 import subprocess
 
+from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
+
 
 TICK = timedelta(hours=3)
 EPOCH = datetime(1970, 1, 1, 0, 13, tzinfo=timezone.utc)
-SHORT_PERIOD = 7
-LONG_PERIOD = 49
-SHORT_SOURCES = frozenset({
-    "nagoya-planning-notices", "osaka-city-planning-inspections", "tokyo-planning-council",
-})
-HISTORY_SOURCES = frozenset({
-    "osaka-naniwasuji", "osaka-retail-new-fy2026", "tokyo-yurakucho", "tokyo-yurakucho-progress",
-})
-
-# Each offset is stable across UTC dates. Bootstrap spreads two sources over
-# each residue modulo seven and keeps sources of the same publisher apart.
-SOURCE_PHASES = {
-    "osaka-city-planning-inspections": 0,
-    "nagoya-planning-notices": 2,
-    "tokyo-planning-council": 4,
-    "mlit-urban-certifications": 3,
-    "yokohama-eia": 6,
-    "osaka-city-eia": 8,
-    "osaka-naniwasuji": 11,
-    "osaka-pref-eia": 14,
-    "aichi-eia": 16,
-    "tokyo-eia": 19,
-    "osaka-retail-new-fy2026": 24,
-    "nagoya-eia": 29,
-    "tokyo-yurakucho": 33,
-    "tokyo-yurakucho-progress": 41,
-}
-DISCOVERY_SOURCES = SOURCE_PHASES.keys() - HISTORY_SOURCES
-FAMILIES = {"all": SOURCE_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "history": HISTORY_SOURCES}
-SUCCESS_KEY_PREFIX = "project-collection-success-v1-"
-SUCCESS_KEY = re.compile(rf"{SUCCESS_KEY_PREFIX}([a-z0-9-]+)-[0-9]+-[0-9]+")
+CHECK_INTERVAL = timedelta(days=6, hours=13)
+BOOTSTRAP_TICKS = 7
+# The persisted marker and matrix keys are collector IDs, including for shared domains.
+COLLECTORS = tuple(target for source in PROJECT_SOURCES.values() for target in source.targets)
+HISTORY_SOURCES = frozenset(target.id for target in COLLECTORS if target.history)
+BOOTSTRAP_PHASES = {target.id: target.phase for target in COLLECTORS}
+DISCOVERY_SOURCES = BOOTSTRAP_PHASES.keys() - HISTORY_SOURCES
+FAMILIES = {"all": BOOTSTRAP_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "history": HISTORY_SOURCES}
+MARKER_PREFIX = "project-collection-"
+MARKER = re.compile(rf"{MARKER_PREFIX}(success|retry)-v1-([a-z0-9-]+)-[0-9]+-[0-9]+")
 
 
 def selected_sources(family, source):
@@ -58,6 +34,26 @@ def selected_sources(family, source):
     return [source]
 
 
+def plan_summary(collectors, mode):
+    """Group the human-readable plan only. The job matrix stays flat."""
+    selected = set(collectors)
+    domains = {COLLECTOR_DOMAINS[collector] for collector in selected}
+    lines = [
+        f"## 開発計画の収集予定（{mode}）",
+        "",
+        f"今回 **{len(domains)}出典・{len(selected)}収集対象**"
+        f"　登録全体 {len(PROJECT_SOURCES)}出典・{len(COLLECTOR_DOMAINS)}収集対象",
+        "",
+    ]
+    if selected:
+        lines.extend(["| 出典 | ドメイン | 今回の収集対象ID |", "|---|---|---|"])
+        for domain in sorted(domains):
+            source = PROJECT_SOURCES[domain]
+            ids = "、".join(f"`{key}`" for key in source.collectors if key in selected)
+            lines.append(f"| {source.name} | `{domain}` | {ids} |")
+    return "\n".join(lines) + "\n"
+
+
 def timestamp(value):
     parsed = datetime.fromisoformat(value)
     if parsed.utcoffset() is None:
@@ -65,58 +61,68 @@ def timestamp(value):
     return parsed.astimezone(timezone.utc)
 
 
-def latest_successes(pages, expected_ref, now):
+def cache_history(pages, expected_ref, now):
+    """An explicit None marks a source attempted but without a retained success."""
     if not isinstance(pages, list):
         raise ValueError("Expected an array of GitHub Actions cache pages")
     successes = {}
+    attempted = set()
+    start = EPOCH + ((now - EPOCH) // TICK) * TICK
     for page in pages:
         if not isinstance(page, dict) or not isinstance(page.get("actions_caches"), list):
             raise ValueError("Invalid GitHub Actions cache page")
         for entry in page["actions_caches"]:
-            key = SUCCESS_KEY.fullmatch(entry["key"])
-            if entry["ref"] != expected_ref or not key or key[1] not in SOURCE_PHASES:
+            match = MARKER.fullmatch(entry["key"])
+            if entry["ref"] != expected_ref or not match:
                 continue
-            source = key[1]
+            outcome, source = match.groups()
+            if source not in BOOTSTRAP_PHASES:
+                continue
             created = timestamp(entry["created_at"])
-            if created <= now and (source not in successes or successes[source] < created):
+            if created > now:
+                continue
+            if created >= start:
+                attempted.add(source)
+            last = successes.setdefault(source, None)
+            if outcome == "success" and (last is None or last < created):
                 successes[source] = created
-    return successes
+    return successes, attempted
 
 
-def period_ticks(source):
-    return SHORT_PERIOD if source in SHORT_SOURCES else LONG_PERIOD
-
-
-def cycle_number(source, instant):
-    """Return the source's nominal cycle number for a timezone-aware instant."""
-    return ((instant - EPOCH) // TICK - SOURCE_PHASES[source]) // period_ticks(source)
-
-
-def due_sources(sources, successes, now):
+def bootstrap_phase(successes, now, attempted):
+    """Reuse an otherwise empty window for the nearest missed pair of new sources."""
     tick = (now - EPOCH) // TICK
+    start = EPOCH + tick * TICK
+    # Consider the whole roster even when rechecking one source under its lock.
+    # Do not start another pair in the fallback run even if both first attempts failed.
+    pending = {
+        phase for source, phase in BOOTSTRAP_PHASES.items()
+        if source not in successes or source in attempted or (successes[source] is not None and successes[source] >= start)
+    }
+    return min(pending, key=lambda phase: (tick - phase) % BOOTSTRAP_TICKS, default=None)
+
+
+def due_sources(sources, successes, now, attempted=()):
+    phase = bootstrap_phase(successes, now, attempted)
     due = []
     for source in sources:
-        phase = SOURCE_PHASES[source]
-        last = successes.get(source)
-        if last is None:
-            if (tick - phase) % SHORT_PERIOD == 0:
+        if source not in successes:
+            if BOOTSTRAP_PHASES[source] == phase:
                 due.append(source)
             continue
-        nominal_tick = cycle_number(source, now) * period_ticks(source) + phase
-        # A success shortly before the nominal slot already checked this cycle.
-        if last < EPOCH + (nominal_tick - 1) * TICK:
+        last = successes[source]
+        if last is None or now - last >= CHECK_INTERVAL:
             due.append(source)
     return due
 
 
-def read_cache_pages(expected_ref, source):
+def read_cache_pages(expected_ref, *, prefix=MARKER_PREFIX, timeout=30):
     repo = os.environ["GITHUB_REPOSITORY"]
-    prefix = f"{SUCCESS_KEY_PREFIX}{source}-" if source else SUCCESS_KEY_PREFIX
     response = subprocess.check_output([
         "gh", "api", "--method", "GET", "--paginate", f"/repos/{repo}/actions/caches",
         "--jq", "{actions_caches: .actions_caches} | @json",
         "-f", f"ref={expected_ref}", "-f", f"key={prefix}", "-F", "per_page=100",
-    ])
+    ], timeout=timeout)
     return [json.loads(page) for page in response.splitlines()]
 
 
@@ -124,7 +130,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", required=True, choices=("due", "force"))
     parser.add_argument("--family", required=True, choices=FAMILIES)
-    parser.add_argument("--source")
+    parser.add_argument("--source", help="Select a single collector ID")
+    parser.add_argument("--summary", type=Path, help="Append the plan grouped by source domain")
     parser.add_argument("--cache-pages", type=Path)
     parser.add_argument("--now", help="ISO 8601 time with timezone (defaults to current UTC)")
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF"),
@@ -139,9 +146,13 @@ def main():
             if args.cache_pages:
                 pages = json.loads(args.cache_pages.read_text(encoding="utf-8"))
             else:
-                pages = read_cache_pages(args.ref, args.source)
-            sources = due_sources(sources, latest_successes(pages, args.ref, now), now)
-    except (KeyError, OSError, subprocess.CalledProcessError, TypeError, ValueError) as error:
+                pages = read_cache_pages(args.ref)
+            successes, attempted = cache_history(pages, args.ref, now)
+            sources = due_sources(sources, successes, now, attempted)
+        if args.summary:
+            with args.summary.open("a", encoding="utf-8") as summary:
+                summary.write(plan_summary(sources, args.mode))
+    except (KeyError, OSError, subprocess.SubprocessError, TypeError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(sources))
 

@@ -1,8 +1,10 @@
 """Discover and follow projects from official registers. Store changes as immutable observations."""
 import argparse
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import fcntl
 from hashlib import sha256
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -10,8 +12,12 @@ import re
 import sys
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlsplit
+
+from lxml.etree import ParserError
+
 from discovery_fetch import official_fetch
-from project_collection_schedule import SHORT_SOURCES, cycle_number
+from project_collection_schedule import CHECK_INTERVAL
+from project_observation_report import observation_heading, report_observation, safe_observation_error
 
 import discovery_aichi
 import discovery_mlit
@@ -28,6 +34,111 @@ ORIGINALS = ROOT / "data/raw/development-discovery"
 DETAIL_LIMIT = 12
 DOCUMENT_LIMIT = 6
 OSAKA_LICENSE = "https://www.city.osaka.lg.jp/main/site_policy/0000000160.html"
+OPTIONAL_ERRORS = (HTTPException, OSError, ParserError, ValueError)
+
+
+@dataclass
+class CheckCounts:
+    targeted: int | None = None
+    selected: int = 0
+    succeeded: int = 0
+    failed: int = 0
+    changed: int = 0
+
+    def table_row(self, name):
+        targeted = self.targeted if self.targeted is not None else "—"
+        unselected = self.targeted - self.selected if self.targeted is not None else "—"
+        return f"| {name} | {targeted} | {self.selected} | {self.succeeded} | {self.failed} | {unselected} |"
+
+
+@dataclass
+class ObservationCoverage:
+    register: CheckCounts = field(default_factory=lambda: CheckCounts(targeted=1))
+    details: CheckCounts = field(default_factory=CheckCounts)
+    pdfs: CheckCounts = field(default_factory=CheckCounts)
+    originals: CheckCounts = field(default_factory=CheckCounts)
+    pdf_not_modified: int = 0
+    listed_projects: int | None = None
+    changes: tuple[str, int, int, int, int] | None = None
+
+    def summary(self, source, failed):
+        result = "successful"
+        if failed:
+            result = "failed"
+        elif self.details.failed or self.pdfs.failed:
+            result = "partial"
+        lines = [
+            observation_heading(source),
+            "",
+            f"Result **{result}**",
+            "",
+            "| Check | Targeted | Selected | Succeeded | Failed | Unselected |",
+            "|---|---:|---:|---:|---:|---:|",
+            self.register.table_row("Required register"),
+            self.details.table_row("Project details"),
+            self.pdfs.table_row("Linked PDFs"),
+            self.originals.table_row("Required archive originals"),
+            "",
+        ]
+        if self.listed_projects is not None:
+            lines.append(f"Projects listed **{self.listed_projects}**.")
+        if self.details.targeted is not None:
+            lines.append(f"Detail facts new or changed **{self.details.changed}** and unchanged "
+                         f"**{self.details.succeeded - self.details.changed}**.")
+        if self.pdfs.targeted is not None:
+            lines.append(f"PDF content new or changed **{self.pdfs.changed}** and unchanged "
+                         f"**{self.pdfs.succeeded - self.pdfs.changed}**, including HTTP 304 "
+                         f"**{self.pdf_not_modified}**.")
+        if self.changes is not None:
+            outcome, new, updated, originals, validators = self.changes
+            lines.extend([
+                f"Observation **{outcome}**.",
+                f"Project records new **{new}** and updated **{updated}**.",
+                f"Archive evidence changes **{originals}**. PDF validator changes with identical content "
+                f"**{validators}**.",
+            ])
+        return "\n".join(lines)
+
+
+def pdf_content(fingerprint):
+    if fingerprint is not None:
+        return fingerprint.get("sha256"), fingerprint.get("bytes")
+    return None
+
+
+def project_record(row):
+    # Exclude observation timestamps and the pending final-fetch flag from project changes.
+    record = {key: value for key, value in row.items() if key not in {"firstObservedAt", "finalDetailUrl"}}
+    if "detail" in record:
+        record["detail"] = {key: value for key, value in record["detail"].items() if key != "factsObservedAt"}
+    return record
+
+
+def observation_changes(previous, state):
+    prior = {row["id"]: row for row in previous.get("projects", [])}
+    current = {row["id"]: row for row in state["projects"]}
+    new = len(current.keys() - prior.keys())
+    updated = sum(project_record(current[key]) != project_record(prior[key]) for key in current.keys() & prior.keys())
+    earlier = {row["url"]: row for row in previous.get("originals", [])}
+    originals = {row["url"]: row for row in state["originals"]}
+    archive_changes = sum(earlier.get(url) != originals.get(url) for url in earlier.keys() | originals.keys())
+    old_pdfs = previous.get("pdfFingerprints", {})
+    pdfs = state["pdfFingerprints"]
+    pdf_changes = sum(pdf_content(old_pdfs.get(url)) != pdf_content(pdfs.get(url))
+                      for url in old_pdfs.keys() | pdfs.keys())
+    validators = sum(old_pdfs[url] != pdfs[url] and pdf_content(old_pdfs[url]) == pdf_content(pdfs[url])
+                     for url in old_pdfs.keys() & pdfs.keys())
+    if previous == state:
+        outcome = "unchanged"
+    elif new or updated:
+        outcome = "project records changed"
+    elif pdf_changes or archive_changes:
+        outcome = "evidence changed"
+    elif validators and all(previous.get(key) == value for key, value in state.items() if key != "pdfFingerprints"):
+        outcome = "HTTP validators only"
+    else:
+        outcome = "collector metadata changed"
+    return outcome, new, updated, archive_changes, validators
 
 
 def immutable_write(dest, data):
@@ -80,26 +191,34 @@ def pdf_bytes(get, url):
     return body
 
 
-def osaka_originals(source, urls, get, folder):
+def osaka_originals(source, urls, get, folder, counts=None):
+    if counts is None:
+        counts = CheckCounts()
+    counts.targeted = len(urls)
     originals = []
     for url in sorted(urls):
-        p = urlsplit(url)
-        # These two city-authored tabular registers contain official notice names and dates.
-        if (source != "osaka-city-planning-inspections" or p.netloc != "www.city.osaka.lg.jp"
-                or not re.fullmatch(r"/toshikeikaku/cmsfiles/contents/0000444/444122/[\w.-]+\.pdf", p.path)):
-            raise ValueError("unapproved original register URL")
-        body = pdf_bytes(get, url)
-        digest = sha256(body).hexdigest()
-        immutable_write(folder / source / f"{digest}.pdf", body)
+        counts.selected += 1
+        try:
+            p = urlsplit(url)
+            # These two city-authored tabular registers contain official notice names and dates.
+            if (source != "osaka-city-planning-inspections" or p.netloc != "www.city.osaka.lg.jp"
+                    or not re.fullmatch(r"/toshikeikaku/cmsfiles/contents/0000444/444122/[\w.-]+\.pdf", p.path)):
+                raise ValueError("unapproved original register URL")
+            body = pdf_bytes(get, url)
+            digest = sha256(body).hexdigest()
+            immutable_write(folder / source / f"{digest}.pdf", body)
+        except Exception:
+            counts.failed += 1
+            raise
+        counts.succeeded += 1
         originals.append({"url": url, "sha256": digest, "bytes": len(body), "publisher": "大阪市",
                           "reuseTerms": OSAKA_LICENSE,
                           "path": f"data/raw/development-discovery/{source}/{digest}.pdf"})
     return originals
 
 
-def build(source, previous, observed, get, folder, warn):
-    module = PARSER[source]
-    rows = module.collect(source, get)
+def collect_register(source, previous, observed, get):
+    rows = PARSER[source].collect(source, get)
     prior = {row["id"]: row for row in previous.get("projects", [])}
     current = {}
     archive_urls = set()
@@ -128,20 +247,42 @@ def build(source, previous, observed, get, folder, warn):
         if key not in current:
             current[key] = {**old, "listed": False}
             current[key].pop("finalDetailUrl", None)
+    return current, prior, urgent_details, archive_urls
+
+
+def build(source, previous, observed, get, folder, warn, coverage=None):
+    if coverage is None:
+        coverage = ObservationCoverage()
+    coverage.register.selected = 1
+    try:
+        current, prior, urgent_details, archive_urls = collect_register(source, previous, observed, get)
+    except Exception:
+        coverage.register.failed = 1
+        raise
+    coverage.register.succeeded = 1
+    coverage.listed_projects = sum(row["listed"] for row in current.values())
+    module = PARSER[source]
     baseline = previous.get("baselineObservedAt", observed)
-    slot = cycle_number(source, datetime.fromisoformat(observed)) - cycle_number(source, datetime.fromisoformat(baseline))
+    slot = (datetime.fromisoformat(observed) - datetime.fromisoformat(baseline)) // CHECK_INTERVAL
     keys = sorted((k for k, row in current.items() if row["listed"] and (row.get("trackUrl") or row.get("finalDetailUrl"))),
                   key=natural_id, reverse=True)
-    for k in selection(keys, sorted(urgent_details, key=natural_id, reverse=True), slot, DETAIL_LIMIT):
+    selected_details = selection(keys, sorted(urgent_details, key=natural_id, reverse=True), slot, DETAIL_LIMIT)
+    coverage.details.targeted = len(keys)
+    coverage.details.selected = len(selected_details)
+    for k in selected_details:
         row = current[k]
         url = row.get("trackUrl") or row["finalDetailUrl"]
         try:
             detail = module.extract_detail(source, url, get(url))
-        except (OSError, ValueError) as error:
-            warn(f"{source} {k} detail: {error}")
+        except OPTIONAL_ERRORS as error:
+            coverage.details.failed += 1
+            warn(f"{source} project detail — {safe_observation_error(error)}")
             continue
+        coverage.details.succeeded += 1
         last_detail = row.get("detail", {})
-        if last_detail.get("url") != url or last_detail.get("facts") != detail:
+        changed = last_detail.get("facts") != detail
+        coverage.details.changed += changed
+        if changed or last_detail.get("url") != url:
             row["detail"] = {"url": url, "facts": detail, "factsObservedAt": observed}
         row.pop("finalDetailUrl", None)
 
@@ -152,24 +293,35 @@ def build(source, previous, observed, get, folder, warn):
     # Retry uncaptured links even if a prior snapshot already listed the document.
     new_links = [url for url in links if url not in prior_links]
     new_links.extend(url for url in links if url in prior_links and url not in documents)
-    for url in selection(links, new_links, slot, DOCUMENT_LIMIT):
+    selected_pdfs = selection(links, new_links, slot, DOCUMENT_LIMIT)
+    coverage.pdfs.targeted = len(links)
+    coverage.pdfs.selected = len(selected_pdfs)
+    for url in selected_pdfs:
+        prior_pdf = documents.get(url)
+        not_modified = False
         try:
-            if hasattr(get, "fingerprint"):
-                fingerprint = get.fingerprint(url, documents.get(url))
+            if hasattr(get, "observe_pdf"):
+                fingerprint, not_modified = get.observe_pdf(url, prior_pdf)
+            elif hasattr(get, "fingerprint"):
+                fingerprint = get.fingerprint(url, prior_pdf)
             else:
                 body = pdf_bytes(get, url)
                 fingerprint = {"sha256": sha256(body).hexdigest(), "bytes": len(body)}
-        except (OSError, ValueError) as error:
-            warn(f"{source} attachment {url}: {error}")
+        except OPTIONAL_ERRORS as error:
+            coverage.pdfs.failed += 1
+            warn(f"{source} linked PDF — {safe_observation_error(error)}")
             continue
+        coverage.pdfs.succeeded += 1
+        coverage.pdfs.changed += pdf_content(prior_pdf) != pdf_content(fingerprint)
+        coverage.pdf_not_modified += not_modified
         documents[url] = fingerprint
 
     return {"schemaVersion": 1, "source": source, **SOURCES[source], "baselineObservedAt": baseline,
             "projects": [current[k] for k in sorted(current, key=natural_id)],
-            "pdfFingerprints": documents, "originals": osaka_originals(source, archive_urls, get, folder)}
+            "pdfFingerprints": documents, "originals": osaka_originals(source, archive_urls, get, folder, coverage.originals)}
 
 
-def collect(source, history, originals, now, get):
+def collect(source, history, originals, now, get, coverage=None):
     directory = history / source
     directory.mkdir(parents=True, exist_ok=True)
     lock = os.open(directory, os.O_RDONLY)
@@ -180,16 +332,22 @@ def collect(source, history, originals, now, get):
         if latest and (previous.get("source") != source or latest.stem != previous["observedAt"].replace(":", "-")):
             raise ValueError("previous snapshot does not match the source or timestamp")
         observed = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        state = build(source, previous, observed, get, originals, lambda message: print("Warning:", message, file=sys.stderr))
+        state = build(source, previous, observed, get, originals,
+                      lambda message: print(f"Warning — {message}", file=sys.stderr), coverage)
         if latest:
             last_stamp = previous.pop("observedAt")
             if previous == state:
+                if coverage is not None:
+                    coverage.changes = observation_changes(previous, state)
                 return None
             if observed <= last_stamp:
                 raise ValueError("new observation must follow the latest snapshot")
+        changes = observation_changes(previous, state) if coverage is not None else None
         state["observedAt"] = observed
         destination = directory / (observed.replace(":", "-") + ".json")
         immutable_write(destination, (json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode())
+        if coverage is not None:
+            coverage.changes = changes
         return destination
     finally:
         os.close(lock)
@@ -202,21 +360,27 @@ def main():
     action.add_argument("--list-sources", choices=["all", "daily", "weekly"])
     parser.add_argument("--history-dir", type=Path, default=HISTORY)
     parser.add_argument("--originals-dir", type=Path, default=ORIGINALS)
+    parser.add_argument("--record-coverage", action="store_true",
+                        help="Mark complete checks in an isolated, temporary history directory")
     args = parser.parse_args()
     if args.list_sources:
-        ids = set(SOURCES)
-        if args.list_sources == "daily":
-            ids &= SHORT_SOURCES
-        elif args.list_sources == "weekly":
-            ids -= SHORT_SOURCES
-        print(json.dumps(sorted(ids)))
+        # Retain the legacy selectors for callers listing by frequency.
+        print(json.dumps([] if args.list_sources == "daily" else sorted(SOURCES)))
         return
+    coverage = ObservationCoverage()
+    marker = args.history_dir / ".complete"
+    if args.record_coverage and (args.history_dir.resolve() == HISTORY.resolve() or marker.exists()):
+        parser.error("Recording coverage requires a fresh, temporary directory")
     try:
         extra_hosts = ("www.kankyo.metro.tokyo.lg.jp",) if args.source == "tokyo-eia" else ()
         get = official_fetch(SOURCES[args.source]["url"], extra_hosts)
-        path = collect(args.source, args.history_dir, args.originals_dir, datetime.now(timezone.utc), get)
-    except (OSError, ValueError, KeyError) as error:
-        parser.exit(1, f"{args.source}: {error}\n")
+        path = collect(args.source, args.history_dir, args.originals_dir, datetime.now(timezone.utc), get, coverage)
+    except Exception as error:
+        report_observation(coverage.summary(args.source, failed=True))
+        parser.exit(1, f"{args.source}: {safe_observation_error(error)}\n")
+    if args.record_coverage and path and not (coverage.details.failed or coverage.pdfs.failed):
+        immutable_write(marker, f"{args.source}\n".encode())
+    report_observation(coverage.summary(args.source, failed=False))
     print(path or f"{args.source}: no changed observations")
 
 

@@ -113,13 +113,18 @@ class OfficialFetch:
 
     def fingerprint(self, url, previous=None):
         """Fingerprint an official PDF up to 64 MiB without retaining its body."""
+        fingerprint, _ = self.observe_pdf(url, previous)
+        return fingerprint
+
+    def observe_pdf(self, url, previous=None):
+        """Return the PDF fingerprint and whether HTTP 304 validated it."""
         approved = self._approved(url)
         if approved in self._cache:
             self._cache.move_to_end(approved)
             body, metadata = self._cache[approved]
             if not body.startswith(PDF_HEADER):
                 raise ValueError("official link no longer serves a PDF")
-            return {"sha256": sha256(body).hexdigest(), "bytes": len(body), **metadata}
+            return {"sha256": sha256(body).hexdigest(), "bytes": len(body), **metadata}, False
 
         conditional = {}
         prior_metadata = {}
@@ -138,8 +143,8 @@ class OfficialFetch:
             with error:
                 if not conditional:
                     raise ValueError("HTTP 304 without a verified previous PDF fingerprint") from error
-                return {"sha256": previous["sha256"], "bytes": previous["bytes"],
-                        **prior_metadata, **response_validators(error)}
+                return ({"sha256": previous["sha256"], "bytes": previous["bytes"],
+                         **prior_metadata, **response_validators(error)}, True)
 
         size = 0
         digest = sha256()
@@ -162,7 +167,7 @@ class OfficialFetch:
             self._validate_size(size, declared, MAX_PDF_BYTES)
         if header != PDF_HEADER:
             raise ValueError("official link no longer serves a PDF")
-        return {"sha256": digest.hexdigest(), "bytes": size, **metadata}
+        return {"sha256": digest.hexdigest(), "bytes": size, **metadata}, False
 
 
 def official_fetch(source_url, extra_hosts=()):
