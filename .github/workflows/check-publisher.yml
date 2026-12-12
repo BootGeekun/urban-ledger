@@ -1,0 +1,54 @@
+name: Check publisher PR verification
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: "専用Appの数値ID（定期収集に設定する前の確認用）"
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: check-data-publisher
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: >-
+      github.repository == 'BootGeekun/urban-ledger' && github.ref == 'refs/heads/main' &&
+      vars.ROUTINE_DATA_MERGE != 'enabled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: data-publisher
+    permissions:
+      actions: read
+      contents: read
+    env:
+      BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+    steps:
+      - name: Check the App and bot IDs before issuing a token
+        env:
+          APP_ID: ${{ inputs.app_id }}
+          CONFIGURED_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+        run: |
+          [[ "$APP_ID" =~ ^[1-9][0-9]*$ && "$BOT_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$BOT_ID" != 41898282 && ( -z "$CONFIGURED_ID" || "$CONFIGURED_ID" == "$APP_ID" ) ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: publisher-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ inputs.app_id }}
+          private-key: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-metadata: read
+      - name: Verify both opened and synchronize without approving or merging
+        env:
+          GH_TOKEN: ${{ steps.publisher-token.outputs.token }}
+          PUBLISHER: ${{ steps.publisher-token.outputs.app-slug }}
+          ACTIONS_READ_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/check_publisher.py

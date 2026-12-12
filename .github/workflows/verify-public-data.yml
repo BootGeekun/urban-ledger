@@ -1,4 +1,7 @@
 name: Verify public data
+run-name: >-
+  ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'check/publisher-') &&
+      format('Publisher verification · {0} · #{1}', github.event.action, github.event.pull_request.number) || '' }}
 on:
   pull_request:
     branches: [main]

@@ -53,11 +53,19 @@ python3 -B scripts/data_admission.py --preview automation/residential-condo-pric
 ## 段階的に導入する
 
 1. **実行承認の扱いを変える。** GitHubは組み込みの `GITHUB_TOKEN` が作成・更新したPRの実行に承認を求めます。[GitHubが案内する方法](https://docs.github.com/en/actions/concepts/security/github_token)に従い、専用GitHub Appをこのリポジトリだけにインストールします。権限は Contents と Pull requests の読み書き、Metadata の読み取りだけです。Appの権限はリポジトリ全体に及ぶため、対象リポジトリと秘密鍵の利用範囲を絞ります。
-2. GitHub Environment `data-publisher` の利用を **mainだけ** に制限し、承認者が不要な構成で、その環境のシークレット `DATA_PUBLISHER_PRIVATE_KEY` に専用の秘密鍵を登録します。リポジトリ変数 `DATA_PUBLISHER_BOT_ID` に専用Appのボットの数値ID（`gh api 'users/<Appのslug>[bot]' --jq .id`）、最後に `DATA_PUBLISHER_APP_ID` に同じAppの数値IDを設定します。この二つのIDは異なります。鍵の値をチャット、ログ、リポジトリに記録しません。
-3. **検証起動だけを試す。** `ROUTINE_DATA_MERGE` は未設定にします。既存のPRを使い回さず、新規PRとその更新で人の実行承認なしに `Verify public data` が始まることを確認します。PRの作成者、検証を起動したボット、検証した版、判定の要約を確認します。既存PR、再実行、複数コミット、コメント・レビュー・ラベルなどがある場合は保留します。App未設定時には、手動承認の経路を維持します。Appを指定して発行に失敗した場合は処理を停止します。
+2. GitHub Environment `data-publisher` の利用を **mainブランチだけ** に制限し、承認者が不要な構成で、その環境のシークレット `DATA_PUBLISHER_PRIVATE_KEY` に専用の秘密鍵を登録します。リポジトリ変数 `DATA_PUBLISHER_BOT_ID` に専用Appのボットの数値ID（`gh api 'users/<Appのslug>[bot]' --jq .id`）を設定します。鍵の値をチャット、ログ、リポジトリに記録しません。
+3. **検証起動だけを試す。** `DATA_PUBLISHER_APP_ID` と `ROUTINE_DATA_MERGE` は未設定にします。次の手順で動作を確認後、初めてリポジトリ変数 `DATA_PUBLISHER_APP_ID` にAppの数値IDを設定します。ボットのIDとは異なります。その後、実際の収集PRで提出者、検証した版、判定の要約を確認します。従来のボットのPR、再実行、複数コミット、コメント・レビュー・ラベルなどがある場合は保留します。App未設定時には手動承認の経路を維持し、Appを指定して発行に失敗した場合は処理を停止します。
 4. **自動採用前に並行更新を検証する。** 先に別のPRが入ると古い候補は保留されます。現在は自動でブランチを書き換えません。次回収集で同じ候補が再利用されることもあるため、検証済みの親と現在のmainが異なる候補は個別に見直します。更新が重なる場合の再生成・再検証と、人が止めた版を保護できることを確認してから有効化を判断します。
 5. **有効化する場合のみ**、保護ルールで `Verify public data` を GitHub Actions（連携ID 15368）に限定して必須とし、`Require branches to be up to date before merging` を有効にします。ほかのPRにも影響します。バイパス権限は付与しません。リポジトリ変数 `ROUTINE_DATA_MERGE=enabled` で初めて書き込みジョブが動きます。リポジトリ全体の自動マージ機能の有効化は不要です。
 
 [GitHubのマージAPI](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request)には検証したPRのSHAを指定します。親の更新はGitHubの保護ルールで防ぎます。PR由来のプログラムや成果物はマージジョブで実行しません。マージに組み込みトークンを使うため、後続の `push` ワークフローの起動を前提にしません。街模様の表示にはWorkerのキャッシュも関係します。
 
 停止するときは `ROUTINE_DATA_MERGE` を外し、実行中の採用ジョブを確認します。特定のPRを確実に止めるにはドラフトに戻すか閉じます。コメントやラベルは最終確認後に変更され得ます。AppでのPR作成も止めるときは `DATA_PUBLISHER_APP_ID` を外します。
+
+### 定期収集を切り替える前の動作確認
+
+Actions の **Check publisher PR verification** を `main` から手動実行し、入力欄にAppの数値IDを指定します。公式サイトへのアクセスやデータ変更はありません。確認用の公開ドラフトPRを1件作成し、Markdownファイル1個を更新します。ブランチは `check/publisher-<実行ID>-<試行番号>` に固定され、自動採用の対象外です。
+
+試験中は手動承認や再実行を行いません。概要に `opened` と `synchronize` のリンクが並んだら、両方の `Verify public data` が対象の版で初回から開始したことを示します。検証の完了はリンク先でそれぞれ確認します。再実行、承認待ち、別のボット、別の版、起動の重複は合格にしません。確認できなければ定期収集の設定は変えません。
+
+検証後、実行者が対象のPRとブランチに追加の変更がないことを確認し、下書きを閉じてその検証ブランチだけを削除します。途中で停止した場合も概要のブランチ名を使って残存を確認します。
