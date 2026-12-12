@@ -43,6 +43,11 @@ class VerificationRoutes(unittest.TestCase):
                     checks, _ = verifier.select_checks([f"data/{layer}/{census}/manifest.json"])
                     self.assertEqual(checks, (census, "census-consistency"))
 
+    def test_daytime_geographies_keep_the_original_census_years(self):
+        for layer in ("raw", "published"):
+            self.assertEqual(verifier.select_checks([f"data/{layer}/census-daytime/manifest.json"])[0],
+                             ("census-daytime",))
+
     def test_discovery_archives_and_project_publications_share_a_check(self):
         checks, _ = verifier.select_checks([
             "data/raw/development-discovery/review.json",
