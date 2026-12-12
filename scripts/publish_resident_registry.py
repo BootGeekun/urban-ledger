@@ -34,6 +34,7 @@ MOVEMENT_COUNTS = (
     "births", "deaths", "naturalChange", "inMoves", "outMoves",
     "otherEntries", "otherRemovals", "socialChange", "totalChange",
 )
+MOVE_BREAKDOWN_COUNTS = ("inMovesDomestic", "inMovesAbroad", "outMovesDomestic", "outMovesAbroad")
 
 
 def read_source(raw_dir, entry, year):
@@ -189,20 +190,24 @@ def counts(population, households, label):
 def movement_counts(row, year, label):
     if row[7:20] + row[21:24:2] == (MARKER,) * 15:
         return None
-    in_domestic, in_foreign, in_moves, births, other_entries, additions = row[7:13]
-    out_domestic, out_foreign, out_moves, deaths, other_removals, removals = row[13:19]
+    in_domestic, in_abroad, in_moves, births, other_entries, additions = row[7:13]
+    out_domestic, out_abroad, out_moves, deaths, other_removals, removals = row[13:19]
     total, natural, social = row[19:24:2]
     if (not all(type(value) is int and 0 <= value <= 2**53 - 1 for value in row[7:19])
             or not all(type(value) is int and abs(value) <= 2**53 - 1 for value in (total, natural, social))):
         raise ValueError(f"{label}: unexpected population movement count")
-    if (in_moves != in_domestic + in_foreign or out_moves != out_domestic + out_foreign
+    if (in_moves != in_domestic + in_abroad or out_moves != out_domestic + out_abroad
             or additions != in_moves + births + other_entries or removals != out_moves + deaths + other_removals
             or total != additions - removals or natural != births - deaths
             or social != in_moves - out_moves + other_entries - other_removals or total != natural + social):
         raise ValueError(f"{label}: population movement totals do not reconcile")
-    return {"year": year - 1, **dict(zip(MOVEMENT_COUNTS, (
-        births, deaths, natural, in_moves, out_moves, other_entries, other_removals, social, total,
-    )))}
+    return {
+        "year": year - 1,
+        **dict(zip(MOVEMENT_COUNTS, (
+            births, deaths, natural, in_moves, out_moves, other_entries, other_removals, social, total,
+        ))),
+        **dict(zip(MOVE_BREAKDOWN_COUNTS, (in_domestic, in_abroad, out_domestic, out_abroad))),
+    }
 
 
 def authority_rows(rows, year):
@@ -258,7 +263,8 @@ def totals(pairs):
 def sum_movements(items, year):
     if any(row is None for row in items):
         return None
-    return {"year": year - 1, **{key: sum(row[key] for row in items) for key in MOVEMENT_COUNTS}}
+    keys = MOVEMENT_COUNTS + MOVE_BREAKDOWN_COUNTS
+    return {"year": year - 1, **{key: sum(row[key] for row in items) for key in keys}}
 
 
 def summarize(data, entry, year):
@@ -356,7 +362,7 @@ def build_release(raw_dir):
         "markers": {MARKER: "公表値なし"}, "yearlyVerification": verification,
         "methods": {
             "stock": "各年1月1日の総計（日本人住民・外国人住民）の人口と世帯数。人口は原表の「計」、世帯数は原表の当年欄を使用。数値0は住民基本台帳上の登録数。",
-            "movement": "各基準日の前年1月1日から12月31日までの総計。転入・転出は国内外の計。自然増減は出生－死亡、社会増減は転入－転出＋その他記載－その他消除。行政区域変更等により人口の基準日間の差と一致しない場合がある。",
+            "movement": "各基準日の前年1月1日から12月31日までの総計。転入・転出は国内・国外の内訳と計を収録。国内・国外は移動元・移動先の区分で、住民の国籍を示さない。自然増減は出生－死亡、社会増減は転入－転出＋その他記載－その他消除。行政区域変更等により人口の基準日間の差と一致しない場合がある。",
             "geography": "団体コードのチェック数字を除いた5桁コードと各年の原表名称を保持。全国は00000。行政区域再編前後の異なるコードは別系列。",
             "coverage": "公表値のない原表行の数値は null。原表に行のない地域・年には年次行がない。",
             "aggregation": "全国・都道府県・市区町村・郡・島しょは原表値。東京都特別区部（13100）は23特別区の原表値を合算。合算した転入・転出は区相互の移動を含むため、特別区部の内外をまたいだ移動の件数とは異なる。",

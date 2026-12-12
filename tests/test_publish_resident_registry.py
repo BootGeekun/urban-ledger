@@ -81,15 +81,17 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
         if self.entries[2026]["sha256"] != INITIAL_2026_SHA:
             return
         samples = {
-            "01202": (865, 4430, -3565, 8206, 8421, 89, 64, -190, -3755),
-            "27144": (833, 1665, -832, 6362, 5658, 44, 116, 632, -200),
-            "12234": (86, 785, -699, 973, 934, 5, 20, 24, -675),
-            "01695": (0, 0, 0, 0, 0, 0, 0, 0, 0),
+            "01202": ((865, 4430, -3565, 8206, 8421, 89, 64, -190, -3755), (7611, 595, 8108, 313)),
+            "27144": ((833, 1665, -832, 6362, 5658, 44, 116, 632, -200), (5881, 481, 5426, 232)),
+            "12234": ((86, 785, -699, 973, 934, 5, 20, 24, -675), (828, 145, 850, 84)),
+            "01695": ((0, 0, 0, 0, 0, 0, 0, 0, 0), (0, 0, 0, 0)),
         }
-        for code, expected in samples.items():
+        breakdown_keys = ("inMovesDomestic", "inMovesAbroad", "outMovesDomestic", "outMovesAbroad")
+        for code, (expected, breakdown) in samples.items():
             with self.subTest(code=code):
                 self.assertEqual(self.rows(code)[2026]["movement"], {
                     "year": 2025, **dict(zip(registry.MOVEMENT_COUNTS, expected)),
+                    **dict(zip(breakdown_keys, breakdown)),
                 })
 
     def test_reorganization_does_not_fill_missing_values_or_derive_flow_from_stock(self):
@@ -111,11 +113,12 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
 
     def test_tokyo_movement_sums_ward_values(self):
         wards = [self.rows(code) for code in registry.TOKYO_WARD_CODES]
+        keys = registry.MOVEMENT_COUNTS + registry.MOVE_BREAKDOWN_COUNTS
         for year, row in self.rows("13100").items():
             with self.subTest(year=year):
                 self.assertEqual(row["movement"], {
                     "year": year - 1,
-                    **{key: sum(ward[year]["movement"][key] for ward in wards) for key in registry.MOVEMENT_COUNTS},
+                    **{key: sum(ward[year]["movement"][key] for ward in wards) for key in keys},
                 })
 
     def test_current_stock_columns_and_reported_total_are_verified_in_the_original_2026_book(self):
@@ -136,8 +139,11 @@ class ResidentRegistryPublicationTest(unittest.TestCase):
         entry = self.entries[2026]
         rows = registry.xlsx_rows(registry.read_source(self.raw, entry, 2026), entry)
         total = rows[registry.check_headers(rows, entry, 2026)]
-        with self.assertRaisesRegex(ValueError, "movement totals do not reconcile"):
-            registry.movement_counts((*total[:7], total[7] + 1, *total[8:]), 2026, "changed domestic count")
+        for column in (7, 8, 13, 14):
+            with self.subTest(column=column):
+                changed = (*total[:column], total[column] + 1, *total[column + 1:])
+                with self.assertRaisesRegex(ValueError, "movement totals do not reconcile"):
+                    registry.movement_counts(changed, 2026, "changed domestic or abroad count")
         with self.assertRaisesRegex(ValueError, "unexpected population movement count"):
             registry.movement_counts((*total[:7], "***", *total[8:]), 2026, "partially suppressed count")
 
