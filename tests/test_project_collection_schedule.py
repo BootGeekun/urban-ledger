@@ -83,6 +83,35 @@ class ScheduleTest(unittest.TestCase):
             delayed = t + timedelta(hours=2, minutes=59)
             self.assertEqual(schedule.due_sources(batch, {}, delayed), batch)
 
+    def test_an_empty_tick_recovers_one_missed_pair_and_rechecks_under_lock(self):
+        now = schedule.timestamp("2026-12-12T03:13:00Z")
+        known = {s: now - timedelta(hours=4) for s, group in schedule.BOOTSTRAP_PHASES.items()
+                 if group in {2, 3, 5}}
+        sources = sorted(schedule.BOOTSTRAP_PHASES)
+        first = ["nagoya-eia", "osaka-city-eia"]
+        self.assertEqual(schedule.due_sources(sources, known, now), first)
+        known[first[0]] = now + timedelta(minutes=1)
+        check = now + timedelta(minutes=2)
+        self.assertEqual(schedule.due_sources([first[0]], known, check), [])
+        self.assertEqual(schedule.due_sources([first[1]], known, check), [first[1]])
+        known[first[1]] = check
+        self.assertEqual(schedule.due_sources(sources, known, check), [])
+        self.assertEqual(schedule.due_sources(sources, known, now + schedule.TICK),
+                         ["osaka-naniwasuji", "tokyo-planning-council"])
+
+    def test_repeated_missed_windows_cannot_starve_unchecked_sources(self):
+        now = NOW
+        known = {}
+        sources = sorted(schedule.BOOTSTRAP_PHASES)
+        for _ in range(7):
+            pair = schedule.due_sources(sources, known, now)
+            self.assertEqual(len(pair), 2)
+            self.assertTrue(known.keys().isdisjoint(pair))
+            known.update(dict.fromkeys(pair, now))
+            now += 7 * schedule.TICK
+        self.assertEqual(sorted(known), sources)
+        self.assertEqual(schedule.due_sources(sources, known, now), [])
+
     def test_retry_after_first_failure_and_no_reset_on_failed_manual_run(self):
         failure = marker(NOTICE, NOW, outcome="retry")
         successes = schedule.last_successes([{"actions_caches": [failure]}], REF, NOW)

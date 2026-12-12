@@ -73,8 +73,21 @@ def last_successes(pages, expected_ref, now):
     return successes
 
 
+def bootstrap_phase(successes, now):
+    """Reuse an otherwise empty window for the nearest missed pair of new sources."""
+    tick = (now - EPOCH) // TICK
+    start = EPOCH + tick * TICK
+    # Consider the whole roster even when rechecking one source under its lock.
+    # Keep a pair selected after one or both members succeed in this same window.
+    pending = {
+        phase for source, phase in BOOTSTRAP_PHASES.items()
+        if source not in successes or (successes[source] is not None and successes[source] >= start)
+    }
+    return min(pending, key=lambda phase: (tick - phase) % BOOTSTRAP_TICKS, default=None)
+
+
 def due_sources(sources, successes, now):
-    phase = ((now - EPOCH) // TICK) % BOOTSTRAP_TICKS
+    phase = bootstrap_phase(successes, now)
     due = []
     for source in sources:
         if source not in successes:

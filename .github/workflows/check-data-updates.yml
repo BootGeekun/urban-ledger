@@ -2,6 +2,15 @@ name: Check public data sources
 on:
   schedule:
     - cron: "13 */3 * * *" # 00:13, 03:13, …, 21:13 JST
+    # Give the primary timer 2 h 30 min. Register each fallback separately.
+    - cron: "43 2 * * *"
+    - cron: "43 5 * * *"
+    - cron: "43 8 * * *"
+    - cron: "43 11 * * *"
+    - cron: "43 14 * * *"
+    - cron: "43 17 * * *"
+    - cron: "43 20 * * *"
+    - cron: "43 23 * * *"
   workflow_dispatch:
     inputs:
       source:
@@ -9,12 +18,57 @@ on:
         type: choice
         options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "development-projects"]
         default: all
+      scheduled:
+        description: "定刻処理の補完（all限定。同じ3時間枠での重複と出典ごとの間隔を確認）"
+        type: boolean
+        default: false
 
 permissions: {}
 
 jobs:
+  tick:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Serialize only the short check and its post-job cache save, never the collectors.
+    concurrency:
+      group: public-data-tick-${{ (github.event_name == 'schedule' || inputs.scheduled) && 'scheduled' || github.run_id }}
+      cancel-in-progress: false
+    outputs:
+      proceed: ${{ steps.seen.outputs.cache-hit != 'true' }}
+    steps:
+      - name: Identify the current three-hour window
+        id: window
+        env:
+          SCHEDULED: ${{ github.event_name == 'schedule' || inputs.scheduled }}
+          SOURCE: ${{ inputs.source }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          if [[ "$SCHEDULED" != true ]]; then exit 0; fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$SOURCE" != all ]]; then
+            echo "::error::Use source=all to recover a scheduled check."
+            exit 1
+          fi
+          now=$(date +%s)
+          start=$(( (now - 13*60) / 10800 * 10800 + 13*60 ))
+          echo "start=$start" >> "$GITHUB_OUTPUT"
+          echo "$GITHUB_RUN_ID" > "$RUNNER_TEMP/public-data-tick"
+          echo "Trigger: ${CRON:-manual recovery}. Window: $(date -ud "@$start" -Iseconds)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Reserve this window if it has not been checked
+        if: steps.window.outputs.start != ''
+        id: seen
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/public-data-tick
+          key: public-data-tick-v1-${{ steps.window.outputs.start }}
+          lookup-only: true
+      - name: Report duplicate timer
+        if: steps.seen.outputs.cache-hit == 'true'
+        run: echo "This window was already started. Skipping both collections." >> "$GITHUB_STEP_SUMMARY"
+
   check:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.source != 'development-projects'
+    needs: tick
+    if: needs.tick.outputs.proceed == 'true' && inputs.source != 'development-projects'
     strategy:
       fail-fast: false
       matrix:
@@ -34,10 +88,12 @@ jobs:
     uses: ./.github/workflows/update-source.yml
     with:
       source: ${{ matrix.source }}
+      due_only: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
 
   development-projects:
+    needs: tick
     if: >-
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      needs.tick.outputs.proceed == 'true' &&
       (github.event_name == 'schedule' || contains(fromJSON('["all","development-projects"]'), inputs.source))
     permissions:
       actions: read
