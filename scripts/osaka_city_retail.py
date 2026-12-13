@@ -3,7 +3,6 @@
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from io import BytesIO
-import json
 import math
 import re
 import unicodedata
@@ -12,6 +11,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile
 import zlib
+
+from inspection_fields import has_contact_details, load_inspection
 
 
 SOURCE_ID = "osaka-city-retail-inspections"
@@ -32,21 +33,6 @@ CC_BY_4_URL = re.compile(
     r"https://creativecommons\.org/licenses/by/4\.0(?:/|/deed\.[a-z]{2,3}(?:-[a-z]{2})?)?",
     re.IGNORECASE,
 )
-CONTACT_DETAILS = re.compile(
-    r"https?:\s*//|\bwww\.|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|〒"
-    r"|代表(?:取締役|社員|者)|(?:事業主|担当者|設置者)氏名|(?:^|\s)代表(?:\s|:)"
-    r"|(?:電話(?:番号)?|連絡先|携帯電話|メールアドレス|電子メール|所在地|住所|氏名)\s*:"
-    r"|(?<![a-z])(?:tel(?:ephone)?|fax)\s*(?=[:(0-9+])"
-    r"|(?<![0-9])(?:0[0-9]{9,10}|(?:\(0[0-9]{1,4}\)[ -]*"
-    r"|(?:0[0-9]{1,4}|\+81[ -]*[0-9]{1,4})[ -]+)[0-9]{1,4}[ -]+[0-9]{3,4})(?![0-9])",
-    re.IGNORECASE,
-)
-STREET_ADDRESS = re.compile(
-    r"[都道府県市区郡町村][^0-9]{1,24}"
-    r"(?:[0-9一二三四五六七八九十]+丁目\s*[0-9一二三四五六七八九十]+"
-    r"|[0-9]+\s*(?:番地|番\s*[0-9]+|-\s*[0-9]+))"
-)
-DASHES = str.maketrans("‐‑‒–—―−ー", "--------")
 MAX_HTML_BYTES = 512 * 1024
 MAX_WORKBOOK_BYTES = 1024 * 1024
 MAX_UNCOMPRESSED_BYTES = 4 * 1024 * 1024
@@ -364,11 +350,9 @@ def notice_key(value):
 def valid_store_name(name):
     if not isinstance(name, str) or not 1 <= len(name) <= 120 or name != name.strip():
         return False
-    searchable = unicodedata.normalize("NFKC", name).translate(DASHES)
+    searchable = unicodedata.normalize("NFKC", name)
     return (
-        not any(unicodedata.category(character).startswith("C") for character in name)
-        and not CONTACT_DETAILS.search(searchable)
-        and not STREET_ADDRESS.search(searchable)
+        not has_contact_details(name)
         and not re.search(r"大阪市[^市区]{1,8}区.{1,20}丁目", searchable)
         and not re.fullmatch(r"[一-龥々]{1,4}\s+[一-龥々]{1,4}", searchable)
     )
@@ -438,15 +422,8 @@ def validate_record(record):
 
 
 def validate_candidate(content, filename):
-    # Canonical bytes also exclude duplicate JSON keys and unreviewed trailing fields.
-    if len(content) > 1024 * 1024:
-        raise ValueError("Oversized Osaka City retail observation")
     try:
-        record = json.loads(content)
-        validate_record(record)
-        canonical = (json.dumps(record, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
-        if canonical != content or filename != record["observedAt"].replace(":", "-") + ".json":
-            raise ValueError
+        validate_record(load_inspection(content, filename))
     except (RecursionError, UnicodeError, ValueError):
         raise ValueError("Invalid Osaka City retail candidate") from None
 

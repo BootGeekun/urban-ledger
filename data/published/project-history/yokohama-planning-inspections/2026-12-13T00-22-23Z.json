@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "source": "yokohama-planning-inspections",
+  "url": "https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/toshikeikaku/tetsuduki/04-zyuran-h/houteijyuurann.html",
+  "project": "横浜市の都市計画案縦覧",
+  "publisher": "横浜市",
+  "areaCodes": [
+    "14100"
+  ],
+  "baselineObservedAt": "2026-12-13T00:22:23Z",
+  "projects": [
+    {
+      "id": "ic-2026-11-13",
+      "title": "１・３・４号横浜上瀬谷インター線に関する都市計画案の縦覧",
+      "noticeUrl": "https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/toshikeikaku/tetsuduki/04-zyuran-h/ic.html",
+      "inspectionStartsOn": "2026-11-13",
+      "inspectionEndsOn": "2026-12-28",
+      "firstObservedAt": "2026-12-13T00:22:23Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {},
+  "originals": [],
+  "observedAt": "2026-12-13T00:22:23Z"
+}

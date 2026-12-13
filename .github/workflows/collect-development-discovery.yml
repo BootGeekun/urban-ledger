@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "収集対象ID（通常の手動実行で空欄なら開発計画の一覧10件）"
+        description: "収集対象ID（通常の手動実行で空欄なら開発計画の一覧すべて）"
         required: false
         type: string
       due_only:

@@ -17,7 +17,7 @@ from collect_project_history import DATE_TEXT, SOURCES as HISTORY_SOURCES
 from discovery_fetch import MAX_PDF_BYTES as MAX_FINGERPRINT_BYTES, PDF_HEADER, validators
 from discovery_osaka import PLANNING
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
-from project_history_review import MAX_PDF_BYTES, ORIGINALS, PUBLISHED, SNAPSHOT
+from project_history_review import MAX_PDF_BYTES, ORIGINALS, PUBLISHED, SNAPSHOT, validate_inspection
 from project_sources import PROJECT_SOURCES, verify_collector_urls
 
 
@@ -214,8 +214,7 @@ def verify(root=ROOT, base=None):
             try:
                 require(not path.is_symlink() and path.is_file() and SNAPSHOT.fullmatch(path.name), "invalid observation file")
                 content = path.read_bytes()
-                if source == osaka_city_retail.SOURCE_ID:
-                    osaka_city_retail.validate_candidate(content, path.name)
+                validate_inspection(source, content, path.name)
                 data = json.loads(content)
                 verify_identity(source, data)
                 stamp = data["observedAt"]

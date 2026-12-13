@@ -36,7 +36,7 @@ python3 scripts/collect_project_history.py --source osaka-retail-new-fy2026
 python3 scripts/collect_project_history.py --source osaka-city-retail-inspections
 ```
 
-[定期収集](../.github/workflows/check-data-updates.yml) は起動時に、鉄道・大型店の5収集対象を含む15対象の最終成功時刻を確認します。前回の成功から6日13時間（157時間）以上たった対象を照会します。[Collect official project history](../.github/workflows/collect-project-history.yml) で `source` に `osaka-city-retail-inspections` を指定するとこの一覧だけをすぐに確認できます。空欄なら鉄道・大型店の5対象を確認します。前回のPRが未マージの場合もレビューブランチ上の観測を含めて比較し、変更があれば収集対象ごとのPRに追記します。失敗した対象は次の定期収集で再判定します。検証・採用後に `main` に入ります。[初回・再試行の扱い](development-discovery.md)
+[定期収集](../.github/workflows/check-data-updates.yml) は起動時に、鉄道・大型店を含む[収集対象](development-discovery.md)ごとの最終成功時刻を確認します。前回の成功から6日13時間（157時間）以上たった対象を照会します。[Collect official project history](../.github/workflows/collect-project-history.yml) で `source` に `osaka-city-retail-inspections` を指定するとこの一覧だけをすぐに確認できます。空欄なら鉄道・大型店の5対象を確認します。前回のPRが未マージの場合もレビューブランチ上の観測を含めて比較し、変更があれば収集対象ごとのPRに追記します。失敗した対象は次の定期収集で再判定します。検証・採用後に `main` に入ります。[初回・再試行の扱い](development-discovery.md)
 
 公開するのは公表事実と出典の所在。自治体ページの全文、工事写真、図面、進捗PDFは格納しない。[大阪府のサイト利用条件](https://www.pref.osaka.lg.jp/o070050/koho/information/use.html#a1) · [江東区公式サイトの利用条件](https://www.city.koto.lg.jp/011501/8787.html) · [東京メトロのサイト利用条件](https://www.tokyometro.jp/terms/index.html)
 

@@ -134,7 +134,7 @@ class BatchTests(unittest.TestCase):
         ):
             _, stats, notices, successes = schedule.read_deadlines(REF)
         self.assertEqual(len(stats), 8)
-        self.assertEqual(len(notices), 15)
+        self.assertEqual(set(notices), set(projects.BOOTSTRAP_PHASES))
         self.assertIsNone(successes)
 
     def test_project_planner_intersects_frozen_ids_with_current_eligibility(self):
