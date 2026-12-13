@@ -18,6 +18,7 @@ PUBLISHED = DATA / "published"
 CENSUS = ("census-boundary-totals", "census-small-areas", "census-rental-tenure")
 REGISTRY = "resident-registry"
 LAND = "land-prices"
+APPRAISAL = "appraisal-roads"
 STATION = "station-passengers"
 LAND_STATION = "land-station"
 STATION_OUTPUTS = ("land-points", "land-station-context", STATION,
@@ -26,7 +27,7 @@ REINS = ("reins-monthly", "reins-activity")
 MARKET = (*REINS, "existing-home-sales-volume", "condo-transactions", "land-transaction-counts")
 FIXED_ASSET = ("property-assessments", "osaka-standard-roads", "property-tax-receipts")
 CHECKS = (
-    "retail-rent", LAND, LAND_STATION, *FIXED_ASSET,
+    "retail-rent", LAND, LAND_STATION, APPRAISAL, *FIXED_ASSET,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
@@ -48,7 +49,7 @@ class Route:
 
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
-    for name in (*MARKET, *FIXED_ASSET, "housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
+    for name in (*MARKET, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
                  "migration-by-age", "urban-redevelopment", "residential-condo-price-index")
     for layer in ("raw", "published")
 }
@@ -81,8 +82,8 @@ ROUTES.update({
     "data/published/prefecture-land-price-survey-history/": Route("prefecture-land-price-survey", (
         "prefecture-land-price-survey-history",
     )),
-    "data/raw/land-prices/": Route(LAND, (LAND, LAND_STATION)),
-    "data/derived/land-prices/": Route(LAND, (LAND,)),
+    "data/raw/land-prices/": Route(LAND, (LAND, LAND_STATION, APPRAISAL)),
+    "data/derived/land-prices/": Route(LAND, (LAND, APPRAISAL)),
     "data/reference/land-prices/": Route(LAND, (LAND,)),
     "data/published/land-prices/": Route(LAND, (LAND,)),
     "data/published/land-rollups/": Route(LAND, (LAND,)),
