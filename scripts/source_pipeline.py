@@ -47,6 +47,8 @@ def read_plan(contents):
 
 def run_check(source, observation_dir=None):
     arguments = list(source.check_args)
+    if source.pass_source:
+        arguments.extend(("--source", source.id))
     if observation_dir is not None and source.observation is not None:
         arguments.extend(("--observation", str(observation_dir.absolute() / source.observation)))
     return run_adapter(source.check_script, arguments, capture=True)
@@ -74,6 +76,8 @@ def run_pipeline(args, source):
         return result.returncode
 
     patch = ("--patch", str(args.patch.absolute()))
+    if source.pass_source:
+        patch += ("--source", source.id)
     if args.mode == "offline":
         if not source.offline:
             raise ValueError(f"Offline verification is unavailable for {source.id}")
@@ -101,7 +105,7 @@ def main(argv=None):
     prepare = commands.add_parser("prepare", help="Prepare a patch for the checked revision")
     prepare.add_argument("--plan", type=Path, help="JSON emitted by check")
     prepare.add_argument("--expected-revision", required=True)
-    offline = commands.add_parser("offline", help="Verify retained retail rent data")
+    offline = commands.add_parser("offline", help="Verify retained data for a source with an offline adapter")
     requirements = commands.add_parser("requirements", help="Print the source's preparation requirements file, if any")
     for command in (check, prepare, offline, requirements):
         command.add_argument("--source", choices=SOURCES, required=True)

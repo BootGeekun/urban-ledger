@@ -12,7 +12,10 @@ from time import sleep
 from urllib.parse import quote, urlparse
 
 
+REINS = ("reins-monthly", "reins-activity")
+VOLUME = "existing-home-sales-volume"
 SOURCE_PATHS = {
+    **{source: (f"data/raw/{source}/", f"data/published/{source}/") for source in (*REINS, VOLUME)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "residential-condo-price-index": (
@@ -71,7 +74,13 @@ MLIT_XLS_MODULES = (
     "publish_housing_rent", "publish_resident_registry", "publish_urban_district_plans",
     "publish_urban_district_plans_comparison", "publish_urban_redevelopment",
 )
+REINS_MODULES = (
+    *ESTAT_XLS_MODULES, "import_reins_monthly", "reins_activity", "reins_contracts", "reins_listing",
+    "publish_reins", "update_reins",
+)
 SOURCE_MODULES = {
+    **dict.fromkeys(REINS, REINS_MODULES),
+    VOLUME: (*MLIT_XLS_MODULES, "publish_existing_home_sales_volume", "update_existing_home_sales_volume"),
     "resident-registry": REGISTRY_MODULES,
     "resident-ages": (*REGISTRY_MODULES, "check_resident_ages_update", "prepare_resident_ages_update",
                       "publish_resident_ages"),
@@ -103,6 +112,9 @@ COMMON_REVIEW_INPUTS = (
     "scripts/verify_public_data.py",
 )
 TITLES = {
+    "reins-monthly": "中古マンションと中古戸建ての全国・都道府県別の成約を更新",
+    "reins-activity": "売買・賃貸の新規登録・成約報告・月末登録を更新",
+    VOLUME: "既存住宅販売量指数の全国・地域別データを更新",
     "resident-registry": "住民基本台帳の全国データを更新",
     "resident-ages": "住民基本台帳の年齢別人口を更新",
     "residential-condo-price-index": "マンション（区分所有）の住宅価格指数を更新",
@@ -147,6 +159,11 @@ CENSUS_SMALL_AREA_PATH = re.compile(
     r"(?P<prefecture>0[1-9]|[1-3][0-9]|4[0-7])/[0-9a-f]{64}/2025-(?P=prefecture)\.csv)"
     r"|published/census-small-areas/(?:current\.json|areas/[0-9]{5}\.json))"
 )
+MARKET_MONTH = r"[0-9]{4}-(?:0[1-9]|1[0-2])"
+VOLUME_ARCHIVE = re.compile(rf"volume-{MARKET_MONTH}-[0-9a-f]{{12}}\.xlsx")
+REINS_TABLE = re.compile(rf"tables/{MARKET_MONTH}-[0-9a-f]{{12}}\.json")
+REINS_SUMMARY = re.compile(rf"{MARKET_MONTH}\.json")
+REINS_AREA = re.compile(r"areas/[a-z0-9-]+\.json")
 RESIDENTIAL_INDEX_ARCHIVE = re.compile(
     r"data/raw/residential-condo-price-index/residential-[0-9]{4}-(?:0[1-9]|1[0-2])-[0-9a-f]{12}\.xlsx"
 )
@@ -264,6 +281,18 @@ def validate_paths(source, base, tree):
             if (not CENSUS_SMALL_AREA_PATH.fullmatch(decoded) or new_mode == b"000000"
                     or (archive and old_mode != b"000000")):
                 raise UpdateError(f"Unexpected census small-area update path: {decoded!r}")
+        if source in (*REINS, VOLUME):
+            raw, published = SOURCE_PATHS[source]
+            if decoded.startswith(raw):
+                name = decoded.removeprefix(raw)
+                archive = VOLUME_ARCHIVE if source == VOLUME else REINS_TABLE
+                valid = name == "manifest.json" or (archive.fullmatch(name) and old_mode == b"000000")
+            else:
+                name = decoded.removeprefix(published)
+                valid = (name == "current.json" or (source in REINS and REINS_AREA.fullmatch(name))
+                         or (source == "reins-monthly" and REINS_SUMMARY.fullmatch(name)))
+            if new_mode == b"000000" or not valid:
+                raise UpdateError(f"Unexpected market update path: {decoded!r}")
         if source == "residential-condo-price-index":
             archive = decoded not in RESIDENTIAL_INDEX_METADATA
             if new_mode == b"000000" or (archive and (
@@ -360,8 +389,11 @@ class Review:
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):
                 areas += f" ({len(current['areas'])} total in the updated release)"
-        if self.source == "residential-condo-price-index":
-            from publish_residential_condo_price_index import compare_series
+        if self.source in ("residential-condo-price-index", VOLUME):
+            if self.source == VOLUME:
+                from update_existing_home_sales_volume import compare_series
+            else:
+                from publish_residential_condo_price_index import compare_series
             previous = json.loads(git("show", f"{base}:{index}"))
             diff = compare_series(previous["series"], current["series"])
             details.append(f"Monthly rows added: {diff['addedRows']}; revised: {diff['revisedRows']}")
@@ -462,7 +494,7 @@ class Review:
         return review_commit(base, tree, message, tip)
 
     def create_pr(self, commit):
-        change = "追加・訂正された月次行数" if self.source == "residential-condo-price-index" else "変更地域数"
+        change = "追加・訂正された月次行数" if self.source in ("residential-condo-price-index", VOLUME) else "変更地域数"
         body = ("公式統計の原本、集計データ、配信用JSONの更新案です。"
                 f"最新版の収録期間、{change}、起点コミットは最新のコミットメッセージに記載しています。"
                 "\n\n**Verify public data** を実行し、自動採用が有効な場合は対象かどうかを判定します。"

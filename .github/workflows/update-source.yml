@@ -84,6 +84,9 @@ jobs:
             /data/raw/resident-ages/listing-observation.json
             /data/raw/census-small-areas/2025/manifest.json
             /data/raw/residential-condo-price-index/manifest.json
+            /data/raw/reins-monthly/manifest.json
+            /data/raw/reins-activity/manifest.json
+            /data/raw/existing-home-sales-volume/manifest.json
             /data/raw/prefecture-land-price-survey/manifest.json
             /data/raw/prefecture-land-price-survey/history-manifest.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -218,6 +221,13 @@ jobs:
           requirements=$(python3 -B scripts/source_pipeline.py requirements --source "$SOURCE")
           if [[ -n "$requirements" ]]; then
             python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
+          fi
+      - name: Install the PDF reader for REINS tables
+        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity'
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y poppler-utils
           fi
       - name: Prepare the source update
         id: prepare
