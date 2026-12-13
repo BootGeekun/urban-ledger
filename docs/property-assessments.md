@@ -64,4 +64,4 @@ python3 -m unittest discover -s tests -p 'test_property_assessments.py'
 
 ## 利用条件
 
-総務省ウェブサイトは公共データ利用規約第1.0版を採用しています。商用利用と再配布が可能で、出典の記載と加工した旨の明記が必要です。帰属や個別条件は規約を参照してください。公開データには「出典：総務省『固定資産の価格等の概要調書』土地 第2表 総括表（市町村別内訳）。街模様が抽出・加工。」と各年度の出典URLを付けています。 [総務省の利用条件](https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html) · [公共データ利用規約第1.0版](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)
+総務省ウェブサイトは公共データ利用規約第1.0版を採用しています。商用利用と再配布が可能で、出典の記載と加工した旨の明記が必要です。帰属や個別条件は規約を参照してください。公開データには「出典：総務省『固定資産の価格等の概要調書』土地 第2表・家屋 第22表 総括表（市町村別内訳）。街模様が抽出・加工。」と各年度の出典URLを付けています。 [総務省の利用条件](https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html) · [公共データ利用規約第1.0版](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)
