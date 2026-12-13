@@ -26,6 +26,12 @@ MIC = "https://www.soumu.go.jp"
 TERMS = f"{MIC}/menu_kyotsuu/policy/tyosaku.html"
 TABLE = "2"
 LAND_TOTAL = "宅地・計"
+LAND_USES = {
+    "宅地・小規模住宅用地": "smallResidential",
+    "宅地・一般住宅用地": "generalResidential",
+    "宅地・住宅用地以外の宅地": "nonResidential",
+}
+LAND_ROWS = {LAND_TOTAL, *LAND_USES}
 YEARS = range(2016, 2026)
 MAX_ARCHIVE_BYTES = 8 * 1024 * 1024
 AREA_COUNT = 1719
@@ -138,7 +144,7 @@ def table_rows(path, entry):
                     if {col: value(col) for col in HEADERS} != HEADERS:
                         raise ValueError(f"{path}: unexpected property assessment headings or units")
                     verified_headers = True
-                if value("D") == LAND_TOTAL:
+                if value("D") in LAND_ROWS:
                     if not verified_headers:
                         raise ValueError(f"{path}: missing property assessment headings")
                     yield {col: value(col) for col in HEADERS}
@@ -166,18 +172,36 @@ def observation(year, row):
         values = [row[column] for column in (total, under, above)]
         if any(value is not None and (type(value) is not int or value < 0) for value in values):
             raise ValueError(f"{year}/{code}: expected nonnegative whole units or blank cells")
-        if None not in values and values[0] != sum(values[1:]):
+        # A land-use row can differ by 1 m² from its separately rounded exemption subtotals.
+        rounding = 1 if total == "G" and row.get("D") in LAND_USES else 0
+        if None not in values and abs(values[0] - sum(values[1:])) > rounding:
             raise ValueError(f"{year}/{code}: column {total} differs from exemption group totals")
     return code, {"year": year, "areaName": name, **measures}
 
 
 def collect_year(year, records):
-    rows = {}
+    land_by_area = defaultdict(dict)
     for record in records:
         code, row = observation(year, record)
-        if code in rows:
-            raise ValueError(f"{year}: duplicate municipality {code}")
-        rows[code] = row
+        label = record["D"]
+        if label in land_by_area[code]:
+            raise ValueError(f"{year}/{code}: duplicate land-use row {label}")
+        land_by_area[code][label] = row
+    rows = {}
+    for code, land in land_by_area.items():
+        if land.keys() != LAND_ROWS:
+            raise ValueError(f"{year}/{code}: incomplete land-use breakdown")
+        total = land[LAND_TOTAL]
+        if any(row["areaName"] != total["areaName"] for row in land.values()):
+            raise ValueError(f"{year}/{code}: inconsistent names across land uses")
+        by_use = {key: {measure: land[label][measure] for measure in MEASURES}
+                  for label, key in LAND_USES.items()}
+        for measure in MEASURES:
+            values = [total[measure], *(row[measure] for row in by_use.values())]
+            tolerance = 1 if measure == "areaM2" else 0
+            if None not in values and abs(values[0] - sum(values[1:])) > tolerance:
+                raise ValueError(f"{year}/{code}: {measure} differs from the land-use breakdown")
+        rows[code] = {**total, "byUse": by_use}
     if (len(rows) != AREA_COUNT or {code[:2] for code in rows} != PREFECTURES
             or rows.get(TOKYO_SPECIAL_WARDS, {}).get("areaName") != "特別区"
             or any(code != TOKYO_SPECIAL_WARDS and row["areaName"].endswith("区") for code, row in rows.items())):
@@ -212,6 +236,7 @@ def build_release(raw_dir):
             "areaM2": "市町村別内訳・土地 第2表の「宅地・計」、G列の評価総地積（㎡）。法定免税点の上下を含み、非課税地積は別欄。",
             "assessedThousandYen": "同じ行のJ列、決定価格の総額（千円）。",
             "taxableThousandYen": "同じ行のM列、課税標準額の総額（千円）。法定免税点未満の記載分を含む。",
+            "byUse": "smallResidentialは小規模住宅用地、generalResidentialは一般住宅用地、nonResidentialは住宅用地以外の宅地。それぞれ同じ表のG、J、M列を使用し、四捨五入等で合計と内訳に差がある場合も原表の値を保持する。",
             "perM2": "宅地の平均評価額は決定価格の総額（千円）×1,000÷評価総地積（㎡）。地積が空欄または0、または決定価格が空欄なら算出しない。自治体内の評価対象宅地の面積加重平均。",
             "geography": "各年度の団体コードから末尾の検査数字を除いた5桁と原表の名称を使用。東京都の特別区は23区計（13100）。政令指定都市は市全体。",
             "scope": "固定資産税の評価・課税に関する宅地の自治体集計。個別の土地の評価額や税額、取引価格、自治体の税収を表す指標と区別する。",
