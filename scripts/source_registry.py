@@ -62,6 +62,10 @@ SOURCES = build_registry((
     Source("reins-activity", "update_reins.py", "update_reins.py", check_args=("--check",), pass_source=True),
     Source("existing-home-sales-volume", "update_existing_home_sales_volume.py",
            "update_existing_home_sales_volume.py", check_args=("--check",), offline=True),
+    Source("condo-transactions", "update_condo_transactions.py",
+           "update_condo_transactions.py", check_args=("--check",), offline=True),
+    Source("land-transaction-counts", "update_land_transaction_counts.py",
+           "update_land_transaction_counts.py", check_args=("--check",), requirements=XLS_REQUIREMENTS, offline=True),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

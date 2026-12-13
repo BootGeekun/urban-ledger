@@ -8,13 +8,13 @@ from pathlib import Path
 import re
 from subprocess import CalledProcessError
 from urllib.parse import urljoin
-from urllib.request import Request, build_opener
 
-from check_urban_redevelopment_sources import Listing, NoRedirect, SourceReadError, fetch, section
+from check_urban_redevelopment_sources import Listing, SourceReadError, section
+from market_download import fetch_document, fetch_listing as fetch
 from prepare_housing_starts_update import REPO, make_patch, read_json
 from publish_existing_home_sales_volume import (
     ARCHIVE_KEYS, ARCHIVE_LIMIT, ARCHIVE_URL, DATASET, EDITION_KEYS, RELEASE_URL, SOURCE, WORKBOOK_ERRORS,
-    archive_filename, build_release, json_bytes, read_manifest, validate_edition, verify_release,
+    archive_filename, build_release, json_bytes, read_manifest, validate_edition, verify_release, write_release,
 )
 from source_update_errors import (
     LocalUpdateError, ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source,
@@ -72,17 +72,10 @@ def current_listing(body):
 def fetch_archive(url):
     if not ARCHIVE_URL.fullmatch(url):
         raise ValueError("Unrecognized sales volume workbook URL")
-    request = Request(url, headers={"Accept-Encoding": "identity", "User-Agent": "urban-ledger-source-audit/1.0"})
-    with build_opener(NoRedirect()).open(request, timeout=30) as response:
-        length = response.headers.get("Content-Length")
-        if (response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity"
-                or (length is not None and (not length.isdecimal() or int(length) > ARCHIVE_LIMIT))):
-            raise ValueError("Unexpected sales volume workbook response")
-        body = response.read(ARCHIVE_LIMIT + 1)
-        if not body.startswith(b"PK\x03\x04") or len(body) > ARCHIVE_LIMIT or (
-                length is not None and int(length) != len(body)):
-            raise ValueError("Unexpected sales volume workbook size or file signature")
-        return body
+    body = fetch_document(url, ARCHIVE_LIMIT)
+    if not body.startswith(b"PK\x03\x04"):
+        raise ValueError("Unexpected official workbook file signature")
+    return body
 
 
 def observe(fetch_listing, fetch_workbook):
@@ -148,9 +141,7 @@ def prepare(repo, stage, plan, *, fetch_listing=fetch, fetch_workbook=fetch_arch
         raise LocalUpdateError("An immutable sales volume workbook path already contains different bytes")
     (stage / RAW).mkdir(parents=True)
     (stage / MANIFEST).write_bytes(json_bytes(manifest))
-    (stage / PUBLISHED).mkdir(parents=True)
-    (stage / CURRENT).write_bytes(json_bytes(observed))
-    outputs = [MANIFEST, CURRENT]
+    outputs = [MANIFEST, *(path.relative_to(stage) for path in write_release(stage / PUBLISHED, observed))]
     if not retained.exists():
         (stage / archive_path).write_bytes(archive)
         outputs.append(archive_path)

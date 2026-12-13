@@ -1,0 +1,23 @@
+{"areaCode":"05347","areaName":"山本郡峰浜村","dataset":"land-transaction-counts","editing":"国土交通省の集計表を基にurban-ledgerが市区町村コード別に加工","firstReportedMonth":"2005-04","from":"2005-04","geographyType":"municipality","lastReportedMonth":"2006-03","license":"https://www.digital.go.jp/resources/open_data/public_data_license_v1.0","prefectureCode":"05","schemaVersion":1,"source":"https://www.mlit.go.jp/totikensangyo/totikensangyo_tk2_000029.html","sourceAreaNames":["山本郡峰浜村"],"sourceAttribution":"出典：国土交通省「土地取引規制基礎調査概況調査結果（集計表） 土地取引件数 市町村一括」","terms":"https://www.mlit.go.jp/link.html","through":"2006-12","unit":"件（登記申請単位）","rows":[
+{"month":"2005-04","transactionCount":3},
+{"month":"2005-05","transactionCount":29},
+{"month":"2005-06","transactionCount":13},
+{"month":"2005-07","transactionCount":4},
+{"month":"2005-08","transactionCount":2},
+{"month":"2005-09","transactionCount":5},
+{"month":"2005-10","transactionCount":5},
+{"month":"2005-11","transactionCount":1},
+{"month":"2005-12","transactionCount":5},
+{"month":"2006-01","transactionCount":5},
+{"month":"2006-02","transactionCount":5},
+{"month":"2006-03","transactionCount":9},
+{"missingReason":"sourceBlank","month":"2006-04","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-05","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-06","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-07","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-08","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-09","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-10","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-11","transactionCount":null},
+{"missingReason":"sourceBlank","month":"2006-12","transactionCount":null}
+]}
