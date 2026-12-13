@@ -22,6 +22,7 @@ class Source:
     requirements: str | None = None
     observation: str | None = None
     offline: bool = False
+    pass_source: bool = False
 
 
 def build_registry(entries):
@@ -57,6 +58,10 @@ SOURCES = build_registry((
            "update_residential_condo_price_index.py", check_args=("--check",), observation=EXCEL_OBSERVATION),
     Source("prefecture-land-price-survey", "update_prefecture_land_price_survey.py",
            "update_prefecture_land_price_survey.py", check_args=("--check",), requirements=XLS_REQUIREMENTS),
+    Source("reins-monthly", "update_reins.py", "update_reins.py", check_args=("--check",), pass_source=True),
+    Source("reins-activity", "update_reins.py", "update_reins.py", check_args=("--check",), pass_source=True),
+    Source("existing-home-sales-volume", "update_existing_home_sales_volume.py",
+           "update_existing_home_sales_volume.py", check_args=("--check",), offline=True),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

@@ -69,6 +69,20 @@ class SourcePipelineTests(unittest.TestCase):
             sys.executable, "-B", str(SCRIPTS / "check_resident_ages_update.py"),
         ])
 
+    def test_reins_adapters_receive_the_same_dataset_during_check_and_preparation(self):
+        for source in ("reins-monthly", "reins-activity"):
+            with self.subTest(source=source):
+                self.assertEqual(self.main("check", "--source", source, "--output", self.output), 0)
+                self.assertEqual(self.adapter_process.call_args.args[0][2:], [
+                    str(SCRIPTS / "update_reins.py"), "--check", "--source", source,
+                ])
+                self.assertEqual(self.main("prepare", "--source", source, "--plan", self.output,
+                                           "--patch", self.patch, "--expected-revision=2026-12:test"), 0)
+                self.assertEqual(self.adapter_process.call_args.args[0][2:], [
+                    str(SCRIPTS / "update_reins.py"), "--expected-revision=2026-12:test",
+                    "--patch", str(self.patch), "--source", source, "--plan", str(self.output),
+                ])
+
     def test_housing_check_preserves_manual_review_report(self):
         report = b'{"needsReview":true,"unknown":["unknown workbook"]}\n'
         self.adapter_process.return_value = subprocess.CompletedProcess([], 65, stdout=report)

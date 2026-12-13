@@ -133,7 +133,7 @@ class BatchTests(unittest.TestCase):
             patch("builtins.print"),
         ):
             _, stats, notices, successes = schedule.read_deadlines(REF)
-        self.assertEqual(len(stats), 8)
+        self.assertEqual(set(stats), set(schedule.statistics.SCHEDULED_SOURCE_IDS))
         self.assertEqual(set(notices), set(projects.BOOTSTRAP_PHASES))
         self.assertIsNone(successes)
 

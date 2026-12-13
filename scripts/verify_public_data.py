@@ -22,12 +22,14 @@ STATION = "station-passengers"
 LAND_STATION = "land-station"
 STATION_OUTPUTS = ("land-points", "land-station-context", STATION,
                    "station-directory", "station-land-areas")
+REINS = ("reins-monthly", "reins-activity")
+MARKET = (*REINS, "existing-home-sales-volume")
 CHECKS = (
     "retail-rent", LAND, LAND_STATION,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
-    "residential-condo-price-index", "prefecture-land-price-survey", "prefecture-land-price-survey-history",
+    "residential-condo-price-index", *MARKET, "prefecture-land-price-survey", "prefecture-land-price-survey-history",
     "project-history",
 )
 RETAINED_CHECKS = {
@@ -45,7 +47,7 @@ class Route:
 
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
-    for name in ("housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
+    for name in (*MARKET, "housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
                  "migration-by-age", "urban-redevelopment", "residential-condo-price-index")
     for layer in ("raw", "published")
 }
@@ -210,6 +212,9 @@ def verify(checks, stage, *, base_commit=None):
         elif name in RETAINED_CHECKS:
             comparison = ("--base", base_commit) if name == "project-history" and base_commit else ()
             script(*RETAINED_CHECKS[name], *comparison)
+        elif name in REINS:
+            script("publish_reins", "--source", name, "--output", stage / name)
+            compare_output(PUBLISHED / name, stage / name)
         elif name == "residential-condo-price-index":
             output = stage / f"{name}.json"
             script("publish_residential_condo_price_index", "--output", output)
