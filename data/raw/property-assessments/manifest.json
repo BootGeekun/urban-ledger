@@ -1,0 +1,106 @@
+{
+  "survey": "固定資産の価格等の概要調書",
+  "terms": "https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html",
+  "sources": [
+    {
+      "year": 2016,
+      "archive": "2016-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_h28_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000498359.xlsx",
+      "archiveBytes": 2498570,
+      "archiveSha256": "4948eebda2b69521934367b61aaa9453142e95c25618cca9133831215dca7b90",
+      "tableNumber": "2",
+      "worksheet": "Sheet1"
+    },
+    {
+      "year": 2017,
+      "archive": "2017-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_h29_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000560186.xlsx",
+      "archiveBytes": 2711715,
+      "archiveSha256": "7e75b150829f2b9f2579ec9ca90b8102df8f4dba2f08d3f96455acd8a8360b12",
+      "tableNumber": "2",
+      "worksheet": "01 土地（H29）"
+    },
+    {
+      "year": 2018,
+      "archive": "2018-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_h30_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000634068.xlsx",
+      "archiveBytes": 2733003,
+      "archiveSha256": "71ad8a01de3c79c553424662a01ec8fd04101794fa78c62a6fb2a7f8bbbc0203",
+      "tableNumber": "2",
+      "worksheet": "01 土地（H30）"
+    },
+    {
+      "year": 2019,
+      "archive": "2019-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r01_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000693595.xlsx",
+      "archiveBytes": 2805181,
+      "archiveSha256": "10a6c4f6fd09e9bc405163104cc382134ff7b9244f303e0a6fade2ff0bbc253f",
+      "tableNumber": "2",
+      "worksheet": "01 土地（R元）"
+    },
+    {
+      "year": 2020,
+      "archive": "2020-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r02_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000762507.xlsx",
+      "archiveBytes": 2723216,
+      "archiveSha256": "19ba072a1cc25cd31372dae7cf29751526059ed9793f57d2dca3969862f32ef1",
+      "tableNumber": "2",
+      "worksheet": "01 土地（R2）"
+    },
+    {
+      "year": 2021,
+      "archive": "2021-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r03_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000820376.xlsx",
+      "archiveBytes": 2747134,
+      "archiveSha256": "16415f449f4d7047ddfe732bae07b548645dc9c32fe7f3b0e934d00166aa4896",
+      "tableNumber": "2",
+      "worksheet": "01 土地（R3）"
+    },
+    {
+      "year": 2022,
+      "archive": "2022-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r04_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000886928.xlsx",
+      "archiveBytes": 2837090,
+      "archiveSha256": "bd02f8d0509ead3c4d9b3f29add87f4d863eb060ad3bd654d59e6b6ad5b8a1cf",
+      "tableNumber": "2",
+      "worksheet": "01 土地（R4）"
+    },
+    {
+      "year": 2023,
+      "archive": "2023-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r05_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/000956527.xlsx",
+      "archiveBytes": 2836828,
+      "archiveSha256": "e10bff607ef8aa86906fe4e75a5f31ef26dfa16e312b30e02874f4395e2b65fb",
+      "tableNumber": "2",
+      "worksheet": "01 土地（R5）"
+    },
+    {
+      "year": 2024,
+      "archive": "2024-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r06_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/001034952.xlsx",
+      "archiveBytes": 2198462,
+      "archiveSha256": "5b844c75e6423cc71e979ba77d8133e1ad2e1b8278a30d231491034968241956",
+      "tableNumber": "2",
+      "worksheet": "2024_71_02"
+    },
+    {
+      "year": 2025,
+      "archive": "2025-table-2.xlsx",
+      "source": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r07_00.html",
+      "archiveSource": "https://www.soumu.go.jp/main_content/001077119.xlsx",
+      "archiveBytes": 2648429,
+      "archiveSha256": "a0aabc3bb3536a31634a345ecf41460d0351a96f7242b269350c864e604a338b",
+      "tableNumber": "2",
+      "worksheet": "01土地（R7）"
+    }
+  ]
+}

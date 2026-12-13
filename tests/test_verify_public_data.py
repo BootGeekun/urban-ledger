@@ -19,6 +19,13 @@ class VerificationRoutes(unittest.TestCase):
         self.assertEqual(verifier.select_checks([shared, station])[0], ("land-station",))
         self.assertEqual(verifier.select_checks([land, station])[0], verifier.CHECKS)
 
+    def test_fixed_asset_inputs_and_outputs_rebuild_each_source_independently(self):
+        for name in ("property-assessments", "osaka-standard-roads"):
+            with self.subTest(name=name):
+                self.assertIn(name, verifier.CHECKS)
+                for layer in ("raw", "published"):
+                    self.assertEqual(verifier.select_checks([f"data/{layer}/{name}/manifest.json"])[0], (name,))
+
     def test_district_reader_catches_new_editions_before_publication(self):
         current = {"version": "a" * 64, "asOf": "2025-03-31"}
         overlay = {"districtPlansVersion": current["version"], "asOf": current["asOf"],
