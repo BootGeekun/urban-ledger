@@ -10,11 +10,10 @@ import subprocess
 import sys
 
 from project_collection_schedule import read_cache_pages, timestamp
-from source_registry import SCHEDULED_SOURCE_IDS
+from source_registry import SOURCES, SCHEDULED_SOURCE_IDS
 
 
 PREFIX = "source-check-v1-"
-INTERVAL_SECONDS = 13 * 3600
 MARKER = re.compile(r"[0-9]+-[0-9]+-(?:initial|complete)-([1-9][0-9]{0,9})")
 
 
@@ -28,6 +27,23 @@ def selected_sources(source, due_only):
     if source not in SCHEDULED_SOURCE_IDS:
         raise ValueError("Unknown statistics source")
     return [source]
+
+
+def next_check(source, checked, now):
+    """Apply the same boundary to the schedule snapshot and to the locked child."""
+    seconds = SOURCES[source].interval_hours * 3600
+    if checked is None or not 0 <= now.timestamp() - checked < seconds:
+        return now
+    return datetime.fromtimestamp(checked + seconds, timezone.utc)
+
+
+def locked_due(source, marker, now):
+    if not marker.is_file():
+        return True
+    value = marker.read_bytes().rstrip(b"\n")
+    if not re.fullmatch(rb"[1-9][0-9]{0,9}", value):
+        return True
+    return next_check(source, int(value), now) <= now
 
 
 def deadlines(sources, pages, ref, now):
@@ -59,10 +75,7 @@ def deadlines(sources, pages, ref, now):
     result = {}
     for source in sources:
         checked = latest.get(source, (None, None))[1]
-        if checked is None or not 0 <= now.timestamp() - checked < INTERVAL_SECONDS:
-            result[source] = now
-        else:
-            result[source] = datetime.fromtimestamp(checked + INTERVAL_SECONDS, timezone.utc)
+        result[source] = next_check(source, checked, now)
     return result
 
 
@@ -77,10 +90,16 @@ def main():
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF"))
     parser.add_argument("--now", help="ISO 8601 with timezone for offline simulations")
     parser.add_argument("--cache-pages", type=Path, help="Use a local JSON array of Actions cache pages")
+    parser.add_argument("--locked-check", type=Path, help="Check the restored marker inside one collector lock")
     args = parser.parse_args()
     try:
-        sources = selected_sources(args.source, args.due_only)
         now = timestamp(args.now) if args.now else datetime.now(timezone.utc)
+        if args.locked_check is not None:
+            if args.source not in SOURCES or args.cache_pages or args.due_only:
+                raise ValueError("The locked check requires one registered statistics source")
+            print("true" if locked_due(args.source, args.locked_check, now) else "false")
+            return
+        sources = selected_sources(args.source, args.due_only)
         if args.due_only and not (args.ref or "").startswith("refs/heads/"):
             raise ValueError("Expected the default branch ref")
     except ValueError as error:

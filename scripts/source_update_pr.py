@@ -11,6 +11,9 @@ from tempfile import TemporaryDirectory
 from time import sleep
 from urllib.parse import quote, urlparse
 
+from annual_property_paths import permitted as annual_path
+from source_registry import ANNUAL_PROPERTY
+
 
 REINS = ("reins-monthly", "reins-activity")
 VOLUME = "existing-home-sales-volume"
@@ -19,7 +22,7 @@ LAND_COUNTS = "land-transaction-counts"
 REGIONAL_MARKETS = (VOLUME, TRANSACTIONS)
 MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
-    **{source: (f"data/raw/{source}/", f"data/published/{source}/") for source in MARKETS},
+    **{source: (f"data/raw/{source}/", f"data/published/{source}/") for source in (*MARKETS, *ANNUAL_PROPERTY)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "residential-condo-price-index": (
@@ -32,7 +35,7 @@ SOURCE_PATHS = {
     "land-prices": (
         "data/raw/land-prices/", "data/derived/land-prices/", "data/published/land-prices/",
         "data/published/land-rollups/", "data/published/land-points/", "data/published/land-station-context/",
-        "data/published/station-land-areas/",
+        "data/published/station-land-areas/", "data/published/appraisal-roads/",
     ),
     "prefecture-land-price-survey": (
         "data/raw/prefecture-land-price-survey/", "data/published/prefecture-land-price-survey/",
@@ -45,12 +48,16 @@ SOURCE_PATHS = {
 }
 # A pending patch can stay in review only while its inputs and outputs match its base.
 SOURCE_INPUTS = {
+    "appraisal-roads": (
+        "data/raw/land-prices/manifest.json", ":(glob)data/raw/land-prices/L01-??_GML.zip",
+        "data/derived/land-prices/manifest.json", "data/derived/land-prices/points.csv",
+    ),
     "housing-starts": (
         "data/published/resident-registry/current.json",
         "data/published/resident-registry/catalog.json",
     ),
     "land-prices": (
-        "data/reference/land-prices/area-names.json",
+        "data/reference/land-prices/area-names.json", "data/raw/appraisal-roads/",
         "data/raw/station-passengers/manifest.json",
         ":(glob)data/raw/station-passengers/S12-??_GML.zip",
         "data/published/station-directory/current.json",
@@ -69,7 +76,7 @@ REGISTRY_MODULES = (
     "prepare_resident_registry_update", "publish_housing_rent", "publish_resident_registry",
 )
 LAND_STATION_MODULES = (
-    *AREA_RELEASE_MODULES, "check_land_prices_update", "prepare_land_prices_update",
+    *AREA_RELEASE_MODULES, "check_land_prices_update", "prepare_land_prices_update", "publish_appraisal_roads",
     "publish_land_points", "publish_land_rollups", "publish_land_station_context",
     "publish_station_directory", "publish_station_land_areas", "publish_station_passengers",
 )
@@ -84,7 +91,19 @@ REINS_MODULES = (
 )
 VOLUME_MODULES = (*MLIT_XLS_MODULES, "market_download", "market_region_files", "publish_existing_home_sales_volume",
                   "update_existing_home_sales_volume")
+ANNUAL_MODULES = (
+    *ESTAT_XLS_MODULES, "annual_property_paths", "update_annual_property",
+    "prepare_retail_rent_update", "extract_retail_rent", "fetch_retail_rent",
+)
+CITY_TABLE_MODULES = (*ANNUAL_MODULES, "inspection_fields", "osaka_city_retail")
+ASSESSMENT_MODULES = (*CITY_TABLE_MODULES, "extract_housing_rent_2013_geographies", "publish_housing_rent")
 SOURCE_MODULES = {
+    "property-assessments": (*ASSESSMENT_MODULES, "annual_property_assessments", "publish_property_assessments"),
+    "property-tax-receipts": (*ASSESSMENT_MODULES, "annual_property_tax_receipts", "publish_property_tax_receipts"),
+    "appraisal-roads": (*ANNUAL_MODULES, "annual_appraisal_roads", "fetch_appraisal_roads", "publish_appraisal_roads"),
+    "osaka-standard-roads": (*CITY_TABLE_MODULES, "annual_osaka_standard_roads", "fetch_osaka_standard_roads",
+                             "publish_osaka_standard_roads"),
+    "nta-road-maps": (*ANNUAL_MODULES, "annual_nta_road_maps", "publish_nta_road_maps"),
     **dict.fromkeys(REINS, REINS_MODULES),
     VOLUME: VOLUME_MODULES,
     TRANSACTIONS: (*VOLUME_MODULES, "publish_residential_condo_price_index", "update_residential_condo_price_index",
@@ -121,6 +140,11 @@ COMMON_REVIEW_INPUTS = (
     "scripts/verify_public_data.py",
 )
 TITLES = {
+    "property-assessments": "全国の宅地と家屋の固定資産評価を更新",
+    "property-tax-receipts": "全国の固定資産税・都市計画税の決算を更新",
+    "appraisal-roads": "鑑定評価書の相続税路線価と同年の公示地価を更新",
+    "osaka-standard-roads": "大阪市の固定資産税路線価と標準宅地の資料を更新",
+    "nta-road-maps": "鳳周辺の国税庁路線価図の公表・改訂を確認",
     "reins-monthly": "中古マンションと中古戸建ての全国・都道府県別の成約を更新",
     "reins-activity": "売買・賃貸の新規登録・成約報告・月末登録を更新",
     VOLUME: "既存住宅販売量指数の全国・地域別データを更新",
@@ -298,6 +322,13 @@ def validate_paths(source, base, tree):
             if (not CENSUS_SMALL_AREA_PATH.fullmatch(decoded) or new_mode == b"000000"
                     or (archive and old_mode != b"000000")):
                 raise UpdateError(f"Unexpected census small-area update path: {decoded!r}")
+        if source in ANNUAL_PROPERTY and (new_mode == b"000000" or not annual_path(
+                source, decoded, added=old_mode == b"000000")):
+            raise UpdateError(f"Unexpected annual property update path: {decoded!r}")
+        if source == "land-prices" and decoded.startswith("data/published/appraisal-roads/") and (
+                old_mode != b"100644" or new_mode != b"100644"
+                or not annual_path("appraisal-roads", decoded, added=False)):
+            raise UpdateError(f"Unexpected appraisal correction path: {decoded!r}")
         if source in MARKETS:
             raw, published = SOURCE_PATHS[source]
             if decoded.startswith(raw):
@@ -408,7 +439,10 @@ class Review:
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):
                 areas += f" ({len(current['areas'])} total in the updated release)"
-        if self.source in ("residential-condo-price-index", *REGIONAL_MARKETS):
+        if self.source == "nta-road-maps":
+            details.append("図の出典とハッシュのみ。国税庁の原図で西区役所前の道路区間、矢印、金額と借地権割合を確認し、"
+                           "街模様の該当区間の表示は別途更新してください。")
+        elif self.source in ("residential-condo-price-index", *REGIONAL_MARKETS):
             if self.source in REGIONAL_MARKETS:
                 from update_existing_home_sales_volume import compare_series
             else:

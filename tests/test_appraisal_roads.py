@@ -7,11 +7,12 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import fetch_appraisal_roads as fetch
 import publish_appraisal_roads as app
+from source_update_errors import LocalUpdateError, ManualReview, PublicationPending, RetrySource
 
 
 def site(**changes):
@@ -118,15 +119,17 @@ class AppraisalObservations(unittest.TestCase):
             error = HTTPError("unused", 503, "sensitive error", {}, None)
             with patch.object(fetch, "build_opener") as opener:
                 opener.return_value.open.side_effect = error
-                with self.assertRaises(HTTPError):
+                with self.assertRaisesRegex(RetrySource, "temporary HTTP 503") as failed:
                     fetch.download(target, 2026, "27", "00", "private-key")
+                self.assertIsNone(failed.exception.__cause__)
+                self.assertNotIn("sensitive error", str(failed.exception))
                 self.assertFalse(target.exists())
                 opener.return_value.open.side_effect = None
                 response = opener.return_value.open.return_value.__enter__.return_value
                 response.status = 200
                 response.headers = {}
                 response.geturl.return_value = fetch.API + "?year=2026&area=27&division=00"
-                response.read.return_value = b'{"status":"OK","data":[]}'
+                response.read.return_value = b'{"status":"OK","data":[{}]}'
                 fetch.download(target, 2026, "27", "00", "private-key")
                 self.assertEqual(gzip.decompress(target.read_bytes()), response.read.return_value)
             lines = (cache / "XCT001-requests.jsonl").read_text()
@@ -134,6 +137,35 @@ class AppraisalObservations(unittest.TestCase):
             self.assertNotIn("sensitive error", lines)
             self.assertNotIn("data", lines)
             self.assertEqual([json.loads(line)["status"] for line in lines.splitlines()], [503, 200])
+
+    def test_retrieval_classifies_pending_unauthorized_and_transport_responses(self):
+        with TemporaryDirectory() as folder, patch.object(fetch, "build_opener") as opener:
+            target = Path(folder) / "27-2026-00.json.gz"
+            for error, expected, message in (
+                (HTTPError("unused", 404, "private-key", {}, None), PublicationPending, "reports are unavailable"),
+                (HTTPError("unused", 401, "private-key", {}, None), LocalUpdateError, "verify API access"),
+                (HTTPError("unused", 403, "private-key", {}, None), LocalUpdateError, "verify API access"),
+                (HTTPError("unused", 429, "private-key", {}, None), RetrySource, "temporary HTTP 429"),
+                (URLError("private-key"), RetrySource, "temporary communication failure"),
+            ):
+                with self.subTest(error=type(error).__name__, message=message):
+                    opener.return_value.open.side_effect = error
+                    with self.assertRaisesRegex(expected, message) as failed:
+                        fetch.download(target, 2026, "27", "00", "private-key")
+                    self.assertNotIn("private-key", str(failed.exception))
+                    self.assertFalse(target.exists())
+            opener.return_value.open.side_effect = None
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            response.headers = {}
+            response.geturl.return_value = fetch.API + "?year=2026&area=27&division=00"
+            for body in (b'{"status":"OK","reports":[]}', b'{"status":"OK","data":[{"x":"private-key"}]}'):
+                response.read.return_value = body
+                with self.assertRaisesRegex(ManualReview, "unexpected response format") as failed:
+                    fetch.download(target, 2026, "27", "00", "private-key")
+                self.assertNotIn("private-key", str(failed.exception))
+                self.assertFalse(target.exists())
+            self.assertNotIn("private-key", (target.parent / "XCT001-requests.jsonl").read_text())
 
     def test_a_new_edition_extends_history_without_dropping_old_years(self):
         with TemporaryDirectory() as folder:

@@ -18,13 +18,12 @@ class PropertyAssessmentsTest(unittest.TestCase):
         cls.manifest, cls.payloads = assessments.build_release(cls.raw)
 
     def annual(self, code):
-        return json.loads(self.payloads[code])["annual"]
+        return [row for row in json.loads(self.payloads[code])["annual"] if row["year"] <= 2025]
 
     def test_retained_archives_and_flat_release(self):
-        self.assertEqual(self.manifest["years"], list(range(2016, 2026)))
-        self.assertEqual(self.manifest["through"], 2025)
-        self.assertEqual(len(self.payloads), 1721)
-        records = self.manifest["yearlyVerification"]
+        self.assertEqual(self.manifest["years"], list(range(2016, self.manifest["through"] + 1)))
+        self.assertEqual(sum(bool(self.annual(code)) for code in self.payloads), 1721)
+        records = [row for row in self.manifest["yearlyVerification"] if row["year"] <= 2025]
         self.assertTrue(all(record["areaCount"] == 1719 for record in records))
         self.assertEqual([record["zeroAreaCount"] for record in records], [2, 1] + [0] * 8)
         self.assertTrue(all(not any(record["missingCount"].values()) for record in records))

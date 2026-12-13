@@ -12,7 +12,7 @@ on:
       source:
         description: Source to check
         type: choice
-        options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "reins-monthly", "reins-activity", "existing-home-sales-volume", "condo-transactions", "land-transaction-counts", "development-projects"]
+        options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "reins-monthly", "reins-activity", "existing-home-sales-volume", "condo-transactions", "land-transaction-counts", "property-assessments", "property-tax-receipts", "appraisal-roads", "osaka-standard-roads", "nta-road-maps", "development-projects"]
         default: all
       scheduled:
         description: "定刻処理の補完（all限定。出典ごとに前回の成功と再試行を確認）"
@@ -132,6 +132,7 @@ jobs:
     uses: ./.github/workflows/update-source.yml
     secrets:
       DATA_PUBLISHER_PRIVATE_KEY: ${{ secrets.DATA_PUBLISHER_PRIVATE_KEY }}
+      REINFOLIB_API_KEY: ${{ matrix.source == 'appraisal-roads' && secrets.REINFOLIB_API_KEY || '' }}
     with:
       source: ${{ matrix.source }}
       due_only: ${{ inputs.scheduled }}

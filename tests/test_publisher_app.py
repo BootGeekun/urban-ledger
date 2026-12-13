@@ -14,6 +14,12 @@ class PublisherBoundaryTests(unittest.TestCase):
                 workflow = (WORKFLOWS / f"{name}.yml").read_text()
                 before, publisher = workflow.split(f"\n  {job}:\n")
                 self.assertNotIn("data-publisher", before)
+                # Only the read-only XCT001 preparation can receive its own non-publishing key.
+                if name == "update-source":
+                    api_key = "REINFOLIB_API_KEY: ${{ inputs.source == 'appraisal-roads' && secrets.REINFOLIB_API_KEY || '' }}"
+                    self.assertIn(api_key, before.split("        id: prepare\n", 1)[1])
+                    self.assertNotIn("REINFOLIB_API_KEY", publisher)
+                    before = before.replace(api_key, "", 1)
                 self.assertNotIn("secrets.", before)
                 self.assertNotIn(": write", before)
                 self.assertIn("environment: data-publisher", publisher)
@@ -56,6 +62,10 @@ class PublisherBoundaryTests(unittest.TestCase):
                 text = (WORKFLOWS / f"{caller}.yml").read_text()
                 self.assertNotIn("secrets: inherit", text)
                 self.assertNotIn("environment: data-publisher", text)
+                if caller == "check-data-updates":
+                    api_key = "REINFOLIB_API_KEY: ${{ matrix.source == 'appraisal-roads' && secrets.REINFOLIB_API_KEY || '' }}"
+                    self.assertIn(api_key, text.split("  check:\n", 1)[1].split("  development-projects:", 1)[0])
+                    text = text.replace(api_key, "", 1)
                 self.assertEqual(text.count("secrets."), len(targets))
                 for target in targets:
                     self.assertIn(f"    uses: ./.github/workflows/{target}.yml\n" + mapping, text)

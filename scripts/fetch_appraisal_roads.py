@@ -11,10 +11,13 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import sleep
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+from zlib import error as DecompressionError
 
-from publish_appraisal_roads import RAW, SOURCE, USES, Record, read_extract, reference_points
+from publish_appraisal_roads import LAND, RAW, SOURCE, USES, Record, read_extract, reference_points
 from publish_retail_rent import json_bytes
+from source_update_errors import LocalUpdateError, ManualReview, PublicationPending, RetrySource, TRANSPORT_ERRORS, is_transient
 
 
 MAX_RESPONSE_BYTES = 64_000_000
@@ -29,6 +32,16 @@ ROAD = "標準地 接面道路の状況 前面道路 "
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise ValueError("XCT001 moved; verify the API endpoint before sending a key")
+
+
+class ReportsUnavailable(PublicationPending):
+    """An expected area and use have no reports in the requested edition."""
+
+
+def api_key(key):
+    if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
+        raise LocalUpdateError("A valid REINFOLIB_API_KEY is required for retrieval")
+    return key
 
 
 def extract(row, year, prefecture, use):
@@ -56,21 +69,53 @@ def read_response(stream):
 
 
 def download(cache_file, year, prefecture, division, key):
-    if not key or not key.isascii() or not key.isprintable() or any(c.isspace() for c in key):
-        raise ValueError("A valid REINFOLIB_API_KEY is required for retrieval")
+    api_key(key)
+    request_id = f"XCT001 {year}/{prefecture}/{division}"
     # Keep the retrieval log private. Neither response bodies, headers nor exception text belong in it.
     entry = {"startedAt": datetime.now(JST).isoformat(timespec="seconds"),
              "year": year, "area": prefecture, "division": division}
     with (cache_file.parent / "XCT001-requests.jsonl").open("a", encoding="utf-8") as log:
         try:
             save_response(cache_file, year, prefecture, division, key)
-        except Exception as exc:
-            entry.update(status=getattr(exc, "code", None), error=type(exc).__name__)
-            raise
+        except HTTPError as exc:
+            entry["status"] = status = exc.code
+            exc.close()
+            # Credentials are not part of the source revision. Never put an
+            # edition on permanent hold just because a key needs to be rotated.
+            if status in (401, 403):
+                raise LocalUpdateError(f"{request_id}: HTTP {status}; verify API access") from None
+            if status == 404:
+                raise ReportsUnavailable(f"{request_id}: reports are unavailable") from None
+            if is_transient(exc):
+                raise RetrySource(f"{request_id}: temporary HTTP {status}") from None
+            raise ManualReview(f"{request_id}: unexpected HTTP {status}; verify API access") from None
+        except TRANSPORT_ERRORS as exc:
+            entry["error"] = "transport"
+            if is_transient(exc):
+                raise RetrySource(f"{request_id}: temporary communication failure") from None
+            raise ManualReview(f"{request_id}: API connection could not be verified") from None
+        except ReportsUnavailable:
+            entry.update(status=200, error="no reports")
+            raise ReportsUnavailable(f"{request_id}: reports are unavailable") from None
+        except EOFError:
+            entry["error"] = "truncated response"
+            raise RetrySource(f"{request_id}: incomplete response") from None
+        except (ValueError, RecursionError, DecompressionError, gzip.BadGzipFile):
+            entry["error"] = "response format"
+            raise ManualReview(f"{request_id}: unexpected response format") from None
         else:
             entry["status"] = 200
         finally:
             log.write(json.dumps(entry) + "\n")
+
+
+def response_reports(raw):
+    parsed = json.loads(raw)
+    if not isinstance(parsed, dict) or parsed.get("status") != "OK" or not isinstance(parsed.get("data"), list):
+        raise ValueError("Unexpected XCT001 response body")
+    if not parsed["data"]:
+        raise ReportsUnavailable("XCT001 returned no reports")
+    return parsed["data"]
 
 
 def save_response(cache_file, year, prefecture, division, key):
@@ -86,8 +131,11 @@ def save_response(cache_file, year, prefecture, division, key):
             raw = read_response(response)
         else:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
-        if len(raw) > MAX_RESPONSE_BYTES or json.loads(raw).get("status") != "OK":
-            raise ValueError("Unexpected XCT001 response body")
+        if len(raw) > MAX_RESPONSE_BYTES:
+            raise ValueError("XCT001 response too large")
+        if key.encode("ascii") in raw:
+            raise ValueError("XCT001 response contains request credentials")
+        response_reports(raw)
     with NamedTemporaryFile(dir=cache_file.parent, delete=False) as stream:
         tmp = Path(stream.name)
         try:
@@ -98,30 +146,47 @@ def save_response(cache_file, year, prefecture, division, key):
             tmp.unlink(missing_ok=True)
 
 
-def retain_prefecture(year, pref, expected, cache, retrieve, output):
+def retain_prefecture(year, pref, expected, cache, retrieve, output, *, key=None):
+    if retrieve and key is None:
+        key = os.environ.get("REINFOLIB_API_KEY", "")
     requests = {}
     records = []
     for use in sorted({key[1] for key in expected}):
         division = use[1:]
         file = cache / f"{pref}-{year}-{division}.json.gz"
-        if not file.exists() and retrieve:
-            download(file, year, pref, division, os.environ.get("REINFOLIB_API_KEY", "").strip())
-            # The source requests spaced calls. Do not retry bursts or issue requests in parallel.
-            sleep(INTERVAL_SECONDS)
-        with file.open("rb") as stream:
-            raw = read_response(stream)
-        parsed = json.loads(raw)
-        if parsed["status"] != "OK" or not isinstance(parsed["data"], list):
-            raise ValueError(f"{file}: invalid XCT001 status or reports")
-        batch = [extract(row, year, pref, use) for row in parsed["data"]]
+        try:
+            if not file.exists() and retrieve:
+                try:
+                    download(file, year, pref, division, key)
+                finally:
+                    # The source requests spaced calls, including after a no-data response.
+                    sleep(INTERVAL_SECONDS)
+            with file.open("rb") as stream:
+                raw = read_response(stream)
+            batch = [extract(row, year, pref, use) for row in response_reports(raw)]
+        except ReportsUnavailable:
+            if records:
+                raise PublicationPending(f"XCT001 {year}/{pref}: partially available edition") from None
+            raise
+        except (LocalUpdateError, ManualReview, RetrySource):
+            raise
+        except (ValueError, KeyError, TypeError, AttributeError, EOFError, RecursionError,
+                DecompressionError, gzip.BadGzipFile):
+            raise ManualReview(f"XCT001 {year}/{pref}/{division}: unexpected response format or report fields") from None
+        if key and any(key in field for record in batch for field in record):
+            raise ManualReview(f"XCT001 {year}/{pref}/{division}: unexpected response content")
+        actual = Counter(record.point for record in batch)
+        required = Counter({point: 2 for point in expected if point[1] == use})
+        if actual - required:
+            raise ManualReview(f"XCT001 {year}/{pref}/{division}: unexpected sites or report counts against L01")
+        if actual != required:
+            raise PublicationPending(f"XCT001 {year}/{pref}/{division}: partially available edition")
         requests[division] = {
             "reportCount": len(batch), "responseBytes": len(raw),
             "cachedOn": datetime.fromtimestamp(file.stat().st_mtime, JST).date().isoformat(),
             "responseSha256": sha256(raw).hexdigest(),
         }
         records.extend(batch)
-    if Counter(r.point for r in records) != Counter({key: 2 for key in expected}):
-        raise ValueError(f"{year}/{pref}: unexpected sites or report counts")
     data = gzip.compress(json_bytes(sorted(records)), mtime=0)
     dest = output / (pref + ".json.gz")
     dest.write_bytes(data)
@@ -130,18 +195,27 @@ def retain_prefecture(year, pref, expected, cache, retrieve, output):
     return entry
 
 
-def collect(year, cache, retrieve, output):
+def collect(year, cache, retrieve, output, *, land=LAND):
     if output.exists():
         raise ValueError(f"Refusing to replace {output}. Use a new output path to compare revisions.")
-    reference = reference_points(year)
+    reference = reference_points(year, land)
+    key = os.environ.get("REINFOLIB_API_KEY", "") if retrieve else None
     if retrieve:
         cache.mkdir(parents=True, exist_ok=True, mode=0o700)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         directory = Path(temp) / "snapshot"
         directory.mkdir()
-        entries = {pref: retain_prefecture(year, pref, sites, cache, retrieve, directory)
-                   for pref, sites in sorted(reference.items())}
+        entries = {}
+        for pref, sites in sorted(reference.items()):
+            try:
+                entries[pref] = retain_prefecture(year, pref, sites, cache, retrieve, directory, key=key)
+            except ReportsUnavailable:
+                if entries:
+                    raise PublicationPending(f"XCT001 {year}/{pref}: partially available edition") from None
+                raise PublicationPending(
+                    f"XCT001 {year}/{pref}: publication unconfirmed for the first expected request",
+                ) from None
         index = {"api": "XCT001", "reportYear": year, "fields": Record._fields,
                  "prefectures": entries}
         (directory / "manifest.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

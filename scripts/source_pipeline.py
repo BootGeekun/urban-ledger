@@ -20,12 +20,16 @@ ADAPTER_ENV = {
 }
 
 
-def run_adapter(script, arguments, *, capture=False):
+def run_adapter(script, arguments, *, capture=False, appraisal_key=False):
     path = SCRIPTS / script
     if not path.is_file():
         raise ValueError(f"Source adapter is missing: {script}")
     # The data adapters need system, network and Git settings, but no Actions credentials.
     env = {key: value for key, value in os.environ.items() if key in ADAPTER_ENV or key.startswith("LC_")}
+    # The check only reads the adopted L01 edition. Only the read-only preparation
+    # job for XCT001 may need the subscription key, never a verifier or publisher.
+    if appraisal_key and os.environ.get("REINFOLIB_API_KEY"):
+        env["REINFOLIB_API_KEY"] = os.environ["REINFOLIB_API_KEY"]
     return subprocess.run(
         [sys.executable, "-B", str(path), *arguments], cwd=SCRIPTS.parent,
         env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE if capture else None,
@@ -93,7 +97,7 @@ def run_pipeline(args, source):
         if args.plan is None:
             raise ValueError(f"Preparing {source.id} requires --plan")
         arguments.extend(("--plan", str(args.plan.absolute())))
-    return run_adapter(source.prepare_script, arguments).returncode
+    return run_adapter(source.prepare_script, arguments, appraisal_key=source.id == "appraisal-roads").returncode
 
 
 def main(argv=None):

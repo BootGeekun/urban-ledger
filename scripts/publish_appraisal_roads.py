@@ -179,6 +179,11 @@ def report_years(raw_dir):
     return retained
 
 
+def land_dictionary_url(year):
+    edition = "v3_1" if year <= 2023 else str(year)
+    return f"https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-{edition}.html"
+
+
 def build_release(raw_dir=RAW, land=LAND, land_manifest=LAND_MANIFEST):
     years = report_years(raw_dir)
     dictionaries = {entry["year"]: entry["data_dictionary_url"]
@@ -208,8 +213,7 @@ def build_release(raw_dir=RAW, land=LAND, land_manifest=LAND_MANIFEST):
         prior_sites = current_sites
         for code, stats in counts.items():
             by_area[code].append(coverage(year, stats))
-        expected = "v3_1" if year <= 2023 else str(year)
-        if dictionaries.get(year) != f"https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-{expected}.html":
+        if dictionaries.get(year) != land_dictionary_url(year):
             raise ValueError(f"{year}: review the L01 source URL")
         verification.append({**coverage(year, total), "landSource": dictionaries[year],
                              "manifestSha256": sha256((directory / "manifest.json").read_bytes()).hexdigest()})

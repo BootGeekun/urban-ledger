@@ -322,9 +322,87 @@ def check_land_counts(base, head, changes):
     require(changes == expected, "Unexpected municipal update files")
 
 
+def check_annual_property(source, base, head, changes):
+    """Allow a single new nationwide year after CI rebuilt every file from immutable inputs."""
+    raw, published = SOURCE_PATHS[source]
+    index = published + "current.json"
+    before, after = (read_json(commit, index) for commit in (base, head))
+    year = after["through"]
+    appraisal = source == "appraisal-roads"
+    variable = {"version", "areas", "sha256", "years", "through", "yearlyVerification"}
+    stable_fields(before, after, variable | ({"reportYears"} if appraisal else set()))
+    require(after["dataset"] == source and type(year) is int and year == before["through"] + 1
+            and after["years"] == before["years"] + [year]
+            and len(after["yearlyVerification"]) == len(after["years"])
+            and after["yearlyVerification"][:-1] == before["yearlyVerification"],
+            "Expected one new year with unchanged historical source records")
+    codes = before["areas"].keys()
+    require(codes == after["areas"].keys() == before["sha256"].keys() == after["sha256"].keys(),
+            "Annual publication area roster changed")
+    changed = [code for code in codes if before["sha256"][code] != after["sha256"][code]]
+    require(changed, "No new annual measurements")
+    expected = modified_paths(index, *(published + f"areas/{code}.json" for code in changed))
+    previous, latest = after["yearlyVerification"][-2:]
+    if appraisal:
+        # A report normally quotes the previous year's road price. Publish the
+        # report only with the L01 edition that accounts for every expected site.
+        report = year + 1
+        require(after["reportYears"] == before["reportYears"] + [report] and latest["reportYear"] == report,
+                "Appraisal year differs from the price year")
+        archive = read_json(base, "data/raw/land-prices/manifest.json")["archives"]
+        require([item["point_count"] for item in archive if item["year"] == report] == [latest["siteCount"]]
+                and latest["siteCount"] == sum(latest[k] for k in ("priced", "unlisted", "multiplier", "conflict")),
+                "Appraisal site coverage differs from the accepted L01 edition")
+        # Changes in coverage can be real. A large break deserves a source review.
+        for key in ("siteCount", "priced"):
+            require(0 < previous[key] and abs(latest[key] - previous[key]) <= 0.10 * previous[key],
+                    "Appraisal coverage changed by more than 10%")
+        expected[f"{raw}{report}/manifest.json"] = "A"
+        expected.update({f"{raw}{report}/{pref:02d}.json.gz": "A" for pref in range(1, 48)})
+    else:
+        manifest = raw + "manifest.json"
+        old, new = (read_json(commit, manifest) for commit in (base, head))
+        stable_fields(old, new, {"sources"})
+        entry = new["sources"][-1]
+        require(new["sources"][:-1] == old["sources"] and entry["year"] == latest["year"] == year
+                and previous["areaCount"] == latest["areaCount"] == len(changed),
+                "Annual municipal history or coverage changed")
+        expected[manifest] = "M"
+        if source == "property-assessments":
+            require(latest["buildings"]["areaCount"] == latest["areaCount"]
+                    and latest["zeroAreaCount"] == previous["zeroAreaCount"]
+                    and not any(latest["missingCount"].values()),
+                    "Missing or changed land and building coverage")
+            for field, document, table in ((latest, entry, "2"), (latest["buildings"], entry["buildings"], "22")):
+                name = f"{year}-table-{table}.xlsx"
+                require(document["archive"] == name and field["archiveSha256"] == document["archiveSha256"],
+                        "Unexpected assessment workbook")
+                expected[raw + name] = "A"
+            evidence = entry["buildings"].get("nationalVerification")
+            if evidence is not None:
+                name = f"{year}-table-22-national.xlsx"
+                require(evidence["archive"] == name and latest["buildings"]["nationalVerification"] == evidence,
+                        "Unexpected national assessment workbook")
+                expected[raw + name] = "A"
+        else:
+            require(all(previous[k] == latest[k] for k in ("municipalityCount", "nonApplicableWardCount"))
+                    and latest["parts"] == entry["parts"] and latest.get("forms") == entry.get("forms")
+                    and len(entry.get("forms", [])) == 2, "Receipt tables or coverage changed")
+            parts = [(part["tableNumber"], part["part"], part["format"]) for part in entry["parts"]]
+            require(parts == [("06", 1, "xlsx"), ("06", 2, "xlsx"), ("52", 1, "xlsx")],
+                    "Review the municipal or Tokyo table format")
+            for table, part, _ in parts:
+                expected[f"{raw}{year}-table-{table}-{part}.xlsx"] = "A"
+            for table in ("06", "52"):
+                expected[f"{raw}{year}-form-{table}.xlsx"] = "A"
+    require(changes == expected, "Unexpected annual files or replaced archives")
+
+
 def check_statistics(source: str, base: str, head: str) -> None:
     """Raise ValueError with a review reason when the verified update is outside policy."""
     checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
+              **{name: partial(check_annual_property, name)
+                 for name in ("property-assessments", "property-tax-receipts", "appraisal-roads")},
               **{name: partial(check_regional_market, name) for name in REGIONAL_MARKETS},
               **{name: partial(check_reins, name) for name in REINS}}
     require(isinstance(source, str) and source in checks, "Statistics source requires manual review")

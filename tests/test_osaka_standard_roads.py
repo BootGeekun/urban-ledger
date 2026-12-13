@@ -7,7 +7,6 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from fetch_osaka_standard_roads import read_listing
 import publish_osaka_standard_roads as roads
-from publish_retail_rent import verify_flat
 
 
 class OsakaStandardRoadsTest(unittest.TestCase):
@@ -17,7 +16,7 @@ class OsakaStandardRoadsTest(unittest.TestCase):
         cls.areas = {code: json.loads(payload) for code, payload in cls.payloads.items()}
 
     def test_published_coverage_and_hashes(self):
-        verify_flat(roads.PUBLISHED, self.release, self.payloads)
+        roads.publish_archive(roads.RAW_ROOT, roads.PUBLISHED, verify=True)
         self.assertEqual(self.release["baseFiscalYear"], 2024)
         self.assertEqual(self.release["years"], [2024, 2025, 2026])
         self.assertEqual(self.release["unit"], "円/㎡")

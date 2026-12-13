@@ -7,6 +7,8 @@ from tempfile import TemporaryDirectory
 
 from project_history_review import ORIGINALS, PDF_NAME, PUBLISHED, SNAPSHOT
 from project_sources import COLLECTOR_DOMAINS
+from annual_property_paths import permitted as annual_path
+from source_registry import ANNUAL_PROPERTY
 from source_update_pr import SHA, SOURCE_INPUTS, SOURCE_PATHS, UpdateError, git, review_commit, sha
 
 
@@ -55,6 +57,9 @@ def _owners(path):
         (parent == ORIGINALS and PDF_NAME.fullmatch(name))
     ):
         return {collector}
+    # New immutable gzipped extracts and ward PDFs belong only to their exact collector.
+    if name.endswith((".json.gz", ".pdf")):
+        return {source for source in ANNUAL_PROPERTY if annual_path(source, path, added=True)}
     if name.endswith((".csv", ".json", ".xls", ".xlsx", ".xls.xz", ".zip")):
         return {source for source, prefixes in SOURCE_PATHS.items() if path.startswith(prefixes)}
     return set()

@@ -25,7 +25,7 @@ check-census-small-areas.yml  週次・手動
 
 | 責務 | 担当 | 判断の例 |
 |---|---|---|
-| いつ実行するか | [定期起動](../.github/workflows/check-data-updates.yml) と [統計の判定](../scripts/statistics_schedule.py) | 最後の成功から13時間以上か、再試行が必要か |
+| いつ実行するか | [定期起動](../.github/workflows/check-data-updates.yml) と [統計の判定](../scripts/statistics_schedule.py) | 前回の成功から通常は13時間、[路線価と固定資産税](update-timing.md#路線価と固定資産税)は157時間経過したか。失敗した対象は再試行する |
 | 何を取りに行くか | [統計の出典定義](../scripts/source_registry.py) と [共通コマンド](../scripts/source_pipeline.py) | 出典IDから照会と取り込みのプログラムを選ぶ。公表版や表の読み取りは各プログラムが担当 |
 | どこまで進めるか | [統計の共通ワークフロー](../.github/workflows/update-source.yml) | 変更なしで終了、レビュー中の版を維持、原本から再生成、または検証失敗で保留 |
 | 掲載内容が変化したか | [開発計画などの収集](../.github/workflows/collect-development-discovery.yml) | 一覧・明細・PDFの確認状況と案件の変化を区別。各収集対象の前回成功から157時間以上で確認する |

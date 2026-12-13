@@ -15,23 +15,27 @@ class PropertyTaxReceiptsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.raw = receipts.DATA / "raw" / receipts.DATASET
-        cls.manifest, cls.payloads = receipts.build_release(cls.raw)
+        cls.sources = receipts.source_entries(cls.raw)
+        cls.manifest, cls.payloads = receipts.build_release(cls.raw, cls.sources)
 
     def annual(self, code):
         return {row["year"]: row for row in json.loads(self.payloads[code])["annual"]}
 
     def test_archive_formats_and_flat_release(self):
-        self.assertEqual(self.manifest["years"], list(range(2015, 2026)))
-        self.assertEqual(self.manifest["through"], 2025)
+        through = self.sources[-1]["year"]
+        self.assertGreaterEqual(through, 2025)
+        self.assertEqual(self.manifest["years"], list(range(2015, through + 1)))
+        self.assertEqual(self.manifest["through"], through)
         self.assertEqual(self.manifest["unit"], "千円")
-        self.assertEqual(len(self.payloads), 1744)
+        self.assertGreaterEqual(len(self.payloads), 1744)
         verification = self.manifest["yearlyVerification"]
         for release in verification:
             self.assertEqual((release["areaCount"], release["municipalityCount"], release["nonApplicableWardCount"]),
                              (1742, 1718, 23))
             self.assertEqual([part["tableNumber"] for part in release["parts"]], ["06", "06", "52"])
-            kind = "xlsx" if release["year"] == 2025 else "csv"
-            self.assertEqual([part["format"] for part in release["parts"]], [kind] * 3)
+            if release["year"] <= 2025:
+                kind = "xlsx" if release["year"] == 2025 else "csv"
+                self.assertEqual([part["format"] for part in release["parts"]], [kind] * 3)
         receipts.verify_flat(receipts.DATA / "published" / receipts.DATASET, self.manifest, self.payloads)
 
     def test_municipal_values_match_legacy_csv_and_xlsx(self):
@@ -72,7 +76,7 @@ class PropertyTaxReceiptsTest(unittest.TestCase):
                          {"leviedThousandYen": 0, "receivedThousandYen": 0})
         self.assertEqual(self.annual("01100")[2015]["areaName"], "札幌市")
         self.assertEqual(list(self.annual("04423")), [2015])
-        self.assertEqual(list(self.annual("04216")), list(range(2016, 2026)))
+        self.assertEqual([year for year in self.annual("04216") if year <= 2025], list(range(2016, 2026)))
         self.assertNotIn("27144", self.payloads)
 
     def test_group_validation_preserves_missing_and_rejects_inconsistent_totals(self):
@@ -96,7 +100,7 @@ class PropertyTaxReceiptsTest(unittest.TestCase):
             "archive": "sample.csv.gz", "archiveSource": "https://www.e-stat.go.jp/stat-search/sample",
             "format": "csv", "sourceBytes": len(data), "sourceSha256": sha256(data).hexdigest(),
         }
-        sources = [{"parts": [entry]}]
+        sources = [{"year": 2024, "parts": [entry]}]
         with TemporaryDirectory() as directory, patch.object(receipts, "sleep"):
             root = Path(directory)
             with patch.object(receipts, "build_opener") as build:
