@@ -27,3 +27,5 @@ python3 -B -m unittest discover -s tests -p test_osaka_standard_roads.py
 ## 公開ファイル
 
 `data/published/osaka-standard-roads/current.json` に年度・単位・出典・加工方法・用途地区の凡例と区別ファイルのSHA-256を記録する。地区データは `areas/{自治体コード}.json`。各 `sites` 行は `siteNumber`、`useDistrict`、`address`、修正前の `baseRoadValue`（円/㎡）、年度順の `annual` を持つ。各年度の `year` は西暦に換算した年度、`adjustmentRate` はパーセント、`roadValue` は修正後の参考値（円/㎡）。地点番号は同じ区の同じ基準年度内の識別に使う。
+
+区別の原表PDFは目録の `verification.wards[区コード].source` と区別ファイルの `source` に同じURLを記録する。ファイル名が変わった際も区名・見出し・SHA-256を確認し、両方の掲載先が一致する版を使う。
