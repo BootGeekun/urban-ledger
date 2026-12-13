@@ -184,7 +184,7 @@ class MarketUpdates(unittest.TestCase):
             shutil.copyfile(volume.RAW / manifest["file"], raw / manifest["file"])
             (raw / "manifest.json").write_bytes(json_bytes(manifest))
             _, release = volume.load_release(raw)
-            (published / "current.json").write_bytes(json_bytes(release))
+            volume.write_release(published, release)
             editions.append((self.commit(), release["series"][-1]))
         (base, previous), (head, current) = editions
         check_statistics(volume.DATASET, base, head)

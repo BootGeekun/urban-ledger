@@ -23,7 +23,7 @@ LAND_STATION = "land-station"
 STATION_OUTPUTS = ("land-points", "land-station-context", STATION,
                    "station-directory", "station-land-areas")
 REINS = ("reins-monthly", "reins-activity")
-MARKET = (*REINS, "existing-home-sales-volume")
+MARKET = (*REINS, "existing-home-sales-volume", "condo-transactions", "land-transaction-counts")
 CHECKS = (
     "retail-rent", LAND, LAND_STATION,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",

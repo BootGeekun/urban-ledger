@@ -87,6 +87,8 @@ jobs:
             /data/raw/reins-monthly/manifest.json
             /data/raw/reins-activity/manifest.json
             /data/raw/existing-home-sales-volume/manifest.json
+            /data/raw/condo-transactions/manifest.json
+            /data/raw/land-transaction-counts/manifest.json
             /data/raw/prefecture-land-price-survey/manifest.json
             /data/raw/prefecture-land-price-survey/history-manifest.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

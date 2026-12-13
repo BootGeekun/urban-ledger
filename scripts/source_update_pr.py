@@ -14,8 +14,12 @@ from urllib.parse import quote, urlparse
 
 REINS = ("reins-monthly", "reins-activity")
 VOLUME = "existing-home-sales-volume"
+TRANSACTIONS = "condo-transactions"
+LAND_COUNTS = "land-transaction-counts"
+REGIONAL_MARKETS = (VOLUME, TRANSACTIONS)
+MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
-    **{source: (f"data/raw/{source}/", f"data/published/{source}/") for source in (*REINS, VOLUME)},
+    **{source: (f"data/raw/{source}/", f"data/published/{source}/") for source in MARKETS},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "residential-condo-price-index": (
@@ -78,9 +82,14 @@ REINS_MODULES = (
     *ESTAT_XLS_MODULES, "import_reins_monthly", "reins_activity", "reins_contracts", "reins_listing",
     "publish_reins", "update_reins",
 )
+VOLUME_MODULES = (*MLIT_XLS_MODULES, "market_download", "market_region_files", "publish_existing_home_sales_volume",
+                  "update_existing_home_sales_volume")
 SOURCE_MODULES = {
     **dict.fromkeys(REINS, REINS_MODULES),
-    VOLUME: (*MLIT_XLS_MODULES, "publish_existing_home_sales_volume", "update_existing_home_sales_volume"),
+    VOLUME: VOLUME_MODULES,
+    TRANSACTIONS: (*VOLUME_MODULES, "publish_residential_condo_price_index", "update_residential_condo_price_index",
+                   "publish_condo_transactions", "update_condo_transactions"),
+    LAND_COUNTS: (*MLIT_XLS_MODULES, "market_download", "publish_land_transaction_counts", "update_land_transaction_counts"),
     "resident-registry": REGISTRY_MODULES,
     "resident-ages": (*REGISTRY_MODULES, "check_resident_ages_update", "prepare_resident_ages_update",
                       "publish_resident_ages"),
@@ -115,6 +124,8 @@ TITLES = {
     "reins-monthly": "中古マンションと中古戸建ての全国・都道府県別の成約を更新",
     "reins-activity": "売買・賃貸の新規登録・成約報告・月末登録を更新",
     VOLUME: "既存住宅販売量指数の全国・地域別データを更新",
+    TRANSACTIONS: "マンションの取引件数・取引面積を更新",
+    LAND_COUNTS: "市区町村別の土地取引件数を更新",
     "resident-registry": "住民基本台帳の全国データを更新",
     "resident-ages": "住民基本台帳の年齢別人口を更新",
     "residential-condo-price-index": "マンション（区分所有）の住宅価格指数を更新",
@@ -160,7 +171,13 @@ CENSUS_SMALL_AREA_PATH = re.compile(
     r"|published/census-small-areas/(?:current\.json|areas/[0-9]{5}\.json))"
 )
 MARKET_MONTH = r"[0-9]{4}-(?:0[1-9]|1[0-2])"
-VOLUME_ARCHIVE = re.compile(rf"volume-{MARKET_MONTH}-[0-9a-f]{{12}}\.xlsx")
+MARKET_ARCHIVES = {
+    VOLUME: re.compile(rf"volume-{MARKET_MONTH}-[0-9a-f]{{12}}\.xlsx"),
+    TRANSACTIONS: re.compile(rf"transactions-{MARKET_MONTH}-[0-9a-f]{{12}}\.xlsx"),
+    LAND_COUNTS: re.compile(r"workbooks/[0-9]{4}-[0-9a-f]{12}\.xls"),
+}
+REGIONAL_AREA = re.compile(r"areas/(?:1|2-[1-9]|[34]-[1-3])\.json")
+MUNICIPAL_AREA = re.compile(r"(?:areas/[0-9]{5}|catalogs/(?:0[1-9]|[1-3][0-9]|4[0-7]))\.json")
 REINS_TABLE = re.compile(rf"tables/{MARKET_MONTH}-[0-9a-f]{{12}}\.json")
 REINS_SUMMARY = re.compile(rf"{MARKET_MONTH}\.json")
 REINS_AREA = re.compile(r"areas/[a-z0-9-]+\.json")
@@ -281,16 +298,18 @@ def validate_paths(source, base, tree):
             if (not CENSUS_SMALL_AREA_PATH.fullmatch(decoded) or new_mode == b"000000"
                     or (archive and old_mode != b"000000")):
                 raise UpdateError(f"Unexpected census small-area update path: {decoded!r}")
-        if source in (*REINS, VOLUME):
+        if source in MARKETS:
             raw, published = SOURCE_PATHS[source]
             if decoded.startswith(raw):
                 name = decoded.removeprefix(raw)
-                archive = VOLUME_ARCHIVE if source == VOLUME else REINS_TABLE
+                archive = MARKET_ARCHIVES.get(source, REINS_TABLE)
                 valid = name == "manifest.json" or (archive.fullmatch(name) and old_mode == b"000000")
             else:
                 name = decoded.removeprefix(published)
                 valid = (name == "current.json" or (source in REINS and REINS_AREA.fullmatch(name))
-                         or (source == "reins-monthly" and REINS_SUMMARY.fullmatch(name)))
+                         or (source == "reins-monthly" and REINS_SUMMARY.fullmatch(name))
+                         or (source in REGIONAL_MARKETS and (name == "catalog.json" or REGIONAL_AREA.fullmatch(name)))
+                         or (source == LAND_COUNTS and MUNICIPAL_AREA.fullmatch(name)))
             if new_mode == b"000000" or not valid:
                 raise UpdateError(f"Unexpected market update path: {decoded!r}")
         if source == "residential-condo-price-index":
@@ -389,8 +408,8 @@ class Review:
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):
                 areas += f" ({len(current['areas'])} total in the updated release)"
-        if self.source in ("residential-condo-price-index", VOLUME):
-            if self.source == VOLUME:
+        if self.source in ("residential-condo-price-index", *REGIONAL_MARKETS):
+            if self.source in REGIONAL_MARKETS:
                 from update_existing_home_sales_volume import compare_series
             else:
                 from publish_residential_condo_price_index import compare_series

@@ -150,6 +150,16 @@ class ExistingHomeSalesVolumeTests(unittest.TestCase):
         with self.assertRaises(update.RetrySource):
             update.check(self.august, fetch_listing=unavailable)
 
+    def test_short_workbook_or_listing_is_retryable_not_a_permanent_hold(self):
+        for payload, resource in ((self.august_archive, update.fetch_archive), (listing(self.august), update.fetch)):
+            with self.subTest(resource=resource), patch("market_download.build_opener") as opener:
+                response = opener.return_value.open.return_value.__enter__.return_value
+                response.status = 200
+                response.headers = {"Content-Length": str(len(payload))}
+                response.read.return_value = payload[:-16]
+                with self.assertRaises(update.RetrySource):
+                    resource(self.august["archiveSource"] if resource == update.fetch_archive else publish.SOURCE)
+
     def test_check_needs_only_the_manifest(self):
         with TemporaryDirectory() as directory:
             repo = Path(directory)
@@ -171,7 +181,7 @@ class ExistingHomeSalesVolumeTests(unittest.TestCase):
             (repo / update.RAW).mkdir(parents=True)
             (repo / update.PUBLISHED).mkdir(parents=True)
             (repo / update.MANIFEST).write_bytes(publish.json_bytes(self.july))
-            (repo / update.CURRENT).write_bytes(publish.json_bytes(self.july_release))
+            publish.write_release(repo / update.PUBLISHED, self.july_release)
             (repo / update.RAW / JULY).write_bytes(self.july_archive)
 
             def git(*args):

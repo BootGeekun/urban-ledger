@@ -1,4 +1,4 @@
-# 中古住宅の価格、売買・賃貸の登録、販売量を月ごとに追う
+# 中古住宅の成約、売買・賃貸の登録、販売量、登記に基づく取引を追う
 
 「いくらで売れたか」「どのくらい登録され、成約報告があったか」「取引の量がどの程度動いたか」を別々の系列で確認する。対象月は最新の公表日と異なる。掲載範囲は初回取り込み時点で、更新後の終端は目録の `through` で読める。
 
@@ -7,6 +7,8 @@
 | `reins-monthly` | 2018年1月〜2026年11月、107か月 | 全国、47都道府県、10広域。北海道の重複を除き57地域 | [目録](../data/published/reins-monthly/current.json)・[大阪府](../data/published/reins-monthly/areas/27.json) |
 | `reins-activity` | 2022年1月〜2026年10月、58か月 | 全国、10広域 | [目録](../data/published/reins-activity/current.json)・[近畿圏](../data/published/reins-activity/areas/kinki.json) |
 | `existing-home-sales-volume` | 2008年1月〜2026年8月、224か月 | 全国、9地方、3都市圏、東京都・愛知県・大阪府の計16地域 | [16地域の時系列](../data/published/existing-home-sales-volume/current.json) |
+| `condo-transactions` | 2008年4月〜2026年8月、221か月 | 全国、9地方、3都市圏、東京都・愛知県・大阪府の計16地域 | [地域別目録](../data/published/condo-transactions/catalog.json)・[大阪府](../data/published/condo-transactions/areas/4-3.json) |
+| `land-transaction-counts` | 2005年4月〜2026年2月、251か月 | 過去の市区町村も含む2,728コード。地域ごとに収録月が異なる | [大阪府内の目録](../data/published/land-transaction-counts/catalogs/27.json)・[大阪市北区](../data/published/land-transaction-counts/areas/27127.json) |
 
 ## 地域と時点の選び方
 
@@ -14,7 +16,7 @@
 
 - RETPCの目録の `areas` から希望する地域の `path` を読み、同じディレクトリを基準に地域ファイルを取得する。`00` は全国、`01`～`47` は都道府県コード。活用状況の `01` は北海道の広域集計を表す。行は `rows` に月の昇順で並ぶ。
 - 同じ「中部圏」でも成約は愛知・岐阜・三重・静岡の4県、活用状況は愛知・岐阜・三重の3県。活用状況の「中部4県」は富山・石川・福井・静岡。対象の県が原表の注記に列挙されている場合は `prefectures` を参照する。資料をまたぐときは地域名だけで結合しない。
-- 国交省の `series[]` は `code` と `name` で選ぶ。各系列の `prefectureCodes` が範囲を表す。大阪府は `4-3`、京阪神圏は `3-3`、近畿地方は `2-6`。全国、地方、都市圏、都府県の範囲には重複がある。
+- 販売量指数とマンションの取引件数・面積は、`catalog.json` の地域目録から1地域を取得できる。全体版 `current.json` の `series[]` は `code` と `name` で選ぶ。各系列の `prefectureCodes` が範囲を表す。大阪府は `4-3`、京阪神圏は `3-3`、近畿地方は `2-6`。全国、地方、都市圏、都府県の範囲には重複がある。
 
 ## 読み方と制約
 
@@ -56,14 +58,30 @@
 
 `rows[].values` の各系列は、2010年平均を100とする季節調整済み販売量指数 `seasonallyAdjustedIndex`、対前月比（%）`monthOverMonthPercent`、季節調整前サンプル数 `sampleCount` を持つ。最初の月は前月比が `null`。価格の変化やREINSの報告件数とは対象が異なる。指数は原表の精度で保存し、画面では必要な桁に丸める。
 
+### 国交省のマンション取引件数・面積
+
+[国土交通省「不動産取引件数・面積」](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000085.html)・[集計方法](https://www.mlit.go.jp/common/001360418.pdf)・[保存した原本の目録](../data/raw/condo-transactions/manifest.json)・[利用条件](https://www.mlit.go.jp/link.html)
+
+土地と建物の所有権移転登記を突合できたマンション（区分所有）の月次取引を抽出した。件数 `count` と面積の合計 `areaSqm`（㎡）は同じ月・地域の数値。初回公表後3か月は改訂があり得る。2026年8月の大阪府は2,514件、面積合計119,347.55㎡。登録機関への成約報告と登記で対象が異なるため、REINSの件数と足し合わせない。
+
+### 国交省の市区町村別土地取引件数
+
+[国土交通省「土地取引件数」市町村一括](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk2_000029.html)・[原本22年分の目録](../data/raw/land-transaction-counts/manifest.json)・[重複行の照合に使った地域別表](../data/raw/land-transaction-counts/references/manifest.json)・[利用条件](https://www.mlit.go.jp/link.html)
+
+`catalogs/27.json` のように都道府県コードで目録を開き、`areas` の市区町村コードでファイルの `path` と `sha256` を得る。`rows[].transactionCount` は土地の売買・払下げ・買収を登記申請単位で集計した件数。区分所有に係る土地取引も含む。大阪市・堺市の全市行はなく、区を指定する。年ごとの行政区再編は遡及調整しない。
+
+- 同じ公表資料でも、暫定値が表によって異なることがある。2026年2月の大阪市北区は[市町村一括](https://www.mlit.go.jp/totikensangyo/content/002026324.xls)が280件、[近畿の大阪市シート](https://www.mlit.go.jp/totikensangyo/content/002026328.xls)が244件。堺市西区も103件と92件で、差の原因は未確認。単一の時系列には市町村一括を使う。大阪市・堺市の31区で今回照合した2026年1〜2月については、別表の値と根拠も行の `regionalComparison` に保持した。これは照合時点で固定した参考資料で、地域別表の定期収集は行わない。全体目録の `months[].totalCount` は検査用で、同月は119,072件。[全国表](https://www.mlit.go.jp/totikensangyo/content/1-2_1_202604.xls)の全国計92,740件と区別する。
+- 空欄は `null`、原表に掲載のない月は行なし。数値のある範囲は `firstReportedMonth`〜`lastReportedMonth`、行のある範囲は `from`〜`through`。単純に末尾を最新の数値とはみなさない。
+- 同じコードで複数の名義があるときは内訳を残す。初回は同一自治体であることと別表の合計を確認できた38地域月に限り、照合先を記録して公表値を採用した。帰属が曖昧な7地域月は `null`。旧原本の変更で照合が成立しなくなった場合は要確認となる。
+
 ## 保存と更新
 
-3対象とも既存の [Check public data sources](../.github/workflows/check-data-updates.yml) で確認する。初回以降は各対象の前回成功から13時間が経過すると確認対象になる。時刻の保証はなく、各資料の公表も月ごとに異なる。新しい版がなければデータPRを作らない。更新は別々のジョブで検証し、対象ごとのPRに提出する。[通常更新の採用条件](data-admission.md#初期の判定条件)
+5対象とも既存の [Check public data sources](../.github/workflows/check-data-updates.yml) で確認する。初回以降は各対象の前回成功から13時間が経過すると確認対象になる。時刻の保証はなく、各資料の公表も月ごとに異なる。新しい版がなければデータPRを作らない。更新は別々のジョブで検証し、対象ごとのPRに提出する。[通常更新の採用条件](data-admission.md#初期の判定条件)
 
 - RETPCは公式PDFのURL、発表日、バイト数、SHA-256、出典付きの統計表の抜粋を保存する。PDF全体は配布しない。初回は成約の13か月表を10号、活用状況を58号使用。月が重複した場合、数値が変わった月だけ後の版を採用する。目録の `reportsByMonth[対象月]` が指すSHA-256を `reports` で引くと、その月の値の根拠になった号とURLが分かる。同じ月の訂正版も別のハッシュで管理する。
 - 成約の `YYYY-MM.json` は2026年10月以降の各号で公表した全国・広域の要約。後の号の訂正まで反映したい場合は `areas/*.json` を参照する。
 - 最新号のPDFはリンクが同じでも再照合する。次号への切替時には、採用済みの直前号も再確認する。欠号は公式の年別一覧でリンクを確認してから補完する。旧号だけを後日差し替えた場合、全過去号の再巡回は行わないため、変更を検出できないことがある。
-- 国交省は公表版ごとにExcelを別名で保持する。季節調整に伴い過去の指数が改訂されるため全期間を再計算済みの原表で更新する。初回は2026年7月版と8月版を保存した。7月版の3,568地域月すべてで、8月版では少なくとも1つのセルが原表精度で変わった。画面の桁数に丸めると同じ場合もある。
+- 国交省は公表版ごとにExcelを別名で保持する。土地は[年別の巡回](update-timing.md)も行う。販売量指数は季節調整に伴い過去の指数が改訂されるため全期間を再計算済みの原表で更新する。初回は2026年7月版と8月版を保存した。7月版の3,568地域月すべてで、8月版では少なくとも1つのセルが原表精度で変わった。画面の桁数に丸めると同じ場合もある。
 
 ## 手元での確認
 
@@ -76,9 +94,12 @@ for id in reins-monthly reins-activity; do
   diff -qr "data/published/$id" "$work/$id"
 done
 python3 -B scripts/publish_existing_home_sales_volume.py --verify
+python3 -B scripts/publish_condo_transactions.py --verify
+# 土地の.xlsを読むため requirements-housing-rent.txt の xlrd が必要
+python3 -B scripts/publish_land_transaction_counts.py --verify
 ```
 
-公式サイトから1対象だけ更新候補を調べる。次の例の `id` は上の表の3種類のいずれかを指定できる。変更があれば、作業ツリーを変更せず一時ディレクトリにパッチを用意する。準備時にも公式資料を再照合し、確認中に内容が変わったら再試行する。
+公式サイトから1対象だけ更新候補を調べる。次の例の `id` は上の表の5種類のいずれかを指定できる。変更があれば、作業ツリーを変更せず一時ディレクトリにパッチを用意する。準備時にも公式資料を再照合し、確認中に内容が変わったら再試行する。
 
 ```sh
 work=$(mktemp -d)

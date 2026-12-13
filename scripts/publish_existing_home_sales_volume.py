@@ -15,6 +15,7 @@ from zipfile import BadZipFile, ZipFile
 from zlib import error as CompressionError
 
 from check_urban_redevelopment_sources import normalized
+from market_region_files import verify_files, write_release
 from publish_housing_rent import REL_NS, XLSX_NS, cell_value, read_xml
 from publish_retail_rent import json_bytes
 from publish_urban_redevelopment import DATA, LICENSE, TERMS
@@ -277,8 +278,7 @@ def load_release(raw_dir):
 
 def verify_release(raw_dir, output_dir):
     manifest, release = load_release(raw_dir)
-    if (output_dir / "current.json").read_bytes() != json_bytes(release):
-        raise ValueError("Published volume index differs from the retained workbook")
+    verify_files(output_dir, release)
     return manifest, release
 
 
@@ -293,8 +293,7 @@ def main():
             verify_release(args.raw, args.output)
         else:
             _, release = load_release(args.raw)
-            args.output.mkdir(parents=True, exist_ok=True)
-            (args.output / "current.json").write_bytes(json_bytes(release))
+            write_release(args.output, release)
     except (OSError, KeyError, TypeError, ValueError, *WORKBOOK_ERRORS) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 

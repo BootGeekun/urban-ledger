@@ -9,7 +9,9 @@ import re
 from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
 from publish_existing_home_sales_volume import ARCHIVE_KEYS
 from publish_residential_condo_price_index import SERIES
-from source_update_pr import REINS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths
+from source_update_pr import (
+    LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
+)
 
 
 RENT = "retail-rent"
@@ -238,28 +240,92 @@ def check_volume_series(before, after):
         check_count(previous["sampleCount"], current["sampleCount"])
 
 
-def check_volume(base, head, changes):
-    raw, published = SOURCE_PATHS[VOLUME]
+def check_transaction_series(before, after):
+    stable_fields(before, after, {"rows"})
+    old, rows = before["rows"], after["rows"]
+    require(len(rows) == len(old) + 1, "Unexpected number of transaction months")
+    for i, previous in enumerate(old):
+        updated = rows[i]
+        if previous == updated:
+            continue
+        require(i >= len(old) - 3, "Earlier transaction history changed")
+        stable_fields(previous, updated, {"count", "areaSqm"})
+        for key in ("count", "areaSqm"):
+            check_value(previous[key], updated[key], 0.05)
+    previous, current = rows[-2:]
+    stable_fields(previous, current, {"month", "count", "areaSqm"})
+    check_count(previous["count"], current["count"])
+    check_value(previous["areaSqm"] / previous["count"], current["areaSqm"] / current["count"], 0.5)
+
+
+def check_regional_market(source, base, head, changes):
+    raw, published = SOURCE_PATHS[source]
     manifest, current = raw + "manifest.json", published + "current.json"
     old, new = (read_json(commit, manifest) for commit in (base, head))
     next_month(old["through"], new["through"])
     stable_fields(old, new, set(ARCHIVE_KEYS) | {"history"})
     require(new["history"] == [*old["history"], {key: old[key] for key in ARCHIVE_KEYS}]
-            and date.fromisoformat(new["releasedOn"]) > date.fromisoformat(old["releasedOn"])
-            and changes == {**modified_paths(manifest, current), raw + new["file"]: "A"},
-            "Unexpected sales volume archive changes")
+            and date.fromisoformat(new["releasedOn"]) > date.fromisoformat(old["releasedOn"]),
+            "Unexpected monthly market archive changes")
     before, after = (read_json(commit, current) for commit in (base, head))
     stable_fields(before, after, set(ARCHIVE_KEYS) | {"version", "series"})
-    require(before["through"] == old["through"] and after["through"] == new["through"],
-            "Unexpected sales volume period")
+    require(before["through"] == old["through"] and after["through"] == new["through"]
+            and len(before["series"]) == len(after["series"]) == 16, "Unexpected market period or regions")
+    expected = modified_paths(manifest, current, published + "catalog.json")
+    expected[raw + new["file"]] = "A"
+    check_series = check_volume_series if source == VOLUME else check_transaction_series
     for previous, updated in zip(before["series"], after["series"], strict=True):
-        require(updated["rows"][-1]["month"] == new["through"], "Missing monthly sales volume observation")
-        check_volume_series(previous, updated)
+        require(updated["rows"][-1]["month"] == new["through"], "Missing monthly market observation")
+        check_series(previous, updated)
+        expected[published + f"areas/{updated['code']}.json"] = "M"
+    require(changes == expected, "Unexpected monthly market files")
+
+
+def check_land_counts(base, head, changes):
+    # The verifier has regenerated all municipalities. Month hashes commit to
+    # every original row, including nulls and duplicate names. Only four blobs
+    # need to be fetched by the privileged job, independent of the area count.
+    raw, published = SOURCE_PATHS[LAND_COUNTS]
+    manifest, current = raw + "manifest.json", published + "current.json"
+    old, new = (read_json(commit, manifest) for commit in (base, head))
+    before, after = (read_json(commit, current) for commit in (base, head))
+    month = after["through"]
+    next_month(before["through"], month)
+    stable_fields(old, new, {"editions", "history"})
+    stable_fields(before, after, {"through", "months", "sources", "archivedSources", "areas", "catalogs", "version"})
+    prior, added = old["editions"][-1], new["editions"][-1]
+    january = month.endswith("-01")
+    require(new["editions"][:-1] == (old["editions"] if january else old["editions"][:-1])
+            and added["year"] == int(month[:4])
+            and new["history"] == (old["history"] if january else [*old["history"], prior]),
+            "Unexpected land workbook history")
+    require(after["months"][:-1] == before["months"] and after["months"][-1]["month"] == month,
+            "Municipal land transaction history changed")
+    previous, latest = after["months"][-2:]
+    check_value(previous["reportedAreas"], latest["reportedAreas"], 0.05)
+    check_count(previous["totalCount"], latest["totalCount"])
+    expected = modified_paths(manifest, current)
+    expected[raw + added["file"]] = "A"
+    require(before["areas"].keys() == after["areas"].keys()
+            and before["catalogs"].keys() == after["catalogs"].keys(), "Municipal roster changed")
+    for code, area in before["areas"].items():
+        updated = after["areas"][code]
+        if area["through"] != before["through"]:
+            require(updated == area, "Historical municipality changed")
+            continue
+        stable_fields(area, updated, {"through", "sha256", "lastReportedMonth"})
+        require(updated["through"] == month and updated["lastReportedMonth"] in (area["lastReportedMonth"], month),
+                "Missing or invalid new municipal month")
+        expected[published + area["path"]] = "M"
+    for entry in after["catalogs"].values():
+        expected[published + entry["path"]] = "M"
+    require(changes == expected, "Unexpected municipal update files")
 
 
 def check_statistics(source: str, base: str, head: str) -> None:
     """Raise ValueError with a review reason when the verified update is outside policy."""
-    checks = {RENT: check_rent, CONDO: check_condo, VOLUME: check_volume,
+    checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
+              **{name: partial(check_regional_market, name) for name in REGIONAL_MARKETS},
               **{name: partial(check_reins, name) for name in REINS}}
     require(isinstance(source, str) and source in checks, "Statistics source requires manual review")
     require(all(isinstance(commit, str) and SHA.fullmatch(commit) for commit in (base, head)),
