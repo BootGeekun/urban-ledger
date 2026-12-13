@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Publish municipal residential-land assessments from archived MIC workbooks."""
+
+import argparse
+from collections import defaultdict
+from hashlib import file_digest
+import json
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+from time import sleep
+from urllib.request import Request, build_opener
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
+
+from osaka_city_retail import NoRedirect
+from publish_housing_rent import REL_NS, SHEET_PATH, XLSX_NS, cell_value, read_xml
+from publish_land_prices import package_release
+from publish_retail_rent import verify_flat, write_flat
+
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+DATASET = "property-assessments"
+SURVEY = "固定資産の価格等の概要調書"
+MIC = "https://www.soumu.go.jp"
+TERMS = f"{MIC}/menu_kyotsuu/policy/tyosaku.html"
+TABLE = "2"
+LAND_TOTAL = "宅地・計"
+YEARS = range(2016, 2026)
+MAX_ARCHIVE_BYTES = 8 * 1024 * 1024
+AREA_COUNT = 1719
+TOKYO_SPECIAL_WARDS = "13100"
+PREFECTURES = {f"{number:02d}" for number in range(1, 48)}
+HEADERS = {
+    "A": "団体コード", "B": "都道府県名", "C": "市町村名", "D": "表側",
+    "G": "地積・評価総地積（㎡）・（ロ）",
+    "H": "地積・法定免税点未満のもの（ロ）－（ニ）・（㎡）・（ハ）",
+    "I": "地積・法定免税点以上のもの（㎡）・（ニ）",
+    "J": "決定価格・総額（千円）・（ホ）",
+    "K": "決定価格・法定免税点未満のもの（ホ）－（ト）・（千円）・（ヘ）",
+    "L": "決定価格・法定免税点以上のもの（千円）・（ト）",
+    "M": "課税標準額・総額（千円）・（チ）",
+    "N": "課税標準額・法定免税点未満のもの（チ）－（ヌ）・（千円）・（リ）",
+    "O": "課税標準額・法定免税点以上のもの（千円）・（ヌ）",
+}
+MEASURES = {"areaM2": "G", "assessedThousandYen": "J", "taxableThousandYen": "M"}
+EXEMPTION_GROUPS = {"G": ("H", "I"), "J": ("K", "L"), "M": ("N", "O")}
+
+
+def source_page(year):
+    era_year = f"h{year - 1988:02d}" if year < 2019 else f"r{year - 2018:02d}"
+    return f"{MIC}/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_{era_year}_00.html"
+
+
+def source_entries(raw_dir):
+    manifest = json.loads((raw_dir / "manifest.json").read_bytes())
+    entries = manifest["sources"]
+    if (manifest.get("survey") != SURVEY or manifest.get("terms") != TERMS
+            or [entry["year"] for entry in entries] != list(YEARS)):
+        raise ValueError("Unexpected property assessment manifest")
+    for entry in entries:
+        year = entry["year"]
+        if (entry.get("source") != source_page(year) or entry.get("tableNumber") != TABLE
+                or entry.get("archive") != f"{year}-table-{TABLE}.xlsx"
+                or not re.fullmatch(rf"{re.escape(MIC)}/main_content/[0-9]{{9}}\.xlsx", entry["archiveSource"])
+                or not re.fullmatch(r"[0-9a-f]{64}", entry["archiveSha256"])
+                or not 0 < entry["archiveBytes"] <= MAX_ARCHIVE_BYTES
+                or not entry["worksheet"]):
+            raise ValueError(f"{year}: unexpected property assessment source metadata")
+    return entries
+
+
+def verify_archive(path, entry):
+    if path.stat().st_size != entry["archiveBytes"]:
+        raise ValueError(f"{path}: incorrect archive size")
+    with path.open("rb") as stream:
+        if file_digest(stream, "sha256").hexdigest() != entry["archiveSha256"]:
+            raise ValueError(f"{path}: archive SHA-256 mismatch")
+
+
+def fetch_archives(raw_dir):
+    opener = build_opener(NoRedirect())
+    for entry in source_entries(raw_dir):
+        path = raw_dir / entry["archive"]
+        if path.exists():
+            verify_archive(path, entry)
+            continue
+        request = Request(entry["archiveSource"], headers={"User-Agent": "urban-ledger/property-assessments"})
+        with NamedTemporaryFile(dir=raw_dir, delete=False) as stream:
+            staged = Path(stream.name)
+            try:
+                with opener.open(request, timeout=45) as response:
+                    # Read no more than the pinned workbook length plus one byte.
+                    remaining = entry["archiveBytes"] + 1
+                    while remaining and (chunk := response.read(min(64 * 1024, remaining))):
+                        stream.write(chunk)
+                        remaining -= len(chunk)
+                stream.close()
+                verify_archive(staged, entry)
+                staged.replace(path)
+            finally:
+                staged.unlink(missing_ok=True)
+        sleep(0.5)
+
+
+def table_rows(path, entry):
+    with ZipFile(path) as book:
+        sheets = read_xml(book, "xl/workbook.xml").findall(f".//{XLSX_NS}sheet")
+        if len(sheets) != 1 or sheets[0].get("name") != entry["worksheet"]:
+            raise ValueError(f"{path}: unexpected worksheet")
+        links = read_xml(book, "xl/_rels/workbook.xml.rels")
+        targets = [link.get("Target") for link in links if link.get("Id") == sheets[0].get(f"{REL_NS}id")]
+        if targets != ["worksheets/sheet1.xml"] or book.getinfo(SHEET_PATH).file_size > 24 * 1024 * 1024:
+            raise ValueError(f"{path}: unexpected worksheet target or size")
+        # Phonetic annotations are stored separately from the reported headings and names.
+        strings = ["".join(node.text or "" for node in (
+            *item.findall(f"{XLSX_NS}t"), *item.findall(f"{XLSX_NS}r/{XLSX_NS}t")
+        )) for item in read_xml(book, "xl/sharedStrings.xml")]
+        with book.open(SHEET_PATH) as stream:
+            sheet_data = None
+            verified_headers = False
+            for event, element in ElementTree.iterparse(stream, events=("start", "end")):
+                if event == "start" and element.tag == f"{XLSX_NS}sheetData":
+                    sheet_data = element
+                if event != "end" or element.tag != f"{XLSX_NS}row":
+                    continue
+                number = element.attrib["r"]
+                cells = {c.attrib["r"]: c for c in element.findall(f"{XLSX_NS}c")}
+                sheet_data.remove(element)
+
+                def value(column):
+                    cell = cells.get(f"{column}{number}")
+                    return None if cell is None else cell_value(cell, strings)
+
+                if number == "1" and "".join((value("A") or "").split()) != "第2表総括表":
+                    raise ValueError(f"{path}: unexpected table title")
+                if number == "3":
+                    if {col: value(col) for col in HEADERS} != HEADERS:
+                        raise ValueError(f"{path}: unexpected property assessment headings or units")
+                    verified_headers = True
+                if value("D") == LAND_TOTAL:
+                    if not verified_headers:
+                        raise ValueError(f"{path}: missing property assessment headings")
+                    yield {col: value(col) for col in HEADERS}
+
+
+def municipality_code(value):
+    if type(value) is int:
+        value = f"{value:06d}"
+    if (not isinstance(value, str) or not re.fullmatch(r"[0-9]{6}", value)
+            or value[:2] not in PREFECTURES):
+        raise ValueError(f"Invalid municipality code {value!r}")
+    code = value[:5]
+    check = 11 - sum(int(digit) * weight for digit, weight in zip(code, (6, 5, 4, 3, 2))) % 11
+    if int(value[-1]) != check % 10:
+        raise ValueError(f"Invalid municipality check digit in {value}")
+    return code
+
+
+def observation(year, row):
+    code, name = municipality_code(row["A"]), row["C"]
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"{year}/{code}: missing municipality name")
+    measures = {key: row[column] for key, column in MEASURES.items()}
+    for total, (under, above) in EXEMPTION_GROUPS.items():
+        values = [row[column] for column in (total, under, above)]
+        if any(value is not None and (type(value) is not int or value < 0) for value in values):
+            raise ValueError(f"{year}/{code}: expected nonnegative whole units or blank cells")
+        if None not in values and values[0] != sum(values[1:]):
+            raise ValueError(f"{year}/{code}: column {total} differs from exemption group totals")
+    return code, {"year": year, "areaName": name, **measures}
+
+
+def collect_year(year, records):
+    rows = {}
+    for record in records:
+        code, row = observation(year, record)
+        if code in rows:
+            raise ValueError(f"{year}: duplicate municipality {code}")
+        rows[code] = row
+    if (len(rows) != AREA_COUNT or {code[:2] for code in rows} != PREFECTURES
+            or rows.get(TOKYO_SPECIAL_WARDS, {}).get("areaName") != "特別区"
+            or any(code != TOKYO_SPECIAL_WARDS and row["areaName"].endswith("区") for code, row in rows.items())):
+        raise ValueError(f"{year}: unexpected municipality coverage")
+    return rows
+
+
+def build_release(raw_dir):
+    annual = defaultdict(list)
+    verification = []
+    for entry in source_entries(raw_dir):
+        year = entry["year"]
+        path = raw_dir / entry["archive"]
+        verify_archive(path, entry)
+        rows = collect_year(year, table_rows(path, entry))
+        for code, row in rows.items():
+            annual[code].append(row)
+        verification.append({
+            **entry,
+            "areaCount": len(rows),
+            "missingCount": {key: sum(row[key] is None for row in rows.values()) for key in MEASURES},
+            "zeroAreaCount": sum(row["areaM2"] == 0 for row in rows.values()),
+        })
+    return package_release({
+        "dataset": DATASET,
+        "years": list(YEARS),
+        "through": YEARS[-1],
+        "terms": TERMS,
+        "credit": f"出典：総務省「{SURVEY}」土地 第2表 総括表（市町村別内訳）。街模様が抽出・加工。",
+        "yearlyVerification": verification,
+        "methods": {
+            "areaM2": "市町村別内訳・土地 第2表の「宅地・計」、G列の評価総地積（㎡）。法定免税点の上下を含み、非課税地積は別欄。",
+            "assessedThousandYen": "同じ行のJ列、決定価格の総額（千円）。",
+            "taxableThousandYen": "同じ行のM列、課税標準額の総額（千円）。法定免税点未満の記載分を含む。",
+            "perM2": "宅地の平均評価額は決定価格の総額（千円）×1,000÷評価総地積（㎡）。地積が空欄または0、または決定価格が空欄なら算出しない。自治体内の評価対象宅地の面積加重平均。",
+            "geography": "各年度の団体コードから末尾の検査数字を除いた5桁と原表の名称を使用。東京都の特別区は23区計（13100）。政令指定都市は市全体。",
+            "scope": "固定資産税の評価・課税に関する宅地の自治体集計。個別の土地の評価額や税額、取引価格、自治体の税収を表す指標と区別する。",
+        },
+    }, annual)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw-dir", type=Path, default=DATA / "raw" / DATASET)
+    parser.add_argument("--output", type=Path, default=DATA / "published" / DATASET)
+    parser.add_argument("--fetch", action="store_true", help="Download missing workbooks pinned in the raw manifest")
+    parser.add_argument("--check", action="store_true", help="Verify published files without writing")
+    args = parser.parse_args()
+    try:
+        if args.fetch:
+            fetch_archives(args.raw_dir)
+        publish = verify_flat if args.check else write_flat
+        manifest, payloads = build_release(args.raw_dir)
+        publish(args.output, manifest, payloads)
+    except (BadZipFile, ElementTree.ParseError, KeyError, OSError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
+    print(f"{YEARS[0]}–{YEARS[-1]}: {len(payloads)} areas (version {manifest['version']})")
+
+
+if __name__ == "__main__":
+    main()

@@ -24,8 +24,9 @@ STATION_OUTPUTS = ("land-points", "land-station-context", STATION,
                    "station-directory", "station-land-areas")
 REINS = ("reins-monthly", "reins-activity")
 MARKET = (*REINS, "existing-home-sales-volume", "condo-transactions", "land-transaction-counts")
+FIXED_ASSET = ("property-assessments", "osaka-standard-roads")
 CHECKS = (
-    "retail-rent", LAND, LAND_STATION,
+    "retail-rent", LAND, LAND_STATION, *FIXED_ASSET,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
@@ -47,7 +48,7 @@ class Route:
 
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
-    for name in (*MARKET, "housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
+    for name in (*MARKET, *FIXED_ASSET, "housing-rent", "housing-stock", "housing-starts", "resident-ages", "census-daytime",
                  "migration-by-age", "urban-redevelopment", "residential-condo-price-index")
     for layer in ("raw", "published")
 }
