@@ -1,5 +1,6 @@
 """Exercise review publication with local Git and a fake GitHub API."""
 
+from base64 import b64encode
 import io
 import json
 import os
@@ -69,6 +70,14 @@ class FakeGitHub:
             if endpoint == f'git/matching-refs/heads/{review.branch}':
                 tip = self.tip(review.ref)
                 return [{'ref': review.ref, 'object': {'sha': tip}}] if tip else []
+            if endpoint.startswith('contents/'):
+                path = endpoint.removeprefix('contents/')
+                ref = self.tip(review.ref)
+                if fields != (f'ref={ref}',) or method != 'GET':
+                    raise AssertionError('Read the manifest at the verified proposal commit only')
+                body = git('--git-dir', self.remote, 'show', f'{ref}:{path}')
+                return {'type': 'file', 'path': path, 'encoding': 'base64',
+                        'content': b64encode(body).decode() + '\n'}
             if endpoint.startswith('git/commits/'):
                 commit = endpoint.rsplit('/', 1)[1]
                 parents, author, message = git('--git-dir', self.remote, 'show', '-s',
@@ -188,6 +197,105 @@ class SourceUpdateTests(unittest.TestCase):
         patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
         with self.assertRaisesRegex(UpdateError, 'Unexpected L02 update path'):
             patch_tree(source, base, patch_path)
+
+    def test_pending_offer_history_cannot_be_overwritten_or_reintroduced_after_closing(self):
+        source = 'shinshiro-sale-offers'
+        manifest = Path('data/raw') / source / 'manifest.json'
+        current = Path('data/published') / source / 'current.json'
+        self.advance_main(manifest, json.dumps({'editions': ['A']}))
+        self.advance_main(current, '{}')
+
+        def proposal(*editions):
+            current.write_text(json.dumps({'observations': editions}))
+            git('add', str(current))
+            return self.data_patch(manifest, json.dumps({'editions': editions}))
+
+        first = self.host.review('1', source)
+        self.assertIsNone(first.proposed_offers())
+        first.publish(self.base, proposal('A', 'B'))
+        second = self.host.review('2', source)
+        self.assertEqual(second.proposed_offers(), {'manifest': {'editions': ['A', 'B']}, 'unsubmitted': False})
+        with self.assertRaisesRegex(UpdateError, 'append one'):
+            second.publish(self.base, proposal('A', 'C'))
+        second.publish(self.base, proposal('A', 'B', 'A'))
+        self.assertEqual(second.proposed_offers()['manifest'], {'editions': ['A', 'B', 'A']})
+        self.assertEqual(self.host.pushes, 2)
+        self.host.closed.append(second.open_pr())
+        self.host.pr = None
+        self.assertIsNone(second.proposed_offers())
+        with self.assertRaisesRegex(UpdateError, 'append one'):
+            self.host.review('3', source).publish(self.base, proposal('A', 'B', 'A', 'C'))
+        self.assertEqual(self.host.pushes, 2)
+
+    def test_sale_offer_recovers_after_push_when_pr_creation_failed(self):
+        source = 'shinshiro-sale-offers'
+        path = Path('data/raw') / source / 'manifest.json'
+        self.advance_main(path, json.dumps({'editions': ['A']}))
+        first = self.host.review('price-B', source)
+        self.host.fail_creation = True
+        patch_b = self.data_patch(path, json.dumps({'editions': ['A', 'B']}))
+        with self.assertRaisesRegex(UpdateError, 'creation failed'):
+            first.publish(self.base, patch_b)
+        self.assertEqual(first.proposed_offers(), {'manifest': {'editions': ['A', 'B']}, 'unsubmitted': True})
+        self.assertEqual(self.host.pushes, 1)
+        # Retrying an unchanged observation reuses the tip and can retry creating the PR.
+        with self.assertRaisesRegex(UpdateError, 'creation failed'):
+            first.publish(self.base, patch_b)
+        self.assertEqual(self.host.pushes, 1)
+        self.host.fail_creation = False
+        followup = self.host.review('price-C', source)
+        with self.assertRaisesRegex(UpdateError, 'append one'):
+            followup.publish(self.base, self.data_patch(path, json.dumps({'editions': ['A', 'C']})))
+        followup.publish(self.base, self.data_patch(path, json.dumps({'editions': ['A', 'B', 'C']})))
+        self.assertEqual(followup.proposed_offers(), {
+            'manifest': {'editions': ['A', 'B', 'C']}, 'unsubmitted': False,
+        })
+        self.assertEqual(self.host.pushes, 2)
+
+    def test_sale_offer_patches_can_only_modify_the_two_existing_source_files(self):
+        sources = ('osaka-sale-offers', 'shinshiro-sale-offers')
+        paths = {
+            source: (Path('data/raw') / source / 'manifest.json', Path('data/published') / source / 'current.json')
+            for source in sources
+        }
+        for pair in paths.values():
+            for path in pair:
+                path.parent.mkdir(parents=True)
+                path.write_text('{}\n')
+        git('add', 'data')
+        git('commit', '-m', 'Adopt municipal sale offer sources')
+        base = sha(git('rev-parse', 'HEAD'))
+        patch_path = self.root / 'sale-offers.patch'
+
+        for source, other in (sources, sources[::-1]):
+            manifest, current = paths[source]
+            for path in (manifest, current):
+                path.write_text('{"updated":true}\n')
+            git('add', str(manifest), str(current))
+            patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+            self.assertEqual(set(patch_tree(source, base, patch_path)[1]), {str(manifest), str(current)})
+            git('reset', '--hard', 'HEAD')
+
+            unexpected = (
+                (manifest.with_name('source.csv'), 'retained original'),
+                (current.with_name('detail.json'), '{}'),
+                (paths[other][0], '{"differentSource":true}'),
+            )
+            for path, content in unexpected:
+                with self.subTest(source=source, path=path), self.assertRaises(UpdateError):
+                    patch_tree(source, base, self.data_patch(path, content))
+            git('rm', str(current))
+            patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+            with self.subTest(source=source), self.assertRaises(UpdateError):
+                patch_tree(source, base, patch_path)
+            git('reset', '--hard', 'HEAD')
+
+        # A later data PR cannot introduce the publication if it is missing in the adopted base.
+        old_current = paths[sources[0]][1]
+        git('rm', str(old_current))
+        git('commit', '-m', 'Fixture without one adopted publication')
+        with self.assertRaises(UpdateError):
+            patch_tree(sources[0], sha(git('rev-parse', 'HEAD')), self.data_patch(old_current, '{}\n'))
 
     def test_brief_pr_sync_delay_does_not_repeat_a_push(self):
         self.publish('a', self.patch('a'))

@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import source_pipeline as pipeline
-from source_registry import EXCEL_OBSERVATION, SCRIPTS, SOURCES, build_registry
+from source_registry import EXCEL_OBSERVATION, SALE_OBSERVATION, SALE_OFFERS, SCRIPTS, SOURCES, build_registry
 
 
 PLAN = b'{"changed":true,"revision":"2026-12:test","candidates":[{"year":2026}]}\n'
@@ -106,6 +106,31 @@ class SourcePipelineTests(unittest.TestCase):
         self.adapter_process.return_value = subprocess.CompletedProcess([], 65, stdout=report)
         self.assertEqual(self.main("check", "--source", "housing-starts", "--output", self.output), 65)
         self.assertEqual(self.output.read_bytes(), report)
+
+    def test_pending_sale_review_is_passed_by_file_without_github_credentials(self):
+        for source in SALE_OFFERS:
+            with patch.dict(os.environ, {"GH_TOKEN": "sensitive"}, clear=True):
+                self.assertEqual(self.main("check", "--source", source, "--output", self.output,
+                                           "--observation-dir", self.directory), 0)
+            command = self.adapter_process.call_args
+            self.assertEqual(command.kwargs["env"], {})
+            self.assertEqual(command.args[0][-2:], ["--observation", str(self.directory / SALE_OBSERVATION)])
+
+    def test_sale_offer_checks_can_succeed_without_a_new_revision(self):
+        unchanged = b'{"changed":false,"revision":"unchanged"}\n'
+        self.adapter_process.return_value = subprocess.CompletedProcess([], 0, stdout=unchanged)
+        for source in SALE_OFFERS:
+            with self.subTest(source=source):
+                self.assertEqual(self.main("check", "--source", source, "--output", self.output), 0)
+                self.assertEqual(self.output.read_bytes(), unchanged)
+                self.assertEqual(self.adapter_process.call_args.args[0][2:], [
+                    str(SCRIPTS / "update_sale_offers.py"), "--check", "--source", source,
+                ])
+                self.assertEqual(self.main("offline", "--source", source, "--patch", self.patch), 0)
+                self.assertEqual(self.adapter_process.call_args.args[0][2:], [
+                    str(SCRIPTS / "update_sale_offers.py"), "--offline", "--patch", str(self.patch),
+                    "--source", source,
+                ])
 
     def test_successful_check_rejects_invalid_plan_before_writing(self):
         for report in (b"{}", b'{"changed":1,"revision":"valid"}', b'{"changed":true,"revision":"x\ny"}'):

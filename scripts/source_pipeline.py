@@ -105,7 +105,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="mode", required=True)
     check = commands.add_parser("check", help="Check the public source and return its JSON plan")
     check.add_argument("--output", type=Path, help="Write the plan here instead of stdout")
-    check.add_argument("--observation-dir", type=Path, help="Optional directory for the Excel HTTP observation")
+    check.add_argument("--observation-dir", type=Path, help="Optional directory for source-specific check inputs")
     prepare = commands.add_parser("prepare", help="Prepare a patch for the checked revision")
     prepare.add_argument("--plan", type=Path, help="JSON emitted by check")
     prepare.add_argument("--expected-revision", required=True)

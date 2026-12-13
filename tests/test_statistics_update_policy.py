@@ -166,5 +166,6 @@ class StatisticsPolicyTests(unittest.TestCase):
             check_statistics(CONDO, base, self.commit())
 
     def test_other_source_requires_manual_review(self):
-        with self.assertRaisesRegex(ValueError, "requires manual review"):
-            check_statistics("housing-starts", "a" * 40, "b" * 40)
+        for source in ("housing-starts", "osaka-sale-offers", "shinshiro-sale-offers"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "requires manual review"):
+                check_statistics(source, "a" * 40, "b" * 40)

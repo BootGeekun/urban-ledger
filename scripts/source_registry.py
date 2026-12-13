@@ -9,6 +9,7 @@ from types import MappingProxyType
 SCRIPTS = Path(__file__).resolve().parent
 XLS_REQUIREMENTS = "requirements-housing-rent.txt"
 EXCEL_OBSERVATION = "residential-excel-observation.json"
+SALE_OBSERVATION = "pending-sale-offers.json"
 # The adapter name is a closed mapping. A source ID or plan never selects an arbitrary module.
 ANNUAL_PROPERTY = MappingProxyType({
     "property-assessments": "annual_property_assessments",
@@ -16,6 +17,10 @@ ANNUAL_PROPERTY = MappingProxyType({
     "appraisal-roads": "annual_appraisal_roads",
     "osaka-standard-roads": "annual_osaka_standard_roads",
     "nta-road-maps": "annual_nta_road_maps",
+})
+SALE_OFFERS = MappingProxyType({
+    "osaka-sale-offers": "osaka_sale_offers",
+    "shinshiro-sale-offers": "shinshiro_sale_offers",
 })
 
 
@@ -46,7 +51,7 @@ def build_registry(entries):
             raise ValueError(f"Invalid check arguments for {source.id}")
         if source.requirements not in (None, XLS_REQUIREMENTS):
             raise ValueError(f"Invalid requirements for {source.id}")
-        if source.observation not in (None, EXCEL_OBSERVATION):
+        if source.observation not in (None, EXCEL_OBSERVATION, SALE_OBSERVATION):
             raise ValueError(f"Invalid observation file for {source.id}")
         if type(source.interval_hours) is not int or source.interval_hours <= 0:
             raise ValueError(f"Invalid check interval for {source.id}")
@@ -79,6 +84,8 @@ SOURCES = build_registry((
            "update_land_transaction_counts.py", check_args=("--check",), requirements=XLS_REQUIREMENTS, offline=True),
     *(Source(name, "update_annual_property.py", "update_annual_property.py", check_args=("--check",),
              offline=True, pass_source=True, interval_hours=157) for name in ANNUAL_PROPERTY),
+    *(Source(name, "update_sale_offers.py", "update_sale_offers.py", check_args=("--check",),
+             observation=SALE_OBSERVATION, offline=True, pass_source=True, interval_hours=157) for name in SALE_OFFERS),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

@@ -1,6 +1,7 @@
 """Publish source data patches to a shared review branch per source."""
 
 import argparse
+from base64 import b64decode
 import hashlib
 import json
 import os
@@ -12,7 +13,7 @@ from time import sleep
 from urllib.parse import quote, urlparse
 
 from annual_property_paths import permitted as annual_path
-from source_registry import ANNUAL_PROPERTY
+from source_registry import ANNUAL_PROPERTY, SALE_OBSERVATION, SALE_OFFERS
 
 
 REINS = ("reins-monthly", "reins-activity")
@@ -22,7 +23,8 @@ LAND_COUNTS = "land-transaction-counts"
 REGIONAL_MARKETS = (VOLUME, TRANSACTIONS)
 MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
-    **{source: (f"data/raw/{source}/", f"data/published/{source}/") for source in (*MARKETS, *ANNUAL_PROPERTY)},
+    **{source: (f"data/raw/{source}/", f"data/published/{source}/")
+       for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "residential-condo-price-index": (
@@ -97,7 +99,11 @@ ANNUAL_MODULES = (
 )
 CITY_TABLE_MODULES = (*ANNUAL_MODULES, "inspection_fields", "osaka_city_retail")
 ASSESSMENT_MODULES = (*CITY_TABLE_MODULES, "extract_housing_rent_2013_geographies", "publish_housing_rent")
+SALE_OFFER_MODULES = (*MLIT_XLS_MODULES, "market_download", "extract_retail_rent", "fetch_retail_rent",
+                      "prepare_retail_rent_update", "update_sale_offers", "publish_sale_offers", "sale_offer_terms")
 SOURCE_MODULES = {
+    "osaka-sale-offers": (*SALE_OFFER_MODULES, SALE_OFFERS["osaka-sale-offers"], "osaka_retail_notices"),
+    "shinshiro-sale-offers": (*SALE_OFFER_MODULES, SALE_OFFERS["shinshiro-sale-offers"]),
     "property-assessments": (*ASSESSMENT_MODULES, "annual_property_assessments", "publish_property_assessments"),
     "property-tax-receipts": (*ASSESSMENT_MODULES, "annual_property_tax_receipts", "publish_property_tax_receipts"),
     "appraisal-roads": (*ANNUAL_MODULES, "annual_appraisal_roads", "fetch_appraisal_roads", "publish_appraisal_roads"),
@@ -145,6 +151,8 @@ TITLES = {
     "appraisal-roads": "鑑定評価書の相続税路線価と同年の公示地価を更新",
     "osaka-standard-roads": "大阪市の固定資産税路線価と標準宅地の資料を更新",
     "nta-road-maps": "鳳周辺の国税庁路線価図の公表・改訂を確認",
+    "osaka-sale-offers": "大阪市の市有物件売払価格を更新",
+    "shinshiro-sale-offers": "新城市の市有地分譲価格を更新",
     "reins-monthly": "中古マンションと中古戸建ての全国・都道府県別の成約を更新",
     "reins-activity": "売買・賃貸の新規登録・成約報告・月末登録を更新",
     VOLUME: "既存住宅販売量指数の全国・地域別データを更新",
@@ -325,6 +333,11 @@ def validate_paths(source, base, tree):
         if source in ANNUAL_PROPERTY and (new_mode == b"000000" or not annual_path(
                 source, decoded, added=old_mode == b"000000")):
             raise UpdateError(f"Unexpected annual property update path: {decoded!r}")
+        if source in SALE_OFFERS:
+            raw, published = SOURCE_PATHS[source]
+            if (old_mode, new_mode) != (b"100644", b"100644") or decoded not in (
+                    raw + "manifest.json", published + "current.json"):
+                raise UpdateError(f"Unexpected sale offers update path: {decoded!r}")
         if source == "land-prices" and decoded.startswith("data/published/appraisal-roads/") and (
                 old_mode != b"100644" or new_mode != b"100644"
                 or not annual_path("appraisal-roads", decoded, added=False)):
@@ -442,6 +455,8 @@ class Review:
         if self.source == "nta-road-maps":
             details.append("図の出典とハッシュのみ。国税庁の原図で西区役所前の道路区間、矢印、金額と借地権割合を確認し、"
                            "街模様の該当区間の表示は別途更新してください。")
+        elif self.source in SALE_OFFERS:
+            details.append("市が公表した物件ごとの価格です。原資料で物件と価格を照合してください。")
         elif self.source in ("residential-condo-price-index", *REGIONAL_MARKETS):
             if self.source in REGIONAL_MARKETS:
                 from update_existing_home_sales_volume import compare_series
@@ -472,6 +487,48 @@ class Review:
         return self.marker(info["message"], [parent["sha"] for parent in info["parents"]],
                            info["author"]["email"])
 
+    def offer_history_tip(self, pr, tip):
+        if pr and pr["head"]["sha"] != tip:
+            raise RetryableUpdateError("The pending sale review changed while checking it")
+        if tip and not pr:
+            # A push can succeed before PR creation fails. Only a closed/merged PR
+            # at this exact tip means the saved observations have been decided.
+            closed = self.latest_closed_review()
+            if closed and closed["head"]["sha"] == tip:
+                return None
+        return tip
+
+    def proposed_offers(self):
+        """Read only the pinned manifest. Never check out a review's code or pass tokens to a collector."""
+        pr = self.open_pr()
+        tip = self.offer_history_tip(pr, self.branch_tip())
+        if not tip:
+            return None
+        if not SHA.fullmatch(tip):
+            raise UpdateError("Invalid pending sale review commit")
+        self.review_marker(tip)
+        path = f"data/raw/{self.source}/manifest.json"
+        content = self.api(f"contents/{path}", f"ref={tip}")
+        if content["type"] != "file" or content["encoding"] != "base64" or content["path"] != path:
+            raise UpdateError("Missing or oversized pending sale manifest")
+        manifest = json.loads(b64decode(content["content"].replace("\n", ""), validate=True))
+        return {"manifest": manifest, "unsubmitted": pr is None}
+
+    def check_sale_append(self, base, pr, tip, tree):
+        # A closed or replaced review between check and submission must not silently
+        # revive a rejected price or drop a previously recorded price.
+        tip = self.offer_history_tip(pr, tip)
+        path = f"data/raw/{self.source}/manifest.json"
+        accepted = json.loads(git("show", f"{base}:{path}"))["editions"]
+        previous = json.loads(git("show", f"{tip}:{path}"))["editions"] if tip else accepted
+        candidate = json.loads(git("show", f"{tree}:{path}"))["editions"]
+        if previous[:len(accepted)] != accepted:
+            raise UpdateError("The sale proposal diverges from the accepted history")
+        if tip and not pr and candidate == previous and len(previous) > len(accepted):
+            return  # Retry the exact observations of an unsubmitted branch.
+        if candidate[:-1] != previous or len(candidate) != len(previous) + 1:
+            raise UpdateError("The sale proposal must append one observation to the current review history")
+
     def status(self):
         pr = self.open_pr()
         tip = pr["head"]["sha"] if pr else self.branch_tip()
@@ -494,16 +551,18 @@ class Review:
         url = self.held_review()
         return {"pending": False, "held": bool(url), "url": url}
 
-    def held_review(self):
+    def latest_closed_review(self):
         owner = self.repo.split("/", 1)[0]
         prs = self.api("pulls", "state=closed", f"head={owner}:{self.branch}",
                        f"base={self.base}", "sort=created", "direction=desc", "per_page=1")
-        if prs:
-            pr = prs[0]
-            if self.same_repo(pr) and not pr["merged_at"]:
-                marker = self.remote_marker(pr["head"]["sha"])
-                if marker and marker[0] == self.digest:
-                    return pr["html_url"]
+        return prs[0] if prs and self.same_repo(prs[0]) else None
+
+    def held_review(self):
+        pr = self.latest_closed_review()
+        if pr and not pr["merged_at"]:
+            marker = self.remote_marker(pr["head"]["sha"])
+            if marker and marker[0] == self.digest:
+                return pr["html_url"]
         return None
 
     def verify_base(self, base):
@@ -609,6 +668,8 @@ class Review:
                 return
 
         tree, paths = patch_tree(self.source, base, patch)
+        if self.source in SALE_OFFERS:
+            self.check_sale_append(base, pr, tip, tree)
         details = self.details(base, tree, paths)
         commit = None
         if marker == (self.digest, base) and sha(git("rev-parse", f"{tip}^{{tree}}")) == tree:
@@ -641,6 +702,9 @@ class Review:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
+    proposed = subparsers.add_parser("proposed-offers")
+    proposed.add_argument("--source", choices=SALE_OFFERS, required=True)
+    proposed.add_argument("--observation-dir", type=Path, required=True)
     for command in ("check", "publish"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--source", choices=SOURCE_PATHS, required=True)
@@ -650,6 +714,10 @@ def main():
             sub.add_argument("--patch", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.command == "proposed-offers":
+            value = Review(args.source, "").proposed_offers()
+            (args.observation_dir / SALE_OBSERVATION).write_text(json.dumps(value), encoding="utf-8")
+            return
         review = Review(args.source, args.revision)
         if args.command == "check":
             print(json.dumps(review.status()))
