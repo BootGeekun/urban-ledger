@@ -29,6 +29,12 @@ class PropertyAssessmentsTest(unittest.TestCase):
         self.assertEqual([record["zeroAreaCount"] for record in records], [2, 1] + [0] * 8)
         self.assertTrue(all(not any(record["missingCount"].values()) for record in records))
         self.assertEqual(records[-1]["archiveSource"], "https://www.soumu.go.jp/main_content/001077119.xlsx")
+        for entry in records:
+            building = entry["buildings"]
+            self.assertEqual((building["year"], building["source"]), (entry["year"], entry["source"]))
+            self.assertEqual((building["tableNumber"], building["areaCount"]), ("22", 1719))
+        self.assertEqual(records[-1]["buildings"]["archiveSource"],
+                         "https://www.soumu.go.jp/main_content/001077120.xlsx")
         assessments.verify_flat(assessments.DATA / "published" / assessments.DATASET, self.manifest, self.payloads)
 
     def test_matches_workbook_totals_and_population(self):
@@ -42,6 +48,7 @@ class PropertyAssessmentsTest(unittest.TestCase):
                 total = self.annual(code)[-1]
                 self.assertIn("byUse", total)
                 total.pop("byUse")
+                total.pop("buildings")
                 self.assertEqual(total, {
                     "year": 2025, "areaName": name, "areaM2": area,
                     "assessedThousandYen": assessed, "taxableThousandYen": taxable,
@@ -113,23 +120,63 @@ class PropertyAssessmentsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "check digit"):
             assessments.observation(2025, {**raw, "A": 271404})
 
+    def test_buildings_match_original_totals_and_strict_workbook(self):
+        expected = {
+            2022: ((261604, 47781984, 1827841286), (196354, 17552900, 483690407), (65250, 30229084, 1344150879)),
+            2025: ((261457, 48656685, 1940859430), (196017, 17783446, 522499481), (65440, 30873239, 1418359949)),
+        }
+        for row in self.annual("27140"):
+            if row["year"] in expected:
+                fields = ("count", "floorAreaM2", "assessedThousandYen")
+                categories = ("total", "wooden", "nonWooden")
+                self.assertEqual(row["buildings"], {
+                    category: dict(zip(fields, totals, strict=True))
+                    for category, totals in zip(categories, expected[row["year"]], strict=True)
+                })
+        self.assertIn("第22表", self.manifest["credit"])
+
+    def test_buildings_require_complete_rows_and_match_land_geography(self):
+        land = {"27140": {"areaName": "堺市"}}
+        row = {"A": 271403, "C": "堺市", "D": "計・総数", "F": 0, "G": 0, "H": 0}
+        rows = [{**row, "D": label} for label in assessments.BUILDING_ROWS]
+        with self.assertRaisesRegex(ValueError, "building municipality coverage"):
+            assessments.collect_building_year(2025, [], land)
+        with self.assertRaisesRegex(ValueError, "incomplete building"):
+            assessments.collect_building_year(2025, [row], land)
+        with self.assertRaisesRegex(ValueError, "municipality differs"):
+            assessments.collect_building_year(2025, [{**row, "C": "大阪市"}], land)
+        with self.assertRaisesRegex(ValueError, "nonnegative whole units"):
+            assessments.collect_building_year(2025, [{**row, "H": None}], land)
+        with self.assertRaisesRegex(ValueError, "exemption totals differ"):
+            assessments.collect_building_year(2025, [
+                {**record, "F": int(record["D"] == "木造・総数")} for record in rows
+            ], land)
+        with self.assertRaisesRegex(ValueError, "construction totals differ"):
+            assessments.collect_building_year(2025, [
+                {**record, "F": int(record["D"] in ("木造・総数", "木造・法定免税点以上のもの"))}
+                for record in rows
+            ], land)
+
     def test_fetch_does_not_publish_unverified_workbook_and_skips_existing_archive(self):
         content = b"example workbook"
         entry = {
-            "archive": "example.xlsx", "archiveSource": "https://www.soumu.go.jp/main_content/example.xlsx",
+            "archive": "land.xlsx", "archiveSource": "https://www.soumu.go.jp/main_content/example.xlsx",
             "archiveBytes": len(content), "archiveSha256": sha256(content).hexdigest(),
         }
+        building = {**entry, "archive": "building.xlsx"}
         with TemporaryDirectory() as directory:
             raw = Path(directory)
-            with patch.object(assessments, "source_entries", return_value=[entry]), patch.object(assessments, "sleep"):
+            (raw / entry["archive"]).write_bytes(content)
+            sources = [{**entry, "buildings": building}]
+            with patch.object(assessments, "source_entries", return_value=sources), patch.object(assessments, "sleep"):
                 with patch.object(assessments, "build_opener") as build:
                     build.return_value.open.return_value = BytesIO(b"x" * len(content))
                     with self.assertRaisesRegex(ValueError, "SHA-256"):
                         assessments.fetch_archives(raw)
-                    self.assertEqual(list(raw.iterdir()), [])
+                    self.assertEqual(list(raw.iterdir()), [raw / entry["archive"]])
                 with patch.object(assessments, "build_opener") as build:
                     build.return_value.open.return_value = BytesIO(content)
                     assessments.fetch_archives(raw)
                     assessments.fetch_archives(raw)
                     self.assertEqual(build.return_value.open.call_count, 1)
-                self.assertEqual((raw / entry["archive"]).read_bytes(), content)
+                self.assertEqual((raw / building["archive"]).read_bytes(), content)
