@@ -39,7 +39,10 @@ class PropertyAssessmentsTest(unittest.TestCase):
         }
         for code, (name, area, assessed, taxable, rounded_average) in expected.items():
             with self.subTest(code=code):
-                self.assertEqual(self.annual(code)[-1], {
+                total = self.annual(code)[-1]
+                self.assertIn("byUse", total)
+                total.pop("byUse")
+                self.assertEqual(total, {
                     "year": 2025, "areaName": name, "areaM2": area,
                     "assessedThousandYen": assessed, "taxableThousandYen": taxable,
                 })
@@ -47,6 +50,41 @@ class PropertyAssessmentsTest(unittest.TestCase):
         self.assertEqual(self.annual("01100")[-1]["areaName"], "札幌市")
         self.assertNotIn("13101", self.payloads)
         self.assertNotIn("27144", self.payloads)
+
+    def test_publishes_original_land_use_rows(self):
+        sakai = self.annual("27140")[-1]
+        classes = {
+            "smallResidential": (32065350, 2502782862, 412674681),
+            "generalResidential": (4661790, 292107469, 97048369),
+            "nonResidential": (28229018, 1766921465, 1103283171),
+        }
+        self.assertEqual(sakai["byUse"], {
+            name: dict(zip(assessments.MEASURES, amounts, strict=True))
+            for name, amounts in classes.items()
+        })
+        for payload in self.payloads.values():
+            for row in json.loads(payload)["annual"]:
+                self.assertEqual(row["byUse"].keys(), classes.keys())
+        self.assertIn("smallResidential", self.manifest["methods"]["byUse"])
+
+    def test_preserves_independent_rounded_area_totals(self):
+        for code, year, difference in (("46492", 2018, 1), ("27213", 2021, -1)):
+            with self.subTest(code=code, year=year):
+                row = next(entry for entry in self.annual(code) if entry["year"] == year)
+                self.assertEqual(row["areaM2"] - sum(use["areaM2"] for use in row["byUse"].values()), difference)
+                self.assertEqual(row["taxableThousandYen"],
+                                 sum(use["taxableThousandYen"] for use in row["byUse"].values()))
+
+    def test_area_rounding_tolerance_does_not_apply_to_thousand_yen(self):
+        base = {"A": 271403, "C": "堺市", "G": 0, "H": 0, "I": 0, "J": 0, "K": 0,
+                "L": 0, "M": 0, "N": 0, "O": 0}
+        records = [{**base, "D": name} for name in assessments.LAND_USES]
+        with self.assertRaisesRegex(ValueError, "taxableThousandYen differs"):
+            assessments.collect_year(2025, [*records, {**base, "D": assessments.LAND_TOTAL, "M": 1, "O": 1}])
+        with self.assertRaisesRegex(ValueError, "incomplete land-use"):
+            assessments.collect_year(2025, records)
+        with self.assertRaisesRegex(ValueError, "duplicate land-use"):
+            assessments.collect_year(2025, [*records, records[0]])
 
     def test_preserves_year_specific_geography_and_reported_zero(self):
         self.assertEqual([r["year"] for r in self.annual("04423")], [2016])
