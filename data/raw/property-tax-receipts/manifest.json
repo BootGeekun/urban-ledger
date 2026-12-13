@@ -1,0 +1,427 @@
+{
+  "survey": "地方財政状況調査",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "sources": [
+    {
+      "year": 2015,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000031560301",
+          "archive": "2015-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031560301",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031560301&fileKind=1",
+          "sourceBytes": 6658168,
+          "sourceSha256": "9f6f96bc7aef1aba9f0a5ad6968b08f0d27b8c576408d78921b39ed530248339"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000031560302",
+          "archive": "2015-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031560302",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031560302&fileKind=1",
+          "sourceBytes": 6220954,
+          "sourceSha256": "044afa8863fc1723d8ff1294e74623fbd723bf2121df90ecdcc4ef7657fb9244"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000031560264",
+          "archive": "2015-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031560264",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031560264&fileKind=1",
+          "sourceBytes": 218023,
+          "sourceSha256": "35d3ad629b9af8599a1545018daa5f13ef7ed80da240928c68245f2f882a2eef"
+        }
+      ]
+    },
+    {
+      "year": 2016,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000031641208",
+          "archive": "2016-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031641208",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031641208&fileKind=1",
+          "sourceBytes": 6630634,
+          "sourceSha256": "796bf9dca7c101ba0437e20d6e65b82766e4636ac95f1346298d898a96d41087"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000031641209",
+          "archive": "2016-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031641209",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031641209&fileKind=1",
+          "sourceBytes": 6193446,
+          "sourceSha256": "a18a7cbc200c2c98fefdddaa83230a4c41b4a40fd614aa20fd74b9c19f5218ba"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000031644856",
+          "archive": "2016-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031644856",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031644856&fileKind=1",
+          "sourceBytes": 218017,
+          "sourceSha256": "0fa7cde247183681ba3d39c8af023d3e13b8509d1c757700b292ba27373d9a3f"
+        }
+      ]
+    },
+    {
+      "year": 2017,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000031771151",
+          "archive": "2017-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031771151",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031771151&fileKind=1",
+          "sourceBytes": 6608300,
+          "sourceSha256": "c4e7b84678e522d58b320b3e75b9f73bd85aeaec6577269debe9ca0075c3e389"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000031771152",
+          "archive": "2017-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031771152",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031771152&fileKind=1",
+          "sourceBytes": 6170443,
+          "sourceSha256": "58f116828a26b4cf3aa82d18c4b601cec299bb4794358111aefc7e4f0bf6f599"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000031769468",
+          "archive": "2017-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031769468",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031769468&fileKind=1",
+          "sourceBytes": 218009,
+          "sourceSha256": "a911b9a7296ec7a836967942b106fbb3edd29c1f445395049b4001e500d0382e"
+        }
+      ]
+    },
+    {
+      "year": 2018,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000031885612",
+          "archive": "2018-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031885612",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031885612&fileKind=1",
+          "sourceBytes": 6583856,
+          "sourceSha256": "32cf7ab93a16172b30d60328cedff2e1f8160a1ed25c3194cfc1af117bf12286"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000031885613",
+          "archive": "2018-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031885613",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031885613&fileKind=1",
+          "sourceBytes": 6146392,
+          "sourceSha256": "c9ca96055985b6aadbf65cb3dddbb7f0b0deb2e98bffee32b99a2139051b666f"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000031885797",
+          "archive": "2018-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000031885797",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031885797&fileKind=1",
+          "sourceBytes": 217867,
+          "sourceSha256": "0a8f3dbb826ad2ccefdc24aeda91ce406ccf23c990c5e7ec9b9dcde6773cce0c"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000032091979",
+          "archive": "2019-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000032091979",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032091979&fileKind=1",
+          "sourceBytes": 6662535,
+          "sourceSha256": "9b53d9a0b3026a96a69c5d97f49c182341156a72c3c8758a16e8a4c5b6faffbb"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000032091980",
+          "archive": "2019-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000032091980",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032091980&fileKind=1",
+          "sourceBytes": 6110851,
+          "sourceSha256": "28c4f9c95247a6151c916e72fd5c15e6532847ed120ee66b9345559e1a36f345"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000032091907",
+          "archive": "2019-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000032091907",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032091907&fileKind=1",
+          "sourceBytes": 219271,
+          "sourceSha256": "48b2d25066ce4d25f7a74266db262f237230abf88f4ca7155f13858798989c24"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000032188701",
+          "archive": "2020-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000032188701",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032188701&fileKind=1",
+          "sourceBytes": 6835981,
+          "sourceSha256": "be1aa9950a11d7a1331d91d0b1621f52dac535d610e6bd49cfc28c0aeb69a256"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000032188702",
+          "archive": "2020-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000032188702",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032188702&fileKind=1",
+          "sourceBytes": 6096050,
+          "sourceSha256": "0a3f8a234e8939f5334efb352f9cc3a73201b05cc7650099b48598f7bca90018"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000032188869",
+          "archive": "2020-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000032188869",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032188869&fileKind=1",
+          "sourceBytes": 218451,
+          "sourceSha256": "47907a73a9e4ca187e74b4de6026f210b4410436e381780af11e5eb29032ad0f"
+        }
+      ]
+    },
+    {
+      "year": 2021,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000040044924",
+          "archive": "2021-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040044924",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040044924&fileKind=1",
+          "sourceBytes": 6821405,
+          "sourceSha256": "a986e27e8dcc3b6453cae0cf9ed9351331182fdf59cb68f547d5aceeeb060e84"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000040044925",
+          "archive": "2021-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040044925",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040044925&fileKind=1",
+          "sourceBytes": 6078697,
+          "sourceSha256": "f4fb1ab89dd4064fb785e052286fbdf4b158216f20cbddb40261e0fbe9db4a5a"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000040045103",
+          "archive": "2021-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040045103",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040045103&fileKind=1",
+          "sourceBytes": 218523,
+          "sourceSha256": "d8b75911630702e31ab4743354f805941f119cae10629578b0a176d2488bb324"
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000040171705",
+          "archive": "2022-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040171705",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040171705&fileKind=1",
+          "sourceBytes": 6785082,
+          "sourceSha256": "b1813b9d3b71eb5d9a087926aace8a8379c3f6291c6b12482a976266740aec83"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000040171706",
+          "archive": "2022-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040171706",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040171706&fileKind=1",
+          "sourceBytes": 6049022,
+          "sourceSha256": "bf2795b0bacc8f649da4bb7d38e46cb3b4644aa78f35827ffa65baf3878e3331"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000040171317",
+          "archive": "2022-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040171317",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040171317&fileKind=1",
+          "sourceBytes": 218503,
+          "sourceSha256": "364930960b36920ae26cf7bb1578b226a34190c22f48de96aa5601dc71ab41aa"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000040231594",
+          "archive": "2023-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040231594",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231594&fileKind=1",
+          "sourceBytes": 6754718,
+          "sourceSha256": "d989c40034ef5982a95ae0468b3f1ac0bb713baa95657f51c90fef64d2b4072b"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000040231595",
+          "archive": "2023-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040231595",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231595&fileKind=1",
+          "sourceBytes": 6020569,
+          "sourceSha256": "863ca088394e64580eb11c72390b922bd9bca28658397834322e9aa9b6a72e37"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000040231761",
+          "archive": "2023-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040231761",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231761&fileKind=1",
+          "sourceBytes": 218473,
+          "sourceSha256": "e4ef8e4ba1479e2cb179f4ae4488fecc687aeae3919ab52be47aee8ba6449066"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000040375641",
+          "archive": "2024-table-06-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040375641",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040375641&fileKind=1",
+          "sourceBytes": 6838836,
+          "sourceSha256": "315fc49134868a0996748dd9b5bc335ca03aab36ee50d19ea23b96f032bfefd5"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000040375642",
+          "archive": "2024-table-06-2.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040375642",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040375642&fileKind=1",
+          "sourceBytes": 6074060,
+          "sourceSha256": "4332db9f4ba9c929c96eb59355bc2785d771770325d57c4e3c51da8dd8545f4c"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000040374321",
+          "archive": "2024-table-52-1.csv.gz",
+          "format": "csv",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040374321",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040374321&fileKind=1",
+          "sourceBytes": 219260,
+          "sourceSha256": "fc68371f0551db337d125fe43f54e49134863d7ef67e23dcccae46dae27f3e06"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "parts": [
+        {
+          "tableNumber": "06",
+          "part": 1,
+          "statisticalTableId": "000040531850",
+          "archive": "2025-table-06-1.xlsx",
+          "format": "xlsx",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040531850",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040531850&fileKind=0",
+          "sourceBytes": 4928637,
+          "sourceSha256": "8aa91af427a24a07de80688e9b6c8d269f76348d378a25f7bbe1eea15ee8ab06",
+          "worksheet": "2025610600"
+        },
+        {
+          "tableNumber": "06",
+          "part": 2,
+          "statisticalTableId": "000040531851",
+          "archive": "2025-table-06-2.xlsx",
+          "format": "xlsx",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040531851",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040531851&fileKind=0",
+          "sourceBytes": 4506701,
+          "sourceSha256": "2ea2e1163daf5c8c360553c8226c8320eb04a869177f18e895da9cebdfccfca6",
+          "worksheet": "2025610600_2"
+        },
+        {
+          "tableNumber": "52",
+          "part": 1,
+          "statisticalTableId": "000040532017",
+          "archive": "2025-table-52-1.xlsx",
+          "format": "xlsx",
+          "source": "https://www.e-stat.go.jp/stat-search/files?stat_infid=000040532017",
+          "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040532017&fileKind=0",
+          "sourceBytes": 121041,
+          "sourceSha256": "2beb11dc5b4a5bc9bec733026ef044b37d22f7309385fdf18f5b447dc585d035",
+          "worksheet": "Sheet1"
+        }
+      ]
+    }
+  ]
+}

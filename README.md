@@ -11,6 +11,7 @@
 | 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。拡張版は平均値と比較可能な地点の前年比も収録。[地域別目録](data/published/land-prices/current.json)・[拡張版](data/published/land-rollups/current.json) |
 | 総務省「固定資産の価格等の概要調書」 | 2016〜2025年度、各年1,719団体。政令市は市計、東京都特別区は23区計 | 宅地の評価総地積・決定価格・課税標準額。決定価格の総額を地積で割ると平均評価額になる。[目録](data/published/property-assessments/current.json)・[出典・単位・再生成](docs/property-assessments.md) |
 | 大阪市「固定資産税路線価及び標準宅地一覧表」 | 2024〜2026年度、全24区の標準宅地3,092地点 | 主要街路の修正前の路線価と年度別の修正率・修正後の参考値。各戸の税額は含まない。[目録](data/published/osaka-standard-roads/current.json)・[出典・算出方法](docs/osaka-standard-roads.md) |
+| 総務省「地方財政状況調査」 | 2015〜2025年度、各年度1,718市町村と東京都課税分（主に23区） | 純固定資産税の土地・家屋・償却資産と、都市計画税の土地・家屋の決算額。現年課税分の調定済額と収入済額を別に収録。[目録](data/published/property-tax-receipts/current.json)・[出典・範囲・再生成](docs/property-tax-receipts.md) |
 | 不動産流通推進センター「指定流通機構の物件動向」 | 2018年1月〜2026年11月。全国・47都道府県・10広域 | 中古マンション・中古戸建ての成約報告件数、平均価格、平均面積、平均築年数など。[地域別目録](data/published/reins-monthly/current.json) |
 | 不動産流通推進センター「指定流通機構の活用状況について」 | 2022年1月〜2026年10月。全国・10広域 | 売り・賃貸の物件種別ごとの新規登録、成約報告、月末総登録件数。[地域別目録](data/published/reins-activity/current.json) |
 | 国土交通省「既存住宅販売量指数」 | 2008年1月〜2026年8月。全国・9地方・3都市圏・3都府県 | 住宅5区分の季節調整済み指数、前月比、季節調整前のサンプル数。[16地域の時系列](data/published/existing-home-sales-volume/current.json) |

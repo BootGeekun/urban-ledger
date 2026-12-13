@@ -53,6 +53,10 @@ class OsakaStandardRoadsTest(unittest.TestCase):
             {"year": 2026, "adjustmentRate": 98.2, "roadValue": 74_632},
         ])
         ward_checks = self.release["verification"]["wards"]
+        self.assertEqual({ward["source"] for ward in ward_checks.values()},
+                         {area["source"] for area in self.areas.values()})
+        for code, ward in ward_checks.items():
+            self.assertEqual(ward["source"], self.areas[code]["source"])
         self.assertEqual(sum(ward["adjustedSiteCount"] for ward in ward_checks.values()), 16)
         self.assertEqual(sum(ward["varyingSiteCount"] for ward in ward_checks.values()), 11)
 

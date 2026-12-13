@@ -150,6 +150,7 @@ def build_release(raw_dir):
         sites = read_sites(pdf_text(archive_file(raw_dir, entry)), area_name, base_year, years)
         areas[code] = {"areaCode": code, "areaName": area_name, "source": entry["url"], "sites": sites}
         verification[code] = {
+            "source": entry["url"],
             "sourceSha256": entry["sha256"],
             "siteCount": len(sites),
             "adjustedSiteCount": sum(any(row["adjustmentRate"] < 100 for row in site["annual"]) for site in sites),
@@ -174,7 +175,7 @@ def build_release(raw_dir):
         "methods": {
             "scope": "大阪市が選んだ標準宅地に対応する主要な街路の固定資産税路線価を掲載。所在は標準宅地の地番。",
             "base": "基準年度の一覧表に掲載された修正前の路線価を千円から円に換算。",
-            "annual": "各年度の修正率を同じ基準路線価に適用した参考値。原表の千円と0.1％刻みの修正率から、円未満の端数を生じずに計算。",
+            "annual": "各年度の修正率を基準年度の修正前の路線価に適用した参考値。原表の千円と0.1％刻みの修正率から、円未満の端数を生じずに計算。",
             "comparability": "基準年度の評価を据え置き、地価の下落が認められた状況類似地域に下落修正を適用。市場価格や各筆の評価額、課税標準額、税額とは用途が異なる。",
         },
         "verification": {
