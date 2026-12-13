@@ -73,6 +73,18 @@ class PropertyAssessmentsTest(unittest.TestCase):
                 self.assertEqual(row["byUse"].keys(), classes.keys())
         self.assertIn("smallResidential", self.manifest["methods"]["byUse"])
 
+    def test_count_missing_total_or_breakdown_once_per_municipality_and_measure(self):
+        for measure in assessments.MEASURES:
+            for use in assessments.LAND_USES.values():
+                with self.subTest(measure=measure, use=use):
+                    row = self.annual("27140")[-1]
+                    self.assertIsNotNone(row[measure])
+                    row["byUse"][use][measure] = None
+                    expected = {key: int(key == measure) for key in assessments.MEASURES}
+                    self.assertEqual(assessments.missing_land_counts({"27140": row}), expected)
+                    row[measure] = None
+                    self.assertEqual(assessments.missing_land_counts({"27140": row}), expected)
+
     def test_preserves_independent_rounded_area_totals(self):
         for code, year, difference in (("46492", 2018, 1), ("27213", 2021, -1)):
             with self.subTest(code=code, year=year):

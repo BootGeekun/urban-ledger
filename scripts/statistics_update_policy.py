@@ -8,6 +8,7 @@ import re
 
 from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
 from publish_existing_home_sales_volume import ARCHIVE_KEYS
+from publish_property_assessments import MEASURES as LAND_MEASURES
 from publish_residential_condo_price_index import SERIES
 from source_update_pr import (
     LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
@@ -371,7 +372,7 @@ def check_annual_property(source, base, head, changes):
         if source == "property-assessments":
             require(latest["buildings"]["areaCount"] == latest["areaCount"]
                     and latest["zeroAreaCount"] == previous["zeroAreaCount"]
-                    and not any(latest["missingCount"].values()),
+                    and latest["missingCount"] == dict.fromkeys(LAND_MEASURES, 0),
                     "Missing or changed land and building coverage")
             for field, document, table in ((latest, entry, "2"), (latest["buildings"], entry["buildings"], "22")):
                 name = f"{year}-table-{table}.xlsx"

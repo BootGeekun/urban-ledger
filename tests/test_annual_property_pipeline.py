@@ -16,6 +16,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from annual_property_paths import permitted
 from find_source_patch import PRODUCERS
+from publish_property_assessments import LAND_USES, MEASURES, missing_land_counts
 from source_registry import ANNUAL_PROPERTY
 from source_update_errors import LocalUpdateError, PublicationPending
 from source_update_pr import git, patch_tree, review_commit, validate_paths, UpdateError
@@ -119,7 +120,10 @@ class AnnualPropertyPipeline(unittest.TestCase):
         git("add", "data")
         git("commit", "-qm", "initial")
         base = git("rev-parse", "HEAD").decode().strip()
-        new = {**old, "year": 2026, "missingCount": {"areaM2": 0}, "archive": "2026-table-2.xlsx",
+        land = dict.fromkeys(MEASURES, 0)
+        row = {**land, "byUse": {name: land.copy() for name in LAND_USES.values()}}
+        new = {**old, "year": 2026, "missingCount": missing_land_counts({"27100": row}),
+               "archive": "2026-table-2.xlsx",
                "archiveSha256": "1" * 64, "buildings": {"archive": "2026-table-22.xlsx",
                "areaCount": 1, "archiveSha256": "2" * 64, "nationalVerification": {
                    "archive": "2026-table-22-national.xlsx", "archiveSha256": "3" * 64}}}
@@ -146,12 +150,18 @@ class AnnualPropertyPipeline(unittest.TestCase):
             with self.assertRaises(ManualReview):
                 check_statistics(name, base, head)
         git("reset", "--hard", head)
-        for invalid in ("replacement", "missing", "jump", "roster"):
+        for invalid in ("replacement", "missing", "missing-use", "missing-field", "jump", "roster"):
             altered = deepcopy(updated)
             if invalid == "replacement":
                 altered["yearlyVerification"][0]["year"] = 2023
             elif invalid == "missing":
                 altered["yearlyVerification"][1]["missingCount"]["areaM2"] = 1
+            elif invalid == "missing-use":
+                incomplete = deepcopy(row)
+                incomplete["byUse"]["smallResidential"]["assessedThousandYen"] = None
+                altered["yearlyVerification"][1]["missingCount"] = missing_land_counts({"27100": incomplete})
+            elif invalid == "missing-field":
+                del altered["yearlyVerification"][1]["missingCount"]["taxableThousandYen"]
             elif invalid == "jump":
                 altered["through"] = 2027
             else:

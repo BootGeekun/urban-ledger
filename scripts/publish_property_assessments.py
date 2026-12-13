@@ -415,6 +415,15 @@ def verify_nationwide_totals(year, totals, previous):
             raise ValueError(f"{year}: {measure} nationwide total differs by at least a factor of 5 from the previous year")
 
 
+def missing_land_counts(rows):
+    """Count each municipality once per measure, across the total and all published uses."""
+    return {
+        key: sum(row[key] is None or any(row["byUse"][use][key] is None for use in LAND_USES.values())
+                 for row in rows.values())
+        for key in MEASURES
+    }
+
+
 def build_release(raw_dir):
     annual = defaultdict(list)
     verification = []
@@ -440,7 +449,7 @@ def build_release(raw_dir):
             **entry,
             "buildings": {**building_entry, "areaCount": len(building_rows)},
             "areaCount": len(rows),
-            "missingCount": {key: sum(row[key] is None for row in rows.values()) for key in MEASURES},
+            "missingCount": missing_land_counts(rows),
             "zeroAreaCount": sum(row["areaM2"] == 0 for row in rows.values()),
         })
     return package_release({

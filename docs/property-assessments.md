@@ -10,6 +10,8 @@
 | `assessedThousandYen` | J列 決定価格・総額 | 千円 |
 | `taxableThousandYen` | M列 課税標準額・総額 | 千円 |
 
+目録の `yearlyVerification[].missingCount` は上記3項目ごとに、宅地計または用途別3区分のどれかに欠測がある団体数を示します。同じ団体で同じ項目が複数欠けても1と数え、数値の0は欠測に含めません。新年度に1件でも欠測があれば自動マージを止めます。
+
 年度データの直下の3項目は「宅地・計」の値です。`byUse.smallResidential`（小規模住宅用地）、`byUse.generalResidential`（一般住宅用地）、`byUse.nonResidential`（住宅用地以外の宅地）は、原表の各行から同じ3列を収録しています。1筆の土地が小規模住宅用地と一般住宅用地の双方に該当する部分を持つことがあります。 [2025年度の原本](https://www.soumu.go.jp/main_content/001077119.xlsx) · [記載事項の説明](https://www.soumu.go.jp/main_content/001077088.docx)
 
 評価総地積、決定価格、課税標準額には法定免税点以上・未満の双方を含み、非課税地積は原表の別欄です。「宅地・計」と用途別内訳は原表の公表値をそれぞれ保持しています。2018年度の肝付町と2021年度の泉佐野市では、評価総地積の用途別内訳と原表の計に1㎡の差があります。 [2018年度の原本](https://www.soumu.go.jp/main_content/000634068.xlsx) · [2021年度の原本](https://www.soumu.go.jp/main_content/000820376.xlsx)
