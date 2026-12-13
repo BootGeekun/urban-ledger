@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 from time import sleep
+from unicodedata import normalize
 from urllib.request import Request, build_opener
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
@@ -30,7 +31,12 @@ TERMS = f"{ESTAT}/terms-of-use"
 TOKYO_SCOPE = "https://www.tax.metro.tokyo.lg.jp/kazei/real_estate/kotei_tosi"
 TOKYO_ACCOUNTS = "https://www.tax.metro.tokyo.lg.jp/documents/d/tax/3_01_03_13_02_r06c"
 TOKYO_TOTAL_CODE = "13100"
-YEARS = range(2015, 2026)
+MUNICIPAL_TITLE = "市町村税の徴収実績"
+TOKYO_TITLE = MUNICIPAL_TITLE + "(東京都のみ該当)"
+FIRST_YEAR = 2015
+FIRST_FORM_YEAR = 2026
+SOURCE_PARTS = (("06", 1), ("06", 2), ("52", 1))
+SOURCE_FORMS = ("06", "52")
 MAX_SOURCE_BYTES = 10 * 1024 * 1024
 TOKYO_WARDS = {f"131{number:02d}" for number in range(1, 24)}
 MUNICIPALITY_CLASSES = {"1", "2", "3", "4", "5", "8", "9"}
@@ -57,6 +63,9 @@ ROW_NAMES = {
 PROPERTY_TAX = {"total": "10", "land": "11", "buildings": "12", "depreciableAssets": "13"}
 CITY_PLANNING_TAX = {"total": "29", "land": "30", "buildings": "31"}
 AMOUNTS = ("leviedThousandYen", "receivedThousandYen")
+DRAWING_NS = "{http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing}"
+ART_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+FORM_ROW_COLUMNS = tuple("GHIJKLMNO")
 
 
 def source_urls(table_id, xlsx):
@@ -70,31 +79,61 @@ def source_name(year, table, part, xlsx):
     return f"{year}-table-{table}-{part}" + (".xlsx" if xlsx else ".csv.gz")
 
 
-def source_entries(raw_dir):
+def form_name(year, table):
+    return f"{year}-form-{table}.xlsx"
+
+
+def form_entries(source):
+    forms = source.get("forms", [])
+    year = source["year"]
+    if (year >= FIRST_FORM_YEAR or "forms" in source) and (
+            not isinstance(forms, list) or tuple(entry["tableNumber"] for entry in forms) != SOURCE_FORMS):
+        raise ValueError(f"{year}: expected the municipal and prefectural survey forms")
+    return forms
+
+
+def validate_entry(year, entry, archive, table_ids):
+    fmt = entry["format"]
+    table_id = entry["statisticalTableId"]
+    if (fmt not in ("csv", "xlsx") or not re.fullmatch(r"[0-9]{12}", table_id) or table_id in table_ids
+            or not re.fullmatch(r"[0-9a-f]{64}", entry["sourceSha256"])
+            or type(entry["sourceBytes"]) is not int or not 0 < entry["sourceBytes"] <= MAX_SOURCE_BYTES
+            or entry.get("archive") != archive
+            or any(entry.get(field) != value for field, value in source_urls(table_id, fmt == "xlsx").items())):
+        raise ValueError(f"{year}/{table_id}: unexpected source metadata")
+    table_ids.add(table_id)
+
+
+def source_manifest(raw_dir):
     manifest = json.loads((raw_dir / "manifest.json").read_bytes())
     sources = manifest["sources"]
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("No years in the property tax receipts manifest")
+    years = [source["year"] for source in sources]
     if (manifest.get("survey") != SURVEY or manifest.get("terms") != TERMS
-            or [source["year"] for source in sources] != list(YEARS)):
+            or any(type(year) is not int for year in years)
+            or any(year != FIRST_YEAR + offset for offset, year in enumerate(years))):
         raise ValueError("Unexpected property tax receipts manifest")
+    table_ids = set()
     for source in sources:
         year = source["year"]
         parts = source["parts"]
-        if [(entry["tableNumber"], entry["part"]) for entry in parts] != [("06", 1), ("06", 2), ("52", 1)]:
+        if tuple((entry["tableNumber"], entry["part"]) for entry in parts) != SOURCE_PARTS:
             raise ValueError(f"{year}: expected both municipal parts and Tokyo table")
         for entry in parts:
             xlsx = entry.get("format") == "xlsx"
-            table_id = entry["statisticalTableId"]
-            expected = {
-                "archive": source_name(year, entry["tableNumber"], entry["part"], xlsx),
-                **source_urls(table_id, xlsx),
-            }
-            if (entry.get("format") not in ("csv", "xlsx") or xlsx != bool(entry.get("worksheet"))
-                    or not re.fullmatch(r"[0-9]{12}", table_id)
-                    or not re.fullmatch(r"[0-9a-f]{64}", entry["sourceSha256"])
-                    or not 0 < entry["sourceBytes"] <= MAX_SOURCE_BYTES
-                    or any(entry.get(field) != value for field, value in expected.items())):
-                raise ValueError(f"{year}/{table_id}: unexpected source metadata")
-    return sources
+            if xlsx != bool(entry.get("worksheet")):
+                raise ValueError(f"{year}: unexpected worksheet metadata for {entry['archive']}")
+            validate_entry(year, entry, source_name(year, entry["tableNumber"], entry["part"], xlsx), table_ids)
+        for entry in form_entries(source):
+            if entry.get("format") != "xlsx":
+                raise ValueError(f"{year}: expected an XLSX survey form")
+            validate_entry(year, entry, form_name(year, entry["tableNumber"]), table_ids)
+    return manifest
+
+
+def source_entries(raw_dir):
+    return source_manifest(raw_dir)["sources"]
 
 
 def verify_source(data, entry):
@@ -114,7 +153,7 @@ def archived_source(path, entry):
 def fetch_archives(raw_dir, sources):
     opener = build_opener(NoRedirect())
     for source in sources:
-        for entry in source["parts"]:
+        for entry in source["parts"] + form_entries(source):
             path = raw_dir / entry["archive"]
             if path.exists():
                 archived_source(path, entry)
@@ -148,6 +187,81 @@ def csv_rows(data, entry):
                 if row[9] != ROW_NAMES[row[8]]:
                     raise ValueError(f"{entry['archive']}: unexpected label on tax row {row[8]}")
                 yield (row[0], row[1], row[6], row[8], row[2], row[4], row[5], row[10], row[15])
+
+
+def normalized(value):
+    return "".join(normalize("NFKC", value).split())
+
+
+def relationship(book, member, label):
+    links = [link for link in read_xml(book, member) if link.get("Id") == label]
+    if len(links) != 1 or links[0].get("TargetMode") is not None:
+        raise ValueError(f"Unrecognized form relationship in {member}")
+    return links[0].attrib["Target"]
+
+
+def form_year(value):
+    if western := re.fullmatch(r"([0-9]{4})年度", value):
+        return int(western[1])
+    japanese = re.fullmatch(r"(令和|平成)(元|[0-9]{1,2})年度", value)
+    if japanese:
+        return {"令和": 2018, "平成": 1988}[japanese[1]] + (1 if japanese[2] == "元" else int(japanese[2]))
+    raise ValueError(f"Unrecognized survey form fiscal year {value!r}")
+
+
+def verify_form(year, table, data):
+    # The data files use numbered columns and rows. The matching survey form names them.
+    with ZipFile(BytesIO(data)) as workbook:
+        sheet, = [sheet for sheet in read_xml(workbook, "xl/workbook.xml").iter(f"{XLSX_NS}sheet")
+                  if sheet.get("name") == table]
+        target = relationship(workbook, "xl/_rels/workbook.xml.rels", sheet.attrib[f"{REL_NS}id"])
+        if not re.fullmatch(r"worksheets/sheet[0-9]+\.xml", target):
+            raise ValueError(f"{year} table {table}: unsupported form worksheet")
+        root = read_xml(workbook, f"xl/{target}")
+        strings = ["".join(text.text or "" for text in item.iter(f"{XLSX_NS}t"))
+                   for item in read_xml(workbook, "xl/sharedStrings.xml")]
+        cells = {cell.attrib["r"]: cell for cell in root.iter(f"{XLSX_NS}c")}
+
+        def label(*refs):
+            return normalized("".join(str(cell_value(cells[ref], strings) or "")
+                                      for ref in refs if ref in cells))
+
+        title = label("V6") if table == "06" else label("U6")
+        expected_title = MUNICIPAL_TITLE if table == "06" else TOKYO_TITLE
+        if (form_year(label("AF4")) != year or title != expected_title or label("J8") != table
+                or label("AG8") != "(単位:千円)"
+                or (label("S9"), label("X9"), label("S11"), label("X11")) != ("(1)", "(6)", "現年課税分", "現年課税分")
+                or label("T10", "U10", "V10") != "調定済額"
+                or label("X10", "Y10", "Z10", "AA10") != "収入済額"):
+            raise ValueError(f"{year} table {table}: survey form year, unit or amount columns changed")
+        for row_id, name in PROPERTY_TAX.items():
+            row_index = int(name) + 13
+            columns = FORM_ROW_COLUMNS if row_id == "total" else FORM_ROW_COLUMNS[1:]
+            if label(*(f"{column}{row_index}" for column in columns)) != ROW_NAMES[name]:
+                raise ValueError(f"{year} table {table}: survey form tax label changed at row {name}")
+        for row_id in ROW_NAMES:
+            row_index = int(row_id) + 13
+            # The tens and units digits occupy separate cells (including a numeric zero).
+            digits = [str(cell_value(cells[f"{column}{row_index}"], strings)) for column in ("Q", "R")]
+            if "".join(digits) != row_id:
+                raise ValueError(f"{year} table {table}: survey form row numbering changed")
+
+        drawing, = root.findall(f"{XLSX_NS}drawing")
+        sheet_name = target.split("/")[-1]
+        target = relationship(workbook, f"xl/worksheets/_rels/{sheet_name}.rels", drawing.attrib[f"{REL_NS}id"])
+        if not re.fullmatch(r"\.\./drawings/drawing[0-9]+\.xml", target):
+            raise ValueError(f"{year} table {table}: unsupported form drawing")
+        # The city planning tax labels are text boxes anchored at their rows.
+        shapes = {}
+        for anchor in read_xml(workbook, f"xl/{target.removeprefix('../')}"):
+            origin = anchor.find(f"{DRAWING_NS}from")
+            text = normalized("".join(node.text or "" for node in anchor.iter(f"{ART_NS}t")))
+            if origin is not None and text:
+                point = (int(origin.findtext(f"{DRAWING_NS}col")), int(origin.findtext(f"{DRAWING_NS}row")))
+                shapes.setdefault(point, []).append(text)
+        for row_id, column in (("29", 5), ("30", 6), ("31", 6)):
+            if shapes.get((column, int(row_id) + 12)) != [ROW_NAMES[row_id]]:
+                raise ValueError(f"{year} table {table}: survey form tax label changed at row {row_id}")
 
 
 def xlsx_rows(data, entry):
@@ -211,8 +325,19 @@ def amount(value):
     raise ValueError(f"Unexpected property tax amount {value!r}")
 
 
-def year_data(raw_dir, source):
+def year_data(raw_dir, source, *, originals=None):
     year = source["year"]
+
+    def get_original(entry):
+        archive = entry["archive"]
+        if originals is None:
+            return archived_source(raw_dir / archive, entry)
+        return verify_source(originals[archive], entry)
+
+    forms = form_entries(source)
+    for form in forms:
+        verify_form(year, form["tableNumber"], get_original(form))
+
     amounts, names = defaultdict(dict), {}
     for entry in source["parts"]:
         read = csv_rows if entry["format"] == "csv" else xlsx_rows
@@ -222,7 +347,7 @@ def year_data(raw_dir, source):
         if not tokyo:
             group = PROPERTY_TAX if entry["part"] == 1 else CITY_PLANNING_TAX
             expected_rows = set(group.values())
-        data = archived_source(raw_dir / entry["archive"], entry)
+        data = get_original(entry)
         for row_year, kind, row_table, row_id, code, name, category, levied, received in read(data, entry):
             if (row_year != str(year) or kind != ("62" if tokyo else "61")
                     or row_table not in (table, table.lstrip("0")) or row_id not in expected_rows):
@@ -246,7 +371,12 @@ def year_data(raw_dir, source):
     if (len(municipal) != 1718 or {code[:2] for code in municipal} != PREFECTURES
             or not (TOKYO_WARDS | {TOKYO_TOTAL_CODE}) <= amounts.keys()):
         raise ValueError(f"{year}: incomplete fiscal area coverage")
-    return {code: observation(year, code, names[code], values) for code, values in amounts.items()}
+    rows = {code: observation(year, code, names[code], values) for code, values in amounts.items()}
+    if forms and any(value is None for row in rows.values() if row["status"] != "tokyoMetropolitanTax"
+                     for group in ("propertyTax", "cityPlanningTax")
+                     for record in row[group].values() for value in record.values()):
+        raise ValueError(f"{year}: missing amount in a municipal or Tokyo total record")
+    return rows
 
 
 def tax_group(values, rows, label):
@@ -292,8 +422,8 @@ def build_release(raw_dir, sources=None):
         })
     return package_release({
         "dataset": DATASET,
-        "years": list(YEARS),
-        "through": YEARS[-1],
+        "years": [source["year"] for source in sources],
+        "through": sources[-1]["year"],
         "unit": "千円",
         "terms": TERMS,
         "credit": f"出典：総務省「{SURVEY}」（e-Stat）市町村分 第06表、都道府県分 第52表。街模様が抽出・加工。",
@@ -335,7 +465,7 @@ def main():
         publish(args.output, manifest, payloads)
     except (BadZipFile, EOFError, ElementTree.ParseError, KeyError, OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"{YEARS[0]}–{YEARS[-1]}: {len(payloads)} areas (version {manifest['version']})")
+    print(f"{manifest['years'][0]}–{manifest['through']}: {len(payloads)} areas (version {manifest['version']})")
 
 
 if __name__ == "__main__":

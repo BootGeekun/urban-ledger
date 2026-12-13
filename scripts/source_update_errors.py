@@ -10,6 +10,10 @@ class LocalUpdateError(ValueError):
     """A retained input or another local prerequisite failed verification."""
 
 
+class PublicationPending(ValueError):
+    """The release is announced but not all the required inputs have been published."""
+
+
 class ManualReview(ValueError):
     """The source data failed a validation check."""
 
@@ -47,7 +51,7 @@ def source_transport():
 def validate_source(*parse_errors):
     try:
         yield
-    except (LocalUpdateError, ManualReview, RetrySource):
+    except (LocalUpdateError, ManualReview, RetrySource, PublicationPending):
         raise
     except (ValueError, KeyError, TypeError, *parse_errors) as error:
         raise ManualReview(str(error)) from error

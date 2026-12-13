@@ -18,13 +18,12 @@ class PropertyAssessmentsTest(unittest.TestCase):
         cls.manifest, cls.payloads = assessments.build_release(cls.raw)
 
     def annual(self, code):
-        return json.loads(self.payloads[code])["annual"]
+        return [row for row in json.loads(self.payloads[code])["annual"] if row["year"] <= 2025]
 
     def test_retained_archives_and_flat_release(self):
-        self.assertEqual(self.manifest["years"], list(range(2016, 2026)))
-        self.assertEqual(self.manifest["through"], 2025)
-        self.assertEqual(len(self.payloads), 1721)
-        records = self.manifest["yearlyVerification"]
+        self.assertEqual(self.manifest["years"], list(range(2016, self.manifest["through"] + 1)))
+        self.assertEqual(sum(bool(self.annual(code)) for code in self.payloads), 1721)
+        records = [row for row in self.manifest["yearlyVerification"] if row["year"] <= 2025]
         self.assertTrue(all(record["areaCount"] == 1719 for record in records))
         self.assertEqual([record["zeroAreaCount"] for record in records], [2, 1] + [0] * 8)
         self.assertTrue(all(not any(record["missingCount"].values()) for record in records))
@@ -73,6 +72,18 @@ class PropertyAssessmentsTest(unittest.TestCase):
             for row in json.loads(payload)["annual"]:
                 self.assertEqual(row["byUse"].keys(), classes.keys())
         self.assertIn("smallResidential", self.manifest["methods"]["byUse"])
+
+    def test_count_missing_total_or_breakdown_once_per_municipality_and_measure(self):
+        for measure in assessments.MEASURES:
+            for use in assessments.LAND_USES.values():
+                with self.subTest(measure=measure, use=use):
+                    row = self.annual("27140")[-1]
+                    self.assertIsNotNone(row[measure])
+                    row["byUse"][use][measure] = None
+                    expected = {key: int(key == measure) for key in assessments.MEASURES}
+                    self.assertEqual(assessments.missing_land_counts({"27140": row}), expected)
+                    row[measure] = None
+                    self.assertEqual(assessments.missing_land_counts({"27140": row}), expected)
 
     def test_preserves_independent_rounded_area_totals(self):
         for code, year, difference in (("46492", 2018, 1), ("27213", 2021, -1)):

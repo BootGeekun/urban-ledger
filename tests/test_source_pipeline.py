@@ -69,6 +69,24 @@ class SourcePipelineTests(unittest.TestCase):
             sys.executable, "-B", str(SCRIPTS / "check_resident_ages_update.py"),
         ])
 
+    def test_appraisal_subscription_key_is_only_passed_to_that_preparation(self):
+        environment = {"GH_TOKEN": "github", "REINFOLIB_API_KEY": "subscription"}
+        self.output.write_bytes(PLAN)
+        with patch.dict(os.environ, environment, clear=True):
+            for source in ("appraisal-roads", "property-tax-receipts"):
+                for mode, arguments in (
+                    ("check", ["--output", self.output]),
+                    ("offline", ["--patch", self.patch]),
+                    ("prepare", ["--patch", self.patch, "--plan", self.output, "--expected-revision", "2026-12:test"]),
+                ):
+                    with self.subTest(source=source, mode=mode):
+                        self.assertEqual(self.main(mode, "--source", source, *arguments), 0)
+                        command = self.adapter_process.call_args
+                        expected = {"REINFOLIB_API_KEY": "subscription"} if (
+                            source == "appraisal-roads" and mode == "prepare") else {}
+                        self.assertEqual(command.kwargs["env"], expected)
+                        self.assertNotIn("subscription", " ".join(command.args[0]))
+
     def test_reins_adapters_receive_the_same_dataset_during_check_and_preparation(self):
         for source in ("reins-monthly", "reins-activity"):
             with self.subTest(source=source):

@@ -1,6 +1,6 @@
 # 固定資産税の宅地・家屋の評価
 
-総務省「固定資産の価格等の概要調書」の市町村別内訳から、2016〜2025年度の宅地（土地 第2表）と家屋（家屋 第22表）の総括表を一緒に収録しています。各年度に1,719団体の行があり、コード変更前の団体を含めると計1,721コードです。出典は各年度の公表ページと原本を記録しています。 [総務省の資料一覧](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/czei_shiryo_ichiran.html) · [2016〜2022年度の資料一覧](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08.html) · [2025年度の公表ページ](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r07_00.html)
+総務省「固定資産の価格等の概要調書」の市町村別内訳から、2016年度以降の宅地（土地 第2表）と家屋（家屋 第22表）の総括表を一緒に収録しています。2016〜2025年度は各年度に1,719団体の行があり、コード変更前の団体を含めると計1,721コードです。収録最終年度は公開目録の `through` で確認できます。出典は各年度の公表ページと原本を記録しています。 [公開目録](../data/published/property-assessments/current.json) · [総務省の資料一覧](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/czei_shiryo_ichiran.html) · [2016〜2022年度の資料一覧](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08.html) · [2025年度の公表ページ](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/ichiran08_r07_00.html)
 
 ## 宅地の集計値
 
@@ -10,6 +10,8 @@
 | `assessedThousandYen` | J列 決定価格・総額 | 千円 |
 | `taxableThousandYen` | M列 課税標準額・総額 | 千円 |
 
+目録の `yearlyVerification[].missingCount` は上記3項目ごとに、宅地計または用途別3区分のどれかに欠測がある団体数を示します。同じ団体で同じ項目が複数欠けても1と数え、数値の0は欠測に含めません。新年度に1件でも欠測があれば自動マージを止めます。
+
 年度データの直下の3項目は「宅地・計」の値です。`byUse.smallResidential`（小規模住宅用地）、`byUse.generalResidential`（一般住宅用地）、`byUse.nonResidential`（住宅用地以外の宅地）は、原表の各行から同じ3列を収録しています。1筆の土地が小規模住宅用地と一般住宅用地の双方に該当する部分を持つことがあります。 [2025年度の原本](https://www.soumu.go.jp/main_content/001077119.xlsx) · [記載事項の説明](https://www.soumu.go.jp/main_content/001077088.docx)
 
 評価総地積、決定価格、課税標準額には法定免税点以上・未満の双方を含み、非課税地積は原表の別欄です。「宅地・計」と用途別内訳は原表の公表値をそれぞれ保持しています。2018年度の肝付町と2021年度の泉佐野市では、評価総地積の用途別内訳と原表の計に1㎡の差があります。 [2018年度の原本](https://www.soumu.go.jp/main_content/000634068.xlsx) · [2021年度の原本](https://www.soumu.go.jp/main_content/000820376.xlsx)
@@ -18,7 +20,7 @@
 
 面積当たりの課税標準額（円/㎡）は `taxableThousandYen × 1000 ÷ areaM2`、評価額に対する課税標準額の割合（%）は `taxableThousandYen × 100 ÷ assessedThousandYen` で求められます。分母が0か空欄、または分子が空欄の場合は算出対象外です。2025年度の堺市の割合は小規模住宅用地16.49%、一般住宅用地33.22%、住宅用地以外の宅地62.44%です。割合は区分全体の集計値に基づき、適用税率とは定義が異なります。 [2025年度の原本](https://www.soumu.go.jp/main_content/001077119.xlsx)
 
-原表の空欄は `null`、数値の0は0のまま保持します。この期間の公開対象3列には宅地計・用途別ともに空欄がありません。宅地計の評価総地積は2016年度の浪江町・葛尾村と2017年度の浪江町で0です。用途別にも評価総地積が0の行があります。
+原表の空欄は `null`、数値の0は0のまま保持します。2016〜2025年度の公開対象3列には宅地計・用途別ともに空欄がありません。宅地計の評価総地積は2016年度の浪江町・葛尾村と2017年度の浪江町で0です。用途別にも評価総地積が0の行があります。
 
 団体コードは原表の6桁の末尾にある検査数字を除いた5桁です。先頭の0を保持します。東京都の特別区は23区全体の `13100` で収録し、政令指定都市は市全体で収録しています。各特別区や政令市の行政区に対応する行はありません。団体名・コードは各年度の原表を使用し、市制施行後の団体や改称後の名称にさかのぼって置き換えることはありません。
 
@@ -34,7 +36,9 @@
 | `floorAreaM2` | G 床面積 | ㎡ |
 | `assessedThousandYen` | H 決定価格 | 千円 |
 
-2025年度の第22表はG列の見出しが「床面積」です。[同年度の全国総括表](https://www.soumu.go.jp/main_content/001077102.xlsx)の単位は㎡で、市町村別内訳の合計と一致します。木造と木造以外の構造別集計、法定免税点未満と以上の内訳を使い、各年の3項目すべてを検算します。土地の表と同じ年度、団体コード、団体名を確認できた行だけを組み合わせ、不一致のときは変換を止めます。
+2025年度の第22表はG列の見出しが「床面積」です。同年度の全国総括表の単位は㎡で、市町村別内訳の合計と一致します。新年度も市町村別内訳に単位の記載がない場合は、同年度の全国総括表に㎡が明記され、棟数・床面積・決定価格の3項目が市町村別内訳の全国合計と一致するときに収録します。その場合は全国総括表のXLSXも保存し、`buildings.nationalVerification` に出典とハッシュを記録します。 [2025年度の全国総括表](https://www.soumu.go.jp/main_content/001077102.xlsx)
+
+木造と木造以外の構造別集計、法定免税点未満と以上の内訳を使い、各年の3項目すべてを検算します。土地の表と同じ年度、団体コード、団体名を確認できた行だけを組み合わせます。土地・家屋とも、公開する項目の全国計が正の値にならない場合や、前年度から5倍以上または5分の1以下になった場合は手動で確認します。
 
 | 原表の地域 | 2016年度 → 2025年度の棟数 | 同期間の床面積（㎡） |
 | --- | --- | --- |
@@ -57,10 +61,16 @@
 ```sh
 python3 scripts/publish_property_assessments.py
 python3 scripts/publish_property_assessments.py --check
-python3 -m unittest discover -s tests -p 'test_property_assessments.py'
+python3 -m unittest discover -s tests -p '*property_assessments.py'
 ```
 
-保存済み原本がない場合は、原本マニフェストを保持した状態で `python3 scripts/publish_property_assessments.py --fetch` を実行すると、欠けているXLSXだけを順に取得して変換します。取得時と変換時に原本のサイズとSHA-256を照合します。総務省がファイルを差し替えた年度や新規年度を追加する際は、公開ページの「市町村別内訳」で対象表と列定義を確認し、検証済みの掲載情報・原本をマニフェストに反映します。
+保存済み原本がない場合は、原本マニフェストを保持した状態で `python3 scripts/publish_property_assessments.py --fetch` を実行すると、欠けているXLSXだけを順に取得して変換します。取得時と変換時に原本のサイズとSHA-256を照合します。
+
+## 年度更新
+
+定期収集は総務省の資料一覧で次年度以降の公表を調べ、各年度の「市町村別内訳」から土地 第2表と家屋 第22表を取得します。年度が連続し、両方の原本で年度・表題・列・団体コード・件数・集計値の検証を通過した場合に、原本とマニフェストの年度を追加して全地域のJSONを再生成します。更新準備時には取得先を再確認し、発見時に記録した原本のサイズとSHA-256を照合します。 [総務省の資料一覧](https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/czei_shiryo_ichiran.html)
+
+次年度が資料一覧に無ければ更新なしです。次年度のページや原本2点が公開途中の場合は、次回の定期確認で確認します。一時的な通信障害は再試行の対象です。年度の飛びや表の形式変更は手動確認に回します。最新の収録年度については、原本2点の掲載先とSHA-256を毎回確認します。掲載先の変更や削除、同じURLでの原本の差し替えは手動で確認します。過年度の原本はアーカイブに記録したハッシュで検証します。
 
 ## 利用条件
 

@@ -9,6 +9,14 @@ from types import MappingProxyType
 SCRIPTS = Path(__file__).resolve().parent
 XLS_REQUIREMENTS = "requirements-housing-rent.txt"
 EXCEL_OBSERVATION = "residential-excel-observation.json"
+# The adapter name is a closed mapping. A source ID or plan never selects an arbitrary module.
+ANNUAL_PROPERTY = MappingProxyType({
+    "property-assessments": "annual_property_assessments",
+    "property-tax-receipts": "annual_property_tax_receipts",
+    "appraisal-roads": "annual_appraisal_roads",
+    "osaka-standard-roads": "annual_osaka_standard_roads",
+    "nta-road-maps": "annual_nta_road_maps",
+})
 
 
 @dataclass(frozen=True)
@@ -23,6 +31,7 @@ class Source:
     observation: str | None = None
     offline: bool = False
     pass_source: bool = False
+    interval_hours: int = 13
 
 
 def build_registry(entries):
@@ -39,6 +48,8 @@ def build_registry(entries):
             raise ValueError(f"Invalid requirements for {source.id}")
         if source.observation not in (None, EXCEL_OBSERVATION):
             raise ValueError(f"Invalid observation file for {source.id}")
+        if type(source.interval_hours) is not int or source.interval_hours <= 0:
+            raise ValueError(f"Invalid check interval for {source.id}")
         sources[source.id] = source
     return MappingProxyType(sources)
 
@@ -66,6 +77,8 @@ SOURCES = build_registry((
            "update_condo_transactions.py", check_args=("--check",), offline=True),
     Source("land-transaction-counts", "update_land_transaction_counts.py",
            "update_land_transaction_counts.py", check_args=("--check",), requirements=XLS_REQUIREMENTS, offline=True),
+    *(Source(name, "update_annual_property.py", "update_annual_property.py", check_args=("--check",),
+             offline=True, pass_source=True, interval_hours=157) for name in ANNUAL_PROPERTY),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

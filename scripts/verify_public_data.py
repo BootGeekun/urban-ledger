@@ -25,7 +25,7 @@ STATION_OUTPUTS = ("land-points", "land-station-context", STATION,
                    "station-directory", "station-land-areas")
 REINS = ("reins-monthly", "reins-activity")
 MARKET = (*REINS, "existing-home-sales-volume", "condo-transactions", "land-transaction-counts")
-FIXED_ASSET = ("property-assessments", "osaka-standard-roads", "property-tax-receipts")
+FIXED_ASSET = ("property-assessments", "osaka-standard-roads", "property-tax-receipts", "nta-road-maps")
 CHECKS = (
     "retail-rent", LAND, LAND_STATION, APPRAISAL, *FIXED_ASSET,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",

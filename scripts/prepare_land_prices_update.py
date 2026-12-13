@@ -19,6 +19,7 @@ from zipfile import BadZipFile, ZipFile
 from zlib import error as DecompressionError
 
 from ingest_land_prices import build as build_recent, features, normalize_point, sha256
+from publish_appraisal_roads import build_release as build_appraisal_roads
 from publish_land_prices import FIRST_YEAR, PREFECTURES, build_release, dbf_points
 from publish_land_points import PUBLISHED as LAND_POINTS, build_release as build_land_points
 from publish_land_rollups import PUBLISHED as ROLLUPS, build_release as build_rollups
@@ -36,6 +37,8 @@ from source_update_errors import ManualReview, RetrySource, TRANSPORT_ERRORS, fa
 
 REPO = Path(__file__).resolve().parents[1]
 RAW = Path("data/raw/land-prices")
+APPRAISAL_RAW = Path("data/raw/appraisal-roads")
+APPRAISAL_PUBLISHED = Path("data/published/appraisal-roads")
 DERIVED = Path("data/derived/land-prices")
 PUBLISHED = Path("data/published/land-prices")
 ORIGIN = "https://nlftp.mlit.go.jp/ksj/gml"
@@ -401,6 +404,20 @@ def stage_land_snapshot(stage, previous, release, *, directory=LAND_POINTS, date
     return [directory / path for path in sorted(changed | removed)]
 
 
+def stage_appraisal_correction(stage, candidate_years):
+    """An L01 correction can change the price paired with an archived road appraisal."""
+    previous = read_json(REPO / APPRAISAL_PUBLISHED / "current.json")
+    if not set(candidate_years).intersection(previous["reportYears"]):
+        return []
+    with validate_source(DecompressionError):
+        release = build_appraisal_roads(REPO / APPRAISAL_RAW, stage / DERIVED / "points.csv",
+                                        stage / RAW / "manifest.json")
+    if (release[0]["reportYears"] != previous["reportYears"]
+            or release[0]["areas"].keys() != previous["areas"].keys()):
+        raise ManualReview("A land-price correction changed appraisal coverage")
+    return stage_land_snapshot(stage, previous, release, directory=APPRAISAL_PUBLISHED)
+
+
 def check_station_context_pins(context, points, station):
     if (context["landPointsVersion"] != points["version"] or context["landArchiveSha256"] != points["archiveSha256"]
             or context["landAsOf"] != points["asOf"] or context["archiveSha256"] != station["archiveSha256"]
@@ -479,6 +496,7 @@ def prepare(plan, stage):
         paths.extend(DERIVED / name for name in DERIVED_FILES
                      if not (REPO / DERIVED / name).exists()
                      or sha256(stage / DERIVED / name) != sha256(REPO / DERIVED / name))
+        paths.extend(stage_appraisal_correction(stage, candidates))
     with validate_source(BadZipFile, DecompressionError, struct.error):
         release = build_release(stage / RAW, through)
         rollup_manifest, rollup_payloads, catalog = build_rollups(stage / RAW, through)

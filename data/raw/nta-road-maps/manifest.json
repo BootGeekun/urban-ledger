@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "year": 2018,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_h30/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_h30/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 112060,
+          "pdfSha256": "50e149669bc9003d038d5cf8e6af404d7135b71cf33ba8428b8a59d41e6d505f"
+        }
+      ]
+    },
+    {
+      "year": 2019,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r01/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r01/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 111021,
+          "pdfSha256": "c50f31ef1fe04be993ed230f7685c4bc2b1b430d6337bba8bd4d896a6a5bafc1"
+        }
+      ]
+    },
+    {
+      "year": 2020,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r02/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r02/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 110808,
+          "pdfSha256": "d483f1ef92b7066cb674621a68980ec3f5110d5d6f157e443c1ab0ca92907f01"
+        }
+      ]
+    },
+    {
+      "year": 2021,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r03/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r03/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 112383,
+          "pdfSha256": "b253fe70008e5d3bf05ffb195bf743bb011e0e822dfd54a6a18e664e72275168"
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r04/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r04/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 103453,
+          "pdfSha256": "72e4c745b857cf4ff047ce6cc85c107d4ec0b1b19c413dfb12e46cc076fa90dd"
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r05/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r05/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 103529,
+          "pdfSha256": "9ad62cd4cbc71f4f1b5b57b21a24e3a5da4e1702a88e3a7548d34cadec05d25f"
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r06/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r06/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 105922,
+          "pdfSha256": "239455628c8149341fa1886faad45a7ec526276589ab3a77abd934e4eb214ff8"
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r07/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r07/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 105945,
+          "pdfSha256": "c6ec880cbad2ebd9f645afd1735916c5e6e0bac7f8833199c85a4f519929ea12"
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "mapUrl": "https://www.rosenka.nta.go.jp/main_r08/osaka/osaka/prices/html/40418f.htm",
+      "pdfUrl": "https://www.rosenka.nta.go.jp/main_r08/osaka/osaka/prices/pdf/40418.pdf",
+      "revisions": [
+        {
+          "pdfBytes": 105910,
+          "pdfSha256": "1075773bf2ff844e8a0341c87aaf7f4860f9df8742a43227c901cc130b9daba8"
+        }
+      ]
+    }
+  ]
+}

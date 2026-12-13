@@ -65,6 +65,8 @@ KNOWN_STEPS = {
     "Set up the discovery parser": "install-parser",
     "Install the pinned discovery parser": "install-parser",
     "Install the pinned XLS reader": "install-parser",
+    "Install the PDF reader for the Osaka City source check": "install-parser",
+    "Install the PDF reader for tabular data": "install-parser",
     "Read the last successful check for this source": "restore-timing-state",
     "Restore the residential Excel observation": "restore-observation",
     "Retain the residential Excel observation": "save-observation",

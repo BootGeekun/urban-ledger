@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import statistics_schedule as schedule
 from collection_failure_signals import REGULAR_SOURCES
-from source_registry import SOURCES, SCHEDULED_SOURCE_IDS
+from source_registry import ANNUAL_PROPERTY, SOURCES, SCHEDULED_SOURCE_IDS
 from source_update_pr import COMMON_REVIEW_INPUTS, SOURCE_MODULES, SOURCE_PATHS, TITLES
 from verify_public_data import ROUTES
 
@@ -67,6 +67,8 @@ class WorkflowSourceRouting(unittest.TestCase):
             self.assertTrue(all(any(path.startswith(prefix) for prefix in ROUTES)
                                 for path in SOURCE_PATHS[source]), source)
             pending = [entry.check_script, entry.prepare_script]
+            if source in ANNUAL_PROPERTY:
+                pending.append(ANNUAL_PROPERTY[source] + ".py")
             seen = set()
             allowed = set(COMMON_REVIEW_INPUTS) | {f"scripts/{name}.py" for name in SOURCE_MODULES[source]}
             while pending:
@@ -113,7 +115,8 @@ class WorkflowSourceRouting(unittest.TestCase):
         self.assertNotIn("  schedule:", (WORKFLOWS / "collect-development-discovery.yml").read_text())
 
     def test_child_saves_retry_until_preparation_completes_and_rechecks_under_lock(self):
-        interval = shell_step("Check whether 13 hours have elapsed").replace("$(date +%s)", str(int(NOW.timestamp())))
+        interval = shell_step("Recheck the interval after acquiring the source lock").replace(
+            "--locked-check", f"--now {NOW.isoformat()} --locked-check")
         timing = shell_step("Set the next check interval")
         with TemporaryDirectory() as tmp:
             state = Path(tmp) / "source-check-time"
@@ -122,7 +125,7 @@ class WorkflowSourceRouting(unittest.TestCase):
                    "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary")}
             def run(script, **values):
                 output.write_text("")
-                subprocess.run(["bash", "-eu", "-c", script], env={**env, **values}, check=True)
+                subprocess.run(["bash", "-eu", "-c", script], cwd=ROOT, env={**env, **values}, check=True)
                 return output.read_text().strip()
             self.assertEqual(run(interval), "due=true")
             for complete, age, due in [("false", 0, True), ("true", -1, True), ("true", 0, False),
@@ -133,6 +136,19 @@ class WorkflowSourceRouting(unittest.TestCase):
                 self.assertEqual(state.read_text().strip(), checked if complete == "true" else "retry")
                 self.assertEqual(run(interval), f"due={str(due).lower()}")
                 self.assertEqual(run(interval, DUE_ONLY="false"), "due=true")
+
+            for source in ANNUAL_PROPERTY:
+                for age in (13 * 3600, 157 * 3600 - 1, 157 * 3600):
+                    with self.subTest(source=source, age=age):
+                        checked = int(NOW.timestamp()) - age
+                        state.write_text(f"{checked}\n")
+                        due = age >= 157 * 3600
+                        self.assertEqual(run(interval, SOURCE=source), f"due={str(due).lower()}")
+                        self.assertEqual(run(interval, SOURCE=source, DUE_ONLY="false"), "due=true")
+                        pages = [{"actions_caches": [marker(source, 1, checked)]}]
+                        self.assertEqual(schedule.due_sources([source], pages, REF, NOW), [source] if due else [])
+                state.write_text("retry")
+                self.assertEqual(run(interval, SOURCE=source), "due=true")
 
 
 class StatisticsScheduleTest(unittest.TestCase):
