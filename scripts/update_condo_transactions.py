@@ -152,8 +152,11 @@ def main():
     args = parser.parse_args()
     try:
         if args.check or args.offline:
-            if args.expected_revision is not None or args.patch is not None:
+            if args.expected_revision is not None or (args.check and args.patch is not None):
                 raise LocalUpdateError("Preparing a patch requires --plan")
+            if args.patch is not None and (args.patch.resolve().is_relative_to(REPO)
+                                           or args.patch.exists() or args.patch.is_symlink()):
+                raise LocalUpdateError("Use a new patch path outside the checkout")
             if args.check:
                 print(json_bytes(check(read_manifest(REPO / RAW))).decode().strip())
             else:

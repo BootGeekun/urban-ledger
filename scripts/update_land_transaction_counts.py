@@ -119,12 +119,25 @@ def check(adopted, *, fetch_listing=fetch_listing, fetch_workbook=fetch_workbook
     editions = {entry["year"]: entry for entry in adopted["editions"]}
     history = {(entry["year"], entry["sha256"]) for entry in adopted["history"]}
     changed = []
-    for year in selected_years(editions, listing, today):
+
+    def compare(year):
         entry, _ = observe_workbook(year, listing[year], fetch_workbook)
-        if entry != editions.get(year):
-            if (year, entry["sha256"]) in history:
-                raise ManualReview(f"{year}: the official workbook returned to an older retained edition")
-            changed.append(entry)
+        if entry == editions.get(year):
+            return
+        if (year, entry["sha256"]) in history:
+            raise ManualReview(f"{year}: the official workbook returned to an older retained edition")
+        changed.append(entry)
+
+    selected = selected_years(editions, listing, today)
+    for year in selected:
+        compare(year)
+    if changed:
+        # A new proposal replaces the entire open PR from main. Include all
+        # outstanding corrections, even after the rotating check has moved on.
+        for year in listing:
+            if year not in selected:
+                compare(year)
+        changed.sort(key=lambda entry: entry["year"])
     candidate = {"listing": listing_entries(listing), "editions": changed}
     return {"changed": bool(changed), "revision": revision(candidate), "candidate": candidate}
 

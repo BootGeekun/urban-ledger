@@ -102,9 +102,22 @@ class LandTransactionSourceCheckTests(unittest.TestCase):
         self.assertEqual(plan["candidate"]["editions"], [
             publish.source_edition(year, url(year), changed[year]) for year in (2010, 2026)
         ])
-        self.assertEqual(set(fetches), {url(2010), url(2025), url(2026)})
+        self.assertCountEqual(fetches, self.links.values())
         different, _ = self.check(today=today, workbooks={**changed, 2026: payload("second correction")})
         self.assertNotEqual(plan["revision"], different["revision"])
+
+    def test_rotation_cannot_drop_a_pending_correction_when_replacing_a_pr(self):
+        rotation = self.today + timedelta(days=(
+            (2010 - update.FIRST_YEAR) - self.today.toordinal()) % update.HISTORICAL_CHECK_DAYS)
+        corrections = {**self.workbooks, 2010: payload("historic"), 2026: payload("new month")}
+        pending, _ = self.check(today=rotation, workbooks=corrections)
+        tomorrow, _ = self.check(today=rotation + timedelta(days=1), workbooks=corrections)
+        self.assertEqual(pending["revision"], tomorrow["revision"])
+        replacement, _ = self.check(today=rotation + timedelta(days=2), workbooks={
+            **corrections, 2011: payload("another correction"), 2026: payload("newer month"),
+        })
+        self.assertNotEqual(pending["revision"], replacement["revision"])
+        self.assertEqual([entry["year"] for entry in replacement["candidate"]["editions"]], [2010, 2011, 2026])
 
     def test_old_link_change_and_new_year_are_checked_without_waiting_for_rotation(self):
         self.links[2005] = url(9901)

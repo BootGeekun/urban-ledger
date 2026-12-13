@@ -1,6 +1,6 @@
 """Verify the retained MLIT transaction release and monthly replacements."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
 from hashlib import sha256
 from io import BytesIO, StringIO
@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 from shutil import copyfile
+from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -115,6 +116,35 @@ class CondoTransactionTests(unittest.TestCase):
             self.assertEqual(json.loads(stdout.getvalue()), {
                 "changed": False, "revision": update.revision(candidate), "candidate": candidate,
             })
+
+    def test_pipeline_offline_checks_data_without_writing_a_patch(self):
+        with TemporaryDirectory() as directory:
+            patch_path = Path(directory) / "unused.patch"
+            result = run([sys.executable, "-B", "scripts/source_pipeline.py", "offline", "--source",
+                          "condo-transactions", "--patch", str(patch_path)],
+                         cwd=update.REPO, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(patch_path.exists())
+
+    def test_offline_rejects_unsafe_patch_paths_before_checking_data(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "repo"
+            repo.mkdir()
+            existing = root / "existing.patch"
+            existing.write_bytes(b"retained patch")
+            dangling = root / "dangling.patch"
+            dangling.symlink_to(root / "missing.patch")
+            with patch.object(update, "REPO", repo), patch.object(update, "verify_release") as verify:
+                for path in (repo / "inside.patch", existing, dangling):
+                    with (self.subTest(path=path),
+                          patch.object(sys, "argv", ["adapter", "--offline", "--patch", str(path)]),
+                          redirect_stderr(StringIO()) as stderr, self.assertRaises(SystemExit) as caught):
+                        update.main()
+                    self.assertEqual(caught.exception.code, 1)
+                    self.assertIn("Use a new patch path outside the checkout", stderr.getvalue())
+                verify.assert_not_called()
+            self.assertEqual(existing.read_bytes(), b"retained patch")
 
     def test_month_range_and_ambiguous_listing(self):
         plan = self.check(self.august, self.august, self.archive, month_label="令和８年5～8月・第２四半期分")
