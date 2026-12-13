@@ -48,6 +48,11 @@ class VerificationRoutes(unittest.TestCase):
             self.assertEqual(verifier.select_checks([f"data/{layer}/census-daytime/manifest.json"])[0],
                              ("census-daytime",))
 
+    def test_age_migration_is_verified_separately_from_resident_registry(self):
+        for layer in ("raw", "published"):
+            checks, _ = verifier.select_checks([f"data/{layer}/migration-by-age/manifest.json"])
+            self.assertEqual(checks, ("migration-by-age",))
+
     def test_discovery_archives_and_project_publications_share_a_check(self):
         checks, _ = verifier.select_checks([
             "data/raw/development-discovery/review.json",
