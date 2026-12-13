@@ -1,0 +1,1468 @@
+{
+  "api": "XCT001",
+  "reportYear": 2023,
+  "fields": [
+    "area",
+    "use",
+    "number",
+    "label",
+    "parcel",
+    "temporary",
+    "area_m2",
+    "direction",
+    "road_type",
+    "width_m",
+    "zone",
+    "road_year",
+    "road_price",
+    "multiplier",
+    "qualifier"
+  ],
+  "prefectures": {
+    "01": {
+      "file": "01.json.gz",
+      "bytes": 33116,
+      "sha256": "1a370244e5af0acf0a045f999514467b8d1311776717e54cbb391514b3ad14c7",
+      "requests": {
+        "00": {
+          "reportCount": 1888,
+          "responseBytes": 12839240,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1e30b2ed4ed1578a7cd159672b074642654499d0e400a61716227d74ac51cef3"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 26983,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "9071001ff14826286793e00a55d71ff72ef38355b20a70ff187057ffafc3f4b7"
+        },
+        "05": {
+          "reportCount": 732,
+          "responseBytes": 4989892,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "71c0644fa212f5c9c0560eb1dd7dc8a0ee5b73b4f657ab1cb74c0a4dfbfadc68"
+        },
+        "09": {
+          "reportCount": 110,
+          "responseBytes": 745323,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ff0dbb90b466cc68ebfdc0618bb1d512da8c1515a007cde0858fc9b4f490afae"
+        }
+      }
+    },
+    "02": {
+      "file": "02.json.gz",
+      "bytes": 7397,
+      "sha256": "33906b952a5c1dc41ee3ddfad1f07aff39948fc67372672cf61512701c06a9dc",
+      "requests": {
+        "00": {
+          "reportCount": 360,
+          "responseBytes": 2437873,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e4db9b82fbb6c41192d798532d1945ac04e3ab0b810a509bb4b114eb86154021"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27014,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "471db05e282358ee80ac6888472715efe07d95ff1110e170d4e9ba53835db03d"
+        },
+        "05": {
+          "reportCount": 142,
+          "responseBytes": 963999,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "0921dddea22745a3c87c4b38d360941557fe45b722a82a909ce89ca2ed41b443"
+        },
+        "09": {
+          "reportCount": 26,
+          "responseBytes": 176086,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "cf6d013e690ee24fc1fe3fb4d3724c6bfa3e6320ce7c3996b3215c687cc62181"
+        }
+      }
+    },
+    "03": {
+      "file": "03.json.gz",
+      "bytes": 5406,
+      "sha256": "2abcabf000af04b83e9ec2449634a7e00dec21c2381bb5377087a5bea497a548",
+      "requests": {
+        "00": {
+          "reportCount": 254,
+          "responseBytes": 1724770,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "c2796a4b65f69dec22b1e188a5c888853daddecfb6a902827b89297d656b98ec"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13506,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "642c6a791012aa1602e5d5f67eef5b9edcbe64f3aaefea027409cd84474e8e9b"
+        },
+        "05": {
+          "reportCount": 108,
+          "responseBytes": 734419,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "7845864a46f3ff434808e98aaaeed02c4243c5f9b6c6afa4125aa919a79b3b27"
+        },
+        "09": {
+          "reportCount": 8,
+          "responseBytes": 54558,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d375bc8658e50e294a1aeda177c791d60cb2687bdd64d1639679b514e44f536f"
+        }
+      }
+    },
+    "04": {
+      "file": "04.json.gz",
+      "bytes": 15194,
+      "sha256": "c89aa2337c3bb8fffca50f688ce253b361c0c29c06db32d618b4f65ebf6e52ca",
+      "requests": {
+        "00": {
+          "reportCount": 822,
+          "responseBytes": 5609185,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "df29f49e21699e82ce025ac98c01464b7c7408784bcc8dc97c958dee8fd13e65"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27190,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5213bf409f9b9a417d3bbcb74c5107870e743f0f14f883840ff3138c6e671b62"
+        },
+        "05": {
+          "reportCount": 296,
+          "responseBytes": 2026275,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "af12e97fab5e4f3e4ef99ce8699382224c63650e1530bf596964076b939f73b7"
+        },
+        "09": {
+          "reportCount": 28,
+          "responseBytes": 190469,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "87f83bfadbc2fd4e946d0f9fe0a4e3289b781455cc1f7141838a1bc945e848f2"
+        }
+      }
+    },
+    "05": {
+      "file": "05.json.gz",
+      "bytes": 5784,
+      "sha256": "524b475aac37bcf213a8b2a0010d9984cccc1e47a7ddd8e4db781d91ad958aa7",
+      "requests": {
+        "00": {
+          "reportCount": 262,
+          "responseBytes": 1773689,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5f592bdae13971c91ec2e0095a50b294a9db71ff31ad89500030915cdf564824"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13516,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "8e61622c50279a17951722c0ba6ecae3fc59a986564d00b5e814e7d71d56cce0"
+        },
+        "05": {
+          "reportCount": 112,
+          "responseBytes": 759751,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a302a5eb6d3cc7274016806e0687530fa0bed5f37f886eb19b5ba68779e7877b"
+        },
+        "09": {
+          "reportCount": 10,
+          "responseBytes": 67804,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "6505ed247c0b8a1f345b5e03621b334042756e144a10f28b8166720c4f3b8931"
+        }
+      }
+    },
+    "06": {
+      "file": "06.json.gz",
+      "bytes": 5756,
+      "sha256": "9ef67e30f63c8520ee24ea94dee6f3b4e315b8a45cf0ec805fce9ae43a566893",
+      "requests": {
+        "00": {
+          "reportCount": 254,
+          "responseBytes": 1724732,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "f3bd8b4bb8737de5c0c732f63d8b6d196a709de7274003b2459c8360b64f7b63"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 26962,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "da0109cf5b477113cb29b3629aee8049c7cccb51586d97bcf4817bfecd0bd286"
+        },
+        "05": {
+          "reportCount": 124,
+          "responseBytes": 845915,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "7153e53fc250bb26acd53faef0a160cef4adcae8c1e5eac1d6c325e3a1aa3dfd"
+        },
+        "09": {
+          "reportCount": 14,
+          "responseBytes": 94749,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "76bca22aa5a5f02c32d873b87774117ce804b88f38d0cc0602cb9d30dbd5cd4a"
+        }
+      }
+    },
+    "07": {
+      "file": "07.json.gz",
+      "bytes": 12429,
+      "sha256": "c0bbd5b9223921abb490ce238cc7fdef5f6205e7f2aa21e4cc951753cd422232",
+      "requests": {
+        "00": {
+          "reportCount": 636,
+          "responseBytes": 4294555,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1c986c22c7207e53a01e9205c03d21398abb88e1d938afd03ce3b922d9254afa"
+        },
+        "03": {
+          "reportCount": 8,
+          "responseBytes": 54098,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "27ff377dc32a232e13e0e7ef06e8598315e0d35af53ee5e5581af667312db3db"
+        },
+        "05": {
+          "reportCount": 210,
+          "responseBytes": 1422424,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a2fbdc21b301e1e60cb348a9d546ada6763b30b81530be3f35398fafd985745b"
+        },
+        "09": {
+          "reportCount": 26,
+          "responseBytes": 174920,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "87309497218c1c34dd300459897426e475052b5b21e95983cd0efe386a629c41"
+        }
+      }
+    },
+    "08": {
+      "file": "08.json.gz",
+      "bytes": 19600,
+      "sha256": "1878e828a5415525664427214613a481b6df69037db7ad4cb0d851b08a88771f",
+      "requests": {
+        "00": {
+          "reportCount": 1064,
+          "responseBytes": 7210578,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "353263ca9a98ff6ba982c27be3ef58bbd8fd36a92d11c8320dcb2ba7cffc1f26"
+        },
+        "03": {
+          "reportCount": 6,
+          "responseBytes": 40542,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "2b8925583fc2a8acae36b56e08cda4ecde8ab083698cffc1c600ed125b8e71e1"
+        },
+        "05": {
+          "reportCount": 256,
+          "responseBytes": 1740192,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "79b148ec90e72eed6114ad8db9d32fcd4e841029d038d29426e876e7bc838f01"
+        },
+        "09": {
+          "reportCount": 46,
+          "responseBytes": 310517,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1d98462ef1befcf0198286ea604b9d57b04051279c12f35df0cf2c394022badc"
+        },
+        "13": {
+          "reportCount": 2,
+          "responseBytes": 13573,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ca4ced6fb1fbc46c1a9482e8b6d2928ec1da2183acc386cda706f3fd3bdb3dae"
+        }
+      }
+    },
+    "09": {
+      "file": "09.json.gz",
+      "bytes": 13537,
+      "sha256": "4a8f26d1126c062a2d9c2d6028acd525ceca09e36e22455e892a3ca223e89f51",
+      "requests": {
+        "00": {
+          "reportCount": 698,
+          "responseBytes": 4724858,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "b79cfcd2102aad5d276a78ec370b6d8338934f72a8ddd42a38a29099cfccd988"
+        },
+        "05": {
+          "reportCount": 194,
+          "responseBytes": 1318731,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "bcb94969c7f09b890084e366c6f4a2da27986ad030a6a9f14c7ee32fe80ed130"
+        },
+        "09": {
+          "reportCount": 40,
+          "responseBytes": 269602,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "6da9222fbe4f96acde1aedc5b9da651f3e0f97ecacb750aed3528a75358a6562"
+        }
+      }
+    },
+    "10": {
+      "file": "10.json.gz",
+      "bytes": 11182,
+      "sha256": "34e9767abfe6ccc3ace764df8cb486b4b848ea29f433da7837d56705d4f8b3ce",
+      "requests": {
+        "00": {
+          "reportCount": 530,
+          "responseBytes": 3586550,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "b7f3380795711d834153fa8319456e2b1323658abafcd95397f78d9c714a5e2a"
+        },
+        "05": {
+          "reportCount": 232,
+          "responseBytes": 1574699,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1309bbd1c6147fecfe71cbe1b30c01981eec5290d6fcfd32687f47aa3f6b9db1"
+        },
+        "09": {
+          "reportCount": 22,
+          "responseBytes": 148352,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d1fcdd5433b67018e636417b798acc0cc56f613cb5edf37c3eec862d52da2acc"
+        }
+      }
+    },
+    "11": {
+      "file": "11.json.gz",
+      "bytes": 34558,
+      "sha256": "6467d100551f2045963925744e6b15f4e5ee8aa9f88479405630e6375b83e45f",
+      "requests": {
+        "00": {
+          "reportCount": 2062,
+          "responseBytes": 14052032,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "23ff02c7996e26134e52456ee08dd588a23d2a4ab8b3b4013ac80bd2fabcb69b"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13544,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "037d6cd17acdd1e9f223885891989b0ed72203937b140fad8767170cea75e690"
+        },
+        "05": {
+          "reportCount": 446,
+          "responseBytes": 3040417,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "fe98c1a6d89e313080ac8a306f645db117f71b0a81d5ed1b90093586d3b399d5"
+        },
+        "09": {
+          "reportCount": 88,
+          "responseBytes": 598608,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d32ce53cadf44330b3fdcb9ddca5ca87c54bd9cfbae1fa082ac516549a58caae"
+        },
+        "13": {
+          "reportCount": 4,
+          "responseBytes": 26890,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "02abe4626f84d60b5402fb8bcd89c4df5c20e3d50fa38263f9afd27fe72f260e"
+        }
+      }
+    },
+    "12": {
+      "file": "12.json.gz",
+      "bytes": 33347,
+      "sha256": "bbbcd876482be73f3f5332614363d056b1507c79071045f525bbe8e983ec48a0",
+      "requests": {
+        "00": {
+          "reportCount": 1942,
+          "responseBytes": 13231440,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "7864018ea0a8fa75cc645a1c3c5f52366364d7c22044e98f38419a63b29e47a2"
+        },
+        "03": {
+          "reportCount": 10,
+          "responseBytes": 67756,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "2c7c80ea0f277d87951a07db04e9ebed9953ca5e67f2f5318b62d35e55e03ec0"
+        },
+        "05": {
+          "reportCount": 414,
+          "responseBytes": 2827725,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5a771054b806a3387b50cde5dd99fadb6c3a49f4e73d84b14e841bbab3af5ac3"
+        },
+        "09": {
+          "reportCount": 138,
+          "responseBytes": 935319,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "99c352d36b64d706b39a8932f3f287e27f121a8b7e946a5d08dd026c925e634d"
+        },
+        "13": {
+          "reportCount": 14,
+          "responseBytes": 93611,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "abd6fcc893e61b1d5c785cff2336cbeb95221007442b242e528aa5dbb72fc307"
+        }
+      }
+    },
+    "13": {
+      "file": "13.json.gz",
+      "bytes": 59390,
+      "sha256": "e9aa8fe20a9dafa0d13cb79a0d7b857006d9142330e8d7acbaae60a360644154",
+      "requests": {
+        "00": {
+          "reportCount": 3394,
+          "responseBytes": 23363997,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e344696424ef9ca41b74a8ffba649007864545aec41a93c35b0c0c4e9bdf40a4"
+        },
+        "05": {
+          "reportCount": 1714,
+          "responseBytes": 11811045,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a3fb49a07ce65e1ddefbaf107eb4bbbdad30aae059b72b1d35eea7f8b1636f7e"
+        },
+        "09": {
+          "reportCount": 80,
+          "responseBytes": 548576,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "16ffada95922cd9b0d35417d170f9af4f20409f7cd53160db0e2145a55c00737"
+        },
+        "13": {
+          "reportCount": 16,
+          "responseBytes": 107225,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5a1fdfbbd9d1f061d89eb21025dce46d30329a963fd9978ed36ea296b04856b7"
+        }
+      }
+    },
+    "14": {
+      "file": "14.json.gz",
+      "bytes": 45794,
+      "sha256": "d09f1330a76fbbbbb5adad7fdb59e39c050133465479591e80953fa7d7c09b91",
+      "requests": {
+        "00": {
+          "reportCount": 2676,
+          "responseBytes": 18381091,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d556a9c4457941ee9e7b4ca591c6954048ddfd635acc9def161c8733668351b3"
+        },
+        "03": {
+          "reportCount": 8,
+          "responseBytes": 54531,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a18f4dacc518348ba605d8dbabe2405ae7452932a221b3727881242f11b8f748"
+        },
+        "05": {
+          "reportCount": 730,
+          "responseBytes": 5011933,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5fb1594a7dd4515a58c66f340824273ea6bab292f5ac43ab9369ee32dccc4a20"
+        },
+        "09": {
+          "reportCount": 144,
+          "responseBytes": 985704,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ffce3a5b9a9c6c4f1f45a53821e777db6f07dd9d924ca76b763fbabaa087245c"
+        },
+        "13": {
+          "reportCount": 16,
+          "responseBytes": 107486,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "68288a91ca07784ef994cc03ef47cdc4fbf29df52773e1b11e2eeb622e94d1e4"
+        }
+      }
+    },
+    "15": {
+      "file": "15.json.gz",
+      "bytes": 12337,
+      "sha256": "aed2c611d7ecc057477dc4c6c4fd8c6ac0ae00227751ccc5e1c48285f31a40aa",
+      "requests": {
+        "00": {
+          "reportCount": 610,
+          "responseBytes": 4126789,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "06acea66141f30ee7d82bb38d44f0e2804e493e2a6db0c65b9443db1a3821d59"
+        },
+        "05": {
+          "reportCount": 226,
+          "responseBytes": 1529990,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "70705d3e8600489d32bae604e60a8471b02befd8ae4fb46f251775094409e143"
+        },
+        "09": {
+          "reportCount": 32,
+          "responseBytes": 215877,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "b77f5b511ed24bc4f409302f1914c662c90b47f31d344d5e3938611800d439e4"
+        }
+      }
+    },
+    "16": {
+      "file": "16.json.gz",
+      "bytes": 6603,
+      "sha256": "f87e6658fc88af7acd9bf408db7418484502794043113b8ee9abd72e08aea556",
+      "requests": {
+        "00": {
+          "reportCount": 304,
+          "responseBytes": 2060420,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "747a17db6128f11b2127df258369d6a8400877624c273729fc9c78e19e68e28b"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27246,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "27c58741a184570ad5a2df4fcad6f74e26e03acbd4a13bb10d0ae7d20d5f8326"
+        },
+        "05": {
+          "reportCount": 140,
+          "responseBytes": 952300,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "7bd7f339dc8e65a43d91061571dc1f42475e6a04752e4ff0651ad3a2b73c2004"
+        },
+        "09": {
+          "reportCount": 16,
+          "responseBytes": 107862,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e52743a363811ce0f925916dd0f1692e7ca57641e4286906156721aa66514758"
+        }
+      }
+    },
+    "17": {
+      "file": "17.json.gz",
+      "bytes": 6283,
+      "sha256": "6b88fe082f8c743dcbd8a7b7707aa93f8edf792940fb3c72a73f4a1b9b492bfd",
+      "requests": {
+        "00": {
+          "reportCount": 306,
+          "responseBytes": 2077378,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "cfb89d7831df8c68a7ce2cb3bbe2f18be2e24158337d3f911a066f1f663ae440"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27134,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "01871f087b2600904728640ee402d50379a475128def5733feb0d9a4528a5ef0"
+        },
+        "05": {
+          "reportCount": 126,
+          "responseBytes": 861171,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "643da01db40fc2587e346c60eb8491ac87661d254703d8ffeeab655cd486403b"
+        },
+        "09": {
+          "reportCount": 20,
+          "responseBytes": 135714,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "24821f4a0b9c07cf469b870eea6655ec13de61aa7aa365263dcd0f0144261d77"
+        }
+      }
+    },
+    "18": {
+      "file": "18.json.gz",
+      "bytes": 4001,
+      "sha256": "475c3cdb7860a5dc15599d770195078e4dca0dd90cf23ef618ac5d46483f2db9",
+      "requests": {
+        "00": {
+          "reportCount": 172,
+          "responseBytes": 1165759,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "6252c3c547813e1df6dde10789b6833643deab9119ccc0ce89f1bffe6d727292"
+        },
+        "05": {
+          "reportCount": 86,
+          "responseBytes": 584960,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "058aae208bf9a5af477ef10300472f543f42921202fcc77450de2f22a32220f1"
+        },
+        "09": {
+          "reportCount": 12,
+          "responseBytes": 80877,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "28bad0132069812cd8b3dbdd0b8c46e2a8d2422af655a878f5a4b0f784a5ec91"
+        }
+      }
+    },
+    "19": {
+      "file": "19.json.gz",
+      "bytes": 5463,
+      "sha256": "4e032185908ac407ae37d65d40fe8948f17d89817ce9d777c550db88deed64ce",
+      "requests": {
+        "00": {
+          "reportCount": 216,
+          "responseBytes": 1463849,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "bb07b6175c6e3664274cebc5ac17576d68e972cec154612eafdd15f2fed73a23"
+        },
+        "05": {
+          "reportCount": 110,
+          "responseBytes": 747576,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ab4290c274969e713ad9351fb9fae2e17181dae4e222162999c68baff801ae20"
+        },
+        "09": {
+          "reportCount": 8,
+          "responseBytes": 54072,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "222533a443c8f55a050802821b4177d87389352822c2fdf29fd1a868c274f36e"
+        }
+      }
+    },
+    "20": {
+      "file": "20.json.gz",
+      "bytes": 9759,
+      "sha256": "12c5aa356affa924d98e1554f998877a5faba5fddc0653b234d215c1ae58e43b",
+      "requests": {
+        "00": {
+          "reportCount": 424,
+          "responseBytes": 2879147,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ae9139b1045946a98b39b95f18291c37f6d25fcc21df7c5a85bf6564754bf99b"
+        },
+        "05": {
+          "reportCount": 224,
+          "responseBytes": 1525113,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d50c44fc0dd9d4ee44590d9bacc6daaa2198a297aa8f9dec3cfda0e096ab66fe"
+        },
+        "09": {
+          "reportCount": 16,
+          "responseBytes": 107782,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e20cc15699005f1d4f64526170d11ce9909e55d3930a622c3cd4f53dc7be0b1c"
+        }
+      }
+    },
+    "21": {
+      "file": "21.json.gz",
+      "bytes": 10895,
+      "sha256": "321a991f8315bb2d6af542dd440379b1cbb90ece3dcfd9753d6b657666604307",
+      "requests": {
+        "00": {
+          "reportCount": 510,
+          "responseBytes": 3453372,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "06aaf8b0c553701568699c360446cbfcb6da009002e143e4c8fdb7642563dbc6"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13607,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a9e70895db1abce387b76036652eed5648f186ce3b65fd5af6152c4572e4e282"
+        },
+        "05": {
+          "reportCount": 212,
+          "responseBytes": 1441549,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "f56b1cd82ed3bf1ad7baa9da8dcb4d917fa3902f5b337be954d06e5766f9147d"
+        },
+        "09": {
+          "reportCount": 40,
+          "responseBytes": 270076,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1c808a6f35cc2bec7a2818024e26d1fde3b2fee2c923b0bee17e35a2e964b22b"
+        }
+      }
+    },
+    "22": {
+      "file": "22.json.gz",
+      "bytes": 19333,
+      "sha256": "c18180a42705d0b277905d097b7f0d8b5b1bcb1562f31e928621b9b1ccaf93f1",
+      "requests": {
+        "00": {
+          "reportCount": 934,
+          "responseBytes": 6342027,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "679533003644b30a0875190c7a8a6eeb61d29bf41029ebbc39863e8b0e06a724"
+        },
+        "05": {
+          "reportCount": 326,
+          "responseBytes": 2220458,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d77eeab9b10e8219407f629f0b7e2b602341f2b574e0fcf1cdd420f6d44783f1"
+        },
+        "09": {
+          "reportCount": 84,
+          "responseBytes": 569618,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "04f8045a7192ea7f9849d382d027450bd94c254c975d07d150822744ed766203"
+        }
+      }
+    },
+    "23": {
+      "file": "23.json.gz",
+      "bytes": 49034,
+      "sha256": "74715cb51c7870835276ccfef8bb41a24f6cfd525bff38704c3d471b83ce8a26",
+      "requests": {
+        "00": {
+          "reportCount": 2614,
+          "responseBytes": 17716125,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "449599fbd00aaba31e4cf1ec256963a8a3593f5fe50f150de7f7d409be683623"
+        },
+        "03": {
+          "reportCount": 6,
+          "responseBytes": 40636,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "efc052f3b33d8215694343415eb1ff1acb993415d0461da0a1ab7b5831f1379a"
+        },
+        "05": {
+          "reportCount": 976,
+          "responseBytes": 6654669,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a139d4849962f49101747e8ee972b4df5b8eeee9d9d1c91759757150b81655ff"
+        },
+        "09": {
+          "reportCount": 190,
+          "responseBytes": 1285633,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ad23cbda8e3e688c8ebc852f3d2690f71860925de4c5d1de564cc278887f57bd"
+        },
+        "13": {
+          "reportCount": 20,
+          "responseBytes": 134147,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "0fc129216b459aca57b62283f531e76666c98a109d2fda0e1e4767f2153d346b"
+        }
+      }
+    },
+    "24": {
+      "file": "24.json.gz",
+      "bytes": 12852,
+      "sha256": "f4e6a8a32211503ad9eae931a013ce0d36d95f9d348df5e313987b7b044781a0",
+      "requests": {
+        "00": {
+          "reportCount": 586,
+          "responseBytes": 3966503,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "6fdd6faf3db1ba14dd8bd3b9c87840de7be87cd0e1d4733a457fd26fba44ce17"
+        },
+        "03": {
+          "reportCount": 6,
+          "responseBytes": 40560,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e3fe1649d79928049f57db03bcf16407230fcfae3888421fc2232bcac352cfad"
+        },
+        "05": {
+          "reportCount": 220,
+          "responseBytes": 1498743,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "937d88430a48fc9e420b4150aae7de2502f20ab732be594311126fb4a25f052f"
+        },
+        "09": {
+          "reportCount": 48,
+          "responseBytes": 323991,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "87de25643ed82cc514f5c10c853f86e7e939ad318a50c008cecfb632a7525fbb"
+        },
+        "13": {
+          "reportCount": 4,
+          "responseBytes": 26756,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "822be8877a20e552b5fd695b9d45481c57266021dd5e00881e402e5b668db24e"
+        }
+      }
+    },
+    "25": {
+      "file": "25.json.gz",
+      "bytes": 10864,
+      "sha256": "bcd2dc4378c1602c486dd32e8e579b5373022a5115cd1ee1b1dbdf9c72786791",
+      "requests": {
+        "00": {
+          "reportCount": 482,
+          "responseBytes": 3267947,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "bd5c6f590ac9f60d4ee7431839f1fee21eb9fb4247264a5512bd47b973be1005"
+        },
+        "05": {
+          "reportCount": 174,
+          "responseBytes": 1185906,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "56a2baff1de9a0ec82aba7b0eab1f1ca315ccacd7c47eb0b47476892456249ff"
+        },
+        "09": {
+          "reportCount": 36,
+          "responseBytes": 242600,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a1a719545b0399bafac2a51f7415379627ed6789b4064bc8ee2f7694ce01bb27"
+        }
+      }
+    },
+    "26": {
+      "file": "26.json.gz",
+      "bytes": 18343,
+      "sha256": "519291d08b747928b1e25c9590f7d8163bc60a125c7bba8ec24b52c503e2428c",
+      "requests": {
+        "00": {
+          "reportCount": 904,
+          "responseBytes": 6170845,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1477caf2c9456a54fced3384a81f00b480ab192f17a60b84e91ef5be2e03e323"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13660,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "832712020208453cf638275e9a2df1bb0730f12f0ce4956e55d95ff8873177af"
+        },
+        "05": {
+          "reportCount": 294,
+          "responseBytes": 2023258,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d33db7336ec2d9b1f784cad158936a85244625b0b4ee6a5e2912e19a400210a5"
+        },
+        "09": {
+          "reportCount": 58,
+          "responseBytes": 396247,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "21f1e2848042d739a546f489425d2add5b20fb852a878616efb95bd0bc812f16"
+        },
+        "13": {
+          "reportCount": 6,
+          "responseBytes": 40646,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "b662387c903a87c0dc6f76fd605160546eb4b0c3070c44a52bfb8605d644a7b4"
+        }
+      }
+    },
+    "27": {
+      "file": "27.json.gz",
+      "bytes": 43108,
+      "sha256": "48b45d1a6d6f0c4c4a4dd280db951eecdb8e029df1dbf7a957a4358bb68ab13c",
+      "requests": {
+        "00": {
+          "reportCount": 2474,
+          "responseBytes": 16858419,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "56fd32aefc4947fdd63df5f7d2930ef79347f8e539206e60aa31559af332634a"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13494,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "870c40f94f6919ec4385719d269454bcac7dee315eb3a930b76424ab841d858c"
+        },
+        "05": {
+          "reportCount": 728,
+          "responseBytes": 4974941,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "92a216b8771d938ef2430ba223825c84a6a4a8bf10a17ebb14e83d35235a2e6c"
+        },
+        "09": {
+          "reportCount": 220,
+          "responseBytes": 1500295,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "0f366a1178c23fecf22d3cb98bb67e0e0f9ba9e9745ad5b3a1f8b457287de3d2"
+        },
+        "13": {
+          "reportCount": 6,
+          "responseBytes": 40463,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "936fd2dda5906b2ca44ec20d01c34774ad3711f6d39f54a365b122f40658eb7a"
+        }
+      }
+    },
+    "28": {
+      "file": "28.json.gz",
+      "bytes": 32516,
+      "sha256": "8fd1f941b2cd46bda353bf4e117e88dc162352bf69f4e156664687d15ba2136f",
+      "requests": {
+        "00": {
+          "reportCount": 1802,
+          "responseBytes": 12236957,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "2317f4553629fb413b5d655e320a81614dc256b20580d42c44cc66b506e70a94"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13548,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1d4d23b7139f48dbca5e1bb5bc76142d5e71ae2bfccb43f1ebff56bfedda2fb6"
+        },
+        "05": {
+          "reportCount": 440,
+          "responseBytes": 2999376,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e8dd88dba9ad4db54b6aebe9d1176941fb6b04cfd5101d5c0ae61b7c97d280a6"
+        },
+        "09": {
+          "reportCount": 132,
+          "responseBytes": 895383,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "8a9d9128eda494a48cd02c12567462d2cefc8a3f029d986b74872439efdc754f"
+        },
+        "13": {
+          "reportCount": 12,
+          "responseBytes": 80561,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "8abfd2ccfc8c8e662b6ca58e31e50ae0891a6f2e1b7deb868dc36e4e58b3a195"
+        }
+      }
+    },
+    "29": {
+      "file": "29.json.gz",
+      "bytes": 10773,
+      "sha256": "18ed45e3f0f73e6ca564f6b2f65f8cca09488145ca7145f206654fe9393479dd",
+      "requests": {
+        "00": {
+          "reportCount": 634,
+          "responseBytes": 4311116,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "379d67eb8d0c4be1ab65a65f6313c6be5c7dc3d9f0240b4d86b91e8327b161c1"
+        },
+        "03": {
+          "reportCount": 8,
+          "responseBytes": 54304,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "76f668851c5357b3241fa1132f2f4f08891d72da11206e6c634f9f9a05a25c66"
+        },
+        "05": {
+          "reportCount": 150,
+          "responseBytes": 1026807,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "0cf2e3007a4082ea7b588b3ee68489b0f908648763ace8d8142b9e29a2789d2c"
+        },
+        "09": {
+          "reportCount": 18,
+          "responseBytes": 121906,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "fa64b6c5415cfb4697c88daae5ef9ca82bf9cabd5f1e38bcdfeb46d6e14a7f29"
+        }
+      }
+    },
+    "30": {
+      "file": "30.json.gz",
+      "bytes": 5836,
+      "sha256": "b41171412898d04de12f5b2c41001d9c1dc180ebe6f07808c1ea05f1e22519a5",
+      "requests": {
+        "00": {
+          "reportCount": 228,
+          "responseBytes": 1545229,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1e2222c0a88d4bf05e23e2019e90dbaeae3209f6761957aebfc89f9b2bf7ab14"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13478,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "f4f234fb525ff85ba032a308860c04926c0eb727a354ca9f620815cb74dd27b4"
+        },
+        "05": {
+          "reportCount": 122,
+          "responseBytes": 831102,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "6aecd77e883f8036461a77c0276e797ff176e686432257380bbc3979f8993a33"
+        },
+        "09": {
+          "reportCount": 8,
+          "responseBytes": 54078,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "c3bd957be14e370cc014525ade00537f4a3fd326a39ab297c1bcfe727a59a01a"
+        }
+      }
+    },
+    "31": {
+      "file": "31.json.gz",
+      "bytes": 3984,
+      "sha256": "e1258b78128dd53d13d30ef38923c9cb799978f1bc5fe5f5e7f28bb415d584d1",
+      "requests": {
+        "00": {
+          "reportCount": 176,
+          "responseBytes": 1191141,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5e0b6a100d8adf3d15b94468abdbcc845dd7ead6cecdb023ca579eb7943194b0"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27083,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "8dd85e10e70528b3ddefc98ca6d54cee12788b3a0ea4d44d0053fe28141aa3aa"
+        },
+        "05": {
+          "reportCount": 68,
+          "responseBytes": 461179,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "ab7edbd24706f84a7f3b09388e971d29e83a5688a33148afe05d596722e3d573"
+        },
+        "09": {
+          "reportCount": 8,
+          "responseBytes": 54114,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5e8071941f324eee1fe73cbcbb123f0801f50db311bafffecc114a22d7a1e207"
+        }
+      }
+    },
+    "32": {
+      "file": "32.json.gz",
+      "bytes": 4166,
+      "sha256": "7e8cb708cb98c7566b881c4e0ec2020c017284ded587d00c01e968da7804f842",
+      "requests": {
+        "00": {
+          "reportCount": 182,
+          "responseBytes": 1230719,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "68d35bb51979c1c66f190f221f1e59bb3b4fe99c399884181019abc54b10e31c"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13533,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "2703a7fb46999edb5fffe5e271013626c7c63a9fa5ef198b6731334b620c3e29"
+        },
+        "05": {
+          "reportCount": 88,
+          "responseBytes": 596214,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "57868c7f6b82dd58ebd6e09fd4673e0412adc8af8a1e9aa19d93a9c87cda97fd"
+        },
+        "09": {
+          "reportCount": 4,
+          "responseBytes": 26988,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "358a75747c4da81fb31859c78e8c608ea740c3460168c6f01791d972fc36edf2"
+        }
+      }
+    },
+    "33": {
+      "file": "33.json.gz",
+      "bytes": 11609,
+      "sha256": "d955a894ef27975335cce2a71f470188e9882d8d42f296fcfccd240e3e59b3b1",
+      "requests": {
+        "00": {
+          "reportCount": 554,
+          "responseBytes": 3747882,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "fd12eb0a4cdd0cf4456b7c8ef2f6d94d02b939c321264f43b0f92166c38198ad"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27038,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "3fdb0f7f7e605e9ffa5709362dd8c2d3f774f7e4e82395ce02d6a15f4bfc1eea"
+        },
+        "05": {
+          "reportCount": 218,
+          "responseBytes": 1479454,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "03676a4f4959235146a395e18a0e1d08143a4e6e87242d7683af96d9bfe056fc"
+        },
+        "09": {
+          "reportCount": 26,
+          "responseBytes": 175240,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "375ed83242a74409ed7660d35ef2485f1631328266db42412e776e8df914af6d"
+        }
+      }
+    },
+    "34": {
+      "file": "34.json.gz",
+      "bytes": 17222,
+      "sha256": "42665996710cc6477adbdc55b7503c8276f8cc63cd9d59296e985ac4fad06223",
+      "requests": {
+        "00": {
+          "reportCount": 896,
+          "responseBytes": 6100081,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "e24c51eb4f939e6ec8b049b68a53f80ef0c98ae9e40375f874e8f61c4eab4736"
+        },
+        "05": {
+          "reportCount": 312,
+          "responseBytes": 2133204,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5fef6344836795bb200b88d422b00e2759d3a2dc855c0d2d260026c7dbb05db7"
+        },
+        "09": {
+          "reportCount": 70,
+          "responseBytes": 473711,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "de7683b3d4492c780803c6fb4d3e6bf2e7e5a7f20d49bfcdaf224448da61848f"
+        }
+      }
+    },
+    "35": {
+      "file": "35.json.gz",
+      "bytes": 8979,
+      "sha256": "d9368c9cb1a58304aa2df051c018c3f8a0274e25758f313152e1ca82efddd633",
+      "requests": {
+        "00": {
+          "reportCount": 380,
+          "responseBytes": 2575348,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "aff3cc0696cc724fc5fcd29694140966deae84d5d228634491c6b570334b23a2"
+        },
+        "03": {
+          "reportCount": 8,
+          "responseBytes": 54305,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "69040262375fc76b80a436401a8e9fc88355476464f6647ba84e2615f8fdb02b"
+        },
+        "05": {
+          "reportCount": 190,
+          "responseBytes": 1292372,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "b77ad8118f93368f981e8a79b542d0078e6584bb11dd9a1214f5b13b2f08bb65"
+        },
+        "09": {
+          "reportCount": 40,
+          "responseBytes": 269787,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "318f54546ae7ecfbde5d9e240cf77021cdffcec1d07465a7db98b646ce5ea540"
+        }
+      }
+    },
+    "36": {
+      "file": "36.json.gz",
+      "bytes": 4503,
+      "sha256": "e863884664b51885e85bc20874b95111f9014e83b349eb6998b4b9bc3ee59886",
+      "requests": {
+        "00": {
+          "reportCount": 208,
+          "responseBytes": 1406854,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "9f92ae197b38eb38c4ed3d6b0854160fcc52f0edde4adeb8398300f8d7e73edb"
+        },
+        "05": {
+          "reportCount": 60,
+          "responseBytes": 407664,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "89b43cf0cac7f101d15f2fc18c5192ae5b3795f7564ac4cba93f151b0f22e59a"
+        },
+        "09": {
+          "reportCount": 16,
+          "responseBytes": 108030,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "4085856382c7036513297bec2e5b6723f1e94606773460e71d5bade0b7056d8e"
+        }
+      }
+    },
+    "37": {
+      "file": "37.json.gz",
+      "bytes": 5565,
+      "sha256": "ad81228ee5420462724280542b8cb880ebca61c518a0738dc5cc7b41b8df5db5",
+      "requests": {
+        "00": {
+          "reportCount": 220,
+          "responseBytes": 1490928,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "19ef837cf37b9e5e0ba8be621c57eb319fe7035a79b0bbec332d614e363a4dec"
+        },
+        "05": {
+          "reportCount": 116,
+          "responseBytes": 789375,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "98e6942dfd77fe5bf345c23ee726f869de8e4cebfcc367833645a4b9620c07be"
+        },
+        "09": {
+          "reportCount": 22,
+          "responseBytes": 149300,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "4d6387855368cf01e24e105a53f2efca8fd3a3b8644ed2ea06d12b7d780877bf"
+        }
+      }
+    },
+    "38": {
+      "file": "38.json.gz",
+      "bytes": 7486,
+      "sha256": "86baa4394cda632506a32d06e92e23f4f04485805320afc8bb1241e3ba7723ef",
+      "requests": {
+        "00": {
+          "reportCount": 320,
+          "responseBytes": 2164693,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "0b0352d4f2e2b394b7a17429673514022a2df3143664552a2e08777cd61e660c"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 26975,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "43d1b96c3bdad96a4c1bbb19501a2b3b3047df3acbaf07778086df05aba01568"
+        },
+        "05": {
+          "reportCount": 168,
+          "responseBytes": 1140654,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d1e7dbf849fc54cd46d81a954d59b4f03f0a2f0ac08788296aedd5e9900f1dd4"
+        },
+        "09": {
+          "reportCount": 24,
+          "responseBytes": 162693,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "97ca368cf11cf50d27e227a0f793bab1ec95e11d81b7c1b1b2792b3a770207e1"
+        }
+      }
+    },
+    "39": {
+      "file": "39.json.gz",
+      "bytes": 4645,
+      "sha256": "99041e2313a74ed14e16c1063128647f98542fa91d66db2a2081654a5c9e84dd",
+      "requests": {
+        "00": {
+          "reportCount": 194,
+          "responseBytes": 1313742,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "3f4e29354b7f2ac9261412e7e024e7f6340d1c28cffd1d573310643ea9efc5b7"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13566,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "971468daab17979bc67953d6f2c5b3bf0eab9b2893165d7e9e93bb8131c05705"
+        },
+        "05": {
+          "reportCount": 92,
+          "responseBytes": 624749,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "4b72bd246e9a46186f6c3f115825ae94ce3b03675c5c8eb3ff6175ee38a82da1"
+        },
+        "09": {
+          "reportCount": 6,
+          "responseBytes": 40440,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "81aea5e9f59beeb0565b376593e3a328328c693e778e44c4542423c97f69bd9d"
+        }
+      }
+    },
+    "40": {
+      "file": "40.json.gz",
+      "bytes": 25225,
+      "sha256": "52dc5e9addbb8efd1aca853a68829ac3a3ea3e789724b0e45b202eaaa0f9b306",
+      "requests": {
+        "00": {
+          "reportCount": 1280,
+          "responseBytes": 8718464,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "24831b763fd2dcbddc0e9c137458cad6e78aebea8ad4d06af0a888aaea15de8c"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13552,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "9c048500a66e2f435b1d87ae3bf96d61c1d999efca7a5b8580f41e404ad8448c"
+        },
+        "05": {
+          "reportCount": 508,
+          "responseBytes": 3465971,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "31c6fd782ce6d6d8f096b25ec28f3669c746ab72f208a7aac32e6bc5907a2198"
+        },
+        "09": {
+          "reportCount": 76,
+          "responseBytes": 515509,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5102c70a6d76e80a5d29e7c28e2189d5af303589f322a8c4b8be871403dcd47b"
+        }
+      }
+    },
+    "41": {
+      "file": "41.json.gz",
+      "bytes": 4511,
+      "sha256": "a85988514a9f83b2214106186fc2ab87f893dbf5da7cffcf4a5ddbc5c8ef7720",
+      "requests": {
+        "00": {
+          "reportCount": 180,
+          "responseBytes": 1218172,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "cb78e07a4423574fdaaf2a8dd820908d244b81b2ab317b2c1f1179d0dfda80b9"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13538,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d1417f4c9523b93af3d592579c364ca0d7561ad8f44079297ccdefb044da1c7c"
+        },
+        "05": {
+          "reportCount": 86,
+          "responseBytes": 582077,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d6d539338b3fe7c27bda4807847379ca1f828634f24c13dc189d3c5e1c01e289"
+        },
+        "09": {
+          "reportCount": 6,
+          "responseBytes": 40497,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "1528909bd712fd2ec1ef6e2c62eed2804120f7dece3a71752c6e257df0efc9a9"
+        }
+      }
+    },
+    "42": {
+      "file": "42.json.gz",
+      "bytes": 7388,
+      "sha256": "abca375050b588e631e2b0589003f79fef728c708bffa068be5d476766ddf10e",
+      "requests": {
+        "00": {
+          "reportCount": 340,
+          "responseBytes": 2300732,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "82be14324418ff57a80033ae1a4cad500fbaf325fb08026930bdcf7dbabf3b56"
+        },
+        "03": {
+          "reportCount": 6,
+          "responseBytes": 40351,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d8ae3da8f34f0db694744eb61cb5aa96eca2fe29889027bcfb249522b875b792"
+        },
+        "05": {
+          "reportCount": 156,
+          "responseBytes": 1058340,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "4198bcba25b509cdaf64bef5f80162c38aa57cb6c964d9694ff2caebc76fe84a"
+        },
+        "09": {
+          "reportCount": 24,
+          "responseBytes": 162819,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "d118baa9f1cf7ed536f8d3d22774f9c99eb635c8d3a780e97b8a0885fc0b1538"
+        }
+      }
+    },
+    "43": {
+      "file": "43.json.gz",
+      "bytes": 7390,
+      "sha256": "aa9b9a1f5ba6144fe370597737dd16c011b2a2ee3a4bd2e979257e94780c9acf",
+      "requests": {
+        "00": {
+          "reportCount": 326,
+          "responseBytes": 2212428,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "8e1fc0bc7570950845e7710a3827b7068d8aa5e2c827d2e9323c33a50fced411"
+        },
+        "03": {
+          "reportCount": 4,
+          "responseBytes": 27034,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "42f02500efcc7070cb43fb9848826ca503723a2c8449953cc55c1b11a0c3dedd"
+        },
+        "05": {
+          "reportCount": 154,
+          "responseBytes": 1048429,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "adf03a1f40d711930afa7a3ec3375f74fed5e1e2db145e5acb942514ac341c8a"
+        },
+        "09": {
+          "reportCount": 18,
+          "responseBytes": 121879,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "235231df8d27cbebf6348d782ff0b7272a3ef7206ce496dafdedddeed8db4796"
+        }
+      }
+    },
+    "44": {
+      "file": "44.json.gz",
+      "bytes": 7381,
+      "sha256": "d3cb5f3ad4b6d49e045b267c5c7e20a1be59a140f8011d1e869d7cd2ba7a6e03",
+      "requests": {
+        "00": {
+          "reportCount": 298,
+          "responseBytes": 2025777,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "5b1921829b160d12c719209168ae02c3c0fa0638f4225041625ddbf1595ca424"
+        },
+        "03": {
+          "reportCount": 6,
+          "responseBytes": 40559,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "288b9ea069c196abe4dd7c89b7a2346f6e60f4f4eb93ddbbb04164aed526c6ef"
+        },
+        "05": {
+          "reportCount": 168,
+          "responseBytes": 1146150,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "34546d2af82150e9f68514148aa0760dd9ed2a713df65073f989d4168939d6b8"
+        },
+        "09": {
+          "reportCount": 22,
+          "responseBytes": 149327,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "fc6fa6ff5f0c7d7928cfbc2c1ce97829ad71c41f919616851aa3cbf7fc46c864"
+        }
+      }
+    },
+    "45": {
+      "file": "45.json.gz",
+      "bytes": 6841,
+      "sha256": "08e53eb06562fe3fe8354f14ead8921f5ab9cb26e43ddb5acfa2a429381a428d",
+      "requests": {
+        "00": {
+          "reportCount": 304,
+          "responseBytes": 2056294,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "847717536a8818e0102fdf9121a4f67c7f04df596c3cc51620159d1415ab8fed"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13461,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "2546478c2dbd472e122d1d64730fb10b0c251b8b7b71f46033bee001b606afd9"
+        },
+        "05": {
+          "reportCount": 138,
+          "responseBytes": 938410,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "7952be877d37ff0f53dd09a06611c7b2b1bfcf4c0c5c35d0622cc305c6fdce06"
+        },
+        "09": {
+          "reportCount": 16,
+          "responseBytes": 107748,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "17b34441a93b88e0affdbf1944af7c989b495a78dbace8d8667c00a4eea45064"
+        }
+      }
+    },
+    "46": {
+      "file": "46.json.gz",
+      "bytes": 8617,
+      "sha256": "9cd41d1cf5c8c12df148a0de8bcca4438ade62e17ef278361feee9dfc88d2d64",
+      "requests": {
+        "00": {
+          "reportCount": 386,
+          "responseBytes": 2613602,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "28d3648008f12ed197ca5e14a7896d599f38d027e0003db189cc8e3339af8c11"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13511,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "36b838e1eb1958d4b67e6e7116996e2d7b3b19a341e86d50836f765b498cbd46"
+        },
+        "05": {
+          "reportCount": 186,
+          "responseBytes": 1262215,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "430e5340a1915fe48be6435bae9a703f53db3967b43c428ae8c04cb671afa6d7"
+        },
+        "09": {
+          "reportCount": 8,
+          "responseBytes": 54388,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "010d0accee28181f931f2c7b16dd62ae687ea21e865dc6d2b2703da54433f379"
+        }
+      }
+    },
+    "47": {
+      "file": "47.json.gz",
+      "bytes": 5682,
+      "sha256": "db6eb569196a960265a3e5f100cf80357c57b88ca74aa26a60e065a84f190b27",
+      "requests": {
+        "00": {
+          "reportCount": 250,
+          "responseBytes": 1700571,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "4f7c751fe92ac933cc8c718c3f5d802ee9e95264016b1518c52500bd963eeef1"
+        },
+        "03": {
+          "reportCount": 2,
+          "responseBytes": 13537,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "379921a7823cb0c236c19400a08c6d3efe5f8144a3c560e3629bc1a9b40f5bd7"
+        },
+        "05": {
+          "reportCount": 120,
+          "responseBytes": 817122,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "a159cb00cf7cf00ef455186274d21a74aca0fdca2df12818fb5da221ebb00de3"
+        },
+        "09": {
+          "reportCount": 12,
+          "responseBytes": 81601,
+          "cachedOn": "2026-12-13",
+          "responseSha256": "f23c9440007bddd1ddb0bd72ba051bf70ccab75cdead1816567e4f26744caa91"
+        }
+      }
+    }
+  }
+}

@@ -15,9 +15,16 @@ class VerificationRoutes(unittest.TestCase):
         shared = "data/published/station-land-areas/current.json"
         land = "data/raw/land-prices/manifest.json"
         station = "data/raw/station-passengers/manifest.json"
-        self.assertEqual(verifier.select_checks([shared, land])[0], ("land-prices", "land-station"))
+        self.assertEqual(verifier.select_checks([shared, land])[0], ("land-prices", "land-station", "appraisal-roads"))
         self.assertEqual(verifier.select_checks([shared, station])[0], ("land-station",))
         self.assertEqual(verifier.select_checks([land, station])[0], verifier.CHECKS)
+
+    def test_appraisal_roads_also_depend_on_the_previous_public_price(self):
+        for layer in ("raw", "published"):
+            self.assertEqual(verifier.select_checks([f"data/{layer}/appraisal-roads/current.json"])[0],
+                             ("appraisal-roads",))
+        self.assertEqual(verifier.select_checks(["data/derived/land-prices/points.csv"])[0],
+                         ("land-prices", "appraisal-roads"))
 
     def test_fixed_asset_inputs_and_outputs_rebuild_each_source_independently(self):
         for name in ("property-assessments", "osaka-standard-roads", "property-tax-receipts"):

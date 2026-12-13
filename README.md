@@ -9,6 +9,7 @@
 | 系列 | 初回の収録範囲 | 地域別に読める値 |
 |---|---|---|
 | 国土交通省「地価公示」 | 全国の2007〜2026年。過去の行政区域を含む1,643コード | 各年・用途別の標準地数と公示価格の中央値（円/㎡）。拡張版は平均値と比較可能な地点の前年比も収録。[地域別目録](data/published/land-prices/current.json)・[拡張版](data/published/land-rollups/current.json) |
+| 国土交通省「地価公示 鑑定評価書」 | 47都道府県の2022〜2026年版から、2021〜2025年の相続税路線価を抽出 | 地価公示の標準地に面する道路の路線価と同年の公示地価。地点番号の変更や、倍率・記載なし・照合保留の件数を区別。[目録](data/published/appraisal-roads/current.json)・[出典と照合方法](docs/appraisal-roads.md) |
 | 総務省「固定資産の価格等の概要調書」 | 2016〜2025年度、各年1,719団体。政令市は市計、東京都特別区は23区計 | 宅地計と小規模住宅用地・一般住宅用地・住宅用地以外の宅地の3区分別に、評価総地積・決定価格・課税標準額を収録。[目録](data/published/property-assessments/current.json)・[出典・単位・再生成](docs/property-assessments.md) |
 | 大阪市「固定資産税路線価及び標準宅地一覧表」 | 2024〜2026年度、全24区の標準宅地3,092地点 | 主要街路の修正前の路線価と年度別の修正率・修正後の参考値。各戸の税額は含まない。[目録](data/published/osaka-standard-roads/current.json)・[出典・算出方法](docs/osaka-standard-roads.md) |
 | 総務省「地方財政状況調査」 | 2015〜2025年度、各年度1,718市町村と東京都課税分（主に23区） | 純固定資産税の土地・家屋・償却資産と、都市計画税の土地・家屋の決算額。現年課税分の調定済額と収入済額を別に収録。[目録](data/published/property-tax-receipts/current.json)・[出典・範囲・再生成](docs/property-tax-receipts.md) |
