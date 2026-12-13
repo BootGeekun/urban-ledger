@@ -48,7 +48,10 @@ PROJECT_SOURCES = MappingProxyType({
         Collector("tokyo-eia", 5),
         Collector("tokyo-planning-council", 4),
     )),
-    "city.yokohama.lg.jp": ProjectSource("横浜市", (Collector("yokohama-eia", 6),)),
+    "city.yokohama.lg.jp": ProjectSource("横浜市", (
+        Collector("yokohama-eia", 6),
+        Collector("yokohama-planning-inspections", 7),
+    )),
     "city.koto.lg.jp": ProjectSource("江東区", (Collector("tokyo-yurakucho", 5, history=True),)),
     "tokyometro-newline.jp": ProjectSource("東京メトロ", (Collector("tokyo-yurakucho-progress", 6, history=True),)),
     "mlit.go.jp": ProjectSource("国土交通省", (Collector("mlit-urban-certifications", 3),)),

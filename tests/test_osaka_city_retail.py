@@ -167,12 +167,12 @@ class OsakaCityHistoryTest(unittest.TestCase):
               patch.object(review, "open_pull_requests", return_value=[]) as active,
               patch.object(review, "last_closed_review") as closed):
             closed.return_value = {"merged_at": None, "head": {"sha": tip}}
-            with self.assertRaisesRegex(review.UpdateError, "Closed Osaka City retail review"):
-                review.check_pending_retail_review(plan)
+            with self.assertRaisesRegex(review.UpdateError, "Closed inspection review"):
+                review.check_pending_inspection_review(plan)
             closed.return_value = None  # A branch pushed before a failed PR creation can retry.
-            review.check_pending_retail_review(plan)
+            review.check_pending_inspection_review(plan)
             active.return_value = [{"number": 123}]
-            review.check_pending_retail_review(plan)
+            review.check_pending_inspection_review(plan)
             self.assertEqual(closed.call_count, 2)
 
     def test_only_changed_facts_are_saved_and_a_failed_check_preserves_history(self):

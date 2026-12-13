@@ -167,7 +167,8 @@ class ProjectHistoryReviewTest(unittest.TestCase):
                 return {date: b'"discovery"\n'} if date else {}
             return observation
 
-        with patch.object(review, "source_settings", return_value=settings):
+        with (patch.object(review, "source_settings", return_value=settings),
+              patch.object(review, "ARCHIVE_SOURCE", SOURCE)):
             with patch.object(review, "collect", side_effect=capture(SECOND, b"%PDF-1.7 bad")):
                 with self.assertRaisesRegex(review.UpdateError, "does not match its content digest"):
                     review.publish(SOURCE)

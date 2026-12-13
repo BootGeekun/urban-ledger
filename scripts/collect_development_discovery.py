@@ -24,8 +24,9 @@ import discovery_mlit
 import discovery_nagoya
 import discovery_osaka
 import discovery_tokyo
+import discovery_yokohama
 
-MODULES = (discovery_aichi, discovery_mlit, discovery_nagoya, discovery_osaka, discovery_tokyo)
+MODULES = (discovery_aichi, discovery_mlit, discovery_nagoya, discovery_osaka, discovery_tokyo, discovery_yokohama)
 PARSER = {source: module for module in MODULES for source in module.SOURCES}
 SOURCES = {source: module.SOURCES[source] for source, module in PARSER.items()}
 ROOT = Path(__file__).resolve().parents[1]
@@ -328,7 +329,11 @@ def collect(source, history, originals, now, get, coverage=None):
     try:
         fcntl.flock(lock, fcntl.LOCK_EX)
         latest = max(directory.glob("*.json"), default=None)
-        previous = json.loads(latest.read_bytes()) if latest else {}
+        content = latest.read_bytes() if latest else None
+        if latest and source == discovery_yokohama.SOURCE_ID:
+            # A pending review's carry-over state must not opt into detail or PDF fetching.
+            discovery_yokohama.validate_candidate(content, latest.name)
+        previous = json.loads(content) if latest else {}
         if latest and (previous.get("source") != source or latest.stem != previous["observedAt"].replace(":", "-")):
             raise ValueError("previous snapshot does not match the source or timestamp")
         observed = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -345,7 +350,10 @@ def collect(source, history, originals, now, get, coverage=None):
         changes = observation_changes(previous, state) if coverage is not None else None
         state["observedAt"] = observed
         destination = directory / (observed.replace(":", "-") + ".json")
-        immutable_write(destination, (json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode())
+        content = (json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+        if source == discovery_yokohama.SOURCE_ID:
+            discovery_yokohama.validate_candidate(content, destination.name)
+        immutable_write(destination, content)
         if coverage is not None:
             coverage.changes = changes
         return destination

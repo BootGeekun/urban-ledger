@@ -17,7 +17,7 @@
 
 ## 設計の評価
 
-- **起動と収集の分担**　1つの入口で期限と引き継ぎを管理する。統計8出典と開発計画9出典・14対象は従来どおり別々のロックと履歴を使う。初回の分散枠をまたぐ場合は親が最初に予定した起床時点の対象を選ぶ。待機は延長しない。国勢調査は週次のまま。[処理の全体図](collection-pipeline.md)
+- **起動と収集の分担**　1つの入口で期限と引き継ぎを管理する。統計と[開発計画などの各収集対象](development-discovery.md)は従来どおり別々のロックと履歴を使う。初回の分散枠をまたぐ場合は親が最初に予定した起床時点の対象を選ぶ。待機は延長しない。国勢調査は週次のまま。[処理の全体図](collection-pipeline.md)
 - **連鎖の根拠**　標準トークンでも [workflow_dispatch は後続起動の対象](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow)。[workflow_run の3段制限](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run)と区別する。[起動API](https://docs.github.com/en/rest/actions/workflows?apiVersion=2026-03-10#create-a-workflow-dispatch-event)の応答IDを照合する。[Wait timer](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#wait-timer) はランナーを消費しない。親の追加待機はランナー時間に入る。[通常のホスト型ジョブ上限6時間、実行全体35日](https://docs.github.com/en/actions/reference/limits)の範囲内で毎回新規起動する。
 - **権限**　予約受付・引き継ぎだけに `actions: write`。待機ジョブの明示的な権限は空、親の対象選択は読み取り専用。環境は[参照](https://docs.github.com/en/rest/deployments/environments?apiVersion=2026-03-10#get-an-environment)のみ。障害照合だけに `issues: write`。PR用の鍵を渡すのは既存の2つの呼び出し経路に限定し、収集と提出のジョブを分ける。管理トークンは不要。
 - **公開への影響**　従来のワークフロー名・ファイル名を保持。検証済みパッチの再利用は同一リポジトリ、既定ブランチ、同じ起点コミット・版などの条件付き。専用Appが提出したPRを必須CIと[通常更新の採用条件](data-admission.md)で判定する。予約成功は採用を意味しない。構造変更とこのPR自体は人が判断する。

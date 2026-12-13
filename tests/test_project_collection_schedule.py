@@ -48,7 +48,7 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(set(schedule.DISCOVERY_SOURCES), set(discovery.SOURCES))
         self.assertEqual(schedule.HISTORY_SOURCES, set(history.SOURCES))
         self.assertEqual(Counter(schedule.BOOTSTRAP_PHASES.values()),
-                         {**dict.fromkeys(range(7), 2), 7: 1})
+                         dict.fromkeys(range(8), 2))
         domain_slots = {(COLLECTOR_DOMAINS[key], phase) for key, phase in schedule.BOOTSTRAP_PHASES.items()}
         self.assertEqual(len(domain_slots), len(COLLECTOR_DOMAINS))
         publishers = set()
@@ -70,7 +70,7 @@ class ScheduleTest(unittest.TestCase):
 
         specs = discovery.SOURCES | history.SOURCES
         verify_collector_urls(specs)
-        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 15))
+        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 16))
         tokyo = PROJECT_SOURCES["metro.tokyo.lg.jp"]
         self.assertEqual(set(tokyo.collectors), {"tokyo-eia", "tokyo-planning-council"})
         self.assertEqual(len({urlsplit(specs[key]["url"]).hostname for key in tokyo.collectors}), 2)
@@ -103,9 +103,10 @@ class ScheduleTest(unittest.TestCase):
             ])
             text = target.read_text()
         self.assertEqual(json.loads(result), sorted(COLLECTOR_DOMAINS))
-        self.assertIn("今回 **9出典・15収集対象**", text)
+        self.assertIn("今回 **9出典・16収集対象**", text)
         self.assertEqual(text.count("metro.tokyo.lg.jp"), 1)
         self.assertIn("| 東京都 | `metro.tokyo.lg.jp` | `tokyo-eia`、`tokyo-planning-council` |", text)
+        self.assertIn("| 横浜市 | `city.yokohama.lg.jp` | `yokohama-eia`、`yokohama-planning-inspections` |", text)
         self.assertIn("今回 **0出典・0収集対象**", schedule.plan_summary([], "due"))
 
     def test_zero_jobs_after_success(self):
@@ -136,7 +137,7 @@ class ScheduleTest(unittest.TestCase):
     def test_sources_without_markers_bootstrap_in_their_own_time_slot(self):
         ticks = [NOW + n * schedule.TICK for n in range(schedule.BOOTSTRAP_TICKS)]
         batches = [schedule.due_sources(sorted(schedule.BOOTSTRAP_PHASES), {}, t) for t in ticks]
-        self.assertEqual(sorted(map(len, batches)), [1] + [2] * 7)
+        self.assertEqual(list(map(len, batches)), [2] * 8)
         self.assertEqual(sorted(s for batch in batches for s in batch), sorted(schedule.BOOTSTRAP_PHASES))
         for t, batch in zip(ticks, batches):
             delayed = t + timedelta(hours=2, minutes=59)

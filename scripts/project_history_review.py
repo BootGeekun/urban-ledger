@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import sleep
 
+import discovery_yokohama
 import osaka_city_retail
 from source_update_pr import BOT_NAME, SHA, UpdateError, git, report, review_commit, run, sha
 
@@ -25,9 +26,11 @@ SOURCE_TITLES = {
 }
 PUBLISHED = "data/published/project-history"
 ORIGINALS = "data/raw/development-discovery"
+ARCHIVE_SOURCE = "osaka-city-planning-inspections"
 PDF_NAME = re.compile(r"[0-9a-f]{64}\.pdf")
 MAX_PDF_BYTES = 20 * 1024 * 1024
 COLLECTOR_CODE = (
+    "scripts/inspection_fields.py",
     "scripts/osaka_city_retail.py",
     "scripts/osaka_retail_notices.py",
     "scripts/collect_project_history.py",
@@ -42,6 +45,16 @@ DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, "scripts/project_collect
                   "requirements-development-discovery.txt")
 SOURCE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 SNAPSHOT = re.compile(r"[0-9]{4}(?:-[0-9]{2}){2}T[0-9]{2}(?:-[0-9]{2}){2}Z\.json")
+
+INSPECTION_VALIDATORS = {
+    osaka_city_retail.SOURCE_ID: osaka_city_retail.validate_candidate,
+    discovery_yokohama.SOURCE_ID: discovery_yokohama.validate_candidate,
+}
+
+
+def validate_inspection(source, content, name):
+    if source in INSPECTION_VALIDATORS:
+        INSPECTION_VALIDATORS[source](content, name)
 
 
 def source_settings(source):
@@ -126,6 +139,8 @@ def collected_originals(source, temp_dir, directory, existing):
         raise UpdateError("Unexpected symlink in the originals output")
     if not source_dir.exists():
         return {}
+    if source != ARCHIVE_SOURCE:
+        raise UpdateError("This source does not permit archiving original documents")
     additions = {}
     for file in source_dir.iterdir():
         if (not PDF_NAME.fullmatch(file.name) or file.is_symlink() or not file.is_file()
@@ -198,8 +213,8 @@ def last_closed_review(endpoint, owner, branch, base):
     return closed[0] if closed else None
 
 
-def check_pending_retail_review(review):
-    # The city's workbook has private columns. Do not carry a rejected snapshot
+def check_pending_inspection_review(review):
+    # Do not carry a rejected inspection snapshot
     # onto a new branch tip, even if another edition has become available.
     repo = os.environ["GITHUB_REPOSITORY"]
     owner = repo.split("/", 1)[0]
@@ -208,7 +223,7 @@ def check_pending_retail_review(review):
         return
     closed = last_closed_review(endpoint, owner, review.branch, review.base_branch)
     if closed and not closed["merged_at"] and closed["head"]["sha"] == review.tip:
-        raise UpdateError("Closed Osaka City retail review. Inspect the pending branch before collecting another edition.")
+        raise UpdateError("Closed inspection review. Inspect the pending branch before collecting another edition.")
 
 
 def ensure_pull_request(branch, base, tip, title):
@@ -230,6 +245,9 @@ def ensure_pull_request(branch, base, tip, title):
                 "**Approve workflows to run** が表示されたら選んでください。"
                 "手動確認が必要な場合は、**Checks** と **Files changed** で検証結果、観測日時、"
                 "出典、事業情報の差分を確認し、採用する場合はマージしてください。")
+        if branch == f"automation/project-history-{discovery_yokohama.SOURCE_ID}":
+            body += ("\n\n横浜市の縦覧は個別URLと開始日で識別します。同じURLで期間が重なる場合は"
+                     "開始日の訂正か、新しい縦覧かを原表で確認してください。掲載終了から計画の中止は判断できません。")
         pr = json.loads(run("gh", "api", "--method", "POST", endpoint,
                              "-f", f"head={branch}", "-f", f"base={base}",
                              "-f", f"title={title}", "-f", f"body={body}", remote=True))
@@ -277,7 +295,7 @@ def read_review(source, prepared=None):
     remote_git("fetch", "--filter=blob:none", "--no-tags", "--no-write-fetch-head", "origin", *refs.values())
     directory = f"{PUBLISHED}/{source}"
     directories = {directory: SNAPSHOT}
-    if collector == DISCOVERY_COLLECTOR:
+    if collector == DISCOVERY_COLLECTOR and source == ARCHIVE_SOURCE:
         directories[f"{ORIGINALS}/{source}"] = PDF_NAME
     if prepared is not None:
         base, tip = prepared
@@ -330,8 +348,7 @@ def prepare(source, output):
         if additions.keys() & snapshots.keys():
             raise UpdateError("The collector produced the name of an existing observation")
         for name, content in additions.items():
-            if source == osaka_city_retail.SOURCE_ID:
-                osaka_city_retail.validate_candidate(content, name)
+            validate_inspection(source, content, name)
             target = output / "observations" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
@@ -371,19 +388,18 @@ def publish_candidate(source, candidate):
         if not SNAPSHOT.fullmatch(path.name) or path.is_symlink() or not path.is_file() or name in existing:
             raise UpdateError(f"Unexpected prepared observation: {path.name!r}")
         content = path.read_bytes()
-        if source == osaka_city_retail.SOURCE_ID:
-            osaka_city_retail.validate_candidate(content, path.name)
+        validate_inspection(source, content, path.name)
         new[name] = sha(git("hash-object", "-w", "--stdin", input=content))
     originals = f"{ORIGINALS}/{source}"
-    additions = collected_originals(source, candidate, originals, existing) if originals in review.directories else {}
+    additions = collected_originals(source, candidate, originals, existing)
     if additions and not new:
         raise UpdateError("The collector produced new originals without an observation")
     if not new and not review.pending:
         raise UpdateError("The prepared update contains no pending or new observations")
     base_ref, ref = f"refs/heads/{review.base_branch}", f"refs/heads/{review.branch}"
     if new:
-        if source == osaka_city_retail.SOURCE_ID and review.pending:
-            check_pending_retail_review(review)
+        if source in INSPECTION_VALIDATORS and review.pending:
+            check_pending_inspection_review(review)
         with TemporaryDirectory() as temp:
             tree = review_tree(base, review.pending | new | additions, Path(temp))
         message = review.title

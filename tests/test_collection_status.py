@@ -115,7 +115,7 @@ class CollectionStatusTest(unittest.TestCase):
 
         projects = report["projects"]
         self.assertEqual(projects["source_count"], 9)
-        self.assertEqual(projects["collector_count"], 15)
+        self.assertEqual(projects["collector_count"], 16)
         domains = projects["sources"]
         self.assertEqual(set(domains), {
             "city.koto.lg.jp", "city.nagoya.jp", "city.osaka.lg.jp", "city.yokohama.lg.jp",
@@ -127,6 +127,8 @@ class CollectionStatusTest(unittest.TestCase):
             "pending_pr_count": 2,
         })
         self.assertEqual(domains["city.osaka.lg.jp"]["pending_pr_count"], 0)
+        self.assertEqual(domains["city.yokohama.lg.jp"]["collectors"],
+                         ["yokohama-eia", "yokohama-planning-inspections"])
         self.assertEqual(domains["metro.tokyo.lg.jp"], {
             "name": "東京都", "collectors": ["tokyo-eia", "tokyo-planning-council"], "pending_pr_count": 1,
         })

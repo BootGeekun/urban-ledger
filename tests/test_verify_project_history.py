@@ -41,6 +41,14 @@ class VerifyProjectHistoryTest(unittest.TestCase):
         self.git("-c", "user.name=Verifier Test", "-c", "user.email=verifier@example.com", "commit", "--quiet", "-m", "base")
         return self.git("rev-parse", "HEAD")
 
+    def test_yokohama_history_cannot_opt_into_detail_collection(self):
+        path = self.latest("yokohama-planning-inspections")
+        record = json.loads(path.read_bytes())
+        record["projects"][0]["trackUrl"] = record["url"]
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+        with self.assertRaisesRegex(ValueError, "Invalid Yokohama inspection candidate"):
+            verify(self.root)
+
     def test_city_retail_candidate_cannot_hide_fields_in_duplicate_keys(self):
         path = self.latest("osaka-city-retail-inspections")
         path.write_bytes(path.read_bytes().replace(b'"source":', b'"source":"other","source":', 1))

@@ -1,8 +1,8 @@
 # 都市圏の開発計画を発見して履歴を残す
 
-[Check public data sources](../.github/workflows/check-data-updates.yml) は、開発計画10件と鉄道・大型店5件の収集対象を定期確認します。出典は公式サイトの管理ドメイン、収集対象は一覧・公式ページ等を取得する処理、案件は掲載された事業、観測記録は確認時点の事実です。収集対象は9出典に属し、案件ごとの観測記録を保存して対象ごとの差分をPRに残します。初回は2026年12月11日時点の一覧を基準とします。
+[Check public data sources](../.github/workflows/check-data-updates.yml) は、開発計画11件と鉄道・大型店5件の収集対象を定期確認します。出典は公式サイトの管理ドメイン、収集対象は一覧・公式ページ等を取得する処理、案件は掲載された事業、観測記録は確認時点の事実です。収集対象は9出典に属し、案件ごとの観測記録を保存して対象ごとの差分をPRに残します。観測開始は2026年12月11日です。後から追加した収集対象は、それぞれの初回観測時点を基準とします。
 
-## 9出典・15収集対象の対応表
+## 9出典・16収集対象の対応表
 
 | 管理用ドメイン | 収集対象ID | 公式URL |
 |---|---|---|
@@ -11,7 +11,7 @@
 | `tokyometro-newline.jp`（東京メトロ） | `tokyo-yurakucho-progress` | [有楽町線延伸の工事進捗](https://www.tokyometro-newline.jp/yurakucho/progress.html) |
 | `city.osaka.lg.jp`（大阪市） | `osaka-city-planning-inspections`, `osaka-city-eia`, `osaka-city-retail-inspections` | [都市計画案等の縦覧](https://www.city.osaka.lg.jp/toshikeikaku/page/0000444122.html)・[環境影響評価](https://www.city.osaka.lg.jp/kankyo/page/0000011055.html)・[大型店の届出書縦覧一覧](https://www.city.osaka.lg.jp/keizaisenryaku/page/0000373985.html) |
 | `pref.osaka.lg.jp`（大阪府） | `osaka-pref-eia`, `osaka-naniwasuji`, `osaka-retail-new-fy2026` | [環境アセスメント](https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/jigyou.html)・[なにわ筋線](https://www.pref.osaka.lg.jp/o130080/toshikotsu/naniwasuzisen/index.html)・[令和8年度の大型店新設届出](https://www.pref.osaka.lg.jp/o110060/shogyoshien/daikibokouritenpo/08-5-1.html) |
-| `city.yokohama.lg.jp`（横浜市） | `yokohama-eia` | [環境影響評価](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/index.html) |
+| `city.yokohama.lg.jp`（横浜市） | `yokohama-eia`, `yokohama-planning-inspections` | [環境影響評価](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/index.html)・[都市計画案縦覧](https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/toshikeikaku/tetsuduki/04-zyuran-h/houteijyuurann.html) |
 | `city.nagoya.jp`（名古屋市） | `nagoya-eia`, `nagoya-planning-notices` | [環境アセスメント](https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/index.html)・[都市計画関係の縦覧等](https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/index.html) |
 | `pref.aichi.jp`（愛知県） | `aichi-eia` | [環境アセス事業一覧](https://www.pref.aichi.jp/site/assessment/jigyo-list.html) |
 | `mlit.go.jp`（国土交通省） | `mlit-urban-certifications` | [認定民間都市再生事業計画](https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html) |
@@ -24,16 +24,19 @@
 | [大阪市の縦覧](https://www.city.osaka.lg.jp/toshikeikaku/page/0000444122.html) | 原案・案の現行欄と過去の縦覧PDF2種。種類、開始日、正規化した件名で照合 |
 | [名古屋市の都市計画案の縦覧等](https://www.city.nagoya.jp/jigyou/toshikeikaku/1034629/1025953/index.html) | 現行と過去の告知、リンクされた素案。掲載形態が変わると別の告知IDが付く場合がある |
 | [国土交通省の認定民間都市再生事業計画](https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html) | 全国の制度対象。認定番号、名称・愛称、地域、認定日・変更日。出典：国土交通省ウェブサイトの掲載表を街模様が加工 |
+| [横浜市の都市計画案縦覧](https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/toshikeikaku/tetsuduki/04-zyuran-h/houteijyuurann.html) | 市公式の一覧表から件名、個別ページのURL、縦覧開始・終了日を抽出。個別ページのファイル名と縦覧開始日で縦覧の回を識別 |
 | [東京都環境局](https://www.kankyo1.metro.tokyo.lg.jp/archive/assessment/information/projects_list/ja_list.html)・[横浜市](https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kankyohozen/hozentorikumi/assessment/shinaijigyou/index.html) | 環境影響評価の収集対象別の案件番号。東京は手続状況、横浜は対応する目次の資料・手続リンクも取得 |
 | [大阪市](https://www.city.osaka.lg.jp/kankyo/page/0000011055.html)・[大阪府](https://www.pref.osaka.lg.jp/o120070/kankyohozen/assess/jigyou.html) | 環境影響評価の区分と番号。同一事業が府と市に掲載される場合も両方の出典を保存 |
 | [名古屋市](https://www.city.nagoya.jp/shisei/keikaku/1008387/1008424/1008434/1008528/index.html) | 手続中・手続終了の両一覧に同じ整理番号を使用 |
 | [愛知県・環境アセス事業一覧](https://www.pref.aichi.jp/site/assessment/jigyo-list.html) | 県掲載の法・条例対象事業。配慮書・方法書・準備書・評価書と廃止公表を含む |
 
+## 定期収集と手動確認
+
 [共通の定刻処理](update-timing.md#定期照会と再試行)は前回の成功から157時間（6日13時間）以上たった収集対象を選びます。成功時刻、再試行、失敗判定、PRは収集対象ごとに管理します。ロック取得後に期限を再確認し、待機中に同じ対象の収集が成功していればアクセスしません。遅延や起動漏れで間隔が延びる場合があります。短期間で掲載が終了する告知は、確認の間に見逃すことがあります。
 
 変更が0件でも収集対象ごとに成功時刻を記録し、手動収集の成功も次回の起点にします。今回選ばれなかった対象にはアクセスしません。失敗した対象は次の定期収集で再判定します。初回やGitHub側のキャッシュ失効で記録がない収集対象は、3時間ごとの8枠に最大2対象ずつ割り当てます。この枠は初回の負荷分散にだけ使います。初回の組がすべて失敗しても同じ枠の再実行で別の組を追加しません。その枠の対象がすでに記録済みなら、直近の未確認の組を1組だけ繰り上げます。たとえば6:13の枠が抜け、9:13の組がすでに確認済みなら、9:13に6:13の組を確認できます。
 
-共通ワークフローの `development-projects` は、全15収集対象のうち、定期起動と同じ条件で期限を迎えた対象や再試行が必要な対象を確認します。[開発計画の手動収集](../.github/workflows/collect-development-discovery.yml) を既定の設定で直接実行すると、指定した収集対象IDをすぐに確認し、空欄なら開発計画の一覧10件をすべて確認します。鉄道・大型店の5対象は [Collect official project history](../.github/workflows/collect-project-history.yml) から即時確認できます。
+共通ワークフローの `development-projects` は、登録済みの収集対象のうち、定期起動と同じ条件で期限を迎えた対象や再試行が必要な対象を確認します。[開発計画の手動収集](../.github/workflows/collect-development-discovery.yml) を既定の設定で直接実行すると、指定した収集対象IDをすぐに確認し、空欄なら開発計画の一覧をすべて確認します。鉄道・大型店の5対象は [Collect official project history](../.github/workflows/collect-project-history.yml) から即時確認できます。
 
 ## 収集結果の読み方
 
@@ -54,6 +57,14 @@ JSONは収集対象内で安定したIDを使い、都市圏を横断する同�
 - 直接確認できるPDFは収集対象ごとに1回6件まで、1件64 MiBまで読み、同じURLの中身が変わった場合もSHA-256で区別します。発表元がETagやLast-Modifiedを返す場合は、次回から条件付きリクエストを使い、304なら本文を再ダウンロードしません。資料へのリンクがさらに別のHTML目次を経由する場合は、そのリンクの観測までとなるものがあります。通信失敗や容量超過では最後に取得した値を維持し、ジョブログに対象を記録します。確認の合間に起きて元へ戻った変更は拾えない場合があります。
 - 大阪市が作成した過去の縦覧期間・件名の表2種は原本も [data/raw/development-discovery](../data/raw/development-discovery) にSHA-256単位で保管します。出典は大阪市「地区計画等原案及び都市計画案の縦覧」。各版の元URLと利用条件を観測JSONに記録します。添付図面・事業者提供資料はリンクと確認できた事実、対象PDFのハッシュを残します。[大阪市の掲載データの利用条件](https://www.city.osaka.lg.jp/main/site_policy/0000000160.html)
 
+## 横浜市の縦覧は一覧の公表事項だけを記録する
+
+[初回観測](../data/published/project-history/yokohama-planning-inspections/2026-12-13T00-22-23Z.json) は2026年12月13日。横浜市「都市計画案縦覧」の表から街模様が抜粋し、日付を西暦に統一しました。市の[サイトポリシー第3項](https://www.city.yokohama.lg.jp/aboutweb/sitepolicy.html)で自由利用できる簡単な表が対象です。一覧を1回読み、個別ページは `noticeUrl` にリンクを残します。説明文・意見書・図面を収集せず、一覧の記載から行政区も推定しません。
+
+- 初回は横浜上瀬谷インター線の1件で、縦覧期間は11月13日から12月28日まで。期間には開始日・終了日を記録します。閲覧できない日や受付時刻は[市の個別告知](https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/toshikeikaku/tetsuduki/04-zyuran-h/ic.html)で確認してください。開業日や都市計画の決定日を示すものではありません。観測の間に掲載と終了が両方あった告知は検出できません。
+- ID は縦覧の回を識別するためのものです。件名訂正や終了日の延長では維持します。開始日またはURLの変更は別の記録になるため、同じURLで期間が重なる場合は訂正の可能性を原表と照合します。案件内容の変更は人が確認して採用します。
+- `listed` は観測時の掲載有無です。最後の1件が消える場合は、対象ページと見出しを確認し、本文が「現在、縦覧を行っている案件はありません。」だけの場合（先頭の「・」は任意）に限り、過去の記録を保持して全件を掲載外とします。この表示は同市の[原案の縦覧](https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/toshikeikaku/tetsuduki/03-zyuran-g/03-zyuran-g.html)で確認し、今回の案のページでは模擬データで検証しました。空表・書式変更・一部行の読取失敗なら更新せず、前回観測以降は未確認です。
+
 ## 愛知県の接続を確認する
 
 [県の事業一覧](https://www.pref.aichi.jp/site/assessment/jigyo-list.html)では、調査環境からの通常のGETで自己リダイレクトや403が観測されました。同じURLを改めて取得すると、収集用クライアントと標準クライアントの両方がHTTP 200で「事業一覧」を返し、5表・43行を読めました。拒否の原因は特定できていません。12月11日のGitHub Actionsでは、診断ジョブで県一覧が403となった一方、同じ実行の収集ジョブは一覧43件を取得しました。県の一覧も前回の成功から157時間以上たつと確認対象になります。名古屋市の一覧は別ホストで取得します。手動実行の `aichi-access` ジョブでは、GitHubホストランナーから県の一覧・県のアセス入口・名古屋市を照会し、HTTPSの同一ホストへのリダイレクト、最終ステータス、期待するページタイトルの有無を出力します。検索結果やエラーページから県の案件を生成することはありません。
@@ -64,6 +75,7 @@ Python 3.12、lxml、pdftotextを使います。対象の一覧は `python3 scri
 
 ```sh
 python3 scripts/collect_development_discovery.py --source osaka-city-planning-inspections
+python3 scripts/collect_development_discovery.py --source yokohama-planning-inspections
 ```
 
 作業用に保存する場合は `--history-dir` と `--originals-dir` で観測・原本のディレクトリを別々に指定できます。
