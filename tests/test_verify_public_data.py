@@ -20,7 +20,7 @@ class VerificationRoutes(unittest.TestCase):
         self.assertEqual(verifier.select_checks([land, station])[0], verifier.CHECKS)
 
     def test_fixed_asset_inputs_and_outputs_rebuild_each_source_independently(self):
-        for name in ("property-assessments", "osaka-standard-roads"):
+        for name in ("property-assessments", "osaka-standard-roads", "property-tax-receipts"):
             with self.subTest(name=name):
                 self.assertIn(name, verifier.CHECKS)
                 for layer in ("raw", "published"):
