@@ -84,6 +84,8 @@ jobs:
             /data/raw/osaka-standard-roads/current.json
             /data/raw/osaka-standard-roads/revisions/*/*/manifest.json
             /data/raw/nta-road-maps/manifest.json
+            /data/raw/osaka-sale-offers/manifest.json
+            /data/raw/shinshiro-sale-offers/manifest.json
             /data/raw/prefecture-land-price-survey/manifest.json
             /data/raw/prefecture-land-price-survey/history-manifest.json
       - name: Recheck the interval after acquiring the source lock
@@ -126,6 +128,10 @@ jobs:
         run: |
           set -euo pipefail
           plan="$RUNNER_TEMP/plan.json"
+          if [[ "$SOURCE" == osaka-sale-offers || "$SOURCE" == shinshiro-sale-offers ]]; then
+            python3 -B scripts/source_update_pr.py proposed-offers --source "$SOURCE" \
+              --observation-dir "$RUNNER_TEMP"
+          fi
           python3 -B scripts/source_pipeline.py check --source "$SOURCE" --output "$plan" \
             --observation-dir "$RUNNER_TEMP" || {
             rc=$?
@@ -336,8 +342,16 @@ jobs:
         if: env.PATCH_ID != '' && github.run_attempt != '1'
         env:
           REVISION: ${{ needs.check.outputs.revision }}
+          GH_TOKEN: ${{ (inputs.source == 'osaka-sale-offers' || inputs.source == 'shinshiro-sale-offers') && github.token || '' }}
         run: |
-          plan=$(python3 -B scripts/source_pipeline.py check --source "$SOURCE") || {
+          observations=()
+          if [[ "$SOURCE" == osaka-sale-offers || "$SOURCE" == shinshiro-sale-offers ]]; then
+            python3 -B scripts/source_update_pr.py proposed-offers --source "$SOURCE" \
+              --observation-dir "$RUNNER_TEMP"
+            observations=(--observation-dir "$RUNNER_TEMP")
+          fi
+          unset GH_TOKEN
+          plan=$(python3 -B scripts/source_pipeline.py check --source "$SOURCE" "${observations[@]}") || {
             rc=$?
             if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
               echo "NTA_DENIED=true" >> "$GITHUB_ENV"

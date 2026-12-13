@@ -57,6 +57,13 @@ class FindSourcePatchTests(unittest.TestCase):
     def lookup(self):
         return find_source_patch(SOURCE, REVISION, BASE, REPO)
 
+    def test_municipal_sale_offers_can_reach_patch_preparation(self):
+        for source in ("osaka-sale-offers", "shinshiro-sale-offers"):
+            self.name = artifact_name(source, REVISION, BASE)
+            self.pages = [{"artifacts": [self.artifact(11, 20)]}]
+            self.workflow_run(20, event="workflow_dispatch")
+            self.assertEqual(find_source_patch(source, REVISION, BASE, REPO)["artifact_id"], 11)
+
     def test_stable_name_and_missing_artifact(self):
         self.pages = [{'artifacts': []}]
         digest = hashlib.sha256(REVISION.encode()).hexdigest()

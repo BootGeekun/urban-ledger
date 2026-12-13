@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import statistics_schedule as schedule
 from collection_failure_signals import REGULAR_SOURCES
-from source_registry import ANNUAL_PROPERTY, SOURCES, SCHEDULED_SOURCE_IDS
+from source_registry import ANNUAL_PROPERTY, SALE_OFFERS, SOURCES, SCHEDULED_SOURCE_IDS
 from source_update_pr import COMMON_REVIEW_INPUTS, SOURCE_MODULES, SOURCE_PATHS, TITLES
 from verify_public_data import ROUTES
 
@@ -69,6 +69,9 @@ class WorkflowSourceRouting(unittest.TestCase):
             pending = [entry.check_script, entry.prepare_script]
             if source in ANNUAL_PROPERTY:
                 pending.append(ANNUAL_PROPERTY[source] + ".py")
+            if source in SALE_OFFERS:
+                pending.extend((SALE_OFFERS[source] + ".py", "publish_sale_offers.py"))
+                self.assertIn(f"/data/raw/{source}/manifest.json", REUSABLE)
             seen = set()
             allowed = set(COMMON_REVIEW_INPUTS) | {f"scripts/{name}.py" for name in SOURCE_MODULES[source]}
             while pending:
@@ -138,7 +141,7 @@ class WorkflowSourceRouting(unittest.TestCase):
                 self.assertEqual(run(interval), f"due={str(due).lower()}")
                 self.assertEqual(run(interval, DUE_ONLY="false"), "due=true")
 
-            for source in ANNUAL_PROPERTY:
+            for source in (*ANNUAL_PROPERTY, *SALE_OFFERS):
                 for age in (13 * 3600, 157 * 3600 - 1, 157 * 3600):
                     with self.subTest(source=source, age=age):
                         checked = int(NOW.timestamp()) - age
@@ -184,6 +187,26 @@ class StatisticsScheduleTest(unittest.TestCase):
             state = (Path(tmp) / "source-check-time").read_text()
             self.assertRegex(state, r"^denied-[1-9][0-9]{9}\n$")
             self.assertEqual(output.read_text(), f"state={state}")
+
+    def test_sale_review_rerun_reads_the_same_pending_history_without_passing_credentials(self):
+        stub = r"""
+python3() {
+  if [[ "$2" == scripts/source_update_pr.py && "$3" == proposed-offers ]]; then
+    [[ "$GH_TOKEN" == "test" && "$5" == "$SOURCE" && "$6" == --observation-dir && "$7" == "$RUNNER_TEMP" ]]
+    touch "$7/test-offer"
+  elif [[ "$2" == scripts/source_pipeline.py && "$3" == check ]]; then
+    [[ -z "${GH_TOKEN:-}" && "$5" == "$SOURCE" && "$6" == --observation-dir && -f "$7/test-offer" ]] || return 75
+    echo '{"revision":"including-pending","changed":true}'
+  else
+    return 1
+  fi
+}
+"""
+        script = stub + shell_step("Confirm the source revision before rerunning an older review")
+        for source in SALE_OFFERS:
+            with self.subTest(source=source), TemporaryDirectory() as tmp:
+                env = {"REVISION": "including-pending", "SOURCE": source, "GH_TOKEN": "test", "RUNNER_TEMP": tmp}
+                subprocess.run(["bash", "-eu", "-c", script], env=env, check=True)
 
     def test_successful_nta_review_recheck_starts_the_interval_at_recovery(self):
         script = """python3() { echo '{"revision":"abc","changed":true}'; }\n""" + shell_step(

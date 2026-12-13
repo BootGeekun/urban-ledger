@@ -33,6 +33,18 @@ class VerificationRoutes(unittest.TestCase):
                 for layer in ("raw", "published"):
                     self.assertEqual(verifier.select_checks([f"data/{layer}/{name}/manifest.json"])[0], (name,))
 
+    def test_city_sale_offer_files_route_to_independent_offline_rebuilds(self):
+        stage = Path("stage")
+        for name in ("osaka-sale-offers", "shinshiro-sale-offers"):
+            with self.subTest(name=name):
+                self.assertIn(name, verifier.CHECKS)
+                paths = [f"data/raw/{name}/manifest.json", f"data/published/{name}/current.json"]
+                self.assertEqual(verifier.select_checks(paths)[0], (name,))
+                with patch.object(verifier, "script") as script, patch.object(verifier, "compare_output") as compare:
+                    verifier.verify((name,), stage)
+                script.assert_called_once_with("publish_sale_offers", "--source", name, "--output", stage / name)
+                compare.assert_called_once_with(verifier.PUBLISHED / name, stage / name)
+
     def test_district_reader_catches_new_editions_before_publication(self):
         current = {"version": "a" * 64, "asOf": "2025-03-31"}
         overlay = {"districtPlansVersion": current["version"], "asOf": current["asOf"],

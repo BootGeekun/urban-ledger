@@ -10,6 +10,8 @@
 | `condo-transactions` | 2008年4月〜2026年8月、221か月 | 全国、9地方、3都市圏、東京都・愛知県・大阪府の計16地域 | [地域別目録](../data/published/condo-transactions/catalog.json)・[大阪府](../data/published/condo-transactions/areas/4-3.json) |
 | `land-transaction-counts` | 2005年4月〜2026年2月、251か月 | 過去の市区町村も含む2,728コード。地域ごとに収録月が異なる | [大阪府内の目録](../data/published/land-transaction-counts/catalogs/27.json)・[大阪市北区](../data/published/land-transaction-counts/areas/27127.json) |
 
+売り出されている物件の価格を調べるときは、[市有物件の売出価格と地域の月次統計](sale-market.md)を参照。新規登録価格・在庫価格・成約価格は集計した物件が異なる。物件ごとの値下げ額を知るには、同じ掲載の観測履歴が必要になる。
+
 ## 地域と時点の選び方
 
 たとえば大阪市北区を見るとき、マンション成約価格は大阪府、登録件数は近畿圏までがこの資料の範囲になる。指標には集計した範囲と対象月を添える。3系列を横並びにする場合、初回版で共通する期間は2022年1月〜2026年8月。
