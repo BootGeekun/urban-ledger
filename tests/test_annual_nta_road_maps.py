@@ -171,6 +171,27 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(ManualReview):
             annual.check(self.repo)
 
+    def test_refusal_never_becomes_no_change_or_a_permanent_revision_hold(self):
+        original = self.raw.read_bytes()
+        page_url, pdf_url = self.publish_next()
+        candidate = annual.check(self.repo)
+        for url in (maps.INDEX, page_url, pdf_url):
+            with self.subTest(url=url):
+                response = self.routes[url]
+                self.routes[url] = 403
+                self.requests.clear()
+                with self.assertRaises(annual.AccessDenied) as error:
+                    annual.check(self.repo)
+                self.assertEqual(error.exception.exit_status, 77)
+                self.assertEqual(self.requests[-1], url)
+                with self.assertRaises(annual.AccessDenied):
+                    annual.prepare(self.repo, self.stage, candidate)
+                self.assertFalse(self.stage.exists())
+                self.assertEqual(original, self.raw.read_bytes())
+                self.routes[url] = response
+        annual.prepare(self.repo, self.stage, candidate)
+        self.assertEqual(json.loads(self.output.read_bytes())["through"], 2027)
+
     def test_wrong_or_missing_index_year_link(self):
         for link in ('<a href="https://example.invalid/main_r08/index.htm">令和８年分</a>',
                      '<a href="main_r07/index.htm">令和８年分</a>', ''):

@@ -14,7 +14,8 @@ from source_registry import SOURCES, SCHEDULED_SOURCE_IDS
 
 
 PREFIX = "source-check-v1-"
-MARKER = re.compile(r"[0-9]+-[0-9]+-(?:initial|complete)-([1-9][0-9]{0,9})")
+MARKER = re.compile(r"[0-9]+-[0-9]+-(initial|complete)-(.+)")
+TIMESTAMP = re.compile(r"[1-9][0-9]{0,9}")
 
 
 def selected_sources(source, due_only):
@@ -37,13 +38,18 @@ def next_check(source, checked, now):
     return datetime.fromtimestamp(checked + seconds, timezone.utc)
 
 
+def interval_start(source, state, *, stage="initial"):
+    """A refused NTA request delays the next attempt without claiming success."""
+    if source == "nta-road-maps" and stage == "initial":
+        state = state.removeprefix("denied-")
+    return int(state) if TIMESTAMP.fullmatch(state) else None
+
+
 def locked_due(source, marker, now):
     if not marker.is_file():
         return True
-    value = marker.read_bytes().rstrip(b"\n")
-    if not re.fullmatch(rb"[1-9][0-9]{0,9}", value):
-        return True
-    return next_check(source, int(value), now) <= now
+    value = marker.read_bytes().rstrip(b"\n").decode("ascii", errors="replace")
+    return next_check(source, interval_start(source, value), now) <= now
 
 
 def deadlines(sources, pages, ref, now):
@@ -66,7 +72,7 @@ def deadlines(sources, pages, ref, now):
                 match = MARKER.fullmatch(key[len(prefix):])
                 # Old markers didn't expose the file contents in their name.
                 # An old/unknown key, a retry, or an ambiguous tie must reach the child.
-                checked = int(match[1]) if match and created <= now else None
+                checked = interval_start(source, match[2], stage=match[1]) if match and created <= now else None
                 if source not in latest or created > latest[source][0]:
                     latest[source] = created, checked
                 elif created == latest[source][0] and checked != latest[source][1]:

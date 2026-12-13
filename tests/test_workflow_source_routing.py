@@ -40,7 +40,7 @@ def marker(source, age=1, state=None, *, ref=REF, stage="initial"):
 
 
 def shell_step(name):
-    return dedent(REUSABLE.split(f"      - name: {name}\n", 1)[1]
+    return dedent(REUSABLE.split(f"name: {name}\n", 1)[1]
                   .split("run: |\n", 1)[1].split("\n      - ", 1)[0])
 
 
@@ -105,7 +105,8 @@ class WorkflowSourceRouting(unittest.TestCase):
         self.assertIn("group: data-update-${{ inputs.source }}", REUSABLE)
         self.assertIn("restore-keys: source-check-v1-${{ inputs.source }}-", REUSABLE)
         self.assertIn("-initial-${{ steps.timing.outputs.state }}", REUSABLE)
-        self.assertIn("-complete-${{ needs.check.outputs.checked_at }}", REUSABLE)
+        self.assertIn("steps.recheck.outputs.checked_at || needs.check.outputs.checked_at", REUSABLE)
+        self.assertIn("-complete-${{ steps.complete.outputs.checked_at }}", REUSABLE)
         projects = DISPATCH.split("  development-projects:\n", 1)[1]
         self.assertIn("candidates: ${{ needs.tick.outputs.collectors }}", projects)
         self.assertIn("inputs.reservation == '' && !inputs.recover", projects)
@@ -155,6 +156,73 @@ class StatisticsScheduleTest(unittest.TestCase):
     def due(self, *markers):
         pages = [{"actions_caches": [entry]} for entry in markers]
         return schedule.due_sources([RENT, LAND], pages, REF, NOW)
+
+    def test_http_403_in_each_nta_fetch_stage_records_a_refusal_without_a_hold(self):
+        self.assertEqual(REUSABLE.count("- *record-denial"), 2)
+        self.assertEqual(REUSABLE.count("- *save-denial"), 2)
+        self.assertIn("steps.interval.outputs.due == 'true' && env.NTA_DENIED != 'true'", REUSABLE)
+        with TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / "env"
+            output = Path(tmp) / "out"
+            env = {"RUNNER_TEMP": tmp, "GITHUB_ENV": str(env_file), "GITHUB_OUTPUT": str(output),
+                   "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary"), "REVISION": "abc"}
+            for name in ("Compare the official source with the accepted and proposed revisions",
+                         "Prepare the source update", "Confirm the source revision before rerunning an older review"):
+                for source, code in (("nta-road-maps", 77), ("nta-road-maps", 75), (LAND, 77)):
+                    with self.subTest(name=name, source=source, code=code):
+                        env_file.write_text("")
+                        output.write_text("")
+                        script = f"python3() {{ return {code}; }}\n" + shell_step(name)
+                        proc = subprocess.run(["bash", "-eu", "-c", script], env={**env, "SOURCE": source})
+                        self.assertEqual(proc.returncode, code)
+                        self.assertEqual(env_file.read_text(), "NTA_DENIED=true\n" if (
+                            source == "nta-road-maps" and code == 77) else "")
+                        self.assertEqual(output.read_text(), "")
+                        self.assertFalse((Path(tmp) / "source-needs-review").exists())
+            subprocess.run(["bash", "-eu", "-c", shell_step("Defer the next check after NTA refused access")],
+                           env=env, check=True)
+            state = (Path(tmp) / "source-check-time").read_text()
+            self.assertRegex(state, r"^denied-[1-9][0-9]{9}\n$")
+            self.assertEqual(output.read_text(), f"state={state}")
+
+    def test_successful_nta_review_recheck_starts_the_interval_at_recovery(self):
+        script = """python3() { echo '{"revision":"abc","changed":true}'; }\n""" + shell_step(
+            "Confirm the source revision before rerunning an older review")
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "out"
+            env = {"GITHUB_OUTPUT": str(output), "REVISION": "abc", "RUNNER_TEMP": tmp}
+            for source in (LAND, "nta-road-maps"):
+                output.write_text("")
+                subprocess.run(["bash", "-eu", "-c", script], env={**env, "SOURCE": source}, check=True)
+                result = output.read_text()
+                if source == LAND:
+                    self.assertEqual(result, "")
+                    continue
+                self.assertRegex(result, r"^checked_at=[1-9][0-9]{9}\n$")
+                seconds = result.strip().split("=")[1]
+                output.write_text("")
+                subprocess.run(["bash", "-eu", "-c", shell_step("Mark the completed update")],
+                               env={**env, "CHECKED_AT": seconds}, check=True)
+                self.assertEqual(output.read_text(), result)
+                self.assertEqual((Path(tmp) / "source-check-time").read_text().strip(), seconds)
+
+    def test_refused_nta_check_is_deferred_until_the_normal_interval_only_for_that_source(self):
+        nta = "nta-road-maps"
+        with TemporaryDirectory() as tmp:
+            state = Path(tmp) / "source-check-time"
+            for age in (1, 156, 157):
+                denied = f"denied-{int((NOW - timedelta(hours=age)).timestamp())}"
+                state.write_text(denied + "\n")
+                entries = [marker(nta, age + 1, "retry"), marker(nta, age, denied), marker(RENT, age, denied)]
+                due = schedule.due_sources([nta, RENT], [{"actions_caches": entries}], REF, NOW)
+                self.assertEqual(due, [nta, RENT] if age == 157 else [RENT])
+                self.assertEqual(schedule.locked_due(nta, state, NOW), age == 157)
+                self.assertTrue(schedule.locked_due(RENT, state, NOW))
+            for bad in ("denied-", "denied-0", "denied-bad", f"denied-{int(NOW.timestamp()) + 1}"):
+                state.write_text(bad)
+                self.assertTrue(schedule.locked_due(nta, state, NOW))
+            entries = [marker(nta, 3, f"denied-{int(NOW.timestamp()) - 10800}"), marker(nta, 1, "retry")]
+            self.assertEqual(schedule.due_sources([nta], [{"actions_caches": entries}], REF, NOW), [nta])
 
     def test_first_run_and_13_hour_boundary(self):
         self.assertEqual(self.due(), [RENT, LAND])

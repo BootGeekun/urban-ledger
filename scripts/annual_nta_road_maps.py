@@ -22,6 +22,12 @@ MAP_URL = re.compile(rf"{PRICE_PATH}html/{maps.SHEET}f\.htm")
 PDF_URL = re.compile(rf"{PRICE_PATH}pdf/{maps.SHEET}\.pdf")
 
 
+class AccessDenied(RetrySource):
+    """Do not retry a refused request at the short transport-error interval."""
+
+    exit_status = 77
+
+
 class SourcePage(HTMLParser):
     """Read the title, release headings and visible link labels."""
 
@@ -83,6 +89,8 @@ def download(opener, url, *, pending=False):
                 raise ManualReview(f"Unexpected NTA response length for {url}")
             content = response.read(limit + 1)
     except TRANSPORT_ERRORS as error:
+        if isinstance(error, HTTPError) and error.code == 403:
+            raise AccessDenied(f"HTTP Error 403: NTA refused access to {url}. No map was verified.") from error
         if is_transient(error) or (pending and isinstance(error, HTTPError) and error.code == 404):
             raise RetrySource(f"NTA source temporarily unavailable: {url}: {error}") from error
         raise ManualReview(f"Unexpected NTA transport response: {url}: {error}") from error
