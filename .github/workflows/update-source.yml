@@ -42,7 +42,7 @@ jobs:
       checked_at: ${{ steps.compare.outputs.checked_at }}
       attempt: ${{ steps.compare.outputs.attempt }}
     steps:
-      - name: Read the last successful check for this source
+      - name: Read this source's last timing state
         if: github.event_name == 'schedule' || inputs.due_only
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -129,7 +129,9 @@ jobs:
           python3 -B scripts/source_pipeline.py check --source "$SOURCE" --output "$plan" \
             --observation-dir "$RUNNER_TEMP" || {
             rc=$?
-            if [[ "$rc" == 65 ]]; then
+            if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
+              echo "NTA_DENIED=true" >> "$GITHUB_ENV"
+            elif [[ "$rc" == 65 ]]; then
               if [[ "$SOURCE" == housing-starts && -s "$plan" ]]; then
                 jq -c '.unknown' "$plan" >> "$GITHUB_STEP_SUMMARY"
               fi
@@ -193,7 +195,7 @@ jobs:
           retention-days: 14
       - name: Set the next check interval
         id: timing
-        if: "!cancelled() && steps.interval.outputs.due == 'true'"
+        if: "!cancelled() && steps.interval.outputs.due == 'true' && env.NTA_DENIED != 'true'"
         env:
           COMPLETE: ${{ steps.compare.outcome == 'success' && (steps.compare.outputs.collect == 'false' || steps.hold.outputs.cache-hit == 'true') }}
           CHECKED_AT: ${{ steps.compare.outputs.checked_at }}
@@ -212,6 +214,23 @@ jobs:
         with:
           path: ${{ runner.temp }}/source-check-time
           key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial-${{ steps.timing.outputs.state }}
+      # A refused request is a failed check, never a verified edition or a permanent hold.
+      - &record-denial
+        name: Defer the next check after NTA refused access
+        id: denial
+        if: failure() && !cancelled() && inputs.source == 'nta-road-maps' && env.NTA_DENIED == 'true'
+        run: |
+          state="denied-$(date +%s)"
+          echo "$state" > "$RUNNER_TEMP/source-check-time"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "国税庁の路線価図は HTTP 403 で未確認です。採用版を維持し、通常の確認間隔を空けて再試行します。" >> "$GITHUB_STEP_SUMMARY"
+      - &save-denial
+        name: Save the refusal separately from successful checks
+        if: "!cancelled() && steps.denial.outcome == 'success'"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-check-time
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial-${{ steps.denial.outputs.state }}
 
   prepare:
     needs: check
@@ -254,7 +273,9 @@ jobs:
           python3 -B scripts/source_pipeline.py prepare --source "$SOURCE" \
             --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision="$REVISION" --patch "$patch" || {
             rc=$?
-            if [[ "$rc" == 65 ]]; then
+            if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
+              echo "NTA_DENIED=true" >> "$GITHUB_ENV"
+            elif [[ "$rc" == 65 ]]; then
               echo "manual_review=true" >> "$GITHUB_OUTPUT"
               echo "$SOURCE requires manual review: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/source-needs-review"
               cat "$RUNNER_TEMP/source-needs-review" >> "$GITHUB_STEP_SUMMARY"
@@ -272,6 +293,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/source-needs-review
           key: ${{ needs.check.outputs.hold_key }}
+      - *record-denial
+      - *save-denial
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         if: steps.prepare.outputs.changed == 'true'
@@ -309,15 +332,27 @@ jobs:
         if: env.PATCH_ID != '' && github.run_attempt != '1' && inputs.source == 'osaka-standard-roads'
         run: *install-pdf-reader
       - name: Confirm the source revision before rerunning an older review
+        id: recheck
         if: env.PATCH_ID != '' && github.run_attempt != '1'
         env:
           REVISION: ${{ needs.check.outputs.revision }}
         run: |
-          plan=$(python3 -B scripts/source_pipeline.py check --source "$SOURCE")
+          plan=$(python3 -B scripts/source_pipeline.py check --source "$SOURCE") || {
+            rc=$?
+            if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
+              echo "NTA_DENIED=true" >> "$GITHUB_ENV"
+            fi
+            exit "$rc"
+          }
           if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then
             echo "::error::The source edition changed. Start a fresh check on the default branch."
             exit 75
           fi
+          if [[ "$SOURCE" == nta-road-maps ]]; then
+            echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          fi
+      - *record-denial
+      - *save-denial
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: env.PATCH_ID != ''
         with:
@@ -361,12 +396,15 @@ jobs:
               exit "$rc"
             }
       - name: Mark the completed update
+        id: complete
         env:
-          CHECKED_AT: ${{ needs.check.outputs.checked_at }}
-        run: echo "$CHECKED_AT" > "$RUNNER_TEMP/source-check-time"
+          CHECKED_AT: ${{ steps.recheck.outputs.checked_at || needs.check.outputs.checked_at }}
+        run: |
+          echo "$CHECKED_AT" > "$RUNNER_TEMP/source-check-time"
+          echo "checked_at=$CHECKED_AT" >> "$GITHUB_OUTPUT"
       - name: Resume the normal check interval
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/source-check-time
-          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-complete-${{ needs.check.outputs.checked_at }}
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-complete-${{ steps.complete.outputs.checked_at }}

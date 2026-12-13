@@ -68,6 +68,9 @@ KNOWN_STEPS = {
     "Install the PDF reader for the Osaka City source check": "install-parser",
     "Install the PDF reader for tabular data": "install-parser",
     "Read the last successful check for this source": "restore-timing-state",
+    "Read this source's last timing state": "restore-timing-state",
+    "Defer the next check after NTA refused access": "set-check-interval",
+    "Save the refusal separately from successful checks": "save-timing-state",
     "Restore the residential Excel observation": "restore-observation",
     "Retain the residential Excel observation": "save-observation",
     "Check for a validation failure in this source revision": "check-hold",
@@ -325,6 +328,10 @@ def classify_failure(job, log=""):
         return Cause("workflow-failed")
 
     lines, exit_code = _failure_lines(job, log)
+    if exit_code == "77" and job.source == "nta-road-maps" and job.step == "compare-source":
+        # Retain the incident key used for a refused NTA edition check before
+        # we started deferring it. The check summary gives the HTTP status.
+        return Cause("validation-failed")
     if exit_code == "65" and job.step in {"compare-source", "prepare-update"}:
         return Cause("validation-failed")
     if cause := _terminal_cause(job, lines):

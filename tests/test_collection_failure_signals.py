@@ -116,6 +116,14 @@ class FailureCauseTest(unittest.TestCase):
                 self.assertEqual(self.classify(f"check_retail_rent_update.py: HTTP Error {code}: https://secret", 75),
                                  signals.Cause(f"http-{code}", transient))
 
+    def test_refused_nta_check_reuses_the_existing_incident(self):
+        self.failed = signals.FailedJob(101, "nta-road-maps", "check", "compare-source", "failure")
+        refusal = "update_annual_property.py: HTTP Error 403: NTA refused access"
+        self.assertEqual(self.classify(refusal, 77), self.classify(refusal, 65))
+        self.assertFalse(self.classify(refusal, 77).transient)
+        self.failed = signals.FailedJob(101, "nta-road-maps", "prepare", "prepare-update", "failure")
+        self.assertEqual(self.classify(refusal, 77), signals.Cause("http-403"))
+
     def test_transport_failure_requires_a_fatal_line(self):
         self.assertEqual(self.classify("Project history review failed: <urlopen error [Errno -3] Temporary failure in name resolution>"),
                          signals.Cause("dns-temporary", True))
