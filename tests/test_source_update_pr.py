@@ -214,16 +214,42 @@ class SourceUpdateTests(unittest.TestCase):
         self.assertIsNone(first.proposed_offers())
         first.publish(self.base, proposal('A', 'B'))
         second = self.host.review('2', source)
-        self.assertEqual(second.proposed_offers(), {'editions': ['A', 'B']})
+        self.assertEqual(second.proposed_offers(), {'manifest': {'editions': ['A', 'B']}, 'unsubmitted': False})
         with self.assertRaisesRegex(UpdateError, 'append one'):
             second.publish(self.base, proposal('A', 'C'))
         second.publish(self.base, proposal('A', 'B', 'A'))
-        self.assertEqual(second.proposed_offers(), {'editions': ['A', 'B', 'A']})
+        self.assertEqual(second.proposed_offers()['manifest'], {'editions': ['A', 'B', 'A']})
         self.assertEqual(self.host.pushes, 2)
+        self.host.closed.append(second.open_pr())
         self.host.pr = None
         self.assertIsNone(second.proposed_offers())
         with self.assertRaisesRegex(UpdateError, 'append one'):
             self.host.review('3', source).publish(self.base, proposal('A', 'B', 'A', 'C'))
+        self.assertEqual(self.host.pushes, 2)
+
+    def test_sale_offer_recovers_after_push_when_pr_creation_failed(self):
+        source = 'shinshiro-sale-offers'
+        path = Path('data/raw') / source / 'manifest.json'
+        self.advance_main(path, json.dumps({'editions': ['A']}))
+        first = self.host.review('price-B', source)
+        self.host.fail_creation = True
+        patch_b = self.data_patch(path, json.dumps({'editions': ['A', 'B']}))
+        with self.assertRaisesRegex(UpdateError, 'creation failed'):
+            first.publish(self.base, patch_b)
+        self.assertEqual(first.proposed_offers(), {'manifest': {'editions': ['A', 'B']}, 'unsubmitted': True})
+        self.assertEqual(self.host.pushes, 1)
+        # Retrying an unchanged observation reuses the tip and can retry creating the PR.
+        with self.assertRaisesRegex(UpdateError, 'creation failed'):
+            first.publish(self.base, patch_b)
+        self.assertEqual(self.host.pushes, 1)
+        self.host.fail_creation = False
+        followup = self.host.review('price-C', source)
+        with self.assertRaisesRegex(UpdateError, 'append one'):
+            followup.publish(self.base, self.data_patch(path, json.dumps({'editions': ['A', 'C']})))
+        followup.publish(self.base, self.data_patch(path, json.dumps({'editions': ['A', 'B', 'C']})))
+        self.assertEqual(followup.proposed_offers(), {
+            'manifest': {'editions': ['A', 'B', 'C']}, 'unsubmitted': False,
+        })
         self.assertEqual(self.host.pushes, 2)
 
     def test_sale_offer_patches_can_only_modify_the_two_existing_source_files(self):

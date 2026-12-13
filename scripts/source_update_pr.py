@@ -487,30 +487,46 @@ class Review:
         return self.marker(info["message"], [parent["sha"] for parent in info["parents"]],
                            info["author"]["email"])
 
+    def offer_history_tip(self, pr, tip):
+        if pr and pr["head"]["sha"] != tip:
+            raise RetryableUpdateError("The pending sale review changed while checking it")
+        if tip and not pr:
+            # A push can succeed before PR creation fails. Only a closed/merged PR
+            # at this exact tip means the saved observations have been decided.
+            closed = self.latest_closed_review()
+            if closed and closed["head"]["sha"] == tip:
+                return None
+        return tip
+
     def proposed_offers(self):
         """Read only the pinned manifest. Never check out a review's code or pass tokens to a collector."""
         pr = self.open_pr()
-        if not pr:
+        tip = self.offer_history_tip(pr, self.branch_tip())
+        if not tip:
             return None
-        tip = pr["head"]["sha"]
-        if not SHA.fullmatch(tip) or tip != self.branch_tip():
-            raise RetryableUpdateError("The pending sale review changed while checking it")
+        if not SHA.fullmatch(tip):
+            raise UpdateError("Invalid pending sale review commit")
         self.review_marker(tip)
         path = f"data/raw/{self.source}/manifest.json"
         content = self.api(f"contents/{path}", f"ref={tip}")
         if content["type"] != "file" or content["encoding"] != "base64" or content["path"] != path:
             raise UpdateError("Missing or oversized pending sale manifest")
-        return json.loads(b64decode(content["content"].replace("\n", ""), validate=True))
+        manifest = json.loads(b64decode(content["content"].replace("\n", ""), validate=True))
+        return {"manifest": manifest, "unsubmitted": pr is None}
 
-    def check_sale_append(self, base, tip, tree):
+    def check_sale_append(self, base, pr, tip, tree):
         # A closed or replaced review between check and submission must not silently
         # revive a rejected price or drop a previously recorded price.
+        tip = self.offer_history_tip(pr, tip)
         path = f"data/raw/{self.source}/manifest.json"
         accepted = json.loads(git("show", f"{base}:{path}"))["editions"]
         previous = json.loads(git("show", f"{tip}:{path}"))["editions"] if tip else accepted
         candidate = json.loads(git("show", f"{tree}:{path}"))["editions"]
-        if (previous[:len(accepted)] != accepted or candidate[:-1] != previous
-                or len(candidate) != len(previous) + 1):
+        if previous[:len(accepted)] != accepted:
+            raise UpdateError("The sale proposal diverges from the accepted history")
+        if tip and not pr and candidate == previous and len(previous) > len(accepted):
+            return  # Retry the exact observations of an unsubmitted branch.
+        if candidate[:-1] != previous or len(candidate) != len(previous) + 1:
             raise UpdateError("The sale proposal must append one observation to the current review history")
 
     def status(self):
@@ -535,16 +551,18 @@ class Review:
         url = self.held_review()
         return {"pending": False, "held": bool(url), "url": url}
 
-    def held_review(self):
+    def latest_closed_review(self):
         owner = self.repo.split("/", 1)[0]
         prs = self.api("pulls", "state=closed", f"head={owner}:{self.branch}",
                        f"base={self.base}", "sort=created", "direction=desc", "per_page=1")
-        if prs:
-            pr = prs[0]
-            if self.same_repo(pr) and not pr["merged_at"]:
-                marker = self.remote_marker(pr["head"]["sha"])
-                if marker and marker[0] == self.digest:
-                    return pr["html_url"]
+        return prs[0] if prs and self.same_repo(prs[0]) else None
+
+    def held_review(self):
+        pr = self.latest_closed_review()
+        if pr and not pr["merged_at"]:
+            marker = self.remote_marker(pr["head"]["sha"])
+            if marker and marker[0] == self.digest:
+                return pr["html_url"]
         return None
 
     def verify_base(self, base):
@@ -651,7 +669,7 @@ class Review:
 
         tree, paths = patch_tree(self.source, base, patch)
         if self.source in SALE_OFFERS:
-            self.check_sale_append(base, tip if pr else None, tree)
+            self.check_sale_append(base, pr, tip, tree)
         details = self.details(base, tree, paths)
         commit = None
         if marker == (self.digest, base) and sha(git("rev-parse", f"{tip}^{{tree}}")) == tree:

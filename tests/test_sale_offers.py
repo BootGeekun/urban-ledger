@@ -84,6 +84,30 @@ class SaleOfferUpdatesTest(unittest.TestCase):
                 with self.assertRaises(RetrySource):
                     prepare(repo, stage, {**plan, "pending": []}, source=LAND, today=DAY_3, fetch=fetch)
 
+    def test_unsent_offer_keeps_the_original_observation_and_revision_on_retry(self):
+        cheaper = {**LOT_A, "priceYen": 475_000}
+        pending = edition(DAY_2, cheaper, LOT_B)
+        proposed = manifest(LAND, *self.existing["editions"], pending)
+        fetch = Mock(return_value=csv_body(cheaper, LOT_B))
+        plan = check(LAND, self.existing, proposed, unsubmitted=True, today=DAY_3, fetch=fetch)
+        self.assertTrue(plan["changed"])
+        self.assertEqual(plan["revision"], plan_for(LAND, self.existing, pending)["revision"])
+        self.assertEqual(plan["restore"], pending)
+        with TemporaryDirectory() as directory:
+            repo, stage = Path(directory) / "repo", Path(directory) / "stage"
+            paths = write_files(repo, LAND, self.existing)
+            prepare(repo, stage, plan, source=LAND, today=DAY_3, fetch=fetch)
+            self.assertEqual(json.loads((stage / paths[0]).read_bytes()), proposed)
+            fetch.return_value = csv_body(LOT_A, LOT_B)
+            with self.assertRaises(RetrySource):
+                prepare(repo, stage, plan, source=LAND, today=DAY_3, fetch=fetch)
+            restored = check(LAND, self.existing, proposed, unsubmitted=True, today=DAY_3, fetch=fetch)
+            self.assertEqual(restored["pending"], [pending])
+            self.assertNotIn("restore", restored)
+            prepare(repo, stage, restored, source=LAND, today=DAY_3, fetch=fetch)
+            observed = json.loads((stage / paths[0]).read_bytes())["editions"]
+            self.assertEqual([r["rows"][0]["priceYen"] for r in observed], [500000, 475000, 500000])
+
     def test_divergent_pending_history_stops_before_contacting_the_city(self):
         fetch = Mock()
         with self.assertRaises(ValueError):

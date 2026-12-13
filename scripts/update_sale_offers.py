@@ -52,7 +52,7 @@ def observe(source, existing, *, today=None, fetch=fetch_document):
 
 
 def pending_editions(source, accepted, proposed):
-    """Only a strict append to the adopted history can be carried over from an open review."""
+    """Carry over only a strict append to the adopted history from the verified review branch."""
     if proposed is None:
         return []
     release(source, proposed)
@@ -69,15 +69,25 @@ def plan_for(source, existing, edition, pending=None):
     return {"changed": edition is not None, "revision": digest(identity), **identity}
 
 
-def check(source, existing, proposed=None, **options):
+def check(source, existing, proposed=None, *, unsubmitted=False, **options):
     pending = pending_editions(source, existing, proposed)
     history = {**existing, "editions": existing["editions"] + pending}
-    return plan_for(source, existing, observe(source, history, **options), pending)
+    edition = observe(source, history, **options)
+    if unsubmitted and pending and edition is None:
+        # Keep the revision, observation date and original hash even if GitHub lost the
+        # PR creation response and the workflow patch artifact has already expired.
+        return {**plan_for(source, existing, pending[-1], pending[:-1]), "restore": pending[-1]}
+    return plan_for(source, existing, edition, pending)
 
 
 def prepare(repo, stage, plan, *, source, **options):
     accepted = retained(repo, source)
     existing = {**accepted, "editions": accepted["editions"] + plan["pending"]}
+    if "restore" in plan:
+        existing["editions"].append(plan["restore"])
+        if check(source, accepted, existing, unsubmitted=True, **options) != plan:
+            raise RetrySource("The municipal price list changed while recovering the review")
+        return write_files(stage, source, existing)
     edition = observe(source, existing, **options)
     if edition is None or plan_for(source, accepted, edition, plan["pending"]) != plan:
         raise RetrySource("The municipal price list changed after the source check")
@@ -123,8 +133,12 @@ def main():
             write_files(directory, source, value)
         elif args.check:
             existing = retained(REPO, source)
-            proposed = read_json(args.observation) if args.observation else None
-            print(json.dumps(check(source, existing, proposed)))
+            proposal = read_json(args.observation) if args.observation else None
+            if proposal is None:
+                plan = check(source, existing)
+            else:
+                plan = check(source, existing, proposal["manifest"], unsubmitted=proposal["unsubmitted"])
+            print(json.dumps(plan))
         else:
             plan = read_json(args.plan)
             if not args.patch or not plan["changed"] or args.expected_revision != plan["revision"]:
