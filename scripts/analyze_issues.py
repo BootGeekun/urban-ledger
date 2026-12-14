@@ -1,11 +1,14 @@
 """One read-only assessment of a verified collection failure. No raw model text in CI."""
 
+from datetime import datetime
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
+from issue_analysis_admission import JST, admit
 from issue_analysis_evidence import evidence
 from issue_analysis_transport import create_response, get_access_token, TransportError
 from report_collection_incidents import GitHub
@@ -91,19 +94,33 @@ def encrypt(data, recipient):
     ).stdout
 
 
-def run(operation, issue, *, auth, fetch, respond, destination, recipient=RECIPIENT):
+def run(operation, issue, *, auth, fetch, respond, destination, authorize, recipient=RECIPIENT):
     if operation == "connect" and issue == "0":
         auth()
         print("GitHub OIDC and OpenAI token exchange succeeded. No inference requested.")
         return
-    if operation != "history" or issue not in HISTORICAL_CASES:
-        raise ValueError("Not an approved historical case")
-    facts = fetch(int(issue), historical=True)
+    if not ((operation == "history" and issue in HISTORICAL_CASES)
+            or (operation == "incident" and re.fullmatch(r"[1-9][0-9]{0,15}", issue))
+            or (operation == "probe" and issue == "0")):
+        raise ValueError("Not an approved analysis")
+    reserved_at = datetime.now(JST)
+    if reason := authorize(operation, issue, reserved_at):
+        print(f"::notice::Skipped analysis ({reason}). No inference requested.")
+        return
+    if operation == "probe":
+        print("Bot dispatch and reservation check succeeded. No inference requested.")
+        return
+    facts = fetch(int(issue), historical=operation == "history")
     payload = request_body(facts)
     # Check the recipient and local tools before the single billable request.
     if not encrypt(b"preflight", recipient):
         raise ValueError("No encryption output")
-    result, usage = validate_response(respond(auth(), payload))
+    token = auth()
+    now = datetime.now(JST)
+    if now.date() != reserved_at.date() or (now.hour, now.minute, now.second) >= (23, 59, 50):
+        print("::notice::Analysis reservation near or past midnight JST. No inference requested.")
+        return
+    result, usage = validate_response(respond(token, payload))
     document = {"issue": int(issue), "model": MODEL, "usage": usage, "facts": facts, "result": result}
     ciphertext = encrypt(json.dumps(document, ensure_ascii=False, indent=2).encode(), recipient)
     if not ciphertext:
@@ -111,15 +128,32 @@ def run(operation, issue, *, auth, fetch, respond, destination, recipient=RECIPI
     with destination.open("xb") as stream:
         stream.write(ciphertext)
     print("One encrypted report. Token usage:", json.dumps(usage, sort_keys=True))
+    return True
 
 
 def main():
     try:
         api = GitHub(os.environ["GH_TOKEN"], REPOSITORY)
-        run(os.environ["OPERATION"], os.environ["ISSUE_NUMBER"],
+
+        def read_live(endpoint):
+            # Bypass the collection client's cache while GitHub indexes the dispatch.
+            with api.request("GET", endpoint) as response:
+                return json.load(response)
+
+        def authorize(operation, issue, reserved_at):
+            return admit(read_live, REPOSITORY, operation, issue,
+                         run_id=int(os.environ["GITHUB_RUN_ID"]), run_number=int(os.environ["GITHUB_RUN_NUMBER"]),
+                         now=reserved_at)
+
+        encrypted = run(
+            os.environ["OPERATION"], os.environ["ISSUE_NUMBER"], authorize=authorize,
             auth=get_access_token, respond=create_response,
             fetch=lambda number, **kwargs: evidence(api, REPOSITORY, number, **kwargs),
-            destination=Path(os.environ["RUNNER_TEMP"]) / "issue-analysis.der")
+            destination=Path(os.environ["RUNNER_TEMP"]) / "issue-analysis.der",
+        )
+        if encrypted:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                stream.write("encrypted=true\n")
     except TransportError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 1
