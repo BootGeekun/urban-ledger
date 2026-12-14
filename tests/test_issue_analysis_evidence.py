@@ -68,7 +68,9 @@ class IssueEvidenceTest(unittest.TestCase):
         data[JOB].update(logs_url=untrusted, raw_log=untrusted)
         data[JOB]["steps"][0]["error_message"] = untrusted
         api = FakeGitHub(data)
-        result = evidence(api, ANALYSIS_REPO, 12)
+        verified = evidence(api, ANALYSIS_REPO, 12)
+        self.assertEqual(verified.body_sha256, hashlib.sha256(data[ISSUE]["body"].encode()).hexdigest())
+        result = verified.facts
         self.assertEqual(result, {"source": TARGET[0], "stage": TARGET[1], "step": TARGET[2],
                                  "cause": "validation-failed", "workflow": REGULAR,
                                  "run_event": "workflow_dispatch", "conclusion": "failure", "failed_at": FAILED,
@@ -104,7 +106,7 @@ class IssueEvidenceTest(unittest.TestCase):
                     lines.append("2026-12-13T15:32:01.2Z ##[error]Process completed with exit code "
                                  + str(expected["exit_code"]) + ".")
                 api.log_for = lambda job_id: "\n".join(lines)
-                result = evidence(api, ANALYSIS_REPO, 12)
+                result = evidence(api, ANALYSIS_REPO, 12).facts
                 self.assertEqual(result["observations"], expected)
                 self.assertIn("verified-step-codes", result["evidence"])
                 self.assertNotIn("secret-example", json.dumps(result))
@@ -119,7 +121,7 @@ class IssueEvidenceTest(unittest.TestCase):
             "2026-12-13T15:31:59.999Z " + error, error, "2026-12-13T15:32:02Z " + error,
             "2026-12-13T15:32:01Z ##[error]The 'private-key' input must be set to a non-empty string.",
         ])
-        self.assertEqual(evidence(api, ANALYSIS_REPO, 12)["observations"], {})
+        self.assertEqual(evidence(api, ANALYSIS_REPO, 12).facts["observations"], {})
         data[ISSUE]["body"] = data[ISSUE]["body"].replace("validation-failed", "http-502")
         api.log_for = lambda job_id: self.fail("must validate the incident before reading logs")
         with self.assertRaises(ValueError):
@@ -129,7 +131,7 @@ class IssueEvidenceTest(unittest.TestCase):
         for change in ({"user": {"id": 41898281, "login": "github-actions[bot]", "type": "Bot"}},
                        {"user": {"id": 41898282, "login": "different-bot", "type": "Bot"}},
                        {"user": {"id": 41898282, "login": "github-actions[bot]", "type": "User"}},
-                       {"state": "closed"}, {"pull_request": {}}, {"number": 13},
+                       {"state": "closed"}, {"locked": True}, {"pull_request": {}}, {"number": 13},
                        {"body": incident()["body"] + f"\n<!-- collection-recovered:v1:{COMPLETED} -->"}):
             with self.subTest(change=change):
                 api = FakeGitHub(responses({**incident(), **change}))
@@ -162,7 +164,7 @@ class IssueEvidenceTest(unittest.TestCase):
             api = FakeGitHub(responses(incident(cause="http-403", retry=f"denied:{stamp}")))
             with self.subTest(stamp=stamp):
                 if stamp == COMPLETED:
-                    self.assertEqual(evidence(api, ANALYSIS_REPO, 12)["observations"], {"http_status": 403})
+                    self.assertEqual(evidence(api, ANALYSIS_REPO, 12).facts["observations"], {"http_status": 403})
                 else:
                     with self.assertRaises(ValueError):
                         evidence(api, ANALYSIS_REPO, 12)
@@ -173,7 +175,7 @@ class IssueEvidenceTest(unittest.TestCase):
         data[RUN + "/jobs?per_page=100&page=1"] = {"jobs": [{"conclusion": "success"}] * 100}
         second = RUN + "/jobs?per_page=100&page=2"
         data[second] = {"jobs": []}
-        self.assertEqual(evidence(FakeGitHub(data), ANALYSIS_REPO, 12)["cause"], "workflow-failed")
+        self.assertEqual(evidence(FakeGitHub(data), ANALYSIS_REPO, 12).facts["cause"], "workflow-failed")
         data[second]["jobs"] = [data[JOB]]
         with self.assertRaises(ValueError):
             evidence(FakeGitHub(data), ANALYSIS_REPO, 12)
@@ -188,7 +190,7 @@ class IssueEvidenceTest(unittest.TestCase):
                 endpoint = f"{PREFIX}/issues/{number}"
                 issue = incident(number, phase, cause, occurrence, state="closed")
                 api = FakeGitHub({endpoint: issue}, unavailable=True)
-                result = evidence(api, ANALYSIS_REPO, number, historical=True)
+                result = evidence(api, ANALYSIS_REPO, number, historical=True).facts
                 self.assertIn("historical-actions-snapshot", result["evidence"])
                 self.assertIn("historical-failure-observation", result["evidence"])
                 self.assertEqual((result["source"], result["stage"], result["step"]), phase)

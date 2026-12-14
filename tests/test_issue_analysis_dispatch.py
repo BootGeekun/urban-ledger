@@ -1,10 +1,13 @@
 """New issue creation is the only event allowed to request analysis."""
 
-from io import BytesIO
+from contextlib import redirect_stdout
+from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
+import textwrap
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -29,6 +32,30 @@ def response(payload, status=201):
 
 def ticket(number):
     return {"number": number, "state": "open", "user": BOT, "comments": 0}
+
+
+def sender_code():
+    workflow = ROOT / ".github" / "workflows" / "dispatch-issue-analysis.yml"
+    text = workflow.read_text()
+    snippet = text.split("          python3 -B - <<'PY'\n", 1)[1].split("\n          PY", 1)[0]
+    return textwrap.dedent(snippet)
+
+
+def run_sender(created, event="schedule", outcomes=None):
+    calls = []
+    outcomes = list(outcomes or [])
+
+    def fake_run(args, **kwargs):
+        calls.append(json.loads(kwargs["input"]))
+        outcome = outcomes.pop(0) if outcomes else None
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
+
+    env = {"CREATED": created, "GITHUB_EVENT_NAME": event}
+    with patch.dict(os.environ, env), patch.object(subprocess, "run", side_effect=fake_run), redirect_stdout(StringIO()):
+        exec(compile(sender_code(), "dispatch-issue-analysis.yml", "exec"), {})
+    return calls
 
 
 class DispatchTests(unittest.TestCase):
@@ -80,6 +107,30 @@ class DispatchTests(unittest.TestCase):
                 upsert_issue(self.api, REPO, "source|check|compare-source|job-failed",
                              "source", "check", "job-failed", run, 1, 22)
         self.assertEqual(self.output.read_text().splitlines(), ["created=[42]"])
+
+    def test_sender_dispatches_all_distinct_incidents_in_order(self):
+        calls = run_sender("[51, 52, 53, 54, 55, 51]", "workflow_run")
+        self.assertEqual([c["inputs"]["issue_number"] for c in calls], ["51", "52", "53", "54", "55"])
+        self.assertTrue(all(c["inputs"]["operation"] == "incident" for c in calls))
+
+    def test_sender_failures_are_not_retried_and_siblings_continue_without_exception_text(self):
+        with patch("builtins.print") as output:
+            calls = run_sender("[61, 62, 63]", outcomes=[TimeoutError("secret"), None, None])
+        self.assertEqual([c["inputs"]["issue_number"] for c in calls], ["61", "62", "63"])
+        self.assertIn("::warning::", str(output.call_args_list))
+        self.assertNotIn("secret", str(output.call_args_list))
+
+    def test_sender_can_exit_before_job_timeout_without_resending(self):
+        with patch("time.monotonic", side_effect=[0, 0, 3600]), patch("builtins.print") as output:
+            calls = run_sender("[61, 62, 63]")
+        self.assertEqual([c["inputs"]["issue_number"] for c in calls], ["61"])
+        self.assertIn("2 incidents were not sent", str(output.call_args_list))
+
+    def test_sender_probe_sends_zero_and_rejects_malformed_numbers(self):
+        self.assertEqual(run_sender("not-json", "workflow_dispatch")[0]["inputs"]["issue_number"], "0")
+        for malformed in ("{}", "[]", "[true]", "[0]", '["4"]'):
+            with self.subTest(malformed=malformed), self.assertRaises((SystemExit, TypeError)):
+                run_sender(malformed)
 
     def test_writers_release_the_lock_and_have_no_oidc_or_dispatch_permission(self):
         workflows = ROOT / ".github" / "workflows"

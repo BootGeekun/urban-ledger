@@ -10,6 +10,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 _AUDIENCE = "https://api.openai.com/v1"
 _TIMEOUT = 30
+_RESPONSE_TIMEOUT = 150
 _MAX_RESPONSE_BYTES = 1024 * 1024
 _MAX_ERROR_BYTES = 16 * 1024
 _BEARER = re.compile(r"[A-Za-z0-9._~+/-]+=*")
@@ -81,7 +82,7 @@ def _http_error(response, stage, error_types):
     return TransportError(message)
 
 
-def _request_json(stage, host, path, *, payload=None, bearer=None, error_types=()):
+def _request_json(stage, host, path, *, payload=None, bearer=None, error_types=(), timeout=_TIMEOUT):
     headers = {"Accept": "application/json"}
     if bearer is not None:
         headers["Authorization"] = f"Bearer {bearer}"
@@ -97,7 +98,7 @@ def _request_json(stage, host, path, *, payload=None, bearer=None, error_types=(
 
     # HTTPSConnection performs one request and leaves redirect responses to the caller.
     try:
-        with closing(HTTPSConnection(host, timeout=_TIMEOUT)) as connection:
+        with closing(HTTPSConnection(host, timeout=timeout)) as connection:
             connection.request(method, path, body=body, headers=headers)
             with connection.getresponse() as response:
                 if not 200 <= response.status < 300:
@@ -144,5 +145,5 @@ def create_response(access_token: str, payload: dict) -> dict:
     return _request_json(
         "OpenAI Responses", "api.openai.com", "/v1/responses",
         payload=payload, bearer=_token(access_token, "OpenAI token exchange"),
-        error_types=_RESPONSE_ERRORS,
+        error_types=_RESPONSE_ERRORS, timeout=_RESPONSE_TIMEOUT,
     )
