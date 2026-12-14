@@ -6,7 +6,7 @@ import unittest
 from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from collection_failure_signals import COMPARE, REGULAR
+from collection_failure_signals import COMPARE, PUBLISH_PROJECT, REGULAR
 from issue_analysis_evidence import ANALYSIS_REPO, evidence
 
 
@@ -75,6 +75,55 @@ class IssueEvidenceTest(unittest.TestCase):
                                  "evidence": ["github-actions-metadata"], "observations": {}})
         self.assertNotIn("external-secret", json.dumps(result))
         self.assertEqual(api.calls, [ISSUE, RUN, JOB])
+
+    def test_new_incident_uses_only_allowlisted_failure_step_observations(self):
+        cases = [
+            (TARGET, "check (nta-road-maps) / check", COMPARE, "validation-failed",
+             "update_annual_property.py: HTTP Error 403: NTA refused access to https://example.invalid/private",
+             {"http_status": 403, "exit_code": 65}),
+            (("collection-scheduler", "control", "admit"), "control",
+             "Validate the reservation or recover a stopped chain", "RuntimeError",
+             "RuntimeError: Cannot confirm reservation. No immediate resend.",
+             {"scheduler_error": "reservation-unconfirmed-no-resend", "exit_code": 1}),
+            (("tokyo-planning-council", "publish", "publisher-token"),
+             "development-projects / collect (tokyo-planning-council) / publish",
+             "Create the repository publishing token", "job-failed",
+             "##[error]The 'private-key' input must be set to a non-empty string. secret-example",
+             {"publisher_error": "publisher-private-key-input-empty", "submission_step": "skipped"}),
+        ]
+        for target, name, step, cause, message, expected in cases:
+            with self.subTest(step=step):
+                data = responses(incident(target=target, cause=cause))
+                data[JOB]["name"] = name
+                data[JOB]["steps"][0].update(name=step, started_at="2026-12-13T15:32:00Z")
+                if target[1] == "publish":
+                    data[JOB]["steps"].append({"name": PUBLISH_PROJECT, "conclusion": "skipped"})
+                api = FakeGitHub(data)
+                lines = ["2026-12-13T15:32:01.1234567Z " + message, "not a timestamp: untrusted"]
+                if "exit_code" in expected:
+                    lines.append("2026-12-13T15:32:01.2Z ##[error]Process completed with exit code "
+                                 + str(expected["exit_code"]) + ".")
+                api.log_for = lambda job_id: "\n".join(lines)
+                result = evidence(api, ANALYSIS_REPO, 12)
+                self.assertEqual(result["observations"], expected)
+                self.assertIn("verified-step-codes", result["evidence"])
+                self.assertNotIn("secret-example", json.dumps(result))
+                self.assertNotIn("example.invalid", json.dumps(result))
+
+    def test_logs_from_neighboring_steps_and_mismatched_issues_are_excluded(self):
+        data = responses()
+        data[JOB]["steps"][0]["started_at"] = "2026-12-13T15:32:00Z"
+        api = FakeGitHub(data)
+        error = "update_annual_property.py: HTTP Error 403: NTA refused access to a page"
+        api.log_for = lambda job_id: "\n".join([
+            "2026-12-13T15:31:59.999Z " + error, error, "2026-12-13T15:32:02Z " + error,
+            "2026-12-13T15:32:01Z ##[error]The 'private-key' input must be set to a non-empty string.",
+        ])
+        self.assertEqual(evidence(api, ANALYSIS_REPO, 12)["observations"], {})
+        data[ISSUE]["body"] = data[ISSUE]["body"].replace("validation-failed", "http-502")
+        api.log_for = lambda job_id: self.fail("must validate the incident before reading logs")
+        with self.assertRaises(ValueError):
+            evidence(api, ANALYSIS_REPO, 12)
 
     def test_bot_spoof_closed_recovered_and_pull_request_fail_before_actions(self):
         for change in ({"user": {"id": 41898281, "login": "github-actions[bot]", "type": "Bot"}},
