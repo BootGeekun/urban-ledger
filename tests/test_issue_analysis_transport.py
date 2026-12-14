@@ -62,8 +62,7 @@ class IssueAnalysisTransportTest(unittest.TestCase):
         self.assertEqual(transport.create_response(token, payload), {"status": "completed", "output": []})
         hosts = [call.args[0] for call in self.connections.call_args_list]
         self.assertEqual(hosts, ["pipelines.actions.githubusercontent.com", "auth.openai.com", "api.openai.com"])
-        for call in self.connections.call_args_list:
-            self.assertGreater(call.kwargs["timeout"], 0)
+        self.assertEqual([call.kwargs["timeout"] for call in self.connections.call_args_list], [30, 30, 150])
         for connection in (github, exchange, responses):
             connection.close.assert_called_once()
 

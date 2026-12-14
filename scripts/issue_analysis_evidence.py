@@ -26,6 +26,13 @@ ANALYSIS_REPO = "BootGeekun/urban-ledger"
 
 
 @dataclass(frozen=True)
+class VerifiedIncident:
+    facts: dict
+    # Bind publication to the issue checked here, without sending its body or hash to OpenAI.
+    body_sha256: str
+
+
+@dataclass(frozen=True)
 class HistoricalAttempt:
     run_id: int
     job_id: int
@@ -98,8 +105,7 @@ def _one(lines, pattern):
     return matches[0]
 
 
-def _read_issue(api, prefix, number, historical):
-    issue = _read(api, f"{prefix}/issues/{number}")
+def checked_body(issue, number, *, historical=False):
     user = issue.get("user")
     body = issue.get("body")
     if (issue.get("number") != number or "pull_request" in issue or not isinstance(user, dict)
@@ -107,9 +113,13 @@ def _read_issue(api, prefix, number, historical):
             or issue.get("state") not in (("open", "closed") if historical else ("open",))
             or not isinstance(body, str) or len(body) > 65536):
         raise ValueError("Expected an eligible GitHub Actions collection issue")
-    lines = body.splitlines()
-    if not historical and any(line.startswith("<!-- collection-recovered:") for line in lines):
+    if not historical and (issue.get("locked") or "<!-- collection-recovered:" in body):
         raise ValueError("Expected an unresolved collection issue")
+    return body
+
+
+def _parse_issue(body):
+    lines = body.splitlines()
     digest = _one(lines, INCIDENT)[1]
     run_id, attempt, job_id = _one(lines, OCCURRENCE).groups()
     cause = _one(lines, re.compile(r"\*\*検出理由\*\* ([A-Za-z0-9-]{1,64})"))[1]
@@ -245,7 +255,7 @@ def _check_digest(lines, digest, target, cause, completed_at):
         raise ValueError("The incident marker does not match the collection failure")
 
 
-def evidence(api, repo: str, number: int, *, historical: bool = False) -> dict:
+def evidence(api, repo: str, number: int, *, historical: bool = False) -> VerifiedIncident:
     """Read and verify an issue, returning only fixed labels, timestamps and bounded observations."""
     if (not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_-]+/(?!\.{1,2}$)[A-Za-z0-9_.-]+", repo)
             or type(number) is not int or not 0 < number < 10**20):
@@ -254,7 +264,8 @@ def evidence(api, repo: str, number: int, *, historical: bool = False) -> dict:
     if historical and case is None:
         raise ValueError("This issue is outside the historical analysis cases")
     prefix = f"/repos/{repo}"
-    lines, digest, occurrence, cause = _read_issue(api, prefix, number, historical)
+    body = checked_body(_read(api, f"{prefix}/issues/{number}"), number, historical=historical)
+    lines, digest, occurrence, cause = _parse_issue(body)
     if case and (occurrence, cause) != (case.attempt.occurrence, case.cause):
         raise ValueError("The issue differs from its historical record")
 
@@ -292,6 +303,7 @@ def evidence(api, repo: str, number: int, *, historical: bool = False) -> dict:
             }
 
     source, stage, step = result.target
-    return {"source": source, "stage": stage, "step": step, "cause": cause, "workflow": result.workflow,
-            "run_event": result.event, "conclusion": result.conclusion, "failed_at": result.failed_at,
-            "evidence": basis, "observations": observations}
+    facts = {"source": source, "stage": stage, "step": step, "cause": cause, "workflow": result.workflow,
+             "run_event": result.event, "conclusion": result.conclusion, "failed_at": result.failed_at,
+             "evidence": basis, "observations": observations}
+    return VerifiedIncident(facts, hashlib.sha256(body.encode()).hexdigest())

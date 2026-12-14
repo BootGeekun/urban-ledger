@@ -21,7 +21,7 @@ jobs:
       ((github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
        github.event_name == 'workflow_run' || github.event_name == 'schedule')
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 60
     permissions:
       actions: write
     steps:
@@ -35,6 +35,7 @@ jobs:
           import json
           import os
           import subprocess
+          import time
 
           probe = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
           numbers = [0] if probe else json.loads(os.environ["CREATED"])
@@ -42,15 +43,20 @@ jobs:
                             any(type(n) is not int or not 0 < n <= 9007199254740991 for n in numbers)):
               raise SystemExit("Invalid incident numbers")
           numbers = list(dict.fromkeys(numbers))
-          if len(numbers) > 3:
-              print("::warning::More than three incidents in this batch. Only the first three are eligible.")
           endpoint = "repos/BootGeekun/urban-ledger/actions/workflows/analyze-issues.yml/dispatches"
-          for number in numbers[:3]:
+          # Leave time for the runner to finish the job before its hard timeout.
+          deadline = time.monotonic() + 58 * 60
+          for index, number in enumerate(numbers):
+              remaining = deadline - time.monotonic()
+              if remaining <= 0:
+                  print(f"::warning::Dispatch time expired. {len(numbers) - index} incidents were not sent.")
+                  break
               payload = {"ref": "main", "inputs": {"operation": "probe" if probe else "incident",
                                                     "issue_number": str(number)}}
               try:
                   subprocess.run(["gh", "api", "--method", "POST", endpoint, "--input", "-", "--silent"],
-                                 input=json.dumps(payload).encode(), capture_output=True, check=True, timeout=25)
+                                 input=json.dumps(payload).encode(), capture_output=True, check=True,
+                                 timeout=min(25, remaining))
               except (subprocess.SubprocessError, OSError):
                   print(f"::warning::Dispatch not confirmed for {number}. Check the analysis runs. No retry.")
               else:
