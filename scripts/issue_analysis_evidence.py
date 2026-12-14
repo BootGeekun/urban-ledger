@@ -7,7 +7,8 @@ import re
 from urllib.error import HTTPError, URLError
 
 from collection_failure_signals import (
-    FAILURES, KNOWN_EXCEPTIONS, REGULAR, TRANSPORT_TEXT, WORKFLOWS, failed_jobs,
+    ANSI, EXIT, FAILURES, KNOWN_EXCEPTIONS, PUBLISH_PROJECT, REGULAR, REVIEW, STAMP as LOG_STAMP,
+    TRANSPORT_TEXT, WORKFLOWS, FailedJob, failed_jobs,
 )
 from collection_incident_issues import BOT_ID, BOT_LOGIN
 
@@ -52,6 +53,8 @@ class AttemptEvidence:
     failed_at: str
     completed_at: str | None
     used_snapshot: bool
+    failure: FailedJob | None
+    submission_skipped: bool
 
 
 # Captured from the public issue, Actions metadata and contemporaneous failure observations.
@@ -160,6 +163,7 @@ def _attempt(api, repo, prefix, occurrence, expected=None, snapshot=None):
             raise ValueError("The Actions attempt differs from its historical record")
 
     job = _read(api, f"{prefix}/actions/jobs/{job_id}", snapshot=snapshot is not None) if job_id else {}
+    failure = None
     if job is None:
         target, conclusion, failed_at, completed_at = expected, "failure", snapshot.failed_at, None
     else:
@@ -186,7 +190,46 @@ def _attempt(api, repo, prefix, occurrence, expected=None, snapshot=None):
         if snapshot and (target, conclusion, failed_at) != (expected, "failure", snapshot.failed_at):
             raise ValueError("The failed job differs from its historical record")
     _timestamp(failed_at)
-    return AttemptEvidence(target, workflow, event, conclusion, failed_at, completed_at, run is None or job is None)
+    skipped = target[2] == "publisher-token" and any(
+        step.get("name") in {PUBLISH_PROJECT, REVIEW} and step.get("conclusion") == "skipped"
+        for step in (job or {}).get("steps") or ()
+    )
+    return AttemptEvidence(target, workflow, event, conclusion, failed_at, completed_at,
+                           run is None or job is None, failure, skipped)
+
+
+def _live_observations(api, failure):
+    """Read only the verified failed step's time window. Return fixed codes, never log text."""
+    if (not failure or not failure.job_id or not failure.started_at or not failure.completed_at
+            or failure.step not in {"publisher-token", "admit", "compare-source"}):
+        return {}
+    start, end = _timestamp(failure.started_at), _timestamp(failure.completed_at)
+    if end < start:
+        return {}
+    findings = {}
+    for raw in api.log_for(failure.job_id).splitlines():
+        line = ANSI.sub("", raw)
+        stamp = LOG_STAMP.match(line)
+        if not stamp or not failure.started_at[:19] <= stamp[1] <= failure.completed_at[:19]:
+            continue
+        message = line[stamp.end():]
+        if exit_match := EXIT.fullmatch(message):
+            if exit_match[1] in {"1", "65", "75", "77"}:
+                findings["exit_code"] = int(exit_match[1])
+            break
+        if failure.step == "publisher-token" and message.startswith(
+            ("Error: The 'private-key' input must be set to a non-empty string.",
+             "##[error]The 'private-key' input must be set to a non-empty string.")
+        ):
+            findings["publisher_error"] = "publisher-private-key-input-empty"
+        elif (failure.step == "admit"
+              and message == "RuntimeError: Cannot confirm reservation. No immediate resend."):
+            findings["scheduler_error"] = "reservation-unconfirmed-no-resend"
+        elif (failure.source == "nta-road-maps" and failure.step == "compare-source"
+              and message.startswith("update_annual_property.py: ")
+              and (" HTTP Error 403: Forbidden" in message or "HTTP Error 403: NTA refused access" in message)):
+            findings["http_status"] = 403
+    return findings
 
 
 def _check_digest(lines, digest, target, cause, completed_at):
@@ -225,6 +268,15 @@ def evidence(api, repo: str, number: int, *, historical: bool = False) -> dict:
 
     basis = ["historical-actions-snapshot" if result.used_snapshot else "github-actions-metadata"]
     observations = {"http_status": int(status[1])} if (status := HTTP_STATUS.fullmatch(cause)) else {}
+    if not case:
+        if result.submission_skipped:
+            observations["submission_step"] = "skipped"
+        signals = _live_observations(api, result.failure)
+        if any(k in observations and observations[k] != value for k, value in signals.items()):
+            raise ValueError("Conflicting failure observations")
+        if signals:
+            basis.append("verified-step-codes")
+            observations.update(signals)
     if case:
         basis.append("historical-failure-observation")
         observations.update(case.observations)
