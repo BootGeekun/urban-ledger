@@ -51,8 +51,10 @@ class SourcePipelineTests(unittest.TestCase):
         self.adapter_process.assert_not_called()
 
     def test_excel_observation_and_environment_are_forwarded_selectively(self):
+        hint = self.directory / "retry.json"
         env = {"GH_TOKEN": "secret", "ACTIONS_RUNTIME_TOKEN": "secret", "PYTHONPATH": "/injected",
-               "PATH": "/usr/bin", "SSL_CERT_FILE": "/certificate", "LC_ALL": "C.UTF-8"}
+               "PATH": "/usr/bin", "SSL_CERT_FILE": "/certificate", "LC_ALL": "C.UTF-8",
+               "COLLECTION_RETRY_HINT": str(hint)}
         with patch.dict(os.environ, env, clear=True):
             status = self.main("check", "--source", "residential-condo-price-index", "--output", self.output,
                                "--observation-dir", self.directory)
@@ -61,7 +63,8 @@ class SourcePipelineTests(unittest.TestCase):
         self.adapter_process.assert_called_once_with(
             [sys.executable, "-B", str(SCRIPTS / "update_residential_condo_price_index.py"), "--check",
              "--observation", str(self.directory / EXCEL_OBSERVATION)],
-            cwd=SCRIPTS.parent, env={"PATH": "/usr/bin", "SSL_CERT_FILE": "/certificate", "LC_ALL": "C.UTF-8"},
+            cwd=SCRIPTS.parent, env={"PATH": "/usr/bin", "SSL_CERT_FILE": "/certificate", "LC_ALL": "C.UTF-8",
+                                    "COLLECTION_RETRY_HINT": str(hint)},
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         )
         self.main("check", "--source", "resident-ages", "--output", self.output, "--observation-dir", self.directory)

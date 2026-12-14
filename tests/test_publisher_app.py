@@ -77,9 +77,13 @@ class PublisherBoundaryTests(unittest.TestCase):
         lock, jobs = workflow.split("\njobs:\n")
         self.assertIn("group: project-history-${{ inputs.source }}", lock)
         self.assertIn("artifact-ids: ${{ needs.collect.outputs.artifact_id }}", jobs)
-        self.assertIn("steps.candidate.outputs.artifact-id == ''", jobs)
-        self.assertIn("steps.candidate.outcome != 'failure'", jobs)
-        self.assertIn("steps.observation.outcome == 'success' && needs.collect.result == 'success'", jobs)
+        collect, publish = jobs.split("\n  publish:\n")
+        self.assertLess(collect.index("Record success or keep the source eligible to retry"),
+                        collect.index("Save the prepared project history"))
+        self.assertIn("steps.observation.outcome == 'success' && steps.observation.outputs.publish != 'true'", collect)
+        self.assertIn("steps.observation.outcome == 'success' && needs.collect.result == 'success'", publish)
+        self.assertIn("key: project-collection-success-v1-", publish)
+        self.assertNotIn("project-collection-retry", publish)
         self.assertNotIn("secrets: inherit", jobs)
 
     def test_probe_is_manual_and_does_not_use_the_scheduled_app_switch(self):

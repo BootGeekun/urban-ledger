@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from collection_incident_issues import access_holds
+from collection_retry import Retry
 from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
 
 
@@ -22,7 +24,7 @@ BOOTSTRAP_TICKS = max(BOOTSTRAP_PHASES.values()) + 1
 DISCOVERY_SOURCES = BOOTSTRAP_PHASES.keys() - HISTORY_SOURCES
 FAMILIES = {"all": BOOTSTRAP_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "history": HISTORY_SOURCES}
 MARKER_PREFIX = "project-collection-"
-MARKER = re.compile(rf"{MARKER_PREFIX}(success|retry)-v1-([a-z0-9-]+)-[0-9]+-[0-9]+")
+MARKER = re.compile(rf"{MARKER_PREFIX}(success|retry)-v1-([a-z0-9-]+?)-[0-9]+-[0-9]+(?:-(r2-.+|reset))?")
 CACHE_PAGE_SIZE = 100
 
 
@@ -63,10 +65,11 @@ def timestamp(value):
 
 
 def cache_history(pages, expected_ref, now):
-    """An explicit None marks a source attempted but without a retained success."""
+    """A retry deadline supersedes the previous success without becoming one."""
     if not isinstance(pages, list):
         raise ValueError("Expected an array of GitHub Actions cache pages")
     successes = {}
+    updated = {}
     attempted = set()
     start = EPOCH + ((now - EPOCH) // TICK) * TICK
     for page in pages:
@@ -76,7 +79,7 @@ def cache_history(pages, expected_ref, now):
             match = MARKER.fullmatch(entry["key"])
             if entry["ref"] != expected_ref or not match:
                 continue
-            outcome, source = match.groups()
+            outcome, source, state = match.groups()
             if source not in BOOTSTRAP_PHASES:
                 continue
             created = timestamp(entry["created_at"])
@@ -84,9 +87,15 @@ def cache_history(pages, expected_ref, now):
                 continue
             if created >= start:
                 attempted.add(source)
-            last = successes.setdefault(source, None)
-            if outcome == "success" and (last is None or last < created):
-                successes[source] = created
+            successes.setdefault(source, None)
+            retry = Retry.decode(state, now.timestamp()) if state else None
+            if outcome == "retry" and not retry and state != "reset":
+                # Legacy retry markers never cancelled a recent manual success.
+                continue
+            order = created, entry.get("id", 0)
+            if source not in updated or updated[source] < order:
+                updated[source] = order
+                successes[source] = (retry if outcome == "retry" else created)
     return successes, attempted
 
 
@@ -98,7 +107,7 @@ def bootstrap_phase(successes, now, attempted):
     # Do not start another group in the fallback run even if all first attempts failed.
     pending = {
         phase for source, phase in BOOTSTRAP_PHASES.items()
-        if source not in successes or source in attempted or (successes[source] is not None and successes[source] >= start)
+        if source not in successes or source in attempted or (isinstance(successes[source], datetime) and successes[source] >= start)
     }
     return min(pending, key=lambda phase: (tick - phase) % BOOTSTRAP_TICKS, default=None)
 
@@ -111,7 +120,10 @@ def deadlines(sources, successes, now, attempted=()):
         if source not in successes and BOOTSTRAP_PHASES[source] != phase:
             continue
         last = successes.get(source)
-        result[source] = last + CHECK_INTERVAL if last else now
+        if isinstance(last, Retry):
+            result[source] = last.deadline
+        else:
+            result[source] = last + CHECK_INTERVAL if last else now
     return result
 
 
@@ -160,6 +172,7 @@ def main():
     parser.add_argument("--candidates", help="Limit the due check to a frozen JSON list of collector IDs")
     parser.add_argument("--summary", type=Path, help="Append the plan grouped by source domain")
     parser.add_argument("--cache-pages", type=Path)
+    parser.add_argument("--state-file", type=Path, help="Local prior state for one locked collector")
     parser.add_argument("--now", help="ISO 8601 time with timezone (defaults to current UTC)")
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF"),
                         help="Default branch ref whose cache markers count (defaults to GITHUB_REF)")
@@ -171,7 +184,9 @@ def main():
             if args.mode != "due" or not isinstance(candidates, list) or not set(candidates) <= set(sources):
                 raise ValueError("Invalid scheduled collector selection")
             sources = [key for key in sources if key in candidates]
-        if args.mode == "due":
+        if args.state_file and not args.source:
+            raise ValueError("Only a single collector may restore retry state")
+        if args.mode == "due" or args.state_file:
             if not (args.ref or "").startswith("refs/heads/"):
                 raise ValueError("A default branch ref is required to read cache pages")
             now = timestamp(args.now) if args.now else datetime.now(timezone.utc)
@@ -180,7 +195,19 @@ def main():
             else:
                 pages = read_cache_pages(args.ref)
             successes, attempted = cache_history(pages, args.ref, now)
-            sources = due_sources(sources, successes, now, attempted)
+            if args.state_file:
+                last = successes.get(args.source)
+                if isinstance(last, Retry):
+                    args.state_file.write_text(last.encode(), encoding="ascii")
+                elif last:
+                    args.state_file.write_text(str(int(last.timestamp())), encoding="ascii")
+                else:
+                    args.state_file.unlink(missing_ok=True)
+            if args.mode == "due":
+                sources = due_sources(sources, successes, now, attempted)
+                if args.candidates is None and not args.state_file:
+                    holds = access_holds()
+                    sources = [key for key in sources if key not in holds]
         if args.summary:
             with args.summary.open("a", encoding="utf-8") as summary:
                 summary.write(plan_summary(sources, args.mode))

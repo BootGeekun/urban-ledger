@@ -30,7 +30,7 @@ jobs:
         (github.event.workflow_run.head_repository.full_name == github.repository &&
          github.event.workflow_run.head_branch == github.event.repository.default_branch &&
          contains(fromJSON('["schedule","workflow_dispatch"]'), github.event.workflow_run.event) &&
-         contains(fromJSON('["failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)))
+         contains(fromJSON('["success","failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -45,7 +45,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
-      - name: Identify the failed collections and record new occurrences
+      - name: Reconcile eligible incidents and verified recoveries
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}

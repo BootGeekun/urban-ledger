@@ -111,18 +111,25 @@ class FailureCauseTest(unittest.TestCase):
         return signals.classify_failure(self.failed, f"{text}\n##[error]Process completed with exit code {status}.\n")
 
     def test_terminal_http_error_from_collector_drops_suffix(self):
-        for code, transient in [(403, False), (404, False), (408, True), (425, True), (429, True), (503, True)]:
+        for code, transient in [(403, True), (404, False), (408, True), (425, True), (429, True), (503, True)]:
             with self.subTest(code=code):
                 self.assertEqual(self.classify(f"check_retail_rent_update.py: HTTP Error {code}: https://secret", 75),
                                  signals.Cause(f"http-{code}", transient))
 
-    def test_refused_nta_check_reuses_the_existing_incident(self):
+    def test_public_refusal_is_retryable_only_during_source_requests(self):
         self.failed = signals.FailedJob(101, "nta-road-maps", "check", "compare-source", "failure")
         refusal = "update_annual_property.py: HTTP Error 403: NTA refused access"
         self.assertEqual(self.classify(refusal, 77), self.classify(refusal, 65))
-        self.assertFalse(self.classify(refusal, 77).transient)
+        self.assertTrue(self.classify(refusal, 77).transient)
+        original = "update_annual_property.py: Unexpected NTA transport response: index.htm: HTTP Error 403: Forbidden"
+        self.assertEqual(self.classify(original, 65), signals.Cause("http-403", True))
         self.failed = signals.FailedJob(101, "nta-road-maps", "prepare", "prepare-update", "failure")
-        self.assertEqual(self.classify(refusal, 77), signals.Cause("http-403"))
+        self.assertEqual(self.classify(refusal, 77), signals.Cause("http-403", True))
+        for source, stage, step in [("appraisal-roads", "prepare", "prepare-update"),
+                                    ("nta-road-maps", "review", "publisher-token"),
+                                    ("tokyo-eia", "publish", "submit-review")]:
+            self.failed = signals.FailedJob(101, source, stage, step, "failure")
+            self.assertFalse(self.classify(refusal).transient)
 
     def test_transport_failure_requires_a_fatal_line(self):
         self.assertEqual(self.classify("Project history review failed: <urlopen error [Errno -3] Temporary failure in name resolution>"),

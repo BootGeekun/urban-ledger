@@ -9,12 +9,12 @@ import subprocess
 import sys
 
 from source_registry import SCRIPTS, SOURCES
-from source_update_errors import fail
+from source_update_errors import RETRY_HINT_ENV, fail
 
 
 REVISION = re.compile(r"[a-zA-Z0-9._:+-]{1,160}")
 ADAPTER_ENV = {
-    "HOME", "LANG", "PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "TZ", "USERPROFILE", "XDG_CONFIG_HOME",
+    RETRY_HINT_ENV, "HOME", "LANG", "PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "TZ", "USERPROFILE", "XDG_CONFIG_HOME",
     "SSL_CERT_DIR", "SSL_CERT_FILE", "ALL_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
     "all_proxy", "http_proxy", "https_proxy", "no_proxy",
 }

@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import fetch_appraisal_roads as fetch
 import publish_appraisal_roads as app
-from source_update_errors import LocalUpdateError, ManualReview, PublicationPending, RetrySource
+from source_update_errors import LocalUpdateError, ManualReview, PublicationPending, RetrySource, retry_hint
 
 
 def site(**changes):
@@ -145,7 +145,7 @@ class AppraisalObservations(unittest.TestCase):
                 (HTTPError("unused", 404, "private-key", {}, None), PublicationPending, "reports are unavailable"),
                 (HTTPError("unused", 401, "private-key", {}, None), LocalUpdateError, "verify API access"),
                 (HTTPError("unused", 403, "private-key", {}, None), LocalUpdateError, "verify API access"),
-                (HTTPError("unused", 429, "private-key", {}, None), RetrySource, "temporary HTTP 429"),
+                (HTTPError("unused", 429, "private-key", {"Retry-After": "60"}, None), RetrySource, "temporary HTTP 429"),
                 (URLError("private-key"), RetrySource, "temporary communication failure"),
             ):
                 with self.subTest(error=type(error).__name__, message=message):
@@ -154,6 +154,11 @@ class AppraisalObservations(unittest.TestCase):
                         fetch.download(target, 2026, "27", "00", "private-key")
                     self.assertNotIn("private-key", str(failed.exception))
                     self.assertFalse(target.exists())
+                    if isinstance(error, HTTPError) and error.code == 429:
+                        self.assertEqual(retry_hint(failed.exception)["http_status"], 429)
+                        self.assertGreater(retry_hint(failed.exception)["not_before"], 0)
+                    elif isinstance(error, HTTPError):
+                        self.assertIsNone(retry_hint(failed.exception))
             opener.return_value.open.side_effect = None
             response = opener.return_value.open.return_value.__enter__.return_value
             response.status = 200

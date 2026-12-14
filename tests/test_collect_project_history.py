@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import collect_project_history as history_collector
@@ -55,6 +56,24 @@ class ProjectHistoryTest(unittest.TestCase):
         self.assertEqual(errors.getvalue(), summary.read_text())
         self.assertIn("大阪府 (`pref.osaka.lg.jp`) · `osaka-naniwasuji`", errors.getvalue())
         self.assertIn("Required source check succeeded **1**. Observation **unchanged**.", errors.getvalue())
+
+    def test_cli_records_denied_required_source_without_origin_details(self):
+        source = "osaka-naniwasuji"
+        hint = self.history / "retry.json"
+        argv = ["collector", "--source", source, "--history-dir", str(self.history)]
+        failure = HTTPError("https://publisher.example/private", 403, "private message", {}, None)
+        with (
+            patch.object(sys, "argv", argv),
+            patch.object(history_collector, "fetch_page", side_effect=failure),
+            patch.dict(os.environ, {"COLLECTION_RETRY_HINT": str(hint)}),
+            redirect_stderr(StringIO()) as errors,
+            self.assertRaises(SystemExit) as result,
+        ):
+            history_collector.main()
+        self.assertEqual(result.exception.code, 1)
+        self.assertIn("Required source check failed **1**.", errors.getvalue())
+        self.assertNotIn("private", errors.getvalue())
+        self.assertEqual(json.loads(hint.read_text()), {"kind": "denied", "not_before": 0, "http_status": 403})
 
     def test_osaka_changes_and_reversion_preserve_first_observation(self):
         a, b = osaka("2031年春（2030年度末）"), osaka("2032年度末")

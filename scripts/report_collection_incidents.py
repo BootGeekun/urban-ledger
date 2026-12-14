@@ -7,16 +7,21 @@ import os
 import re
 import sys
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from collection_failure_history import previous_matches
-from collection_failure_signals import FAILURES, REGULAR, WORKFLOWS, classify_failure, failed_jobs
-from collection_incident_issues import BOT_ID, BOT_LOGIN, upsert_issue
+from collection_failure_history import later_success, previous_matches
+from collection_failure_signals import (
+    FAILURES, REGULAR, WORKFLOWS, Cause, classify_failure, failed_jobs, successful_steps,
+)
+from collection_incident_issues import BOT_ID, BOT_LOGIN, close_recovered, open_retry_issues, upsert_issue
+from collection_retry import ISSUE_THRESHOLD, Retry
 from collection_reservation import TIMERS, TITLE, run_history
 
 
 API_ROOT = "https://api.github.com"
 LOG_LIMIT = 512 * 1024
+FETCH_STEPS = {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
 
 
 class GitHub:
@@ -71,6 +76,47 @@ def positive_id(value):
     return int(value)
 
 
+def recorded_retry(api, repo, branch, run, failure, job):
+    """Read this attempt's exact decision, including Retry-After and manual probes."""
+    if failure.step not in FETCH_STEPS:
+        return None
+    if not any(step["name"] in {"Save this source's timing state", "Save the retry separately from successful checks",
+                                "Record success or keep the source eligible to retry"}
+               and step.get("conclusion") == "success" for step in job.get("steps", ())):
+        return None
+    suffix = f"{failure.source}-{run['id']}-{run['run_attempt']}-"
+    prefix = ("project-collection-retry-v1-" + suffix if failure.stage == "collect"
+              else "source-check-v1-" + suffix + "initial-")
+    ref = f"refs/heads/{branch}"
+    query = urlencode({"ref": ref, "key": prefix + "r2-", "sort": "created_at", "direction": "desc"})
+    try:
+        records = api("GET", f"/repos/{repo}/actions/caches?{query}")["actions_caches"]
+    except (URLError, OSError):
+        print("::warning::Retry marker unavailable. Checking completed attempts instead.", file=sys.stderr)
+        return None
+    now = datetime.now(timezone.utc).timestamp()
+    for entry in sorted(records, key=lambda row: row.get("created_at", ""), reverse=True):
+        if entry["ref"] == ref and entry["key"].startswith(prefix):
+            retry = Retry.decode(entry["key"][len(prefix):], now)
+            if retry and (retry.stage == failure.stage or (retry.early and not retry.due)):
+                return retry
+    return None
+
+
+def recover(api, repo, branch, path, jobs, dry_run):
+    successes = {}
+    for job in jobs:
+        if not (when := job.get("started_at")):
+            continue
+        for target in successful_steps(path, job):
+            stamp = datetime.fromisoformat(when)
+            successes[target] = max(successes.get(target, stamp), stamp)
+    if not successes:
+        return []
+    issues = open_retry_issues(api, repo, branch=branch, targets=successes)
+    return close_recovered(api, repo, issues, successes, dry_run=dry_run)
+
+
 def report(api, repo, branch, run_id, attempt, *, dry_run):
     run_id, attempt = positive_id(run_id), positive_id(attempt)
     base = f"/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}"
@@ -81,7 +127,7 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
             or run.get("head_branch") != branch or run.get("event") not in {"schedule", "workflow_dispatch"}
             or (run.get("id"), run.get("run_attempt"), run.get("status")) != (run_id, attempt, "completed")):
         raise ValueError("Expected a completed collection attempt from the default branch of this repository")
-    if run["conclusion"] not in FAILURES:
+    if run["conclusion"] not in FAILURES and run["conclusion"] != "success":
         return []
 
     jobs = []
@@ -97,24 +143,40 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
     errors = []
     for failure in failed_jobs(path, jobs, run["conclusion"]):
         try:
-            cause = classify_failure(failure, api.log_for(failure.job_id) if failure.job_id else "")
-            key = "|".join((failure.source, failure.stage, failure.step, cause.label))
+            job = by_id.get(failure.job_id) or {}
+            retry = recorded_retry(api, repo, branch, run, failure, job)
+            if retry:
+                cause = Cause(f"http-{retry.status}" if retry.status else "retry-source", True)
+                notify = retry.reportable
+            else:
+                log = api.log_for(failure.job_id) if failure.job_id else ""
+                if not log and failure.step in FETCH_STEPS and failure.conclusion != "timed_out":
+                    errors.append(f"{failure.source} / {failure.stage} (no timing marker or failure log)")
+                    continue
+                cause = classify_failure(failure, log)
+                notify = not cause.transient or previous_matches(
+                    api, repo, run, job, failure, cause, branch, api.log_for)
+            key = "|".join((failure.source, failure.stage, failure.step,
+                            "retryable" if cause.transient else cause.label))
             stage = f"{failure.stage} / {failure.step}"
-            if cause.transient and not previous_matches(
-                api, repo, run, by_id.get(failure.job_id), failure, cause, branch, api.log_for
-            ):
-                action = "wait for a repeated transient failure"
+            if not notify:
+                action = ("not counted again during cooldown" if retry and retry.early else
+                          f"wait for failure {ISSUE_THRESHOLD}")
             elif dry_run:
                 action = "would open or update an issue"
             else:
                 issue = upsert_issue(api, repo, key, failure.source, stage, cause.label, run_id, attempt,
-                                     failure.job_id)
-                action = f"recorded in issue #{issue['number']}"
+                                     failure.job_id, retryable=cause.transient, branch=branch,
+                                     failed_at=job.get("completed_at") or run.get("updated_at"),
+                                     recovered_since=lambda: later_success(api, repo, run, job, failure, branch))
+                action = f"recorded in issue #{issue['number']}" if issue else "already recovered"
             results.append(f"{failure.source} / {stage} / {cause.label}: {action}")
         except (HTTPError, URLError, TimeoutError, OSError) as error:
             # An ambiguous POST may have succeeded. A rerun reads the occurrence marker before writing.
             status = error.code if isinstance(error, HTTPError) else type(error).__name__
             errors.append(f"{failure.source} / {failure.stage} (GitHub API: {status})")
+    # A mixed matrix may have restored one source even if a sibling failed.
+    results.extend(recover(api, repo, branch, path, jobs, dry_run))
     if errors:
         for row in results:
             print(row)
@@ -123,7 +185,7 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
 
 
 def audit_scheduler_failures(api, repo, branch):
-    """Replay bot failures under the same writer lock and occurrence keys as workflow_run."""
+    """Replay failed runs and completed batches under the workflow_run writer lock."""
     path = f".github/workflows/{REGULAR}"
     if (os.environ["GITHUB_EVENT_NAME"] != "schedule" or os.environ["GITHUB_RUN_ATTEMPT"] != "1"
             or os.environ["GITHUB_WORKFLOW_REF"] != f"{repo}/{path}@refs/heads/{branch}"):
@@ -137,7 +199,9 @@ def audit_scheduler_failures(api, repo, branch):
                 or (actor.get("login"), actor.get("id")) != (BOT_LOGIN, BOT_ID)
                 or (row.get("head_repository") or {}).get("full_name") != repo
                 or row["head_branch"] != branch or row["event"] != "workflow_dispatch"
-                or row["status"] != "completed" or row["conclusion"] not in FAILURES or row["run_attempt"] != 1):
+                or row["status"] != "completed" or row["run_attempt"] != 1
+                or (row["conclusion"] not in FAILURES
+                    and not (row["conclusion"] == "success" and int(match[2]) == 0))):
             continue
         try:
             results.extend(report(api, repo, branch, row["id"], 1, dry_run=False))

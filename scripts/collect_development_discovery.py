@@ -18,6 +18,7 @@ from lxml.etree import ParserError
 from discovery_fetch import official_fetch
 from project_collection_schedule import CHECK_INTERVAL
 from project_observation_report import observation_heading, report_observation, safe_observation_error
+from source_update_errors import record_retry_hint
 
 import discovery_aichi
 import discovery_mlit
@@ -384,6 +385,7 @@ def main():
         get = official_fetch(SOURCES[args.source]["url"], extra_hosts)
         path = collect(args.source, args.history_dir, args.originals_dir, datetime.now(timezone.utc), get, coverage)
     except Exception as error:
+        record_retry_hint(error)
         report_observation(coverage.summary(args.source, failed=True))
         parser.exit(1, f"{args.source}: {safe_observation_error(error)}\n")
     if args.record_coverage and path and not (coverage.details.failed or coverage.pdfs.failed):

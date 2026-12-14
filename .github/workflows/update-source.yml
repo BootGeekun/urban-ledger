@@ -32,6 +32,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: read
+      issues: read
     outputs:
       collect: ${{ steps.compare.outputs.collect == 'true' && steps.hold.outputs.cache-hit != 'true' }}
       revision: ${{ steps.compare.outputs.revision }}
@@ -41,9 +42,10 @@ jobs:
       run_id: ${{ steps.patch.outputs.run_id }}
       checked_at: ${{ steps.compare.outputs.checked_at }}
       attempt: ${{ steps.compare.outputs.attempt }}
+      previous: ${{ steps.timing.outputs.previous }}
     steps:
+      # Even a forced check must not count twice during a retry cooldown.
       - name: Read this source's last timing state
-        if: github.event_name == 'schedule' || inputs.due_only
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -91,11 +93,17 @@ jobs:
       - name: Recheck the interval after acquiring the source lock
         id: interval
         env:
+          # The independent weekly census does not go through the batch planner.
+          CHECK_ACCESS_HOLDS: ${{ github.event_name == 'schedule' }}
+          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
           DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.due_only }}
+          RETRY_ONLY: ${{ inputs.due_only && inputs.source == 'census-small-areas' }}
         run: |
           due=true
           if [[ "$DUE_ONLY" == true ]]; then
-            due=$(python3 -B scripts/statistics_schedule.py --source "$SOURCE" --locked-check "$RUNNER_TEMP/source-check-time")
+            args=()
+            if [[ "${RETRY_ONLY:-false}" == true ]]; then args+=(--retry-only); fi
+            due=$(python3 -B scripts/statistics_schedule.py --source "$SOURCE" --locked-check "$RUNNER_TEMP/source-check-time" "${args[@]}")
             if [[ "$due" == false ]]; then
               echo "$SOURCE: the next check is not due yet; skipping source requests." >> "$GITHUB_STEP_SUMMARY"
             fi
@@ -125,6 +133,7 @@ jobs:
         if: steps.interval.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          COLLECTION_TIMEOUT: 7m
         run: |
           set -euo pipefail
           plan="$RUNNER_TEMP/plan.json"
@@ -132,12 +141,13 @@ jobs:
             python3 -B scripts/source_update_pr.py proposed-offers --source "$SOURCE" \
               --observation-dir "$RUNNER_TEMP"
           fi
-          python3 -B scripts/source_pipeline.py check --source "$SOURCE" --output "$plan" \
+          export COLLECTION_RETRY_HINT="$RUNNER_TEMP/collection-retry.json"
+          echo "COLLECTION_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          timeout --kill-after=15s "$COLLECTION_TIMEOUT" python3 -B scripts/source_pipeline.py check --source "$SOURCE" --output "$plan" \
             --observation-dir "$RUNNER_TEMP" || {
             rc=$?
-            if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
-              echo "NTA_DENIED=true" >> "$GITHUB_ENV"
-            elif [[ "$rc" == 65 ]]; then
+            echo "COLLECTION_EXIT_CODE=$rc" >> "$GITHUB_ENV"
+            if [[ "$rc" == 65 && ! -s "$COLLECTION_RETRY_HINT" ]]; then
               if [[ "$SOURCE" == housing-starts && -s "$plan" ]]; then
                 jq -c '.unknown' "$plan" >> "$GITHUB_STEP_SUMMARY"
               fi
@@ -145,6 +155,7 @@ jobs:
             fi
             exit "$rc"
           }
+          echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
           revision=$(jq -r '.revision' "$plan")
           collect=false
           if jq -e .changed "$plan" >/dev/null; then
@@ -201,42 +212,20 @@ jobs:
           retention-days: 14
       - name: Set the next check interval
         id: timing
-        if: "!cancelled() && steps.interval.outputs.due == 'true' && env.NTA_DENIED != 'true'"
+        if: "!cancelled() && steps.interval.outputs.due == 'true'"
         env:
           COMPLETE: ${{ steps.compare.outcome == 'success' && (steps.compare.outputs.collect == 'false' || steps.hold.outputs.cache-hit == 'true') }}
           CHECKED_AT: ${{ steps.compare.outputs.checked_at }}
+          FORWARD_STATE: ${{ steps.compare.outputs.collect == 'true' }}
         run: |
-          if [[ "$COMPLETE" == true ]]; then
-            state="$CHECKED_AT"
-          else
-            state=retry
-          fi
-          echo "$state" > "$RUNNER_TEMP/source-check-time"
-          echo "state=$state" >> "$GITHUB_OUTPUT"
+          python3 -B scripts/record_collection_retry.py check
       - name: Save this source's timing state
-        if: "!cancelled() && steps.timing.outcome == 'success'"
+        if: "!cancelled() && steps.timing.outcome == 'success' && steps.timing.outputs.state != ''"
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/source-check-time
           key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial-${{ steps.timing.outputs.state }}
-      # A refused request is a failed check, never a verified edition or a permanent hold.
-      - &record-denial
-        name: Defer the next check after NTA refused access
-        id: denial
-        if: failure() && !cancelled() && inputs.source == 'nta-road-maps' && env.NTA_DENIED == 'true'
-        run: |
-          state="denied-$(date +%s)"
-          echo "$state" > "$RUNNER_TEMP/source-check-time"
-          echo "state=$state" >> "$GITHUB_OUTPUT"
-          echo "国税庁の路線価図は HTTP 403 で未確認です。採用版を維持し、通常の確認間隔を空けて再試行します。" >> "$GITHUB_STEP_SUMMARY"
-      - &save-denial
-        name: Save the refusal separately from successful checks
-        if: "!cancelled() && steps.denial.outcome == 'success'"
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/source-check-time
-          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial-${{ steps.denial.outputs.state }}
 
   prepare:
     needs: check
@@ -268,26 +257,38 @@ jobs:
       - name: Install the PDF reader for tabular data
         if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads'
         run: *install-pdf-reader
+      - &restore-rerun
+        name: Restore the latest source state before rerunning this stage
+        if: github.run_attempt != needs.check.outputs.attempt
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-check-time
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-check-v1-${{ inputs.source }}-
       - name: Prepare the source update
         id: prepare
         env:
           REINFOLIB_API_KEY: ${{ inputs.source == 'appraisal-roads' && secrets.REINFOLIB_API_KEY || '' }}
           REVISION: ${{ needs.check.outputs.revision }}
+          COLLECTION_TIMEOUT: ${{ inputs.source == 'appraisal-roads' && '56m' || '26m' }}
         run: |
           set -euo pipefail
           patch="$RUNNER_TEMP/source-update.patch"
-          python3 -B scripts/source_pipeline.py prepare --source "$SOURCE" \
+          export COLLECTION_RETRY_HINT="$RUNNER_TEMP/collection-retry.json"
+          echo "COLLECTION_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          timeout --kill-after=15s "$COLLECTION_TIMEOUT" python3 -B scripts/source_pipeline.py prepare --source "$SOURCE" \
             --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision="$REVISION" --patch "$patch" || {
             rc=$?
-            if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
-              echo "NTA_DENIED=true" >> "$GITHUB_ENV"
-            elif [[ "$rc" == 65 ]]; then
+            echo "COLLECTION_EXIT_CODE=$rc" >> "$GITHUB_ENV"
+            if [[ "$rc" == 65 && ! -s "$COLLECTION_RETRY_HINT" ]]; then
               echo "manual_review=true" >> "$GITHUB_OUTPUT"
               echo "$SOURCE requires manual review: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/source-needs-review"
               cat "$RUNNER_TEMP/source-needs-review" >> "$GITHUB_STEP_SUMMARY"
             fi
             exit "$rc"
           }
+          echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
           if [[ -s "$patch" ]]; then
             git rev-parse HEAD > "$RUNNER_TEMP/base-commit.txt"
             echo 'changed=true' >> "$GITHUB_OUTPUT"
@@ -299,8 +300,20 @@ jobs:
         with:
           path: ${{ runner.temp }}/source-needs-review
           key: ${{ needs.check.outputs.hold_key }}
-      - *record-denial
-      - *save-denial
+      - &record-retry
+        name: Record the source stage result
+        id: retry
+        if: "!cancelled() && (env.COLLECTION_EXIT_CODE != '' || env.COLLECTION_FETCH_SUCCEEDED == 'true')"
+        env:
+          PREVIOUS: ${{ needs.check.outputs.previous }}
+        run: python3 -B scripts/record_collection_retry.py "$GITHUB_JOB"
+      - &save-retry
+        name: Save the retry separately from successful checks
+        if: "!cancelled() && steps.retry.outcome == 'success' && steps.retry.outputs.state != ''"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/source-check-time
+          key: source-check-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}-initial-${{ steps.retry.outputs.state }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload
         if: steps.prepare.outputs.changed == 'true'
@@ -337,12 +350,14 @@ jobs:
       - name: Install the PDF reader for the Osaka City source check
         if: env.PATCH_ID != '' && github.run_attempt != '1' && inputs.source == 'osaka-standard-roads'
         run: *install-pdf-reader
+      - *restore-rerun
       - name: Confirm the source revision before rerunning an older review
         id: recheck
         if: env.PATCH_ID != '' && github.run_attempt != '1'
         env:
           REVISION: ${{ needs.check.outputs.revision }}
           GH_TOKEN: ${{ (inputs.source == 'osaka-sale-offers' || inputs.source == 'shinshiro-sale-offers') && github.token || '' }}
+          COLLECTION_TIMEOUT: 7m
         run: |
           observations=()
           if [[ "$SOURCE" == osaka-sale-offers || "$SOURCE" == shinshiro-sale-offers ]]; then
@@ -351,22 +366,22 @@ jobs:
             observations=(--observation-dir "$RUNNER_TEMP")
           fi
           unset GH_TOKEN
-          plan=$(python3 -B scripts/source_pipeline.py check --source "$SOURCE" "${observations[@]}") || {
+          export COLLECTION_RETRY_HINT="$RUNNER_TEMP/collection-retry.json"
+          echo "COLLECTION_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          plan=$(timeout --kill-after=15s "$COLLECTION_TIMEOUT" python3 -B scripts/source_pipeline.py check \
+            --source "$SOURCE" "${observations[@]}") || {
             rc=$?
-            if [[ "$rc" == 77 && "$SOURCE" == nta-road-maps ]]; then
-              echo "NTA_DENIED=true" >> "$GITHUB_ENV"
-            fi
+            echo "COLLECTION_EXIT_CODE=$rc" >> "$GITHUB_ENV"
             exit "$rc"
           }
+          echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
           if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then
             echo "::error::The source edition changed. Start a fresh check on the default branch."
             exit 75
           fi
-          if [[ "$SOURCE" == nta-road-maps ]]; then
-            echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
-          fi
-      - *record-denial
-      - *save-denial
+          echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+      - *record-retry
+      - *save-retry
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: env.PATCH_ID != ''
         with:

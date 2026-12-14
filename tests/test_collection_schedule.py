@@ -26,6 +26,25 @@ def history(checks):
 
 
 class BatchTests(unittest.TestCase):
+    def test_open_refusals_outlive_evicted_caches_and_do_not_crowd_out_other_checks(self):
+        snapshot = (NOW, {"nta-road-maps": NOW, "retail-rent": NOW + timedelta(hours=6)},
+                    {"tokyo-eia": NOW, "osaka-city-eia": NOW + timedelta(days=4)}, {})
+        with TemporaryDirectory() as root:
+            out = Path(root) / "out"
+            with (
+                patch.dict(os.environ, GITHUB_REF=REF, GITHUB_OUTPUT=str(out), GITHUB_STEP_SUMMARY=str(out)),
+                patch.object(schedule, "read_deadlines", return_value=snapshot),
+                patch.object(schedule, "access_holds", return_value={"nta-road-maps", "tokyo-eia"}) as holds,
+                patch.object(schedule.time, "time", return_value=NOW.timestamp()),
+            ):
+                self.assertEqual(schedule.next_timer(REF), 373)
+                schedule.plan()
+                self.assertEqual(out.read_text().splitlines()[-2:], ["sources=[]", "collectors=[]"])
+                holds.side_effect = subprocess.CalledProcessError(1, ["gh"])
+                self.assertEqual(schedule.next_timer(REF), 73)
+                with self.assertRaises(subprocess.CalledProcessError):
+                    schedule.plan()
+
     def test_timer_selection_at_every_second_of_the_first_fourteen_hours(self):
         timers = (73, 133, 193, 373, 613, 793)
         self.assertEqual(schedule.TIMERS, timers)

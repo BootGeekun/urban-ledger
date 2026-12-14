@@ -5,7 +5,8 @@ from pathlib import PurePosixPath
 import re
 
 from project_sources import COLLECTOR_DOMAINS
-from source_registry import SCHEDULED_SOURCE_IDS
+from source_registry import RETRY_ONLY_IDS, SCHEDULED_SOURCE_IDS
+from source_update_errors import transient_http
 
 
 REGULAR = "check-data-updates.yml"
@@ -23,6 +24,7 @@ PUBLISH_PROJECT = "Publish the collected project history"
 OBSERVER = "Collect changed notices and submit them for review"
 HISTORY_OBSERVER = "Collect changed observations and submit them for review"
 REVIEW = "Submit the verified data for manual review"
+CONFIRM = "Confirm the source revision before rerunning an older review"
 PREPARE = "Run set -euo pipefail"
 PLANNER = "Select the sources for this run"
 ACCESS = "Check the Aichi listings and Nagoya control"
@@ -39,7 +41,7 @@ ATTEMPT_STEPS = {
     **{stage: set(steps) for stage, steps in SCHEDULER_STEPS.items()},
     "check": {COMPARE},
     "prepare": {PREPARE, "Prepare the source update"},
-    "review": {REVIEW},
+    "review": {REVIEW, CONFIRM},
     "collect": {OBSERVER, HISTORY_OBSERVER},
     "publish": {PUBLISH_PROJECT},
     "plan": {PLANNER},
@@ -69,6 +71,11 @@ KNOWN_STEPS = {
     "Install the PDF reader for tabular data": "install-parser",
     "Read the last successful check for this source": "restore-timing-state",
     "Read this source's last timing state": "restore-timing-state",
+    "Restore the latest source state before rerunning this stage": "restore-timing-state",
+    "Record the source stage result": "set-check-interval",
+    "Record the completed project collection": "save-timing-state",
+    "Save the retry separately from successful checks": "save-timing-state",
+    "Restore the previous attempt before recording a rerun": "restore-timing-state",
     "Defer the next check after NTA refused access": "set-check-interval",
     "Save the refusal separately from successful checks": "save-timing-state",
     "Restore the residential Excel observation": "restore-observation",
@@ -79,7 +86,7 @@ KNOWN_STEPS = {
     "Prepare the check result": "prepare-result",
     "Record success or keep the source eligible to retry": "save-timing-state",
     "Save this source's timing state": "save-timing-state",
-    "Confirm the source revision before rerunning an older review": "confirm-revision",
+    CONFIRM: "confirm-revision",
     "Hold this invalid revision for manual review": "hold-revision",
     "Mark the completed update": "mark-update",
     "Resume the normal check interval": "save-timing-state",
@@ -122,7 +129,7 @@ def _job_target(workflow, name):
             return "collection-scheduler", name
         if len(parts) == 2 and (matrix := MATRIX_JOB.fullmatch(parts[0])):
             kind, source = matrix.groups()
-            if kind == "check" and source in REGULAR_SOURCES and parts[1] in UPDATE_STAGES:
+            if kind == "check" and source in (*REGULAR_SOURCES, *RETRY_ONLY_IDS) and parts[1] in UPDATE_STAGES:
                 return source, parts[1]
         if parts[0] != "development-projects":
             return None
@@ -173,26 +180,27 @@ def _step_label(name, stage):
     return ACTION_STEPS.get(action[1], "job") if action else "job"
 
 
-def succeeded_attempts(workflow, jobs):
-    """Return source/stage pairs whose collector step actually ran successfully."""
+def successful_steps(workflow, job):
+    """A PR submission cannot prove recovery of a skipped revision check."""
     workflow = PurePosixPath(workflow).name
-    attempts = set()
-    if workflow not in WORKFLOWS:
-        return attempts
-    for job in jobs:
-        if job.get("conclusion") != "success":
-            continue
-        target = _job_target(workflow, job.get("name", ""))
-        if target and any(step.get("conclusion") == "success" and step.get("name") in ATTEMPT_STEPS[target[1]]
-                          for step in _steps(job)):
-            attempts.add(target)
-    return attempts
+    if workflow not in WORKFLOWS or job.get("conclusion") != "success":
+        return set()
+    target = _job_target(workflow, job.get("name", ""))
+    if not target:
+        return set()
+    return {(*target, _step_label(step["name"], target[1])) for step in _steps(job)
+            if step.get("conclusion") == "success" and step.get("name") in ATTEMPT_STEPS[target[1]]}
+
+
+def succeeded_attempts(workflow, jobs):
+    """Compatibility view grouped by collection stage."""
+    return {target[:2] for job in jobs for target in successful_steps(workflow, job)}
 
 
 def failed_jobs(workflow, jobs, run_conclusion):
     """Return real failures and use a run-level failure if GitHub supplied no failed job."""
     workflow = PurePosixPath(workflow).name
-    if workflow not in WORKFLOWS or run_conclusion in {"cancelled", "skipped"}:
+    if workflow not in WORKFLOWS or run_conclusion not in FAILURES:
         return []
     failures = []
     seen_failure = False
@@ -284,7 +292,7 @@ def _failure_lines(job, log):
 def _transport_cause(message):
     if http := HTTP_ERROR.match(message):
         code = int(http[1])
-        return Cause(f"http-{code}", code in {408, 425, 429} or code >= 500)
+        return Cause(f"http-{code}", transient_http(code))
     if message.startswith("<urlopen error ") and message.endswith(">"):
         message = message[len("<urlopen error "):-1]
     for label, pattern in TRANSPORT_TEXT.items():
@@ -328,14 +336,24 @@ def classify_failure(job, log=""):
         return Cause("workflow-failed")
 
     lines, exit_code = _failure_lines(job, log)
-    if exit_code == "77" and job.source == "nta-road-maps" and job.step == "compare-source":
-        # Retain the incident key used for a refused NTA edition check before
-        # we started deferring it. The check summary gives the HTTP status.
-        return Cause("validation-failed")
+    public_request = job.step in {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
+    if public_request and exit_code == "124":
+        return Cause("transport-timeout", True)
+    # Authenticated GitHub operations and the subscription-only appraisal API
+    # require intervention on 403. Only public fetches use the refusal policy.
+    public_request &= not (job.source == "appraisal-roads" and job.stage == "prepare")
+    terminal = _terminal_cause(job, lines)
+    if public_request and (exit_code == "77" or (terminal and terminal.label == "http-403")
+                           or (job.source == "nta-road-maps" and exit_code == "65" and any(
+                               line.startswith("update_annual_property.py: Unexpected NTA transport response:")
+                               and "HTTP Error 403:" in line for line in lines))):
+        return Cause("http-403", True)
+    if terminal and terminal.transient:
+        return terminal
     if exit_code == "65" and job.step in {"compare-source", "prepare-update"}:
         return Cause("validation-failed")
-    if cause := _terminal_cause(job, lines):
-        return cause
-    if exit_code == "75" and job.step in {"compare-source", "prepare-update"}:
+    if terminal:
+        return terminal
+    if exit_code == "75" and job.step in {"compare-source", "prepare-update", "confirm-revision"}:
         return Cause("retry-source", True)
     return Cause("job-failed")

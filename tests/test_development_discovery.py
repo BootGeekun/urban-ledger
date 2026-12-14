@@ -117,6 +117,7 @@ class DiscoveryTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             summary = root / "summary.md"
+            hint = root / "retry.json"
             history = root / "history"
             originals = root / "originals"
             argv = ["collector", "--source", source, "--history-dir", str(history), "--originals-dir", str(originals), "--record-coverage"]
@@ -124,12 +125,13 @@ class DiscoveryTests(unittest.TestCase):
                 patch.dict(discovery.PARSER, {source: registry}),
                 patch.object(discovery, "official_fetch", return_value=get),
                 patch.object(sys, "argv", argv),
-                patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
+                patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary), "COLLECTION_RETRY_HINT": str(hint)}),
                 redirect_stdout(StringIO()) as output,
                 redirect_stderr(StringIO()) as errors,
             ):
                 discovery.main()
             self.assertFalse((history / ".complete").exists())
+            self.assertFalse(hint.exists())
             self.assertEqual(len(requests), 18)
             observation, = (history / source).glob("*.json")
             text = summary.read_text()
@@ -151,19 +153,21 @@ class DiscoveryTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             summary = root / "summary.md"
+            hint = root / "retry.json"
             history = root / "history"
             argv = ["collector", "--source", source, "--history-dir", str(history)]
             with (
                 patch.dict(discovery.PARSER, {source: registry}),
                 patch.object(registry, "collect", side_effect=failure),
                 patch.object(sys, "argv", argv),
-                patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
+                patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary), "COLLECTION_RETRY_HINT": str(hint)}),
                 redirect_stdout(StringIO()),
                 redirect_stderr(StringIO()) as errors,
                 self.assertRaises(SystemExit) as failed,
             ):
                 discovery.main()
             self.assertEqual(failed.exception.code, 1)
+            self.assertEqual(json.loads(hint.read_text()), {"kind": "transient", "not_before": 0, "http_status": 503})
             text = summary.read_text()
             self.assertEqual(errors.getvalue(), f"{text}tokyo-eia: HTTP Error 503\n")
             self.assertIn("Result **failed**", text)
