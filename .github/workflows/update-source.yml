@@ -96,6 +96,14 @@ jobs:
             /data/raw/reins-chubu/manifest.json
             /data/raw/reins-west/manifest.json
             /data/raw/reins-east/manifest.json
+            /data/raw/reins-detail-east/manifest.json
+            /data/raw/reins-detail-chubu/manifest.json
+            /data/raw/reins-detail-kinki/manifest.json
+            /data/raw/reins-detail-west/manifest.json
+            /data/raw/reins-periodic-east/manifest.json
+            /data/raw/reins-periodic-chubu/manifest.json
+            /data/raw/reins-periodic-kinki/manifest.json
+            /data/raw/reins-periodic-west/manifest.json
             /data/raw/prefecture-land-price-survey/manifest.json
             /data/raw/prefecture-land-price-survey/history-manifest.json
       - name: Recheck the interval after acquiring the source lock
@@ -289,8 +297,15 @@ jobs:
             python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
           fi
       - name: Install the PDF reader for tabular data
-        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu'
+        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
         run: *install-pdf-reader
+      - name: Install Japanese CMaps for the West REINS annual PDFs
+        if: inputs.source == 'reins-periodic-west'
+        run: |
+          if [[ ! -r /usr/share/poppler/cMap/Adobe-Japan1/90msp-RKSJ-H ]]; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y poppler-data
+          fi
       - &restore-rerun
         name: Restore the latest source state before rerunning this stage
         if: github.run_attempt != env.PREVIOUS_ATTEMPT

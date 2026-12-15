@@ -10,7 +10,7 @@ from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
 from publish_existing_home_sales_volume import ARCHIVE_KEYS
 from publish_property_assessments import MEASURES as LAND_MEASURES
 from publish_residential_condo_price_index import SERIES
-from source_registry import REGIONAL_REINS
+from source_registry import REGIONAL_REINS, REINS_REPORTS
 from source_update_pr import (
     LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
 )
@@ -459,12 +459,56 @@ def check_regional_reins(source, base, head, changes):
     require(changes == expected, "Unexpected regional REINS files")
 
 
+def check_reins_reports(source, base, head, changes):
+    """Approve only a single step per independently published report."""
+    raw, published = SOURCE_PATHS[source]
+    path, current = raw + "manifest.json", published + "current.json"
+    old, new = (read_json(rev, path) for rev in (base, head))
+    before, after = (read_json(rev, current) for rev in (base, head))
+    stable_fields(old, new, {"reports"})
+    stable_fields(before, after, {"version", "reports", "collectedEditions", "readyRows", "heldRows"})
+    require(new["reports"][:len(old["reports"])] == old["reports"], "Report history changed")
+    added = new["reports"][len(old["reports"]):]
+    require(added and len({item["slot"] for item in added}) == len(added)
+            and before["reports"].keys() == after["reports"].keys(), "Report roster changed")
+    expected = modified_paths(path, current)
+    changed = {slot for slot, info in after["reports"].items() if before["reports"][slot] != info}
+    require(changed == {item["slot"] for item in added}, "Report changes differ from new editions")
+    for entry in added:
+        slot = entry["slot"]
+        prior, latest = before["reports"][slot], after["reports"][slot]
+        stable_fields(prior, latest, {"sha256", "tableSha256", "period", "series"})
+        require(all(latest[k] == entry[k] for k in ("period", "slot", "sha256", "tableSha256"))
+                and DIGEST.fullmatch(entry["sha256"]), "Report identity changed")
+        a, b = prior["period"], latest["period"]
+        if prior["basis"] in ("year", "fiscalYear"):
+            require(int(b) == int(a)+1, "Revised or skipped REINS year")
+        elif prior["basis"] == "quarterEnding":
+            require((int(b[:4])-int(a[:4]))*12 + int(b[5:])-int(a[5:]) == 3, "Revised or skipped REINS quarter")
+        else:
+            next_month(a, b)
+        for previous, incoming in zip(prior["series"], latest["series"], strict=True):
+            # Structural or hold-status changes always require review. The
+            # set of locations reporting a sale may vary between yearbooks.
+            variable = {"populatedRows"}
+            if previous["name"] in ("stationSales", "municipalitySales") or previous["name"].startswith(
+                    "municipalitySales") or previous["name"] == "costsByConstructionYear":
+                variable.add("rows")
+            stable_fields(previous, incoming, variable)
+            check_value(previous["rows"], incoming["rows"], 0.25)
+            if previous.get("populatedRows"):
+                check_value(previous["populatedRows"], incoming["populatedRows"], 0.50)
+        expected[raw + "tables/" + entry["sha256"] + ".json"] = "A"
+    require(changes == expected, "Unexpected REINS report files")
+
+
 def check_statistics(source: str, base: str, head: str) -> None:
     """Raise ValueError with a review reason when the verified update is outside policy."""
     checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
               **{name: partial(check_annual_property, name)
                  for name in ("property-assessments", "property-tax-receipts", "appraisal-roads")},
               **{name: partial(check_regional_market, name) for name in REGIONAL_MARKETS},
+              **{name: partial(check_reins_reports, name) for name in REINS_REPORTS},
               **{name: partial(check_regional_reins, name) for name in REGIONAL_REINS},
               **{name: partial(check_reins, name) for name in REINS}}
     require(isinstance(source, str) and source in checks, "Statistics source requires manual review")
