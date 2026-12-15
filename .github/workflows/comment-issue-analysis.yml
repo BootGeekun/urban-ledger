@@ -1,0 +1,42 @@
+name: Comment on a verified collection incident
+on:
+  workflow_call:
+    inputs:
+      issue_number:
+        required: true
+        type: number
+    secrets:
+      packet:
+        required: true
+
+permissions: {}
+
+jobs:
+  comment:
+    if: >-
+      github.repository == 'BootGeekun/urban-ledger' &&
+      github.event.repository.default_branch == 'main' &&
+      github.workflow_ref == 'BootGeekun/urban-ledger/.github/workflows/analyze-issues.yml@refs/heads/main' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      github.event_name == 'workflow_dispatch' && github.event.inputs.operation == 'incident' &&
+      github.actor == 'github-actions[bot]' && github.actor_id == '41898282' &&
+      vars.ISSUE_ANALYSIS_PAUSED != 'true'
+    concurrency:
+      group: collection-incident-writer
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Recheck the incident and publish one diagnosis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          ANALYSIS_PACKET: ${{ secrets.packet }}
+        run: python3 -B scripts/publish_issue_analysis.py
