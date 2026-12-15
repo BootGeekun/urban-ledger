@@ -45,6 +45,30 @@ def pages(*entries):
 
 
 class RetryTests(unittest.TestCase):
+    def test_recovered_prepare_does_not_block_a_review_failure_on_the_same_attempt(self):
+        hold = failure("prepare", 403, START)
+        for _ in range(3):
+            hold = failure("prepare", 403, hold.due, previous=hold)
+        self.assertEqual(hold.deadline, HOLD)
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "output"
+            state = Path(folder) / "source-check-time"
+            env = {"SOURCE": NTA, "RUNNER_TEMP": folder, "GITHUB_OUTPUT": str(output),
+                   "GITHUB_STEP_SUMMARY": str(Path(folder) / "summary")}
+            with patch.dict(os.environ, dict(env, PREVIOUS=hold.encode(), COLLECTION_FETCH_SUCCEEDED="true"),
+                            clear=True), patch.object(record, "time", return_value=hold.last + 1):
+                record.main("prepare")
+            handed = dict(row.split("=", 1) for row in output.read_text().splitlines())
+            # A new runner only receives job outputs, not the preparing job's files.
+            state.unlink()
+            with patch.dict(os.environ, dict(env, PREVIOUS=handed.get("previous") or hold.encode(),
+                                             COLLECTION_EXIT_CODE="77"), clear=True), \
+                 patch.object(record, "time", return_value=hold.last + 2):
+                record.main("review")
+            self.assertTrue(state.exists(), "review must count its own first 403")
+            self.assertEqual(Retry.decode(state.read_text().strip(), hold.last + 2),
+                             failure("review", 403, hold.last + 2))
+
     def test_access_hold_survives_unsuccessful_manual_check_and_unrelated_success(self):
         for stage in ("check", "prepare", "review", "collect"):
             hold = failure(stage, 403, START)

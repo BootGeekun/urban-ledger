@@ -15,6 +15,14 @@ def job(name, conclusion="success", steps=(), job_id=101):
 
 
 class JobSignalsTest(unittest.TestCase):
+    def test_failed_proposal_lookup_and_successful_source_fetch_are_independent(self):
+        result = job("check (nta-road-maps) / check", "failure",
+                     [step(signals.COMPARE), step("Check for an existing source update PR", "failure")])
+        self.assertEqual(signals.successful_steps(signals.REGULAR, result),
+                         {("nta-road-maps", "check", "compare-source")})
+        self.assertEqual(signals.failed_jobs(signals.REGULAR, [result], "failure"),
+                         [signals.FailedJob(101, "nta-road-maps", "check", "check-proposal", "failure")])
+
     def test_fetch_can_recover_even_if_later_patch_lookup_fails(self):
         name = "check (nta-road-maps) / check"
         later = step("Locate a previously verified patch", "failure")

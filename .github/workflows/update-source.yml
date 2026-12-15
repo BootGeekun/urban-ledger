@@ -40,7 +40,7 @@ jobs:
       artifact_name: ${{ steps.patch.outputs.name }}
       artifact_id: ${{ steps.patch.outputs.artifact_id }}
       run_id: ${{ steps.patch.outputs.run_id }}
-      checked_at: ${{ steps.compare.outputs.checked_at }}
+      checked_at: ${{ steps.fetch.outputs.checked_at }}
       attempt: ${{ steps.compare.outputs.attempt }}
       previous: ${{ steps.timing.outputs.previous }}
       held_stage: ${{ steps.timing.outputs.held_stage }}
@@ -129,11 +129,11 @@ jobs:
           path: ${{ runner.temp }}/residential-excel-observation.json
           key: residential-excel-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: residential-excel-v1-
-      - id: compare
+      - id: fetch
         name: Compare the official source with the accepted and proposed revisions
         if: steps.interval.outputs.due == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ (inputs.source == 'osaka-sale-offers' || inputs.source == 'shinshiro-sale-offers') && github.token || '' }}
           COLLECTION_TIMEOUT: 7m
         run: |
           set -euo pipefail
@@ -142,6 +142,7 @@ jobs:
             python3 -B scripts/source_update_pr.py proposed-offers --source "$SOURCE" \
               --observation-dir "$RUNNER_TEMP"
           fi
+          unset GH_TOKEN
           export COLLECTION_RETRY_HINT="$RUNNER_TEMP/collection-retry.json"
           echo "COLLECTION_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
           timeout --kill-after=15s "$COLLECTION_TIMEOUT" python3 -B scripts/source_pipeline.py check --source "$SOURCE" --output "$plan" \
@@ -157,6 +158,16 @@ jobs:
             exit "$rc"
           }
           echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
+          echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+      # A GitHub lookup failure must not hide a recovered official source.
+      - id: compare
+        name: Check for an existing source update PR
+        if: steps.fetch.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          plan="$RUNNER_TEMP/plan.json"
           revision=$(jq -r '.revision' "$plan")
           collect=false
           if jq -e .changed "$plan" >/dev/null; then
@@ -176,7 +187,6 @@ jobs:
           printf 'collect=%s\nrevision=%s\nattempt=%s\n' "$collect" "$revision" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           digest=$(printf '%s' "$revision" | sha256sum | cut -d' ' -f1)
           echo "hold_key=source-needs-review-v1-$SOURCE-$digest" >> "$GITHUB_OUTPUT"
-          echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
       - name: Retain the residential Excel observation
         if: steps.compare.outcome == 'success' && inputs.source == 'residential-condo-price-index'
         continue-on-error: true
@@ -216,7 +226,7 @@ jobs:
         if: "!cancelled() && steps.interval.outputs.due == 'true'"
         env:
           COMPLETE: ${{ steps.compare.outcome == 'success' && (steps.compare.outputs.collect == 'false' || steps.hold.outputs.cache-hit == 'true') }}
-          CHECKED_AT: ${{ steps.compare.outputs.checked_at }}
+          CHECKED_AT: ${{ steps.fetch.outputs.checked_at }}
           FORWARD_STATE: ${{ steps.compare.outputs.collect == 'true' }}
         run: |
           python3 -B scripts/record_collection_retry.py check
@@ -238,6 +248,11 @@ jobs:
       contents: read
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      attempt: ${{ github.run_attempt }}
+      previous: ${{ steps.retry.outputs.previous }}
+    env:
+      PREVIOUS: ${{ needs.check.outputs.previous }}
+      PREVIOUS_ATTEMPT: ${{ needs.check.outputs.attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -260,7 +275,7 @@ jobs:
         run: *install-pdf-reader
       - &restore-rerun
         name: Restore the latest source state before rerunning this stage
-        if: github.run_attempt != needs.check.outputs.attempt
+        if: github.run_attempt != env.PREVIOUS_ATTEMPT
         continue-on-error: true
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -305,8 +320,6 @@ jobs:
         name: Record the source stage result
         id: retry
         if: "!cancelled() && (env.COLLECTION_EXIT_CODE != '' || env.COLLECTION_FETCH_SUCCEEDED == 'true')"
-        env:
-          PREVIOUS: ${{ needs.check.outputs.previous }}
         run: python3 -B scripts/record_collection_retry.py "$GITHUB_JOB"
       - &save-retry
         name: Save the retry separately from successful checks
@@ -342,6 +355,8 @@ jobs:
       pull-requests: write
     env:
       PATCH_ID: ${{ needs.check.outputs.artifact_id || needs.prepare.outputs.artifact_id }}
+      PREVIOUS: ${{ needs.prepare.outputs.previous || needs.check.outputs.previous }}
+      PREVIOUS_ATTEMPT: ${{ needs.prepare.outputs.attempt || needs.check.outputs.attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.PATCH_ID != ''

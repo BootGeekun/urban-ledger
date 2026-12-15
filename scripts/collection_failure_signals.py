@@ -65,6 +65,7 @@ KNOWN_STEPS = {
     "Recheck the interval after acquiring the source lock": "check-interval",
     "Save the source plan": "save-plan",
     "Locate a previously verified patch": "find-patch",
+    "Check for an existing source update PR": "check-proposal",
     "Set up the discovery parser": "install-parser",
     "Install the pinned discovery parser": "install-parser",
     "Install the pinned XLS reader": "install-parser",

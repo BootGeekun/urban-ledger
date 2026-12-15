@@ -58,6 +58,35 @@ def shell_step(name, workflow=REUSABLE):
 
 
 class WorkflowSourceRouting(unittest.TestCase):
+    def test_pr_lookup_failure_does_not_fail_the_completed_source_check(self):
+        stub = r"""
+python3() {
+  if [[ "$2" == scripts/source_pipeline.py ]]; then
+    echo '{"changed":true,"revision":"new"}' > "$RUNNER_TEMP/plan.json"
+  elif [[ "$2" == scripts/source_update_pr.py && "$3" == check ]]; then
+    return 42
+  else
+    return 90
+  fi
+}
+"""
+        with TemporaryDirectory() as tmp:
+            env = {"SOURCE": "nta-road-maps", "RUNNER_TEMP": tmp, "COLLECTION_TIMEOUT": "7m",
+                   "GITHUB_ENV": str(Path(tmp) / "env"), "GITHUB_OUTPUT": str(Path(tmp) / "out")}
+            def execute(name):
+                command = TIMEOUT_STUB + stub + shell_step(name)
+                return subprocess.run(["bash", "-eu", "-c", command], cwd=ROOT, env=env).returncode
+            self.assertEqual(execute(STATS_FETCH_STEPS["check"]), 0)
+            self.assertIn("COLLECTION_FETCH_SUCCEEDED=true", Path(env["GITHUB_ENV"]).read_text())
+            self.assertEqual(execute("Check for an existing source update PR"), 42)
+
+    def test_review_takes_the_last_effective_stage_state_when_stages_rerun(self):
+        prepare, review = REUSABLE.split("\n  prepare:\n", 1)[1].split("\n  review:\n", 1)
+        self.assertIn("previous: ${{ steps.retry.outputs.previous }}", prepare)
+        self.assertIn("PREVIOUS: ${{ needs.prepare.outputs.previous || needs.check.outputs.previous }}", review)
+        self.assertIn("PREVIOUS_ATTEMPT: ${{ needs.prepare.outputs.attempt || needs.check.outputs.attempt }}", review)
+        self.assertIn("github.run_attempt != env.PREVIOUS_ATTEMPT", prepare)
+
     def test_dispatch_registry_and_review_allowlists_agree(self):
         options = json.loads(re.search(r"(?m)^\s*options: (\[[^\n]+\])$", DISPATCH)[1])
         self.assertEqual(options, ["all", *SCHEDULED_SOURCE_IDS, "development-projects"])

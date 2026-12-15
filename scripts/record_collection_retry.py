@@ -54,12 +54,12 @@ def main(stage):
     success = int(raw) if SECONDS.fullmatch(raw) and int(raw) <= now else 0
     fetched = os.getenv("COLLECTION_FETCH_SUCCEEDED") == "true"
     remaining = previous.without(stage) if previous else None
-    if stage == "check" and os.getenv("FORWARD_STATE") == "true":
-        # A successful comparison resets its own streak. Preparation and
-        # revalidation still need their original counter.
+    if (stage == "check" and os.getenv("FORWARD_STATE") == "true") or (stage == "prepare" and fetched):
+        # Hand the next runner the state *after* this stage. Explicitly signal
+        # an empty preparation state so review cannot revive a resolved hold.
         carry = remaining if fetched else previous
         last = previous.last_success if previous else success
-        write_output("previous", carry.encode() if carry else last or "")
+        write_output("previous", carry.encode() if carry else last or ("retry" if stage == "prepare" else ""))
         if carry and carry.deadline == HOLD:
             write_output("held_stage", next(item.stage for item in carry.stages() if not item.due))
     exit_code = os.getenv("COLLECTION_EXIT_CODE")
