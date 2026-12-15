@@ -17,6 +17,7 @@ from collection_failure_signals import (
 from collection_incident_issues import BOT_ID, BOT_LOGIN, close_recovered, open_retry_issues, upsert_issue
 from collection_retry import ISSUE_THRESHOLD, Retry
 from collection_reservation import TIMERS, TITLE, run_history
+from source_registry import timing_source
 
 
 API_ROOT = "https://api.github.com"
@@ -117,7 +118,8 @@ def recorded_retry(api, repo, branch, run_id, attempt, failure, job):
         return None
     if not saved_retry_step(job):
         return None
-    suffix = f"{failure.source}-{run_id}-{attempt}-"
+    name = failure.source if failure.stage == "collect" else timing_source(failure.source)
+    suffix = f"{name}-{run_id}-{attempt}-"
     prefix = ("project-collection-retry-v1-" + suffix if failure.stage == "collect"
               else "source-check-v1-" + suffix + "initial-")
     ref = f"refs/heads/{branch}"

@@ -140,6 +140,20 @@ python3() {
             with self.subTest(source=source), self.assertRaises(ValueError):
                 schedule.selected_sources(source, due)
 
+    def test_monthly_and_station_timers_remain_independent_in_either_order(self):
+        monthly, annual = "reins-kinki", "reins-kinki-stations"
+        for age_m, age_y, due in [(1, 2, set()), (2, 1, set()), (12, 156, set()),
+                                  (13, 156, {monthly}), (12, 157, {annual}), (13, 157, {monthly, annual})]:
+            for sources in ([monthly, annual], [annual, monthly]):
+                entries = [marker("reins-kinki-monthly", age_m), marker(annual, age_y)]
+                for rows in [entries, entries[::-1]]:
+                    actual = schedule.due_sources(sources, [{"actions_caches": rows}], REF, NOW)
+                    self.assertEqual(set(actual), due)
+        # Restoring or planning just the monthly source must ignore a later annual retry.
+        page = {"actions_caches": [marker("reins-kinki-monthly", 6), marker(annual, 1, "retry")]}
+        self.assertEqual(schedule.due_sources([monthly], [page], REF, NOW), [])
+        self.assertEqual(schedule.due_sources([monthly, annual], [page], REF, NOW), [annual])
+
     def test_automatic_batches_and_manual_checks_keep_due_only_source_locks(self):
         self.assertEqual(re.findall(r'cron: "([^"]+)"', DISPATCH), ["11 2 * * *", "22 13 * * *"])
         self.assertNotIn("workflow_run:", DISPATCH)
@@ -150,7 +164,12 @@ python3() {
         self.assertIn("CHECK_ACCESS_HOLDS: ${{ github.event_name == 'schedule' || inputs.due_only }}", REUSABLE)
         self.assertIn("GH_TOKEN: ${{ (github.event_name == 'schedule' || inputs.due_only) && github.token || '' }}", REUSABLE)
         self.assertIn("group: data-update-${{ inputs.source }}", REUSABLE)
-        self.assertIn("restore-keys: source-check-v1-${{ inputs.source }}-", REUSABLE)
+        self.assertIn("TIMING_SOURCE: ${{ inputs.source == 'reins-kinki' && 'reins-kinki-monthly' || inputs.source }}", REUSABLE)
+        self.assertEqual(REUSABLE.count("restore-keys: source-check-v1-${{ env.TIMING_SOURCE }}-"), 2)
+        self.assertEqual(REUSABLE.count("key: source-check-v1-${{ env.TIMING_SOURCE }}-"), 5)
+        prefixes = [schedule.timing_source(source) + "-" for source in SOURCES]
+        for prefix in prefixes:
+            self.assertEqual([item for item in prefixes if item.startswith(prefix)], [prefix])
         self.assertIn("-initial-${{ steps.timing.outputs.state }}", REUSABLE)
         self.assertIn("steps.recheck.outputs.checked_at || needs.check.outputs.checked_at", REUSABLE)
         self.assertIn("-complete-${{ steps.complete.outputs.checked_at }}", REUSABLE)
