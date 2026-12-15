@@ -1,0 +1,64 @@
+name: Dispatch collection issue analysis
+on:
+  workflow_call:
+    inputs:
+      created:
+        description: "Confirmed new incident numbers"
+        type: string
+        required: true
+  # A real bot dispatch to test the hand-off without creating an issue or calling OpenAI.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    if: >-
+      github.repository == 'BootGeekun/urban-ledger' &&
+      github.event.repository.default_branch == 'main' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      vars.ISSUE_ANALYSIS_PAUSED != 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+       github.event_name == 'workflow_run' || github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch without checking out code or forwarding any issue text
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREATED: ${{ inputs.created }}
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import os
+          import subprocess
+          import time
+
+          probe = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+          numbers = [0] if probe else json.loads(os.environ["CREATED"])
+          if not probe and (not isinstance(numbers, list) or not numbers or
+                            any(type(n) is not int or not 0 < n <= 9007199254740991 for n in numbers)):
+              raise SystemExit("Invalid incident numbers")
+          numbers = list(dict.fromkeys(numbers))
+          endpoint = "repos/BootGeekun/urban-ledger/actions/workflows/analyze-issues.yml/dispatches"
+          # Leave time for the runner to finish the job before its hard timeout.
+          deadline = time.monotonic() + 58 * 60
+          for index, number in enumerate(numbers):
+              remaining = deadline - time.monotonic()
+              if remaining <= 0:
+                  print(f"::warning::Dispatch time expired. {len(numbers) - index} incidents were not sent.")
+                  break
+              payload = {"ref": "main", "inputs": {"operation": "probe" if probe else "incident",
+                                                    "issue_number": str(number)}}
+              try:
+                  subprocess.run(["gh", "api", "--method", "POST", endpoint, "--input", "-", "--silent"],
+                                 input=json.dumps(payload).encode(), capture_output=True, check=True,
+                                 timeout=min(25, remaining))
+              except (subprocess.SubprocessError, OSError):
+                  print(f"::warning::Dispatch not confirmed for {number}. Check the analysis runs. No retry.")
+              else:
+                  print(f"Analysis dispatch accepted for {number}.")
+          PY

@@ -24,6 +24,7 @@ class GitHub:
         self.token = token
         self.prefix = f"/repos/{repo}/"
         self.repo = repo
+        self.created = []
 
     def request(self, method, endpoint, payload=None, headers=None):
         if not endpoint.startswith(self.prefix):
@@ -46,7 +47,27 @@ class GitHub:
         if method == "GET" and endpoint.startswith(self.prefix + "actions/"):
             return self._actions_metadata(endpoint)
         with self.request(method, endpoint, payload) as response:
-            return json.load(response)
+            result = json.load(response)
+            if method == "POST" and endpoint == self.prefix + "issues" and response.status == 201:
+                self.record_creation(result)
+            return result
+
+    def record_creation(self, issue):
+        """Only a confirmed creation, never a comment, update or replay, can request analysis."""
+        number = issue.get("number")
+        actor = issue.get("user") or {}
+        if (type(number) is not int or not 0 < number < 10**20 or number in self.created
+                or "pull_request" in issue or issue.get("state") != "open"
+                or (actor.get("id"), actor.get("login"), actor.get("type")) != (BOT_ID, BOT_LOGIN, "Bot")):
+            return
+        self.created.append(number)
+        # Publish as we go so a later sibling failure cannot discard the successful creations.
+        if output := os.getenv("GITHUB_OUTPUT"):
+            try:
+                with open(output, "a", encoding="utf-8") as stream:
+                    stream.write(f"created={json.dumps(self.created)}\n")
+            except OSError:
+                print("::warning::Could not request analysis for a newly created issue.", file=sys.stderr)
 
     @lru_cache(maxsize=12)
     def log_for(self, job_id):
