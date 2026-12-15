@@ -20,6 +20,10 @@ ANNUAL_PROPERTY = MappingProxyType({
     "nta-road-maps": "annual_nta_road_maps",
 })
 REGIONAL_REINS = ("reins-kinki", "reins-kinki-stations", "reins-chubu", "reins-west", "reins-east")
+REINS_REPORTS = (
+    "reins-detail-east", "reins-detail-chubu", "reins-detail-kinki", "reins-detail-west",
+    "reins-periodic-east", "reins-periodic-chubu", "reins-periodic-kinki", "reins-periodic-west",
+)
 SALE_OFFERS = MappingProxyType({
     "osaka-sale-offers": "osaka_sale_offers",
     "shinshiro-sale-offers": "shinshiro_sale_offers",
@@ -101,6 +105,10 @@ SOURCES = build_registry((
     *(Source(name, "update_regional_reins.py", "update_regional_reins.py", check_args=("--check",),
              offline=True, pass_source=True, interval_hours=157 if name == "reins-kinki-stations" else 13,
              requirements=XLS_REQUIREMENTS if name == "reins-kinki-stations" else None) for name in REGIONAL_REINS),
+    *(Source(name, "update_reins_reports.py", "update_reins_reports.py", check_args=("--check",),
+             offline=True, pass_source=True, interval_hours=157 if name.startswith("reins-periodic-") else 13,
+             requirements=XLS_REQUIREMENTS if name in ("reins-periodic-east", "reins-periodic-kinki") else None)
+      for name in REINS_REPORTS),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

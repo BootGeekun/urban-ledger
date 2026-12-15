@@ -8,11 +8,11 @@ import os
 import re
 import subprocess
 
-from source_registry import ANNUAL_PROPERTY, REGIONAL_REINS, SALE_OFFERS
+from source_registry import ANNUAL_PROPERTY, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
 
 
 PRODUCERS = {
-    **{source: {'.github/workflows/check-data-updates.yml'} for source in (*ANNUAL_PROPERTY, *REGIONAL_REINS, *SALE_OFFERS)},
+    **{source: {'.github/workflows/check-data-updates.yml'} for source in (*ANNUAL_PROPERTY, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS)},
     'reins-monthly': {'.github/workflows/check-data-updates.yml'},
     'reins-activity': {'.github/workflows/check-data-updates.yml'},
     'existing-home-sales-volume': {'.github/workflows/check-data-updates.yml'},
