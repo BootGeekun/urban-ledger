@@ -13,7 +13,7 @@ from time import sleep
 from urllib.parse import quote, urlparse
 
 from annual_property_paths import permitted as annual_path
-from source_registry import ANNUAL_PROPERTY, SALE_OBSERVATION, SALE_OFFERS
+from source_registry import ANNUAL_PROPERTY, REGIONAL_REINS, SALE_OBSERVATION, SALE_OFFERS
 
 
 REINS = ("reins-monthly", "reins-activity")
@@ -24,7 +24,7 @@ REGIONAL_MARKETS = (VOLUME, TRANSACTIONS)
 MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
     **{source: (f"data/raw/{source}/", f"data/published/{source}/")
-       for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS)},
+       for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS, *REGIONAL_REINS)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "residential-condo-price-index": (
@@ -101,7 +101,15 @@ CITY_TABLE_MODULES = (*ANNUAL_MODULES, "inspection_fields", "osaka_city_retail")
 ASSESSMENT_MODULES = (*CITY_TABLE_MODULES, "extract_housing_rent_2013_geographies", "publish_housing_rent")
 SALE_OFFER_MODULES = (*MLIT_XLS_MODULES, "market_download", "extract_retail_rent", "fetch_retail_rent",
                       "prepare_retail_rent_update", "update_sale_offers", "publish_sale_offers", "sale_offer_terms")
+REGIONAL_REINS_MODULES = (
+    *MLIT_XLS_MODULES, "chubu_reins", "collect_kinki_stations", "collect_sale_market", "extract_retail_rent",
+    "fetch_retail_rent", "import_reins_monthly", "inspection_fields", "kinki_reins", "kinki_station_prices",
+    "market_download", "observe_listing_prices", "osaka_city_retail", "prepare_retail_rent_update",
+    "publish_regional_reins", "publish_reins", "regional_reins_pdf", "reins_activity", "reins_contracts",
+    "reins_listing", "update_regional_reins",
+)
 SOURCE_MODULES = {
+    **dict.fromkeys(REGIONAL_REINS, REGIONAL_REINS_MODULES),
     "osaka-sale-offers": (*SALE_OFFER_MODULES, SALE_OFFERS["osaka-sale-offers"], "osaka_retail_notices"),
     "shinshiro-sale-offers": (*SALE_OFFER_MODULES, SALE_OFFERS["shinshiro-sale-offers"]),
     "property-assessments": (*ASSESSMENT_MODULES, "annual_property_assessments", "publish_property_assessments"),
@@ -154,6 +162,11 @@ TITLES = {
     "osaka-sale-offers": "大阪市の市有物件売払価格を更新",
     "shinshiro-sale-offers": "新城市の市有地分譲価格を更新",
     "reins-monthly": "中古マンションと中古戸建ての全国・都道府県別の成約を更新",
+    "reins-kinki": "近畿圏の中古マンション・土地の成約、新規登録、在庫を更新",
+    "reins-kinki-stations": "近畿圏の駅別成約価格と平均築年数を更新",
+    "reins-chubu": "中部圏の中古マンション・住宅地の成約と在庫を更新",
+    "reins-east": "全国・首都圏の成約、新規登録、在庫の3か月平均を更新",
+    "reins-west": "西日本の県・市別成約動向を更新",
     "reins-activity": "売買・賃貸の新規登録・成約報告・月末登録を更新",
     VOLUME: "既存住宅販売量指数の全国・地域別データを更新",
     TRANSACTIONS: "マンションの取引件数・取引面積を更新",
@@ -342,6 +355,13 @@ def validate_paths(source, base, tree):
                 old_mode != b"100644" or new_mode != b"100644"
                 or not annual_path("appraisal-roads", decoded, added=False)):
             raise UpdateError(f"Unexpected appraisal correction path: {decoded!r}")
+        if source in REGIONAL_REINS:
+            raw, published = SOURCE_PATHS[source]
+            archive = decoded.startswith(raw) and re.fullmatch(r"tables/[0-9a-f]{64}\.json", decoded[len(raw):])
+            if new_mode == b"000000" or not (
+                    (archive and old_mode == b"000000") or decoded in (raw + "manifest.json", published + "current.json")
+                    or (decoded.startswith(published) and REINS_AREA.fullmatch(decoded[len(published):]))):
+                raise UpdateError(f"Unexpected regional REINS path: {decoded!r}")
         if source in MARKETS:
             raw, published = SOURCE_PATHS[source]
             if decoded.startswith(raw):

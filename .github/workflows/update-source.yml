@@ -89,6 +89,11 @@ jobs:
             /data/raw/nta-road-maps/manifest.json
             /data/raw/osaka-sale-offers/manifest.json
             /data/raw/shinshiro-sale-offers/manifest.json
+            /data/raw/reins-kinki/manifest.json
+            /data/raw/reins-kinki-stations/manifest.json
+            /data/raw/reins-chubu/manifest.json
+            /data/raw/reins-west/manifest.json
+            /data/raw/reins-east/manifest.json
             /data/raw/prefecture-land-price-survey/manifest.json
             /data/raw/prefecture-land-price-survey/history-manifest.json
       - name: Recheck the interval after acquiring the source lock
@@ -282,7 +287,7 @@ jobs:
             python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
           fi
       - name: Install the PDF reader for tabular data
-        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads'
+        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu'
         run: *install-pdf-reader
       - &restore-rerun
         name: Restore the latest source state before rerunning this stage

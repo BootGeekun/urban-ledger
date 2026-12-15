@@ -10,6 +10,7 @@ from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
 from publish_existing_home_sales_volume import ARCHIVE_KEYS
 from publish_property_assessments import MEASURES as LAND_MEASURES
 from publish_residential_condo_price_index import SERIES
+from source_registry import REGIONAL_REINS
 from source_update_pr import (
     LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
 )
@@ -399,12 +400,72 @@ def check_annual_property(source, base, head, changes):
     require(changes == expected, "Unexpected annual files or replaced archives")
 
 
+def check_regional_reins(source, base, head, changes):
+    # The trusted verification has already reproduced every published file. Compare
+    # just the overlapping source tables, not hundreds of separate GitHub fetches.
+    raw, published = SOURCE_PATHS[source]
+    manifest, current = raw + "manifest.json", published + "current.json"
+    old, new = (read_json(commit, manifest) for commit in (base, head))
+    before, after = (read_json(commit, current) for commit in (base, head))
+    stable_fields(old, new, {"reports"})
+    stable_fields(before, after, {"version", "through", "areas"})
+    require(new["reports"][:len(old["reports"])] == old["reports"], "Regional report history changed")
+    additions = new["reports"][len(old["reports"]):]
+    month = after["through"]
+    annual = source == "reins-kinki-stations"
+    if annual:
+        require(int(month) == int(before["through"]) + 1, "Expected the next station year")
+    else:
+        next_month(before["through"], month)
+    expected = modified_paths(manifest, current)
+    prior = {entry["id"]: entry for entry in old["reports"] if entry["through"] == before["through"]}
+    require(len(additions) == len(prior) > 0 and all(e["through"] == month for e in additions),
+            "Regional reports did not advance together")
+    require(before["areas"].keys() == after["areas"].keys(), "Regional market roster changed")
+    for code, area in after["areas"].items():
+        prev = before["areas"][code]
+        stable_fields(prev, area, {"sha256", "through", "stations"} if annual else {"sha256", "through"})
+        if prev != area:
+            require(area["through"] == month, "Unexpected revised region")
+            expected[published + area["path"]] = "M"
+
+    def table(rev, item):
+        return read_json(rev, raw + "tables/" + item["sha256"] + ".json")["rows"]
+
+    for entry in additions:
+        expected[raw + "tables/" + entry["sha256"] + ".json"] = "A"
+        if source == "reins-chubu":
+            previous = prior[entry["id"]]
+        elif source == "reins-east":
+            previous = prior[entry["id"].split(":")[0] + ":" + before["through"]]
+        else:
+            previous, = prior.values()
+        last, incoming = table(base, previous), table(head, entry)
+        if annual:
+            require(all(r[5] == month for r in incoming) and 0.75 * len(last) <= len(incoming) <= 1.25 * len(last),
+                    "Large change in station coverage")
+        else:
+            oldest = min(r[5] for r in last)
+            require([r for r in last if r[5] != oldest] == [r for r in incoming if r[5] != month],
+                    "Regional market overlap changed")
+            previous_keys = {tuple(r[:5]) for r in last if r[5] == before["through"]}
+            require(previous_keys == {tuple(r[:5]) for r in incoming if r[5] == month} and previous_keys,
+                    "Unexpected regional series")
+        for kind in {row[3] for row in last}:
+            for index in (6, 7):
+                def total(rows, period):
+                    return sum(row[index] or 0 for row in rows if row[5] == period and row[3] == kind)
+                check_value(total(last, before["through"]), total(incoming, month), 0.65)
+    require(changes == expected, "Unexpected regional REINS files")
+
+
 def check_statistics(source: str, base: str, head: str) -> None:
     """Raise ValueError with a review reason when the verified update is outside policy."""
     checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
               **{name: partial(check_annual_property, name)
                  for name in ("property-assessments", "property-tax-receipts", "appraisal-roads")},
               **{name: partial(check_regional_market, name) for name in REGIONAL_MARKETS},
+              **{name: partial(check_regional_reins, name) for name in REGIONAL_REINS},
               **{name: partial(check_reins, name) for name in REINS}}
     require(isinstance(source, str) and source in checks, "Statistics source requires manual review")
     require(all(isinstance(commit, str) and SHA.fullmatch(commit) for commit in (base, head)),
