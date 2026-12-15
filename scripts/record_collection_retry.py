@@ -60,17 +60,29 @@ def main(stage):
         carry = remaining if fetched else previous
         last = previous.last_success if previous else success
         write_output("previous", carry.encode() if carry else last or "")
+        if carry and carry.deadline == HOLD:
+            write_output("held_stage", next(item.stage for item in carry.stages() if not item.due))
     exit_code = os.getenv("COLLECTION_EXIT_CODE")
     problem = fetch_failure(folder / "collection-retry.json", exit_code) if exit_code else None
     if problem:
         status, after = problem
         retry = failure(stage, status, now, previous=previous, last_success=success, not_before=after,
                         started_at=int(os.environ.get("COLLECTION_STARTED_AT", now)))
+        # A second, bounded record survives cache eviction for the incident audit.
+        # Report even a probe suppressed by a different held stage.
+        print(f"Collection retry state: {retry.encode()}")
         if retry.stage != stage:
             # Leave the held stage's marker intact after another stage's failed probe.
             return
         summarize(retry)
         state = retry.encode()
+    elif previous and previous.deadline == HOLD and (
+            exit_code or (stage != "collect" and not fetched) or (remaining and remaining.deadline == HOLD)):
+        # A format error, skipped download or another stage's success cannot
+        # release a refusal. Do not mislabel a new permanent error as a 403.
+        if stage in ("collect", "review"):
+            write_output("preserve", "true")
+        return
     elif stage == "check":
         if os.getenv("COMPLETE") == "true":
             state = os.environ["CHECKED_AT"]

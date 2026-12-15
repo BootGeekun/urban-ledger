@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 import sys
 import unittest
@@ -22,6 +23,12 @@ RUN = {"event": "schedule", "head_repository": {"full_name": REPO}, "head_branch
        "path": ".github/workflows/check-data-updates.yml"}
 BASE = f"{ACTIONS}/runs/43/attempts/2"
 PERMANENT_LOG = "Traceback (most recent call last):\nValueError: Invalid source format\n"
+RATE_LIMIT_LOG = (
+    "2026-12-10T07:29:56.0000000Z ##[group]Run source collector\n"
+    "2026-12-10T07:29:57.0000000Z Traceback (most recent call last):\n"
+    "2026-12-10T07:29:58.0000000Z urllib.error.HTTPError: HTTP Error 429: Too Many Requests\n"
+    "2026-12-10T07:29:59.0000000Z ##[error]Process completed with exit code 75.\n"
+)
 
 
 def job(number, source, conclusion="failure"):
@@ -33,6 +40,18 @@ def job(number, source, conclusion="failure"):
 def marker(stage, count, *, early=False):
     failed = 1796886000
     return Retry(stage, 503, count, failed, failed, failed + 87180, early=early).encode()
+
+
+def recorded_job():
+    current = job(8, "tokyo-eia")
+    current["completed_at"] = "2026-12-10T07:32:00Z"
+    current["steps"][0].update(started_at="2026-12-10T07:00:00Z", completed_at="2026-12-10T07:30:00Z")
+    current["steps"].extend([
+        {"name": "Record the project collection retry state", "conclusion": "success",
+         "started_at": "2026-12-10T07:30:01Z", "completed_at": "2026-12-10T07:30:03Z"},
+        {"name": "Record success or keep the source eligible to retry", "conclusion": "success"},
+    ])
+    return current
 
 
 class FakeGitHub:
@@ -173,6 +192,68 @@ class CollectionIncidentReporting(unittest.TestCase):
             report(api)
         self.assertEqual(api.issues, [])
         self.assertTrue(all(method == "GET" for method, _ in api.calls))
+
+    def test_missing_cache_uses_exact_timing_step_log_and_ignores_other_groups(self):
+        current = recorded_job()
+        begun = int(datetime.fromisoformat("2026-12-10T07:30:01Z").timestamp())
+        fourth = Retry("collect", 429, 4, begun - 172800, begun, begun + 172800).encode()
+        early = Retry("collect", 429, 1, begun - 10000, begun - 10000, begun + 10000, early=True).encode()
+        prefix = "2026-12-10T07:30:02.3322110Z "
+        for state, expected in [(fourth, True), (early, False)]:
+            with self.subTest(expected=expected):
+                api = FakeGitHub(jobs=[current])
+                api.log_for.return_value = (
+                    RATE_LIMIT_LOG + prefix + "Collection retry state: " + fourth + "\n"
+                    + "2026-12-10T07:30:01.1111111Z ##[group]Run python3 -B scripts/record_collection_retry.py collect\n"
+                    + "2026-12-10T07:30:01.2222222Z ##[endgroup]\n"
+                    + prefix + "Collection retry state: " + state + "\n"
+                )
+                self.assertIn("recorded in issue" if expected else "not counted again", report(api)[0])
+                self.assertEqual(bool(api.issues), expected)
+
+    def test_missing_modern_count_reports_uncertainty_and_allows_a_sibling_issue(self):
+        current = recorded_job()
+        api = FakeGitHub(jobs=[current, job(9, "aichi-eia")])
+        api.log_for.side_effect = lambda job_id: RATE_LIMIT_LOG if job_id == 8 else PERMANENT_LOG
+        with patch.object(reporter, "previous_matches", return_value=True) as replay:
+            with self.assertRaisesRegex(RuntimeError, r"tokyo-eia / collect \(recorded retry timing is unavailable\)"):
+                report(api)
+            replay.assert_not_called()
+        self.assertEqual(len(api.issues), 1)
+        self.assertIn("aichi-eia", api.issues[0]["title"])
+
+    def test_failed_manual_probe_can_record_another_stages_existing_access_hold(self):
+        current = recorded_job()
+        current["name"] = "check (nta-road-maps) / check"
+        current["steps"][0]["name"] = COMPARE
+        current["steps"][1]["name"] = "Record the source check retry state"
+        current["steps"][2].update(name="Save this source's timing state", conclusion="skipped")
+        begun = int(datetime.fromisoformat("2026-12-10T07:30:01Z").timestamp())
+        held = Retry("prepare", 403, 4, begun - 172800, begun - 3600, 0, early=True).encode()
+        api = FakeGitHub(jobs=[current])
+        api.log_for.return_value = (
+            RATE_LIMIT_LOG + "2026-12-10T07:30:01.0000000Z ##[group]Run python3 -B scripts/record_collection_retry.py check\n"
+            + "2026-12-10T07:30:02.0000000Z Collection retry state: " + held + "\n"
+        )
+        self.assertIn("not counted again", report(api)[0])
+        self.assertEqual(api.issues, [])
+
+    def test_wrong_stage_or_untrusted_timing_log_cannot_supply_a_missing_count(self):
+        current = recorded_job()
+        begun = int(datetime.fromisoformat("2026-12-10T07:30:01Z").timestamp())
+        fourth = Retry("collect", 429, 4, begun - 172800, begun, begun + 172800).encode()
+        prefix = "2026-12-10T07:30:02.0000000Z "
+        command = prefix + "##[group]Run python3 -B scripts/record_collection_retry.py collect\n"
+        state = prefix + "Collection retry state: "
+        for invalid in (state + fourth, command + state + fourth.replace("collect", "review"),
+                        command + state + fourth + "\n" + state + fourth,
+                        command + "2026-12-10T07:30:04.0000000Z Collection retry state: " + fourth):
+            with self.subTest(invalid=invalid):
+                api = FakeGitHub(jobs=[current])
+                api.log_for.return_value = RATE_LIMIT_LOG + invalid
+                with self.assertRaisesRegex(RuntimeError, "recorded retry timing is unavailable"):
+                    report(api)
+                self.assertEqual(api.issues, [])
 
     def test_review_closes_the_incident_only_after_the_revision_check_succeeds(self):
         review = {**job(8, "tokyo-eia", "success"), "name": "check (retail-rent) / review", "steps": [

@@ -8,8 +8,9 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from collection_failure_history import later_success, previous_matches
+from collection_failure_history import RECORD_STEPS, RetryHistoryUnavailable, later_success, previous_matches
 from collection_failure_signals import CENSUS, COMPARE, REGULAR, RETAIL, REVIEW, classify_failure, failed_jobs
+from collection_retry import Retry
 
 REPO = "owner/ledger"
 ACTIONS = f"/repos/{REPO}/actions"
@@ -98,9 +99,9 @@ class CollectionFailureHistoryTest(unittest.TestCase):
         self.cause = classify_failure(self.current_failure, HTTP_503)
         self.api.add(self.current, self.current_job)
 
-    def matches(self):
+    def matches(self, *, read_retry=None):
         return previous_matches(self.api, REPO, self.current, self.current_job, self.current_failure,
-                                self.cause, "main", self.api.log_for)
+                                self.cause, "main", self.api.log_for, read_retry=read_retry)
 
     def add_retries(self, *days, workflow=REGULAR, name="check (retail-rent) / check"):
         for index, day in enumerate(days, 1):
@@ -270,6 +271,35 @@ class CollectionFailureHistoryTest(unittest.TestCase):
         self.api.add(run(30, 12, end_hour=4), job(300, 12, start_hour=1, end_hour=3))
         self.api.add(run(40, 12, end_hour=18), job(400, 12, start_hour=2, end_hour=17))
         self.assertFalse(self.matches())
+
+    def test_history_reuses_exact_retry_after_instead_of_the_default_delay(self):
+        self.add_retries(7, 10, 13)
+        self.api.logs[1] = HTTP_429
+        failed = int(datetime.fromisoformat(timestamp(7, 2)).timestamp())
+        due = int(datetime.fromisoformat(timestamp(17, 2)).timestamp())
+        first = Retry("check", 429, 1, failed, failed, due)
+
+        self.assertTrue(self.matches())
+        self.assertFalse(self.matches(read_retry=lambda url, candidate, *_: first if candidate.job_id == 1 else None))
+
+    def test_exact_checkpoint_can_establish_a_fourth_failure_after_older_markers_expire(self):
+        self.add_retries(13)
+        failed = int(datetime.fromisoformat(timestamp(13, 2)).timestamp())
+        third = Retry("check", 429, 3, failed - 60000, failed, failed + 86400)
+        self.assertFalse(self.matches())
+        self.assertTrue(self.matches(read_retry=lambda *_: third))
+
+    def test_missing_modern_record_prevents_using_legacy_timing_to_claim_fourth_failure(self):
+        self.add_retries(7, 10, 13)
+        first_job, = self.api.jobs[1, 1]
+        first_job["steps"].append({"name": RECORD_STEPS["check"], "conclusion": "success"})
+        self.api.logs[1] = HTTP_429
+        with self.assertRaisesRegex(RetryHistoryUnavailable, "historical retry timing is unavailable"):
+            self.matches()
+
+        failed = int(datetime.fromisoformat(timestamp(13, 2)).timestamp())
+        third = Retry("check", 429, 3, failed - 60000, failed, failed + 86400)
+        self.assertTrue(self.matches(read_retry=lambda url, candidate, *_: third if candidate.job_id == 3 else None))
 
 
 class LaterSuccessTest(unittest.TestCase):

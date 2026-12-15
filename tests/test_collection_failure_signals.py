@@ -15,6 +15,16 @@ def job(name, conclusion="success", steps=(), job_id=101):
 
 
 class JobSignalsTest(unittest.TestCase):
+    def test_fetch_can_recover_even_if_later_patch_lookup_fails(self):
+        name = "check (nta-road-maps) / check"
+        later = step("Locate a previously verified patch", "failure")
+        result = job(name, "failure", [step(signals.COMPARE), later])
+        self.assertEqual(signals.successful_steps(signals.REGULAR, result),
+                         {("nta-road-maps", "check", "compare-source")})
+        for conclusion in ("failure", "skipped", "cancelled"):
+            result = job(name, "failure", [step(signals.COMPARE, conclusion), later])
+            self.assertEqual(signals.successful_steps(signals.REGULAR, result), set())
+
     def test_scheduler_failures_are_distinct_from_source_failures(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows" / signals.REGULAR).read_text()
         for stage, steps in signals.SCHEDULER_STEPS.items():

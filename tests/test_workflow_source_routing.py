@@ -118,6 +118,8 @@ class WorkflowSourceRouting(unittest.TestCase):
         self.assertIn("fromJSON(needs.tick.outputs.sources)", DISPATCH)
         self.assertIn("fail-fast: false", DISPATCH)
         self.assertIn("due_only: ${{ inputs.scheduled }}", DISPATCH)
+        self.assertIn("CHECK_ACCESS_HOLDS: ${{ github.event_name == 'schedule' || inputs.due_only }}", REUSABLE)
+        self.assertIn("GH_TOKEN: ${{ (github.event_name == 'schedule' || inputs.due_only) && github.token || '' }}", REUSABLE)
         self.assertIn("group: data-update-${{ inputs.source }}", REUSABLE)
         self.assertIn("restore-keys: source-check-v1-${{ inputs.source }}-", REUSABLE)
         self.assertIn("-initial-${{ steps.timing.outputs.state }}", REUSABLE)
@@ -134,7 +136,7 @@ class WorkflowSourceRouting(unittest.TestCase):
     def test_child_saves_retry_until_preparation_completes_and_rechecks_under_lock(self):
         interval = shell_step("Recheck the interval after acquiring the source lock").replace(
             "--locked-check", f"--now {NOW.isoformat()} --locked-check")
-        timing = shell_step("Set the next check interval")
+        timing = shell_step("Record the source check retry state")
         with TemporaryDirectory() as tmp:
             state = Path(tmp) / "source-check-time"
             output = Path(tmp) / "out"
@@ -266,6 +268,12 @@ python3() {
     def test_project_records_fetch_before_upload_and_only_verified_publication_completes_it(self):
         workflow = (WORKFLOWS / "collect-project-source.yml").read_text()
         collect, publish = workflow.split("\n  publish:\n", 1)
+        self.assertIn("CHECK_ACCESS_HOLDS: ${{ inputs.mode == 'due' }}", collect)
+        self.assertIn("issues: read", collect)
+        self.assertIn("steps.marker.outputs.preserve != 'true'", collect)
+        caller = (WORKFLOWS / "collect-development-discovery.yml").read_text()
+        self.assertIn("issues: read", caller.split("\n  collect:\n")[1])
+        self.assertNotIn("issues: read", publish)
         self.assertLess(collect.index("record_collection_retry.py collect"),
                         collect.index("Save the prepared project history"))
         self.assertIn("PENDING_PUBLICATION: ${{ steps.observation.outputs.publish == 'true' }}", collect)

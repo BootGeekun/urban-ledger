@@ -205,7 +205,7 @@ def main():
                     args.state_file.unlink(missing_ok=True)
             if args.mode == "due":
                 sources = due_sources(sources, successes, now, attempted)
-                if args.candidates is None and not args.state_file:
+                if sources and (args.candidates is None or args.state_file):
                     holds = access_holds()
                     sources = [key for key in sources if key not in holds]
         if args.summary:

@@ -45,6 +45,54 @@ def pages(*entries):
 
 
 class RetryTests(unittest.TestCase):
+    def test_access_hold_survives_unsuccessful_manual_check_and_unrelated_success(self):
+        for stage in ("check", "prepare", "review", "collect"):
+            hold = failure(stage, 403, START)
+            for _ in range(3):
+                hold = failure(stage, 403, hold.due, previous=hold)
+            with self.subTest(stage=stage), TemporaryDirectory() as folder:
+                root = Path(folder)
+                output = root / "output"
+                path = root / ("project-collection-check" if stage == "collect" else "source-check-time")
+                env = {"RUNNER_TEMP": folder, "GITHUB_OUTPUT": str(output),
+                       "SOURCE": PROJECT if stage == "collect" else LAND}
+                path.write_text(hold.encode())
+                with patch.dict(os.environ, dict(env, COLLECTION_EXIT_CODE="65"), clear=True), \
+                     patch.object(record, "time", return_value=hold.last + 60):
+                    record.main(stage)
+                self.assertEqual(path.read_text(), hold.encode())
+                if stage == "collect":
+                    self.assertIn("preserve=true", output.read_text())
+                if stage in ("prepare", "review"):
+                    with patch.dict(os.environ, dict(env, FORWARD_STATE="true", COLLECTION_FETCH_SUCCEEDED="true"), clear=True), \
+                         patch.object(record, "time", return_value=hold.last + 90):
+                        record.main("check")
+                    self.assertIn(f"held_stage={stage}", output.read_text().splitlines())
+                    with patch.dict(os.environ, dict(env, COMPLETE="true", CHECKED_AT=str(hold.last + 90),
+                                                     COLLECTION_FETCH_SUCCEEDED="true"), clear=True), \
+                         patch.object(record, "time", return_value=hold.last + 90):
+                        record.main("check")
+                    self.assertEqual(path.read_text(), hold.encode())
+                with patch.dict(os.environ, dict(env, COLLECTION_FETCH_SUCCEEDED="true", COMPLETE="true",
+                                                 CHECKED_AT=str(hold.last + 120)), clear=True), \
+                     patch.object(record, "time", return_value=hold.last + 120):
+                    record.main(stage)
+                self.assertNotEqual(path.read_text().strip(), hold.encode())
+
+    def test_project_rechecks_issue_under_lock_after_batch_was_frozen(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            inputs = root / "pages"
+            inputs.write_text(json.dumps(pages(project(PROJECT, when=NOW - timedelta(days=10)))))
+            cmd = ["project_collection_schedule.py", "--family", "all", "--source", PROJECT,
+                   "--cache-pages", str(inputs), "--ref", REF, "--now", NOW.isoformat(),
+                   "--state-file", str(root / "state"), "--mode"]
+            for mode, expected in (("due", []), ("force", [PROJECT])):
+                with patch.object(projects, "access_holds", return_value={PROJECT}), \
+                     patch.object(sys, "argv", [*cmd, mode]), patch("builtins.print") as output:
+                    projects.main()
+                    self.assertEqual(json.loads(output.call_args.args[0]), expected)
+
     def test_fourth_effective_failure_across_public_sources(self):
         for status, waits in [(0, (73, 373, 793, 1453)), (503, (73, 373, 793, 1453)),
                               (403, (373, 793, 1453, None))]:

@@ -10,9 +10,9 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from collection_failure_history import later_success, previous_matches
+from collection_failure_history import RetryHistoryUnavailable, later_success, previous_matches, retry_record_step
 from collection_failure_signals import (
-    FAILURES, REGULAR, WORKFLOWS, Cause, classify_failure, failed_jobs, successful_steps,
+    ANSI, FAILURES, FETCH_STEPS, REGULAR, STAMP, WORKFLOWS, Cause, classify_failure, failed_jobs, successful_steps,
 )
 from collection_incident_issues import BOT_ID, BOT_LOGIN, close_recovered, open_retry_issues, upsert_issue
 from collection_retry import ISSUE_THRESHOLD, Retry
@@ -21,7 +21,11 @@ from collection_reservation import TIMERS, TITLE, run_history
 
 API_ROOT = "https://api.github.com"
 LOG_LIMIT = 512 * 1024
-FETCH_STEPS = {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
+RETRY_SAVE_STEPS = {
+    "Save this source's timing state", "Save the retry separately from successful checks",
+    "Record success or keep the source eligible to retry",
+}
+RETRY_LOG_PREFIX = "Collection retry state: "
 
 
 class GitHub:
@@ -97,30 +101,84 @@ def positive_id(value):
     return int(value)
 
 
-def recorded_retry(api, repo, branch, run, failure, job):
+def saved_retry_step(job):
+    return any(step.get("name") in RETRY_SAVE_STEPS and step.get("conclusion") == "success"
+               for step in job.get("steps") or ())
+
+
+def retry_applies(retry, failure):
+    return retry.stage == failure.stage or (retry.early and not retry.due
+                                            and "collect" not in {retry.stage, failure.stage})
+
+
+def recorded_retry(api, repo, branch, run_id, attempt, failure, job):
     """Read this attempt's exact decision, including Retry-After and manual probes."""
     if failure.step not in FETCH_STEPS:
         return None
-    if not any(step["name"] in {"Save this source's timing state", "Save the retry separately from successful checks",
-                                "Record success or keep the source eligible to retry"}
-               and step.get("conclusion") == "success" for step in job.get("steps", ())):
+    if not saved_retry_step(job):
         return None
-    suffix = f"{failure.source}-{run['id']}-{run['run_attempt']}-"
+    suffix = f"{failure.source}-{run_id}-{attempt}-"
     prefix = ("project-collection-retry-v1-" + suffix if failure.stage == "collect"
               else "source-check-v1-" + suffix + "initial-")
     ref = f"refs/heads/{branch}"
     query = urlencode({"ref": ref, "key": prefix + "r2-", "sort": "created_at", "direction": "desc"})
     try:
         records = api("GET", f"/repos/{repo}/actions/caches?{query}")["actions_caches"]
-    except (URLError, OSError):
-        print("::warning::Retry marker unavailable. Checking completed attempts instead.", file=sys.stderr)
+        if not isinstance(records, list):
+            raise ValueError("Expected cache records")
+    except (KeyError, TypeError, ValueError, URLError, OSError):
+        print("::warning::Retry cache unavailable. Checking the timing step log.", file=sys.stderr)
         return None
     now = datetime.now(timezone.utc).timestamp()
-    for entry in sorted(records, key=lambda row: row.get("created_at", ""), reverse=True):
-        if entry["ref"] == ref and entry["key"].startswith(prefix):
-            retry = Retry.decode(entry["key"][len(prefix):], now)
-            if retry and (retry.stage == failure.stage or (retry.early and not retry.due)):
+    newest_first = sorted((row for row in records if isinstance(row, dict)),
+                          key=lambda row: str(row.get("created_at", "")), reverse=True)
+    for entry in newest_first:
+        key = entry.get("key")
+        if entry.get("ref") == ref and isinstance(key, str) and key.startswith(prefix):
+            retry = Retry.decode(key[len(prefix):], now)
+            if retry and retry_applies(retry, failure):
                 return retry
+    return None
+
+
+def logged_retry(failure, job, log):
+    """Read an exact decision only from the completed timing script's log group."""
+    step = retry_record_step(failure, job)
+    if not (step and step.get("conclusion") == "success" and failure.completed_at
+            and step.get("started_at") and step.get("completed_at")):
+        return None
+    try:
+        end_of_fetch, started, completed = map(datetime.fromisoformat, (
+            failure.completed_at, step["started_at"], step["completed_at"],
+        ))
+    except (TypeError, ValueError):
+        return None
+    if any(stamp.tzinfo is None for stamp in (end_of_fetch, started, completed)) or not end_of_fetch <= started <= completed:
+        return None
+
+    argument = '"$GITHUB_JOB"' if failure.stage in {"prepare", "review"} else failure.stage
+    command = f"##[group]Run python3 -B scripts/record_collection_retry.py {argument}"
+    start_epoch, end_epoch = int(started.timestamp()), int(completed.timestamp())
+    first_stamp = started.astimezone(timezone.utc).isoformat()[:19]
+    last_stamp = completed.astimezone(timezone.utc).isoformat()[:19]
+    records = []
+    in_group = False
+    for raw in log.splitlines():
+        line = ANSI.sub("", raw)
+        if not (stamp := STAMP.match(line)) or not first_stamp <= stamp[1] <= last_stamp:
+            continue
+        line = line[stamp.end():]
+        if line.startswith("##[group]"):
+            in_group = line == command
+            if in_group:
+                records.clear()
+        elif in_group and line.startswith(RETRY_LOG_PREFIX):
+            records.append(line.removeprefix(RETRY_LOG_PREFIX))
+    if len(records) != 1:
+        return None
+    retry = Retry.decode(records[0], end_epoch)
+    if retry and retry_applies(retry, failure) and (retry.early or start_epoch <= retry.last):
+        return retry
     return None
 
 
@@ -162,21 +220,32 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
     by_id = {job["id"]: job for job in jobs}
     results = []
     errors = []
+
+    def history_retry(url, failure, job, log):
+        _, historical_run, _, historical_attempt = url.rsplit("/", 3)
+        return (recorded_retry(api, repo, branch, historical_run, historical_attempt, failure, job)
+                or logged_retry(failure, job, log))
+
     for failure in failed_jobs(path, jobs, run["conclusion"]):
         try:
             job = by_id.get(failure.job_id) or {}
-            retry = recorded_retry(api, repo, branch, run, failure, job)
+            retry = recorded_retry(api, repo, branch, run_id, attempt, failure, job)
+            log = "" if retry or not failure.job_id else api.log_for(failure.job_id)
+            retry = retry or logged_retry(failure, job, log)
             if retry:
                 cause = Cause(f"http-{retry.status}" if retry.status else "retry-source", True)
                 notify = retry.reportable
             else:
-                log = api.log_for(failure.job_id) if failure.job_id else ""
                 if not log and failure.step in FETCH_STEPS and failure.conclusion != "timed_out":
                     errors.append(f"{failure.source} / {failure.stage} (no timing marker or failure log)")
                     continue
                 cause = classify_failure(failure, log)
+                timing = retry_record_step(failure, job)
+                if cause.transient and timing and (timing.get("conclusion") in {"success", "failure"}
+                                                   or saved_retry_step(job)):
+                    raise RetryHistoryUnavailable("recorded retry timing is unavailable")
                 notify = not cause.transient or previous_matches(
-                    api, repo, run, job, failure, cause, branch, api.log_for)
+                    api, repo, run, job, failure, cause, branch, api.log_for, read_retry=history_retry)
             key = "|".join((failure.source, failure.stage, failure.step,
                             "retryable" if cause.transient else cause.label))
             stage = f"{failure.stage} / {failure.step}"
@@ -192,6 +261,8 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
                                      recovered_since=lambda: later_success(api, repo, run, job, failure, branch))
                 action = f"recorded in issue #{issue['number']}" if issue else "already recovered"
             results.append(f"{failure.source} / {stage} / {cause.label}: {action}")
+        except RetryHistoryUnavailable as error:
+            errors.append(f"{failure.source} / {failure.stage} ({error})")
         except (HTTPError, URLError, TimeoutError, OSError) as error:
             # An ambiguous POST may have succeeded. A rerun reads the occurrence marker before writing.
             status = error.code if isinstance(error, HTTPError) else type(error).__name__

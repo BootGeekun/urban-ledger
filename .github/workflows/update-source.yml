@@ -43,6 +43,7 @@ jobs:
       checked_at: ${{ steps.compare.outputs.checked_at }}
       attempt: ${{ steps.compare.outputs.attempt }}
       previous: ${{ steps.timing.outputs.previous }}
+      held_stage: ${{ steps.timing.outputs.held_stage }}
     steps:
       # Even a forced check must not count twice during a retry cooldown.
       - name: Read this source's last timing state
@@ -93,9 +94,9 @@ jobs:
       - name: Recheck the interval after acquiring the source lock
         id: interval
         env:
-          # The independent weekly census does not go through the batch planner.
-          CHECK_ACCESS_HOLDS: ${{ github.event_name == 'schedule' }}
-          GH_TOKEN: ${{ github.event_name == 'schedule' && github.token || '' }}
+          # A hold may have been opened after the scheduler froze this batch.
+          CHECK_ACCESS_HOLDS: ${{ github.event_name == 'schedule' || inputs.due_only }}
+          GH_TOKEN: ${{ (github.event_name == 'schedule' || inputs.due_only) && github.token || '' }}
           DUE_ONLY: ${{ github.event_name == 'schedule' || inputs.due_only }}
           RETRY_ONLY: ${{ inputs.due_only && inputs.source == 'census-small-areas' }}
         run: |
@@ -210,7 +211,7 @@ jobs:
           path: ${{ runner.temp }}/plan.json
           if-no-files-found: error
           retention-days: 14
-      - name: Set the next check interval
+      - name: Record the source check retry state
         id: timing
         if: "!cancelled() && steps.interval.outputs.due == 'true'"
         env:
@@ -348,12 +349,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install the PDF reader for the Osaka City source check
-        if: env.PATCH_ID != '' && github.run_attempt != '1' && inputs.source == 'osaka-standard-roads'
+        if: env.PATCH_ID != '' && (github.run_attempt != '1' || needs.check.outputs.held_stage == 'review') && inputs.source == 'osaka-standard-roads'
         run: *install-pdf-reader
       - *restore-rerun
       - name: Confirm the source revision before rerunning an older review
         id: recheck
-        if: env.PATCH_ID != '' && github.run_attempt != '1'
+        if: env.PATCH_ID != '' && (github.run_attempt != '1' || needs.check.outputs.held_stage == 'review')
         env:
           REVISION: ${{ needs.check.outputs.revision }}
           GH_TOKEN: ${{ (inputs.source == 'osaka-sale-offers' || inputs.source == 'shinshiro-sale-offers') && github.token || '' }}
@@ -424,14 +425,20 @@ jobs:
               fi
               exit "$rc"
             }
+      # Reusing an artifact may bypass the stage that must prove recovery.
       - name: Mark the completed update
         id: complete
+        if: >-
+          steps.retry.outputs.preserve != 'true' &&
+          (needs.check.outputs.held_stage != 'prepare' || needs.prepare.result == 'success') &&
+          (needs.check.outputs.held_stage != 'review' || steps.recheck.outcome == 'success')
         env:
           CHECKED_AT: ${{ steps.recheck.outputs.checked_at || needs.check.outputs.checked_at }}
         run: |
           echo "$CHECKED_AT" > "$RUNNER_TEMP/source-check-time"
           echo "checked_at=$CHECKED_AT" >> "$GITHUB_OUTPUT"
       - name: Resume the normal check interval
+        if: steps.complete.outcome == 'success'
         continue-on-error: true
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

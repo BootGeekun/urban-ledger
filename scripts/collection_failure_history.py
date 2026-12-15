@@ -1,20 +1,47 @@
 """Check consecutive collection outcomes against GitHub Actions attempt history."""
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from itertools import chain
 from urllib.parse import urlencode
 
 from collection_failure_signals import (
-    CENSUS, DISCOVERY, FAILURES, HISTORY, REGULAR, RETAIL,
+    CENSUS, DISCOVERY, FAILURES, FETCH_STEPS, HISTORY, REGULAR, RETAIL,
     classify_failure, failed_jobs, successful_steps,
 )
-from collection_retry import ISSUE_THRESHOLD, retry_delay, retry_kind
+from collection_retry import ISSUE_THRESHOLD, Retry, retry_delay, retry_kind
 
 
 PAGE_SIZE = 100
 # Allow four weekly census checks plus room for delayed or skipped runs.
 LOOKBACK = timedelta(days=35)
 EVENTS = {"schedule", "workflow_dispatch"}
+RECORD_STEPS = {
+    "check": "Record the source check retry state",
+    "prepare": "Record the source stage result",
+    "review": "Record the source stage result",
+    "collect": "Record the project collection retry state",
+}
+
+
+class RetryHistoryUnavailable(ValueError):
+    """The exact eligibility of the failed attempt cannot be established."""
+
+
+@dataclass(frozen=True)
+class PriorRetry:
+    started: datetime
+    completed: datetime
+    attempt: str
+    kind: str
+    state: Retry | None
+    missing_state: bool
+
+
+def retry_record_step(failed, job):
+    if failed.step in FETCH_STEPS and (name := RECORD_STEPS.get(failed.stage)):
+        return next((step for step in job.get("steps") or () if step.get("name") == name), None)
+    return None
 
 
 def _parents(source, stage):
@@ -103,7 +130,37 @@ def _effective_retry(failures, eligible_at, started):
     return failures == 0 or (eligible_at is not None and started >= eligible_at)
 
 
-def previous_matches(api, repo, run, job, failed, cause, default_branch, log_for):
+def _could_reach_threshold(retries):
+    return len(retries) >= ISSUE_THRESHOLD - 1 or any(row.state or row.missing_state for row in retries)
+
+
+def _replay(retries, current_start):
+    failures = 0
+    eligible_at = None
+    uncertain = False
+    counted_attempts = set()
+    for row in sorted(retries, key=lambda retry: (retry.completed, retry.started)):
+        if row.attempt in counted_attempts:
+            continue
+        if row.state:
+            failures = row.state.failures
+            eligible_at = datetime.fromtimestamp(row.state.due, timezone.utc) if row.state.due else None
+            uncertain = False
+        elif row.missing_state:
+            uncertain = True
+        elif _effective_retry(failures, eligible_at, row.started):
+            failures += 1
+            delay = retry_delay(row.kind, failures)
+            eligible_at = row.completed + delay if delay is not None else None
+        else:
+            continue
+        counted_attempts.add(row.attempt)
+    if uncertain:
+        raise RetryHistoryUnavailable("historical retry timing is unavailable")
+    return failures >= ISSUE_THRESHOLD - 1 and _effective_retry(failures, eligible_at, current_start)
+
+
+def previous_matches(api, repo, run, job, failed, cause, default_branch, log_for, *, read_retry=None):
     """Return whether the current retryable failure counts and reaches the issue threshold.
 
     Order attempts by source job completion because unrelated matrix jobs can
@@ -112,7 +169,7 @@ def previous_matches(api, repo, run, job, failed, cause, default_branch, log_for
     if not cause.transient:
         return False
     job = job or {}
-    current_start = _time(job.get("started_at") or run.get("run_started_at"))
+    current_start = _time(failed.started_at or job.get("started_at") or run.get("run_started_at"))
     if current_start is None:
         return False
     earliest = current_start - LOOKBACK
@@ -153,21 +210,28 @@ def previous_matches(api, repo, run, job, failed, cause, default_branch, log_for
             if candidate.job_id is not None:
                 seen_jobs.add(candidate.job_id)
             log = log_for(candidate.job_id) if candidate.job_id is not None and candidate.conclusion != "timed_out" else ""
+            previous_job = by_id.get(candidate.job_id, {})
+            same_step = candidate.step == failed.step
+            state = read_retry(url, candidate, previous_job, log) if read_retry and same_step else None
+            if state and state.stage != candidate.stage:
+                # A probe could not change another stage's held state.
+                continue
             previous_cause = classify_failure(candidate, log)
-            if not previous_cause.transient:
+            missing_state = (same_step and not state and retry_record_step(candidate, previous_job) is not None
+                             and (previous_cause.transient or not log))
+            if same_step and (state or missing_state or previous_cause.transient):
+                retries.append(PriorRetry(*interval, url, retry_kind(previous_cause.label), state, missing_state))
+            elif not previous_cause.transient:
                 reset = _later_reset(reset, interval[1])
-            elif candidate.step == failed.step:
-                retries.append((*interval, url, retry_kind(previous_cause.label)))
 
-    needed = ISSUE_THRESHOLD - 1
-    retries = [retry for retry in retries if reset is None or retry[0] >= reset]
-    if len(retries) < needed:
+    retries = [retry for retry in retries if reset is None or retry.started >= reset]
+    if not _could_reach_threshold(retries):
         return False
 
     # Successful runs cannot raise the count. Look at their jobs only if the
     # failed runs supplied enough candidates to reach the threshold.
     for workflow, url, completed in successful_runs:
-        if completed is not None and completed <= min(retry[0] for retry in retries):
+        if completed is not None and completed <= min(retry.started for retry in retries):
             break
         previous_reset = reset
         for item in _pages(api, f"{url}/jobs", "jobs"):
@@ -175,21 +239,11 @@ def previous_matches(api, repo, run, job, failed, cause, default_branch, log_for
             if interval is not None and affected_step in successful_steps(workflow, item):
                 reset = _later_reset(reset, interval[1])
         if reset != previous_reset:
-            retries = [retry for retry in retries if retry[0] >= reset]
-            if len(retries) < needed:
+            retries = [retry for retry in retries if retry.started >= reset]
+            if not _could_reach_threshold(retries):
                 return False
 
-    failures = 0
-    eligible_at = None
-    counted_attempts = set()
-    for started, completed, url, kind in sorted(retries, key=lambda retry: (retry[1], retry[0])):
-        if url in counted_attempts or not _effective_retry(failures, eligible_at, started):
-            continue
-        counted_attempts.add(url)
-        failures += 1
-        delay = retry_delay(kind, failures)
-        eligible_at = completed + delay if delay is not None else None
-    return failures >= needed and _effective_retry(failures, eligible_at, current_start)
+    return _replay(retries, current_start)
 
 
 def _later_jobs(api, actions, latest, run, failed_at):

@@ -87,6 +87,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      issues: read
       pull-requests: write
     uses: ./.github/workflows/collect-project-source.yml
     secrets:

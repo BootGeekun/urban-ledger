@@ -28,6 +28,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
     outputs:
       artifact_id: ${{ steps.candidate.outputs.artifact-id }}
     steps:
@@ -40,6 +41,7 @@ jobs:
         id: interval
         env:
           MODE: ${{ inputs.mode }}
+          CHECK_ACCESS_HOLDS: ${{ inputs.mode == 'due' }}
           SOURCE: ${{ inputs.source }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -85,7 +87,7 @@ jobs:
             echo "COLLECTION_EXIT_CODE=$result" >> "$GITHUB_ENV"
           fi
           exit "$result"
-      - name: Prepare the check result
+      - name: Record the project collection retry state
         id: marker
         if: "!cancelled() && (steps.observation.outcome == 'success' || steps.observation.outcome == 'failure')"
         env:
@@ -93,7 +95,7 @@ jobs:
           PENDING_PUBLICATION: ${{ steps.observation.outputs.publish == 'true' }}
         run: python3 -B scripts/record_collection_retry.py collect
       - name: Record success or keep the source eligible to retry
-        if: "!cancelled() && steps.marker.outcome == 'success'"
+        if: "!cancelled() && steps.marker.outcome == 'success' && steps.marker.outputs.preserve != 'true'"
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/project-collection-check

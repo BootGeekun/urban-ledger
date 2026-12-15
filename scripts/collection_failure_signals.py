@@ -18,6 +18,7 @@ WORKFLOWS = (REGULAR, CENSUS, RETAIL, DISCOVERY, HISTORY)
 REGULAR_SOURCES = frozenset((*SCHEDULED_SOURCE_IDS, "invalid-source-selection"))
 UPDATE_STAGES = {"check", "prepare", "review"}
 FAILURES = {"failure", "timed_out", "startup_failure"}
+FETCH_STEPS = {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
 
 COMPARE = "Compare the official source with the accepted and proposed revisions"
 PUBLISH_PROJECT = "Publish the collected project history"
@@ -83,6 +84,8 @@ KNOWN_STEPS = {
     "Check for a validation failure in this source revision": "check-hold",
     "Show the run that requires source review": "show-held-revision",
     "Set the next check interval": "set-check-interval",
+    "Record the source check retry state": "set-check-interval",
+    "Record the project collection retry state": "prepare-result",
     "Prepare the check result": "prepare-result",
     "Record success or keep the source eligible to retry": "save-timing-state",
     "Save this source's timing state": "save-timing-state",
@@ -183,18 +186,22 @@ def _step_label(name, stage):
 def successful_steps(workflow, job):
     """A PR submission cannot prove recovery of a skipped revision check."""
     workflow = PurePosixPath(workflow).name
-    if workflow not in WORKFLOWS or job.get("conclusion") != "success":
+    if workflow not in WORKFLOWS or job.get("conclusion") not in {"success", *FAILURES}:
         return set()
     target = _job_target(workflow, job.get("name", ""))
     if not target:
         return set()
+    # A failure in a later GitHub step (for example patch lookup) does not
+    # undo an already completed download. Skips never establish recovery.
     return {(*target, _step_label(step["name"], target[1])) for step in _steps(job)
-            if step.get("conclusion") == "success" and step.get("name") in ATTEMPT_STEPS[target[1]]}
+            if step.get("conclusion") == "success" and step.get("name") in ATTEMPT_STEPS[target[1]]
+            and (job["conclusion"] == "success" or _step_label(step["name"], target[1]) in FETCH_STEPS)}
 
 
 def succeeded_attempts(workflow, jobs):
-    """Compatibility view grouped by collection stage."""
-    return {target[:2] for job in jobs for target in successful_steps(workflow, job)}
+    """Compatibility view of successful jobs, grouped by collection stage."""
+    return {target[:2] for job in jobs if job.get("conclusion") == "success"
+            for target in successful_steps(workflow, job)}
 
 
 def failed_jobs(workflow, jobs, run_conclusion):
