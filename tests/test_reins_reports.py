@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import publish_reins_reports as publish
 from regional_reins_pdf import EAST, EAST_INDEX, WEST_PREFIX
 from reins_report_activity import CONTRACTS, TYPES, activity_grid
-from reins_report_annual import checked_houses
+from reins_report_annual import book_locations, checked_houses
 from reins_report_archive import parts, subrows
 from reins_report_chubu import price_trend
 from reins_report_kinki import age_years, monthly_kinki
@@ -172,6 +172,15 @@ class Facts(unittest.TestCase):
         self.assertEqual(held["rows"], rows[:2])
         with self.assertRaises(ValueError):
             checked_houses("municipalitySales", rows, False)
+
+    def test_unknown_line_is_local_to_the_row(self):
+        rows = [["", "表23中古マンションの沿線・駅別成約状況[2025年度]", "", "", ""],
+                ["", "沿線名", "駅名", "件数", "価格"],
+                ["", "A線", "甲", 1], ["", 0.0, "乙", 1], ["", "", "丙", 1]]
+        rows.extend(["", "B線", f"駅{i}", 1] for i in range(300))
+        actual = book_locations(rows, "2025", False, 23)
+        self.assertEqual([r[1:3] for r in actual[:3]], [
+            ["A線", "甲"], ["原表0（未特定）", "乙"], ["A線", "丙"]])
 
     def test_detached_house_columns_in_early_pdfs(self):
         for pos, kind in ((25, "house"), (76, "newHouse")):

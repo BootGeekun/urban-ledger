@@ -58,7 +58,11 @@ def book_locations(rows, year, east, table):
                 totals = {k: count(row[i]) for k, i in offsets}
             continue
         place = labels[-1]
-        group = labels[1] or group
+        # A numeric zero denotes an unknown line on just this record.
+        # A blank on the next record resumes the preceding named line.
+        unknown = station and row[1] == 0
+        if labels[1] and not unknown:
+            group = labels[1]
         if not station and not place and totals:
             # A subtotal may be unlabelled. Only accept if the remaining
             # observations reconcile with the printed grand total below.
@@ -73,7 +77,7 @@ def book_locations(rows, year, east, table):
             if row[i] in (None, "", "-"):
                 continue
             raw = row[i+1:i+1+len(ATTRIBUTES[asset])]
-            result.append(location(table, group, place, asset, row[i], raw))
+            result.append(location(table, labels[1] if unknown else group, place, asset, row[i], raw))
     require(len(result) >= (300 if station else 70), f"Yearbook {year}/{table}: too few locations")
     if not station:
         for asset, total in totals.items():
