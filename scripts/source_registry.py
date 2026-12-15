@@ -1,6 +1,7 @@
 """Routing and capabilities for the maintained public statistics sources."""
 
 from dataclasses import dataclass
+from importlib import import_module
 from pathlib import Path
 import re
 from types import MappingProxyType
@@ -22,6 +23,11 @@ SALE_OFFERS = MappingProxyType({
     "osaka-sale-offers": "osaka_sale_offers",
     "shinshiro-sale-offers": "shinshiro_sale_offers",
 })
+
+
+def sale_offer_application_through(source):
+    """Use the adapter deadline for the offer currently being observed."""
+    return import_module(SALE_OFFERS[source]).END if source in SALE_OFFERS else None
 
 
 @dataclass(frozen=True)

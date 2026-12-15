@@ -54,7 +54,7 @@ def read_deadlines(ref):
         stats = statistics.deadlines(SCHEDULED_SOURCE_IDS, stats, ref, now, retry_only=RETRY_ONLY_IDS)
     except CACHE_ERRORS:
         print("::warning::Cannot read statistics history. Rechecking under each source lock.")
-        stats = dict.fromkeys(SCHEDULED_SOURCE_IDS, now)
+        stats = statistics.deadlines(SCHEDULED_SOURCE_IDS, [], ref, now)
     try:
         successes, attempted = projects.cache_history(notices, ref, now)
         notices = project_deadlines(now, successes, attempted)

@@ -204,6 +204,64 @@ class StatisticsScheduleTest(unittest.TestCase):
         pages = [{"actions_caches": [entry]} for entry in markers]
         return schedule.due_sources([RENT, LAND], pages, REF, NOW)
 
+    def test_osaka_offer_expires_at_midnight_in_japan_even_with_a_retry_marker(self):
+        source = "osaka-sale-offers"
+        other = "shinshiro-sale-offers"
+        cutoff = datetime(2026, 12, 28, 15, tzinfo=timezone.utc)
+        before = cutoff - timedelta(seconds=1)
+        with TemporaryDirectory() as directory:
+            state = Path(directory) / "source-check-time"
+            self.assertTrue(schedule.locked_due(source, state, before))
+            self.assertFalse(schedule.locked_due(source, state, cutoff))
+            state.write_text("retry")
+            self.assertFalse(schedule.locked_due(source, state, cutoff))
+            self.assertTrue(schedule.locked_due(other, state, cutoff))
+        self.assertEqual(schedule.due_sources([source, other], [], REF, before), [source, other])
+        self.assertEqual(schedule.due_sources([source, other], [], REF, cutoff), [other])
+        checked = marker(source, state=int((cutoff - timedelta(hours=157)).timestamp()))
+        self.assertNotIn(source, schedule.deadlines([source], [{"actions_caches": [checked]}], REF, before))
+        self.assertEqual(schedule.selected_sources(source, False), [source])
+
+    def test_expired_sale_steps_keep_the_success_timestamp_empty(self):
+        stub = r"""
+python3() {
+  if [[ "$2" == scripts/source_update_pr.py ]]; then
+    if [[ "$3" == check ]]; then echo '{"pending":false,"held":false}'; fi
+  elif [[ "$3" == prepare ]]; then
+    echo '{"applicationEndedOn":"2026-12-28"}'
+  elif [[ "$GITHUB_JOB" == check ]]; then
+    echo "$TEST_PLAN" > "$RUNNER_TEMP/plan.json"
+  else
+    echo "$TEST_PLAN"
+  fi
+}
+"""
+        for stage, step in STATS_FETCH_STEPS.items():
+            for changed in (False, True):
+                with self.subTest(stage=stage, changed=changed), TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    plan = {"revision": "abc", "changed": changed, "applicationEndedOn": "2026-12-28"}
+                    env = {"RUNNER_TEMP": tmp, "GITHUB_ENV": str(root / "env"),
+                           "GITHUB_OUTPUT": str(root / "out"), "GITHUB_STEP_SUMMARY": str(root / "summary"),
+                           "GITHUB_JOB": stage, "GITHUB_RUN_ATTEMPT": "2", "REVISION": "abc",
+                           "SOURCE": "osaka-sale-offers", "COLLECTION_TIMEOUT": "7m",
+                           "TEST_PLAN": json.dumps(plan)}
+                    script = TIMEOUT_STUB + stub + shell_step(step)
+                    if stage == "check":
+                        script += "\n" + shell_step("Check for an existing source update PR")
+                    subprocess.run(["bash", "-eu", "-c", script], cwd=ROOT, env=env, check=True)
+                    output = (root / "out").read_text()
+                    self.assertIn("application_ended=true", output)
+                    self.assertNotIn("checked_at=", output)
+                    self.assertNotIn("COLLECTION_FETCH_SUCCEEDED", (root / "env").read_text())
+                    self.assertNotIn("COLLECTION_EXIT_CODE", (root / "env").read_text())
+                    self.assertIn("official source not checked", (root / "summary").read_text())
+                    if stage == "check":
+                        self.assertIn(f"collect={str(changed).lower()}", output)
+                        self.assertNotIn("no new source revision", (root / "summary").read_text())
+                    if stage == "review":
+                        self.assertEqual("skip_submission=true" in output, not changed)
+
     def test_shared_policy_in_all_three_statistics_fetch_stages(self):
         self.assertNotIn("NTA_DENIED", REUSABLE)
         self.assertEqual(REUSABLE.count("- *record-retry"), 1)

@@ -1,5 +1,7 @@
+from contextlib import redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 import sys
@@ -212,6 +214,38 @@ class SaleOfferUpdatesTest(unittest.TestCase):
         last["rowsSha256"] = "0" * 64
         with self.assertRaises(ValueError):
             observe(CONDO, existing, today=expired, fetch=fetch)
+        fetch.assert_not_called()
+
+    def test_expired_manual_check_retains_the_original_pending_proposal(self):
+        existing = manifest(CONDO, edition(DAY_1, *CONDO_ROWS))
+        cheaper = {**CONDO_ROWS[0], "priceYen": 650_000}
+        pending = edition(osaka.END, cheaper, *CONDO_ROWS[1:])
+        proposed = manifest(CONDO, *existing["editions"], pending)
+        fetch = Mock()
+        day = "2026-12-29"
+
+        for prior, unsubmitted in ((None, False), (proposed, False), (proposed, True)):
+            with self.subTest(unsubmitted=unsubmitted, pending=prior is not None):
+                plan = check(CONDO, existing, prior, unsubmitted=unsubmitted, today=day, fetch=fetch)
+                self.assertEqual(plan["applicationEndedOn"], osaka.END)
+                self.assertEqual(plan["changed"], unsubmitted)
+        self.assertEqual(plan["restore"], pending)
+        self.assertEqual(plan["revision"], plan_for(CONDO, existing, pending)["revision"])
+
+        with TemporaryDirectory() as directory:
+            repo, stage = Path(directory) / "repo", Path(directory) / "stage"
+            manifest_path, _ = write_files(repo, CONDO, existing)
+            with redirect_stdout(StringIO()) as status:
+                self.assertEqual(prepare(repo, stage, plan_for(CONDO, existing, pending),
+                                         source=CONDO, today=day, fetch=fetch), [])
+            self.assertEqual(json.loads(status.getvalue()), {"applicationEndedOn": osaka.END})
+            self.assertFalse(stage.exists())
+            with redirect_stdout(StringIO()) as status:
+                old_plan = {key: value for key, value in plan.items() if key != "applicationEndedOn"}
+                prepare(repo, stage, old_plan, source=CONDO, today=day, fetch=fetch)
+            self.assertEqual(json.loads(status.getvalue()), {"applicationEndedOn": osaka.END})
+            self.assertEqual(json.loads((stage / manifest_path).read_bytes()), proposed)
+            self.assertEqual(json.loads((repo / manifest_path).read_bytes()), existing)
         fetch.assert_not_called()
 
     def test_corrupt_older_edition_stops_prepare_before_fetch(self):
