@@ -11,7 +11,7 @@ from subprocess import CalledProcessError, run
 import sys
 from tempfile import TemporaryDirectory
 
-from source_registry import SALE_OFFERS
+from source_registry import REGIONAL_REINS, SALE_OFFERS
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ CHECKS = (
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
-    "residential-condo-price-index", *MARKET, *SALE_OFFERS, "prefecture-land-price-survey",
+    "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *SALE_OFFERS, "prefecture-land-price-survey",
     "prefecture-land-price-survey-history",
     "project-history",
 )
@@ -52,7 +52,7 @@ class Route:
 
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
-    for name in (*MARKET, *SALE_OFFERS, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
+    for name in (*MARKET, *REGIONAL_REINS, *SALE_OFFERS, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
                  "housing-starts", "resident-ages", "census-daytime", "migration-by-age",
                  "urban-redevelopment", "residential-condo-price-index")
     for layer in ("raw", "published")
@@ -175,7 +175,9 @@ def verify_district_reader(current, comparison):
 
 def rebuild_release(name, stage, *args):
     output = stage / name
-    if name in SALE_OFFERS:
+    if name in REGIONAL_REINS:
+        script("publish_regional_reins", "--source", name, "--output", output, *args)
+    elif name in SALE_OFFERS:
         script("publish_sale_offers", "--source", name, "--output", output, *args)
     else:
         script(f"publish_{name.replace('-', '_')}", "--output", output, *args)
