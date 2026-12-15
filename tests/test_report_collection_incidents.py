@@ -136,6 +136,10 @@ class CollectionIncidentReporting(unittest.TestCase):
 
     def test_retry_markers_at_the_real_cache_prefix_wait_until_the_fourth_failure(self):
         cases = [
+            ("check", "check (reins-kinki) / check", COMPARE, "Save this source's timing state",
+             "source-check-v1-reins-kinki-monthly-43-2-initial-"),
+            ("check", "check (reins-kinki-stations) / check", COMPARE, "Save this source's timing state",
+             "source-check-v1-reins-kinki-stations-43-2-initial-"),
             ("check", "check (retail-rent) / check", COMPARE, "Save this source's timing state",
              "source-check-v1-retail-rent-43-2-initial-"),
             ("prepare", "check (retail-rent) / prepare", "Prepare the source update",

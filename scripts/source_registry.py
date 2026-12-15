@@ -26,6 +26,11 @@ SALE_OFFERS = MappingProxyType({
 })
 
 
+def timing_source(source):
+    """Keep Actions restore prefixes disjoint, including the two Kinki series."""
+    return "reins-kinki-monthly" if source == "reins-kinki" else source
+
+
 def sale_offer_application_through(source):
     """Use the adapter deadline for the offer currently being observed."""
     return import_module(SALE_OFFERS[source]).END if source in SALE_OFFERS else None

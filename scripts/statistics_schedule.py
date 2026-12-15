@@ -12,7 +12,7 @@ import sys
 from collection_incident_issues import access_holds
 from collection_retry import Retry, SECONDS
 from project_collection_schedule import read_cache_pages, timestamp
-from source_registry import SOURCES, SCHEDULED_SOURCE_IDS, sale_offer_application_through
+from source_registry import SOURCES, SCHEDULED_SOURCE_IDS, sale_offer_application_through, timing_source
 
 
 PREFIX = "source-check-v1-"
@@ -71,7 +71,7 @@ def deadlines(sources, pages, ref, now, *, retry_only=()):
     if not isinstance(pages, list):
         raise ValueError("Expected a list of GitHub cache pages")
     latest = {}
-    candidates = (*sources, *retry_only)
+    prefixes = {s: f"{PREFIX}{timing_source(s)}-" for s in (*sources, *retry_only)}
     for page in pages:
         if not isinstance(page, dict) or not isinstance(page.get("actions_caches"), list):
             raise ValueError("Invalid GitHub cache page")
@@ -79,8 +79,7 @@ def deadlines(sources, pages, ref, now, *, retry_only=()):
             if not isinstance(entry, dict) or entry["ref"] != ref:
                 continue
             key = entry["key"]
-            for source in candidates:
-                prefix = f"{PREFIX}{source}-"
+            for source, prefix in prefixes.items():
                 if not key.startswith(prefix):
                     continue
                 created = timestamp(entry["created_at"])
