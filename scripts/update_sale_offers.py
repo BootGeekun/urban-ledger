@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from importlib import import_module
 import json
+import sys
 from pathlib import Path
 from subprocess import CalledProcessError
 from tempfile import TemporaryDirectory
@@ -13,6 +14,7 @@ from market_download import fetch_document
 from prepare_housing_starts_update import REPO, make_patch, read_json
 from publish_retail_rent import json_bytes
 from publish_sale_offers import ADAPTERS, digest, metadata, release
+from source_registry import sale_offer_application_through
 from source_update_errors import (
     LocalUpdateError, ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source,
 )
@@ -25,13 +27,22 @@ def retained(repo, source):
     return value
 
 
+def japanese_today():
+    return datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+
+
+def ended_on(source, day):
+    through = sale_offer_application_through(source)
+    return through if through and day > through else None
+
+
 def observe(source, existing, *, today=None, fetch=fetch_document):
     adapter = import_module(ADAPTERS[source])
-    day = today or datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+    day = today or japanese_today()
     previous = existing["editions"][-1] if existing["editions"] else None
     if previous is not None:
         release(source, existing)
-    if adapter.END and day > adapter.END:
+    if ended_on(source, day):
         if not previous:
             raise ManualReview("The municipal offer has expired")
         return None
@@ -69,26 +80,41 @@ def plan_for(source, existing, edition, pending=None):
     return {"changed": edition is not None, "revision": digest(identity), **identity}
 
 
-def check(source, existing, proposed=None, *, unsubmitted=False, **options):
+def check(source, existing, proposed=None, *, unsubmitted=False, today=None, **options):
     pending = pending_editions(source, existing, proposed)
     history = {**existing, "editions": existing["editions"] + pending}
-    edition = observe(source, history, **options)
+    day = today or japanese_today()
+    edition = observe(source, history, today=day, **options)
     if unsubmitted and pending and edition is None:
         # Keep the revision, observation date and original hash even if GitHub lost the
         # PR creation response and the workflow patch artifact has already expired.
-        return {**plan_for(source, existing, pending[-1], pending[:-1]), "restore": pending[-1]}
-    return plan_for(source, existing, edition, pending)
+        plan = {**plan_for(source, existing, pending[-1], pending[:-1]), "restore": pending[-1]}
+    else:
+        plan = plan_for(source, existing, edition, pending)
+    if end := ended_on(source, day):
+        plan["applicationEndedOn"] = end
+    return plan
 
 
-def prepare(repo, stage, plan, *, source, **options):
+def prepare(repo, stage, plan, *, source, today=None, **options):
     accepted = retained(repo, source)
     existing = {**accepted, "editions": accepted["editions"] + plan["pending"]}
+    day = today or japanese_today()
+    end = ended_on(source, day)
     if "restore" in plan:
         existing["editions"].append(plan["restore"])
-        if check(source, accepted, existing, unsubmitted=True, **options) != plan:
+        actual = check(source, accepted, existing, unsubmitted=True, today=day, **options)
+        expected = {key: value for key, value in plan.items() if key != "applicationEndedOn"}
+        actual.pop("applicationEndedOn", None)
+        if actual != expected:
             raise RetrySource("The municipal price list changed while recovering the review")
+        if end:
+            print(json.dumps({"applicationEndedOn": end}))
         return write_files(stage, source, existing)
-    edition = observe(source, existing, **options)
+    edition = observe(source, existing, today=day, **options)
+    if end:
+        print(json.dumps({"applicationEndedOn": end}))
+        return []
     if edition is None or plan_for(source, accepted, edition, plan["pending"]) != plan:
         raise RetrySource("The municipal price list changed after the source check")
     existing["editions"].append(edition)
@@ -138,6 +164,8 @@ def main():
                 plan = check(source, existing)
             else:
                 plan = check(source, existing, proposal["manifest"], unsubmitted=proposal["unsubmitted"])
+            if end := plan.get("applicationEndedOn"):
+                print(f"{source}: application period ended {end} JST; official source not checked.", file=sys.stderr)
             print(json.dumps(plan))
         else:
             plan = read_json(args.plan)

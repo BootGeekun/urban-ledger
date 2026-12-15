@@ -1,7 +1,7 @@
 """Select statistics jobs cheaply. Only the locked child may decide to contact a source."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ import sys
 from collection_incident_issues import access_holds
 from collection_retry import Retry, SECONDS
 from project_collection_schedule import read_cache_pages, timestamp
-from source_registry import SOURCES, SCHEDULED_SOURCE_IDS
+from source_registry import SOURCES, SCHEDULED_SOURCE_IDS, sale_offer_application_through
 
 
 PREFIX = "source-check-v1-"
@@ -47,7 +47,17 @@ def state_deadline(source, value, now, *, stage="initial"):
     return next_check(source, int(value) if SECONDS.fullmatch(value) else None, now)
 
 
+def before_expiry(source, when):
+    through = sale_offer_application_through(source)
+    if not through:
+        return True
+    japan = timezone(timedelta(hours=9))
+    return when < datetime.combine(date.fromisoformat(through) + timedelta(days=1), time.min, japan)
+
+
 def locked_due(source, marker, now, *, retry_only=False):
+    if not before_expiry(source, now):
+        return False
     if not marker.is_file():
         return not retry_only
     value = marker.read_bytes().rstrip(b"\n").decode("ascii", errors="replace")
@@ -88,7 +98,7 @@ def deadlines(sources, pages, ref, now, *, retry_only=()):
                 break
     result = {source: latest.get(source, (None, now))[1] for source in sources}
     result.update({key: latest[key][1] for key in retry_only if key in latest and latest[key][1] is not None})
-    return result
+    return {source: due for source, due in result.items() if before_expiry(source, max(now, due))}
 
 
 def due_sources(sources, pages, ref, now):
@@ -128,6 +138,7 @@ def main():
                 parser.error("Invalid cache fixture")
             print("::warning::Cannot read statistics timing metadata. Checking each source under its lock.",
                   file=sys.stderr)
+            sources = due_sources(sources, [], args.ref, now)
         holds = access_holds()
         sources = [key for key in sources if key not in holds]
     print(json.dumps(sources, separators=(",", ":")))

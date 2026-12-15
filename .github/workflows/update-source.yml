@@ -157,8 +157,18 @@ jobs:
             fi
             exit "$rc"
           }
-          echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
-          echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          ended=$(jq -r '.applicationEndedOn // empty' "$plan")
+          if [[ -n "$ended" ]]; then
+            echo "application_ended=true" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE: application period ended $ended JST; official source not checked." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
+            echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          fi
+      - &verified-access
+        name: Record verified official source access
+        if: "!cancelled() && env.COLLECTION_FETCH_SUCCEEDED == 'true'"
+        run: echo 'Official source checked.'
       # A GitHub lookup failure must not hide a recovered official source.
       - id: compare
         name: Check for an existing source update PR
@@ -181,7 +191,7 @@ jobs:
               collect=true
               echo "$SOURCE: new source revision or changed inputs require preparation." >> "$GITHUB_STEP_SUMMARY"
             fi
-          else
+          elif ! jq -e .applicationEndedOn "$plan" >/dev/null; then
             echo "$SOURCE: no new source revision detected." >> "$GITHUB_STEP_SUMMARY"
           fi
           printf 'collect=%s\nrevision=%s\nattempt=%s\n' "$collect" "$revision" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -223,7 +233,7 @@ jobs:
           retention-days: 14
       - name: Record the source check retry state
         id: timing
-        if: "!cancelled() && steps.interval.outputs.due == 'true'"
+        if: "!cancelled() && steps.interval.outputs.due == 'true' && steps.fetch.outputs.application_ended != 'true'"
         env:
           COMPLETE: ${{ steps.compare.outcome == 'success' && (steps.compare.outputs.collect == 'false' || steps.hold.outputs.cache-hit == 'true') }}
           CHECKED_AT: ${{ steps.fetch.outputs.checked_at }}
@@ -248,6 +258,7 @@ jobs:
       contents: read
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      application_ended: ${{ steps.prepare.outputs.application_ended }}
       attempt: ${{ github.run_attempt }}
       previous: ${{ steps.retry.outputs.previous }}
     env:
@@ -291,10 +302,11 @@ jobs:
         run: |
           set -euo pipefail
           patch="$RUNNER_TEMP/source-update.patch"
+          result="$RUNNER_TEMP/source-prepare-result.txt"
           export COLLECTION_RETRY_HINT="$RUNNER_TEMP/collection-retry.json"
           echo "COLLECTION_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
           timeout --kill-after=15s "$COLLECTION_TIMEOUT" python3 -B scripts/source_pipeline.py prepare --source "$SOURCE" \
-            --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision="$REVISION" --patch "$patch" || {
+            --plan "$RUNNER_TEMP/source-plan/plan.json" --expected-revision="$REVISION" --patch "$patch" | tee "$result" || {
             rc=$?
             echo "COLLECTION_EXIT_CODE=$rc" >> "$GITHUB_ENV"
             if [[ "$rc" == 65 && ! -s "$COLLECTION_RETRY_HINT" ]]; then
@@ -304,12 +316,19 @@ jobs:
             fi
             exit "$rc"
           }
-          echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
+          ended=$(jq -r '.applicationEndedOn // empty' "$result" 2>/dev/null || true)
+          if [[ -n "$ended" ]]; then
+            echo "application_ended=true" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE: application period ended $ended JST; official source not checked." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
+          fi
           if [[ -s "$patch" ]]; then
             git rev-parse HEAD > "$RUNNER_TEMP/base-commit.txt"
             echo 'changed=true' >> "$GITHUB_OUTPUT"
             git apply --stat -- "$patch" | tail -1 >> "$GITHUB_STEP_SUMMARY"
           fi
+      - *verified-access
       - name: Hold this invalid revision for manual review
         if: failure() && steps.prepare.outputs.manual_review == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -390,16 +409,34 @@ jobs:
             echo "COLLECTION_EXIT_CODE=$rc" >> "$GITHUB_ENV"
             exit "$rc"
           }
-          echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
+          ended=$(jq -r '.applicationEndedOn // empty' <<< "$plan")
+          if [[ -n "$ended" ]]; then
+            echo "application_ended=true" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE: application period ended $ended JST; official source not checked." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "COLLECTION_FETCH_SUCCEEDED=true" >> "$GITHUB_ENV"
+          fi
           if ! jq -e --arg revision "$REVISION" '.changed == true and .revision == $revision' <<< "$plan" >/dev/null; then
+            if [[ -n "$ended" ]]; then
+              echo "skip_submission=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::The source edition changed. Start a fresh check on the default branch."
             exit 75
           fi
-          echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          if [[ -z "$ended" ]]; then
+            echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Record verified official source access
+        if: >-
+          !cancelled() && (env.COLLECTION_FETCH_SUCCEEDED == 'true' ||
+          (steps.recheck.outcome == 'skipped' && env.PATCH_ID != '' && needs.check.outputs.checked_at != '' &&
+          needs.prepare.outputs.application_ended != 'true'))
+        run: echo 'Official source checked.'
       - *record-retry
       - *save-retry
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: env.PATCH_ID != ''
+        if: env.PATCH_ID != '' && steps.recheck.outputs.skip_submission != 'true'
         with:
           artifact-ids: ${{ env.PATCH_ID }}
           github-token: ${{ github.token }}
@@ -408,7 +445,7 @@ jobs:
           path: ${{ runner.temp }}/source-patch
       - name: Create the repository publishing token
         id: publisher-token
-        if: env.PATCH_ID != '' && vars.DATA_PUBLISHER_APP_ID != ''
+        if: env.PATCH_ID != '' && steps.recheck.outputs.skip_submission != 'true' && vars.DATA_PUBLISHER_APP_ID != ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ vars.DATA_PUBLISHER_APP_ID }}
@@ -417,7 +454,7 @@ jobs:
           permission-pull-requests: write
           permission-metadata: read
       - name: Submit the verified data for manual review
-        if: env.PATCH_ID != ''
+        if: env.PATCH_ID != '' && steps.recheck.outputs.skip_submission != 'true'
         env:
           GH_TOKEN: ${{ vars.DATA_PUBLISHER_APP_ID == '' && github.token || steps.publisher-token.outputs.token }}
           REVISION: ${{ needs.check.outputs.revision }}
@@ -446,7 +483,10 @@ jobs:
         if: >-
           steps.retry.outputs.preserve != 'true' &&
           (needs.check.outputs.held_stage != 'prepare' || needs.prepare.result == 'success') &&
-          (needs.check.outputs.held_stage != 'review' || steps.recheck.outcome == 'success')
+          (needs.check.outputs.held_stage != 'review' || steps.recheck.outcome == 'success') &&
+          steps.recheck.outputs.application_ended != 'true' &&
+          needs.prepare.outputs.application_ended != 'true' &&
+          (steps.recheck.outputs.checked_at != '' || needs.check.outputs.checked_at != '')
         env:
           CHECKED_AT: ${{ steps.recheck.outputs.checked_at || needs.check.outputs.checked_at }}
         run: |

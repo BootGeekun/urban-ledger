@@ -92,6 +92,20 @@ class JobSignalsTest(unittest.TestCase):
                 job("check (resident-ages) / check", "failure", [step(signals.COMPARE)])]
         self.assertEqual(signals.succeeded_attempts(signals.REGULAR, jobs), {("development-projects", "plan")})
 
+    def test_expired_sale_workflow_does_not_prove_recovery(self):
+        for stage, name in (("check", signals.COMPARE), ("prepare", "Prepare the source update"),
+                            ("review", signals.CONFIRM), ("review", signals.REVIEW)):
+            label = f"check (osaka-sale-offers) / {stage}"
+            attempted = step(name)
+            with self.subTest(stage=stage, step=name):
+                expired = job(label, steps=[attempted, step(signals.VERIFIED_ACCESS, "skipped")])
+                self.assertEqual(signals.successful_steps(signals.REGULAR, expired), set())
+                fetched = job(label, steps=[attempted, step(signals.VERIFIED_ACCESS)])
+                expected = {("osaka-sale-offers", stage)}
+                self.assertEqual(signals.succeeded_attempts(signals.REGULAR, [fetched]), expected)
+                self.assertEqual(signals.succeeded_attempts(signals.REGULAR, [job(label, steps=[attempted])]),
+                                 expected)
+
     def test_ignores_cancelled_matrix_siblings_and_reports_timed_out_job(self):
         jobs = [job("check (resident-ages) / check", "cancelled"),
                 job("check (retail-rent) / review", "skipped"),

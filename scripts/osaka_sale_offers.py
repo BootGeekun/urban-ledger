@@ -1,5 +1,6 @@
 """Read the published asking prices for one Osaka City first-come sale."""
 
+from datetime import date
 import re
 import unicodedata
 
@@ -92,7 +93,10 @@ class SalePage(NoticePage):
 
     def check_offer(self):
         text = normalized("".join(self.fragments)).replace(" ", "")
-        period = "令和8年10月22日(木曜日)から令和8年12月28日(月曜日)まで"
+        deadline = date.fromisoformat(END)
+        weekday = "月火水木金土日"[deadline.weekday()]
+        closing = f"令和{deadline.year - 2018}年{deadline.month}月{deadline.day}日({weekday}曜日)まで"
+        period = "令和8年10月22日(木曜日)から" + closing
         if period not in text:
             raise ValueError("大阪市の申込受付期間が変更されました")
         # The site also labels individual attachments. Their licences do not grant

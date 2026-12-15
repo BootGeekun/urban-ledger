@@ -20,6 +20,7 @@ UPDATE_STAGES = {"check", "prepare", "review"}
 FAILURES = {"failure", "timed_out", "startup_failure"}
 FETCH_STEPS = {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
 
+VERIFIED_ACCESS = "Record verified official source access"
 COMPARE = "Compare the official source with the accepted and proposed revisions"
 PUBLISH_PROJECT = "Publish the collected project history"
 OBSERVER = "Collect changed notices and submit them for review"
@@ -192,9 +193,13 @@ def successful_steps(workflow, job):
     target = _job_target(workflow, job.get("name", ""))
     if not target:
         return set()
-    # A failure in a later GitHub step (for example patch lookup) does not
-    # undo an already completed download. Skips never establish recovery.
-    return {(*target, _step_label(step["name"], target[1])) for step in _steps(job)
+    # A later GitHub failure does not undo a completed download. A successful
+    # exit after the application period ended does not prove a download either.
+    steps = _steps(job)
+    access = next((step for step in steps if step.get("name") == VERIFIED_ACCESS), None)
+    if access is not None and access.get("conclusion") != "success":
+        return set()
+    return {(*target, _step_label(step["name"], target[1])) for step in steps
             if step.get("conclusion") == "success" and step.get("name") in ATTEMPT_STEPS[target[1]]
             and (job["conclusion"] == "success" or _step_label(step["name"], target[1]) in FETCH_STEPS)}
 
