@@ -86,6 +86,9 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
+    env:
+      CHECK_ACCESS_HOLDS: "true"
     outputs:
       sources: ${{ steps.plan.outputs.sources || steps.manual.outputs.sources }}
       collectors: ${{ steps.plan.outputs.collectors }}
@@ -127,6 +130,7 @@ jobs:
         source: ${{ fromJSON(needs.tick.outputs.sources) }}
     permissions:
       actions: read
+      issues: read
       contents: write
       pull-requests: write
     uses: ./.github/workflows/update-source.yml
@@ -147,6 +151,7 @@ jobs:
         (inputs.source == 'all' || (inputs.source == 'development-projects' && !inputs.scheduled))))
     permissions:
       actions: read
+      issues: read
       contents: write
       pull-requests: write
     uses: ./.github/workflows/collect-development-discovery.yml
@@ -166,11 +171,13 @@ jobs:
     concurrency: *reservation-lock
     env:
       NOT_BEFORE: ${{ needs.control.outputs.not_before }}
+      CHECK_ACCESS_HOLDS: "true"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: write
       contents: read
+      issues: read
     steps:
       - *scheduler-checkout
       - name: Recheck ownership and dispatch one successor

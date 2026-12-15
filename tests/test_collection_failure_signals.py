@@ -15,6 +15,24 @@ def job(name, conclusion="success", steps=(), job_id=101):
 
 
 class JobSignalsTest(unittest.TestCase):
+    def test_failed_proposal_lookup_and_successful_source_fetch_are_independent(self):
+        result = job("check (nta-road-maps) / check", "failure",
+                     [step(signals.COMPARE), step("Check for an existing source update PR", "failure")])
+        self.assertEqual(signals.successful_steps(signals.REGULAR, result),
+                         {("nta-road-maps", "check", "compare-source")})
+        self.assertEqual(signals.failed_jobs(signals.REGULAR, [result], "failure"),
+                         [signals.FailedJob(101, "nta-road-maps", "check", "check-proposal", "failure")])
+
+    def test_fetch_can_recover_even_if_later_patch_lookup_fails(self):
+        name = "check (nta-road-maps) / check"
+        later = step("Locate a previously verified patch", "failure")
+        result = job(name, "failure", [step(signals.COMPARE), later])
+        self.assertEqual(signals.successful_steps(signals.REGULAR, result),
+                         {("nta-road-maps", "check", "compare-source")})
+        for conclusion in ("failure", "skipped", "cancelled"):
+            result = job(name, "failure", [step(signals.COMPARE, conclusion), later])
+            self.assertEqual(signals.successful_steps(signals.REGULAR, result), set())
+
     def test_scheduler_failures_are_distinct_from_source_failures(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows" / signals.REGULAR).read_text()
         for stage, steps in signals.SCHEDULER_STEPS.items():
@@ -111,18 +129,25 @@ class FailureCauseTest(unittest.TestCase):
         return signals.classify_failure(self.failed, f"{text}\n##[error]Process completed with exit code {status}.\n")
 
     def test_terminal_http_error_from_collector_drops_suffix(self):
-        for code, transient in [(403, False), (404, False), (408, True), (425, True), (429, True), (503, True)]:
+        for code, transient in [(403, True), (404, False), (408, True), (425, True), (429, True), (503, True)]:
             with self.subTest(code=code):
                 self.assertEqual(self.classify(f"check_retail_rent_update.py: HTTP Error {code}: https://secret", 75),
                                  signals.Cause(f"http-{code}", transient))
 
-    def test_refused_nta_check_reuses_the_existing_incident(self):
+    def test_public_refusal_is_retryable_only_during_source_requests(self):
         self.failed = signals.FailedJob(101, "nta-road-maps", "check", "compare-source", "failure")
         refusal = "update_annual_property.py: HTTP Error 403: NTA refused access"
         self.assertEqual(self.classify(refusal, 77), self.classify(refusal, 65))
-        self.assertFalse(self.classify(refusal, 77).transient)
+        self.assertTrue(self.classify(refusal, 77).transient)
+        original = "update_annual_property.py: Unexpected NTA transport response: index.htm: HTTP Error 403: Forbidden"
+        self.assertEqual(self.classify(original, 65), signals.Cause("http-403", True))
         self.failed = signals.FailedJob(101, "nta-road-maps", "prepare", "prepare-update", "failure")
-        self.assertEqual(self.classify(refusal, 77), signals.Cause("http-403"))
+        self.assertEqual(self.classify(refusal, 77), signals.Cause("http-403", True))
+        for source, stage, step in [("appraisal-roads", "prepare", "prepare-update"),
+                                    ("nta-road-maps", "review", "publisher-token"),
+                                    ("tokyo-eia", "publish", "submit-review")]:
+            self.failed = signals.FailedJob(101, source, stage, step, "failure")
+            self.assertFalse(self.classify(refusal).transient)
 
     def test_transport_failure_requires_a_fatal_line(self):
         self.assertEqual(self.classify("Project history review failed: <urlopen error [Errno -3] Temporary failure in name resolution>"),

@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 
 from extract_retail_rent import PRICE, iso_month, read_table
 from source_update_errors import (
-    RetrySource, TRANSPORT_ERRORS, fail, is_transient, source_transport, validate_source,
+    RetrySource, TRANSPORT_ERRORS, fail, is_transient, retry_after, source_transport, validate_source,
 )
 
 
@@ -58,7 +58,7 @@ def get_response(url, fields=None):
                 except EOFError as error:
                     raise RetrySource("Incomplete compressed e-Stat response") from error
         except TRANSPORT_ERRORS as error:
-            if delay is None or not is_transient(error):
+            if delay is None or not is_transient(error) or retry_after(error):
                 raise
             sleep(delay)
 

@@ -8,7 +8,8 @@ import time
 
 import project_collection_schedule as projects
 import statistics_schedule as statistics
-from source_registry import SCHEDULED_SOURCE_IDS
+from collection_incident_issues import access_holds
+from source_registry import RETRY_ONLY_IDS, SCHEDULED_SOURCE_IDS
 
 
 TIMERS = (73, 133, 193, 373, 613, 793)
@@ -50,7 +51,7 @@ def read_deadlines(ref):
         notices = None
     now = datetime.now(timezone.utc)
     try:
-        stats = statistics.deadlines(SCHEDULED_SOURCE_IDS, stats, ref, now)
+        stats = statistics.deadlines(SCHEDULED_SOURCE_IDS, stats, ref, now, retry_only=RETRY_ONLY_IDS)
     except CACHE_ERRORS:
         print("::warning::Cannot read statistics history. Rechecking under each source lock.")
         stats = dict.fromkeys(SCHEDULED_SOURCE_IDS, now)
@@ -75,7 +76,14 @@ def batch(now, stats, notices):
 
 def next_timer(ref):
     now, stats, notices, _ = read_deadlines(ref)
-    return timer_for(min(*stats.values(), *notices.values()) - now)
+    try:
+        holds = access_holds()
+    except CACHE_ERRORS:
+        # Keep the reservation chain alive. The next batch must verify holds before contacting sites.
+        print("::warning::Cannot read open access holds. Retrying the schedule at the shortest timer.")
+        return TIMERS[0]
+    eligible = [due - now for table in (stats, notices) for key, due in table.items() if key not in holds]
+    return timer_for(min(eligible)) if eligible else TIMERS[-1]
 
 
 def plan():
@@ -85,6 +93,9 @@ def plan():
         # Bootstrap eligibility changes at the boundary. The snapshot contains
         # no attempts in the new window, and the existing wake time still applies.
         collectors = projects.due_sources(sorted(projects.BOOTSTRAP_PHASES), successes, wake)
+    holds = access_holds()
+    sources = [source for source in sources if source not in holds]
+    collectors = [source for source in collectors if source not in holds]
     pause = max(0, min(WINDOW.total_seconds(), wake.timestamp() - time.time()))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
         print(f"統計 {len(sources)}件、開発計画 {len(collectors)}件。まとめて確認するため {pause:.1f}秒待機。", file=summary)

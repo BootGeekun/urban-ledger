@@ -107,6 +107,15 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(call.call_args.args[0].get_method(), "GET")
         sleep.assert_called_once_with(fetch.RETRY_DELAYS[0])
 
+    def test_retry_after_prevents_an_early_local_retry(self):
+        failure = HTTPError(fetch.SOURCE_URL, 429, "unavailable", {"Retry-After": "300"}, None)
+        with (patch.object(fetch, "urlopen", side_effect=failure) as call,
+              patch.object(fetch, "sleep") as sleep,
+              self.assertRaises(HTTPError)):
+            fetch.get_response(fetch.SOURCE_URL)
+        call.assert_called_once()
+        sleep.assert_not_called()
+
 
 class IngestionTests(unittest.TestCase):
     def test_retraction_requires_review_but_price_corrections_pass(self):

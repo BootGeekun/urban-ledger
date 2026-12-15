@@ -91,3 +91,6 @@ SOURCES = build_registry((
 ))
 
 SCHEDULED_SOURCE_IDS = tuple(source.id for source in SOURCES.values() if source.scheduled)
+# Weekly sources retain their own normal trigger. Only an active failed
+# request may join a retry batch on the common timer.
+RETRY_ONLY_IDS = tuple(source.id for source in SOURCES.values() if not source.scheduled)

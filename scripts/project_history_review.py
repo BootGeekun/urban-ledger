@@ -37,6 +37,7 @@ COLLECTOR_CODE = (
     "scripts/project_observation_report.py",
     "scripts/project_sources.py",
     "scripts/project_history_review.py",
+    "scripts/source_update_errors.py",
     "scripts/source_update_pr.py",
 )
 PROJECT_COLLECTOR = "scripts/collect_project_history.py"

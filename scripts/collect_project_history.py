@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 import osaka_city_retail
 import osaka_retail_notices
 from project_observation_report import observation_heading, report_observation, safe_observation_error
+from source_update_errors import record_retry_hint
 
 
 SOURCES = {
@@ -227,6 +228,7 @@ def main():
         body = fetch_page(SOURCES[args.source]["url"])
         added = append_observation(args.source, args.history_dir, body, datetime.now(timezone.utc))
     except Exception as error:
+        record_retry_hint(error)
         report_observation(f"{heading}Result **failed**. Required source check failed **1**.")
         parser.exit(1, f"{args.source}: {safe_observation_error(error)}\n")
     observation = "project facts changed" if added else "unchanged"

@@ -87,12 +87,12 @@ def download(cache_file, year, prefecture, division, key):
             if status == 404:
                 raise ReportsUnavailable(f"{request_id}: reports are unavailable") from None
             if is_transient(exc):
-                raise RetrySource(f"{request_id}: temporary HTTP {status}") from None
+                raise RetrySource(f"{request_id}: temporary HTTP {status}", transport=exc) from None
             raise ManualReview(f"{request_id}: unexpected HTTP {status}; verify API access") from None
         except TRANSPORT_ERRORS as exc:
             entry["error"] = "transport"
             if is_transient(exc):
-                raise RetrySource(f"{request_id}: temporary communication failure") from None
+                raise RetrySource(f"{request_id}: temporary communication failure", transport=exc) from None
             raise ManualReview(f"{request_id}: API connection could not be verified") from None
         except ReportsUnavailable:
             entry.update(status=200, error="no reports")

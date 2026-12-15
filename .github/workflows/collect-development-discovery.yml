@@ -39,6 +39,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
     outputs:
       sources: ${{ steps.sources.outputs.sources }}
       mode: ${{ steps.sources.outputs.mode }}
@@ -52,6 +53,7 @@ jobs:
         id: sources
         env:
           DUE_ONLY: ${{ inputs.due_only }}
+          CHECK_ACCESS_HOLDS: "true"
           CANDIDATES: ${{ inputs.candidates }}
           HISTORY_ONLY: ${{ inputs.history_only }}
           SOURCE: ${{ inputs.source }}
@@ -85,6 +87,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      issues: read
       pull-requests: write
     uses: ./.github/workflows/collect-project-source.yml
     secrets:

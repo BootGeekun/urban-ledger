@@ -9,13 +9,14 @@ import re
 import subprocess
 import sys
 
+from collection_incident_issues import access_holds
+from collection_retry import Retry, SECONDS
 from project_collection_schedule import read_cache_pages, timestamp
 from source_registry import SOURCES, SCHEDULED_SOURCE_IDS
 
 
 PREFIX = "source-check-v1-"
 MARKER = re.compile(r"[0-9]+-[0-9]+-(initial|complete)-(.+)")
-TIMESTAMP = re.compile(r"[1-9][0-9]{0,9}")
 
 
 def selected_sources(source, due_only):
@@ -38,25 +39,29 @@ def next_check(source, checked, now):
     return datetime.fromtimestamp(checked + seconds, timezone.utc)
 
 
-def interval_start(source, state, *, stage="initial"):
-    """A refused NTA request delays the next attempt without claiming success."""
-    if source == "nta-road-maps" and stage == "initial":
-        state = state.removeprefix("denied-")
-    return int(state) if TIMESTAMP.fullmatch(state) else None
+def state_deadline(source, value, now, *, stage="initial"):
+    if stage == "initial":
+        retry = Retry.decode(value, now.timestamp(), source=source)
+        if retry:
+            return retry.deadline
+    return next_check(source, int(value) if SECONDS.fullmatch(value) else None, now)
 
 
-def locked_due(source, marker, now):
+def locked_due(source, marker, now, *, retry_only=False):
     if not marker.is_file():
-        return True
+        return not retry_only
     value = marker.read_bytes().rstrip(b"\n").decode("ascii", errors="replace")
-    return next_check(source, interval_start(source, value), now) <= now
+    if retry_only and not Retry.decode(value, now.timestamp(), source=source):
+        return False
+    return state_deadline(source, value, now) <= now
 
 
-def deadlines(sources, pages, ref, now):
+def deadlines(sources, pages, ref, now, *, retry_only=()):
     """Use the newest *state* per source, including a retry after an earlier success."""
     if not isinstance(pages, list):
         raise ValueError("Expected a list of GitHub cache pages")
     latest = {}
+    candidates = (*sources, *retry_only)
     for page in pages:
         if not isinstance(page, dict) or not isinstance(page.get("actions_caches"), list):
             raise ValueError("Invalid GitHub cache page")
@@ -64,7 +69,7 @@ def deadlines(sources, pages, ref, now):
             if not isinstance(entry, dict) or entry["ref"] != ref:
                 continue
             key = entry["key"]
-            for source in sources:
+            for source in candidates:
                 prefix = f"{PREFIX}{source}-"
                 if not key.startswith(prefix):
                     continue
@@ -72,16 +77,17 @@ def deadlines(sources, pages, ref, now):
                 match = MARKER.fullmatch(key[len(prefix):])
                 # Old markers didn't expose the file contents in their name.
                 # An old/unknown key, a retry, or an ambiguous tie must reach the child.
-                checked = interval_start(source, match[2], stage=match[1]) if match and created <= now else None
+                due = state_deadline(source, match[2], now, stage=match[1]) if match and created <= now else now
+                if source in retry_only and not (match and created <= now and match[1] == "initial"
+                                                 and Retry.decode(match[2], now.timestamp())):
+                    due = None
                 if source not in latest or created > latest[source][0]:
-                    latest[source] = created, checked
-                elif created == latest[source][0] and checked != latest[source][1]:
-                    latest[source] = created, None
+                    latest[source] = created, due
+                elif created == latest[source][0] and due != latest[source][1]:
+                    latest[source] = created, None if source in retry_only else now
                 break
-    result = {}
-    for source in sources:
-        checked = latest.get(source, (None, None))[1]
-        result[source] = next_check(source, checked, now)
+    result = {source: latest.get(source, (None, now))[1] for source in sources}
+    result.update({key: latest[key][1] for key in retry_only if key in latest and latest[key][1] is not None})
     return result
 
 
@@ -96,6 +102,7 @@ def main():
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF"))
     parser.add_argument("--now", help="ISO 8601 with timezone for offline simulations")
     parser.add_argument("--cache-pages", type=Path, help="Use a local JSON array of Actions cache pages")
+    parser.add_argument("--retry-only", action="store_true")
     parser.add_argument("--locked-check", type=Path, help="Check the restored marker inside one collector lock")
     args = parser.parse_args()
     try:
@@ -103,7 +110,8 @@ def main():
         if args.locked_check is not None:
             if args.source not in SOURCES or args.cache_pages or args.due_only:
                 raise ValueError("The locked check requires one registered statistics source")
-            print("true" if locked_due(args.source, args.locked_check, now) else "false")
+            due = locked_due(args.source, args.locked_check, now, retry_only=args.retry_only)
+            print("true" if due and args.source not in access_holds() else "false")
             return
         sources = selected_sources(args.source, args.due_only)
         if args.due_only and not (args.ref or "").startswith("refs/heads/"):
@@ -120,6 +128,8 @@ def main():
                 parser.error("Invalid cache fixture")
             print("::warning::Cannot read statistics timing metadata. Checking each source under its lock.",
                   file=sys.stderr)
+        holds = access_holds()
+        sources = [key for key in sources if key not in holds]
     print(json.dumps(sources, separators=(",", ":")))
 
 

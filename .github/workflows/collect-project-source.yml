@@ -28,6 +28,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
     outputs:
       artifact_id: ${{ steps.candidate.outputs.artifact-id }}
     steps:
@@ -40,10 +41,12 @@ jobs:
         id: interval
         env:
           MODE: ${{ inputs.mode }}
+          CHECK_ACCESS_HOLDS: ${{ inputs.mode == 'due' }}
           SOURCE: ${{ inputs.source }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          sources=$(python3 -B scripts/project_collection_schedule.py --mode "$MODE" --family all --source "$SOURCE")
+          sources=$(python3 -B scripts/project_collection_schedule.py --mode "$MODE" --family all --source "$SOURCE" \
+            --state-file "$RUNNER_TEMP/project-collection-check")
           if [[ "$sources" == '[]' ]]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "$SOURCE is no longer due." >> "$GITHUB_STEP_SUMMARY"
@@ -70,14 +73,34 @@ jobs:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.source }}
+          COLLECTION_TIMEOUT: 12m
         run: |
           result=0
-          python3 -B scripts/project_history_review.py --source "$SOURCE" \
+          export COLLECTION_RETRY_HINT="$RUNNER_TEMP/collection-retry.json"
+          echo "COLLECTION_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          timeout --kill-after=15s "$COLLECTION_TIMEOUT" python3 -B scripts/project_history_review.py --source "$SOURCE" \
             --prepare "$RUNNER_TEMP/project-update" || result=$?
           if [[ -f "$RUNNER_TEMP/project-update/candidate.json" ]]; then
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           fi
+          if [[ "$result" != 0 ]]; then
+            echo "COLLECTION_EXIT_CODE=$result" >> "$GITHUB_ENV"
+          fi
           exit "$result"
+      - name: Record the project collection retry state
+        id: marker
+        if: "!cancelled() && (steps.observation.outcome == 'success' || steps.observation.outcome == 'failure')"
+        env:
+          SOURCE: ${{ inputs.source }}
+          PENDING_PUBLICATION: ${{ steps.observation.outputs.publish == 'true' }}
+        run: python3 -B scripts/record_collection_retry.py collect
+      - name: Record success or keep the source eligible to retry
+        if: "!cancelled() && steps.marker.outcome == 'success' && steps.marker.outputs.preserve != 'true'"
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/project-collection-check
+          # Optional detail or linked PDF failures appear as partial coverage in the step summary.
+          key: project-collection-${{ steps.observation.outcome == 'success' && steps.observation.outputs.publish != 'true' && 'success' || 'retry' }}-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}${{ steps.marker.outputs.suffix }}
       - name: Save the prepared project history
         id: candidate
         if: "!cancelled() && steps.observation.outputs.publish == 'true'"
@@ -87,17 +110,6 @@ jobs:
           path: ${{ runner.temp }}/project-update
           if-no-files-found: error
           retention-days: 14
-      - name: Prepare the check result
-        id: marker
-        if: "!cancelled() && steps.interval.outputs.run == 'true' && steps.candidate.outputs.artifact-id == ''"
-        run: date +%s > "$RUNNER_TEMP/project-collection-check"
-      - name: Record success or keep the source eligible to retry
-        if: "!cancelled() && steps.marker.outcome == 'success'"
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/project-collection-check
-          # Optional detail or linked PDF failures appear as partial coverage in the step summary.
-          key: project-collection-${{ steps.observation.outcome == 'success' && steps.candidate.outcome != 'failure' && 'success' || 'retry' }}-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   publish:
     needs: collect
@@ -154,11 +166,11 @@ jobs:
           python3 -B scripts/project_history_review.py --source "$SOURCE" --publish "$RUNNER_TEMP/project-update"
       - name: Prepare the check result
         id: marker
-        if: "!cancelled()"
+        if: steps.observation.outcome == 'success' && needs.collect.result == 'success'
         run: date +%s > "$RUNNER_TEMP/project-collection-check"
-      - name: Record success or keep the source eligible to retry
-        if: "!cancelled() && steps.marker.outcome == 'success'"
+      - name: Record the completed project collection
+        if: steps.marker.outcome == 'success'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/project-collection-check
-          key: project-collection-${{ steps.observation.outcome == 'success' && needs.collect.result == 'success' && 'success' || 'retry' }}-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: project-collection-success-v1-${{ inputs.source }}-${{ github.run_id }}-${{ github.run_attempt }}

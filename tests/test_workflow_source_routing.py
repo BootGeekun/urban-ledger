@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import statistics_schedule as schedule
 from collection_failure_signals import REGULAR_SOURCES
+from collection_retry import Retry
 from source_registry import ANNUAL_PROPERTY, SALE_OFFERS, SOURCES, SCHEDULED_SOURCE_IDS
 from source_update_pr import COMMON_REVIEW_INPUTS, SOURCE_MODULES, SOURCE_PATHS, TITLES
 from verify_public_data import ROUTES
@@ -29,6 +30,18 @@ REF = "refs/heads/main"
 NOW = datetime(2026, 12, 12, 9, 13, tzinfo=timezone.utc)
 RENT = "retail-rent"
 LAND = "land-prices"
+STATS_FETCH_STEPS = {
+    "check": "Compare the official source with the accepted and proposed revisions",
+    "prepare": "Prepare the source update",
+    "review": "Confirm the source revision before rerunning an older review",
+}
+TIMEOUT_STUB = """
+timeout() {
+  [[ "$1" == --kill-after=15s && "$2" == "$COLLECTION_TIMEOUT" ]] || return 90
+  shift 2
+  "$@"
+}
+"""
 
 
 def marker(source, age=1, state=None, *, ref=REF, stage="initial"):
@@ -39,12 +52,41 @@ def marker(source, age=1, state=None, *, ref=REF, stage="initial"):
             "created_at": creation.isoformat()}
 
 
-def shell_step(name):
-    return dedent(REUSABLE.split(f"name: {name}\n", 1)[1]
+def shell_step(name, workflow=REUSABLE):
+    return dedent(workflow.split(f"name: {name}\n", 1)[1]
                   .split("run: |\n", 1)[1].split("\n      - ", 1)[0])
 
 
 class WorkflowSourceRouting(unittest.TestCase):
+    def test_pr_lookup_failure_does_not_fail_the_completed_source_check(self):
+        stub = r"""
+python3() {
+  if [[ "$2" == scripts/source_pipeline.py ]]; then
+    echo '{"changed":true,"revision":"new"}' > "$RUNNER_TEMP/plan.json"
+  elif [[ "$2" == scripts/source_update_pr.py && "$3" == check ]]; then
+    return 42
+  else
+    return 90
+  fi
+}
+"""
+        with TemporaryDirectory() as tmp:
+            env = {"SOURCE": "nta-road-maps", "RUNNER_TEMP": tmp, "COLLECTION_TIMEOUT": "7m",
+                   "GITHUB_ENV": str(Path(tmp) / "env"), "GITHUB_OUTPUT": str(Path(tmp) / "out")}
+            def execute(name):
+                command = TIMEOUT_STUB + stub + shell_step(name)
+                return subprocess.run(["bash", "-eu", "-c", command], cwd=ROOT, env=env).returncode
+            self.assertEqual(execute(STATS_FETCH_STEPS["check"]), 0)
+            self.assertIn("COLLECTION_FETCH_SUCCEEDED=true", Path(env["GITHUB_ENV"]).read_text())
+            self.assertEqual(execute("Check for an existing source update PR"), 42)
+
+    def test_review_takes_the_last_effective_stage_state_when_stages_rerun(self):
+        prepare, review = REUSABLE.split("\n  prepare:\n", 1)[1].split("\n  review:\n", 1)
+        self.assertIn("previous: ${{ steps.retry.outputs.previous }}", prepare)
+        self.assertIn("PREVIOUS: ${{ needs.prepare.outputs.previous || needs.check.outputs.previous }}", review)
+        self.assertIn("PREVIOUS_ATTEMPT: ${{ needs.prepare.outputs.attempt || needs.check.outputs.attempt }}", review)
+        self.assertIn("github.run_attempt != env.PREVIOUS_ATTEMPT", prepare)
+
     def test_dispatch_registry_and_review_allowlists_agree(self):
         options = json.loads(re.search(r"(?m)^\s*options: (\[[^\n]+\])$", DISPATCH)[1])
         self.assertEqual(options, ["all", *SCHEDULED_SOURCE_IDS, "development-projects"])
@@ -105,6 +147,8 @@ class WorkflowSourceRouting(unittest.TestCase):
         self.assertIn("fromJSON(needs.tick.outputs.sources)", DISPATCH)
         self.assertIn("fail-fast: false", DISPATCH)
         self.assertIn("due_only: ${{ inputs.scheduled }}", DISPATCH)
+        self.assertIn("CHECK_ACCESS_HOLDS: ${{ github.event_name == 'schedule' || inputs.due_only }}", REUSABLE)
+        self.assertIn("GH_TOKEN: ${{ (github.event_name == 'schedule' || inputs.due_only) && github.token || '' }}", REUSABLE)
         self.assertIn("group: data-update-${{ inputs.source }}", REUSABLE)
         self.assertIn("restore-keys: source-check-v1-${{ inputs.source }}-", REUSABLE)
         self.assertIn("-initial-${{ steps.timing.outputs.state }}", REUSABLE)
@@ -121,7 +165,7 @@ class WorkflowSourceRouting(unittest.TestCase):
     def test_child_saves_retry_until_preparation_completes_and_rechecks_under_lock(self):
         interval = shell_step("Recheck the interval after acquiring the source lock").replace(
             "--locked-check", f"--now {NOW.isoformat()} --locked-check")
-        timing = shell_step("Set the next check interval")
+        timing = shell_step("Record the source check retry state")
         with TemporaryDirectory() as tmp:
             state = Path(tmp) / "source-check-time"
             output = Path(tmp) / "out"
@@ -160,33 +204,36 @@ class StatisticsScheduleTest(unittest.TestCase):
         pages = [{"actions_caches": [entry]} for entry in markers]
         return schedule.due_sources([RENT, LAND], pages, REF, NOW)
 
-    def test_http_403_in_each_nta_fetch_stage_records_a_refusal_without_a_hold(self):
-        self.assertEqual(REUSABLE.count("- *record-denial"), 2)
-        self.assertEqual(REUSABLE.count("- *save-denial"), 2)
-        self.assertIn("steps.interval.outputs.due == 'true' && env.NTA_DENIED != 'true'", REUSABLE)
-        with TemporaryDirectory() as tmp:
-            env_file = Path(tmp) / "env"
-            output = Path(tmp) / "out"
-            env = {"RUNNER_TEMP": tmp, "GITHUB_ENV": str(env_file), "GITHUB_OUTPUT": str(output),
-                   "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary"), "REVISION": "abc"}
-            for name in ("Compare the official source with the accepted and proposed revisions",
-                         "Prepare the source update", "Confirm the source revision before rerunning an older review"):
-                for source, code in (("nta-road-maps", 77), ("nta-road-maps", 75), (LAND, 77)):
-                    with self.subTest(name=name, source=source, code=code):
-                        env_file.write_text("")
-                        output.write_text("")
-                        script = f"python3() {{ return {code}; }}\n" + shell_step(name)
-                        proc = subprocess.run(["bash", "-eu", "-c", script], env={**env, "SOURCE": source})
-                        self.assertEqual(proc.returncode, code)
-                        self.assertEqual(env_file.read_text(), "NTA_DENIED=true\n" if (
-                            source == "nta-road-maps" and code == 77) else "")
-                        self.assertEqual(output.read_text(), "")
-                        self.assertFalse((Path(tmp) / "source-needs-review").exists())
-            subprocess.run(["bash", "-eu", "-c", shell_step("Defer the next check after NTA refused access")],
-                           env=env, check=True)
-            state = (Path(tmp) / "source-check-time").read_text()
-            self.assertRegex(state, r"^denied-[1-9][0-9]{9}\n$")
-            self.assertEqual(output.read_text(), f"state={state}")
+    def test_shared_policy_in_all_three_statistics_fetch_stages(self):
+        self.assertNotIn("NTA_DENIED", REUSABLE)
+        self.assertEqual(REUSABLE.count("- *record-retry"), 1)
+        self.assertEqual(REUSABLE.count("- *save-retry"), 1)
+        self.assertIn('record_collection_retry.py "$GITHUB_JOB"', REUSABLE)
+        for stage, name in STATS_FETCH_STEPS.items():
+            for source, code in (("nta-road-maps", 77), (RENT, 75), (LAND, 65)):
+                with self.subTest(stage=stage, source=source, code=code), TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    env_file, output = root / "env", root / "out"
+                    env = {"RUNNER_TEMP": tmp, "GITHUB_ENV": str(env_file), "GITHUB_OUTPUT": str(output),
+                           "GITHUB_STEP_SUMMARY": str(root / "summary"), "REVISION": "abc", "SOURCE": source,
+                           "COLLECTION_TIMEOUT": "7m"}
+                    if code == 65:  # a legacy adapter wrapping 403 in ManualReview
+                        (root / "collection-retry.json").write_text(json.dumps(
+                            {"kind": "denied", "not_before": 0, "http_status": 403}))
+                    stub = f"python3() {{ test -n \"$COLLECTION_RETRY_HINT\" || exit 90; return {code}; }}\n"
+                    script = TIMEOUT_STUB + stub + shell_step(name)
+                    proc = subprocess.run(["bash", "-eu", "-c", script], cwd=ROOT, env=env)
+                    self.assertEqual(proc.returncode, code)
+                    signal = dict(row.split("=", 1) for row in env_file.read_text().splitlines())
+                    self.assertEqual(signal["COLLECTION_EXIT_CODE"], str(code))
+                    self.assertRegex(signal["COLLECTION_STARTED_AT"], r"^[1-9][0-9]+$")
+                    self.assertFalse((root / "source-needs-review").exists())
+                    subprocess.run([sys.executable, "-B", "scripts/record_collection_retry.py", stage],
+                                   cwd=ROOT, env={**env, **signal}, check=True)
+                    raw = (root / "source-check-time").read_text().strip()
+                    retry = Retry.decode(raw, datetime.now(timezone.utc).timestamp())
+                    self.assertEqual((retry.stage, retry.failures, retry.status), (stage, 1, 0 if code == 75 else 403))
+                    self.assertEqual(output.read_text().strip(), "state=" + raw)
 
     def test_sale_review_rerun_reads_the_same_pending_history_without_passing_credentials(self):
         stub = r"""
@@ -202,25 +249,25 @@ python3() {
   fi
 }
 """
-        script = stub + shell_step("Confirm the source revision before rerunning an older review")
+        script = TIMEOUT_STUB + stub + shell_step(STATS_FETCH_STEPS["review"])
         for source in SALE_OFFERS:
             with self.subTest(source=source), TemporaryDirectory() as tmp:
-                env = {"REVISION": "including-pending", "SOURCE": source, "GH_TOKEN": "test", "RUNNER_TEMP": tmp}
+                env = {"REVISION": "including-pending", "SOURCE": source, "GH_TOKEN": "test",
+                       "RUNNER_TEMP": tmp, "GITHUB_OUTPUT": str(Path(tmp) / "out"),
+                       "GITHUB_ENV": str(Path(tmp) / "env"), "COLLECTION_TIMEOUT": "7m"}
                 subprocess.run(["bash", "-eu", "-c", script], env=env, check=True)
 
-    def test_successful_nta_review_recheck_starts_the_interval_at_recovery(self):
-        script = """python3() { echo '{"revision":"abc","changed":true}'; }\n""" + shell_step(
-            "Confirm the source revision before rerunning an older review")
+    def test_successful_review_recheck_starts_the_interval_at_recovery(self):
+        stub = """python3() { echo '{"revision":"abc","changed":true}'; }\n"""
+        script = TIMEOUT_STUB + stub + shell_step(STATS_FETCH_STEPS["review"])
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "out"
-            env = {"GITHUB_OUTPUT": str(output), "REVISION": "abc", "RUNNER_TEMP": tmp}
+            env = {"GITHUB_OUTPUT": str(output), "REVISION": "abc", "RUNNER_TEMP": tmp,
+                   "GITHUB_ENV": str(Path(tmp) / "env"), "COLLECTION_TIMEOUT": "7m"}
             for source in (LAND, "nta-road-maps"):
                 output.write_text("")
                 subprocess.run(["bash", "-eu", "-c", script], env={**env, "SOURCE": source}, check=True)
                 result = output.read_text()
-                if source == LAND:
-                    self.assertEqual(result, "")
-                    continue
                 self.assertRegex(result, r"^checked_at=[1-9][0-9]{9}\n$")
                 seconds = result.strip().split("=")[1]
                 output.write_text("")
@@ -229,17 +276,50 @@ python3() {
                 self.assertEqual(output.read_text(), result)
                 self.assertEqual((Path(tmp) / "source-check-time").read_text().strip(), seconds)
 
-    def test_refused_nta_check_is_deferred_until_the_normal_interval_only_for_that_source(self):
+    def test_hung_collection_reaches_the_workflow_exit_code_recorder(self):
+        project = (WORKFLOWS / "collect-project-source.yml").read_text()
+        shell_steps = {stage: shell_step(name) for stage, name in STATS_FETCH_STEPS.items()}
+        shell_steps["collect"] = shell_step("Collect changed notices and submit them for review", project)
+        for stage, script in shell_steps.items():
+            with self.subTest(stage=stage), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shim = root / "python3"
+                shim.write_text("#!/bin/sh\nexec sleep 30\n")
+                shim.chmod(0o700)
+                env_file = root / "env"
+                env = {"RUNNER_TEMP": tmp, "PATH": f"{root}:/usr/bin:/bin",
+                       "GITHUB_ENV": str(env_file), "GITHUB_OUTPUT": str(root / "out"),
+                       "SOURCE": LAND, "REVISION": "abc", "COLLECTION_TIMEOUT": "0.05s"}
+                result = subprocess.run(["bash", "-eu", "-c", script], cwd=ROOT, env=env, timeout=5)
+                self.assertEqual(result.returncode, 124)
+                self.assertIn("COLLECTION_EXIT_CODE=124", env_file.read_text().splitlines())
+
+    def test_project_records_fetch_before_upload_and_only_verified_publication_completes_it(self):
+        workflow = (WORKFLOWS / "collect-project-source.yml").read_text()
+        collect, publish = workflow.split("\n  publish:\n", 1)
+        self.assertIn("CHECK_ACCESS_HOLDS: ${{ inputs.mode == 'due' }}", collect)
+        self.assertIn("issues: read", collect)
+        self.assertIn("steps.marker.outputs.preserve != 'true'", collect)
+        caller = (WORKFLOWS / "collect-development-discovery.yml").read_text()
+        self.assertIn("issues: read", caller.split("\n  collect:\n")[1])
+        self.assertNotIn("issues: read", publish)
+        self.assertLess(collect.index("record_collection_retry.py collect"),
+                        collect.index("Save the prepared project history"))
+        self.assertIn("PENDING_PUBLICATION: ${{ steps.observation.outputs.publish == 'true' }}", collect)
+        self.assertIn("steps.observation.outcome == 'success' && needs.collect.result == 'success'", publish)
+        self.assertNotIn("retry_suffix", publish)
+
+    def test_legacy_refusal_becomes_one_failed_attempt_only_for_nta(self):
         nta = "nta-road-maps"
         with TemporaryDirectory() as tmp:
             state = Path(tmp) / "source-check-time"
-            for age in (1, 156, 157):
+            for age in (1, 6, 7, 156, 157):
                 denied = f"denied-{int((NOW - timedelta(hours=age)).timestamp())}"
                 state.write_text(denied + "\n")
                 entries = [marker(nta, age + 1, "retry"), marker(nta, age, denied), marker(RENT, age, denied)]
                 due = schedule.due_sources([nta, RENT], [{"actions_caches": entries}], REF, NOW)
-                self.assertEqual(due, [nta, RENT] if age == 157 else [RENT])
-                self.assertEqual(schedule.locked_due(nta, state, NOW), age == 157)
+                self.assertEqual(due, [nta, RENT] if age >= 7 else [RENT])
+                self.assertEqual(schedule.locked_due(nta, state, NOW), age >= 7)
                 self.assertTrue(schedule.locked_due(RENT, state, NOW))
             for bad in ("denied-", "denied-0", "denied-bad", f"denied-{int(NOW.timestamp()) + 1}"):
                 state.write_text(bad)
