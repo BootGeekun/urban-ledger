@@ -4,6 +4,7 @@
 |---|---|---|
 | 売主がいくらで募集しているか | 大阪市の特定の居宅と新城市の特定の宅地。募集の初回観測と、その後の変更 | 公開。出典ごとに既存の定期収集で確認 |
 | 周辺の新規登録・在庫・成約価格が最近どう動いたか | [近畿](#近畿の月別集計)と[中部](chubu-reins.md)の月別集計。掲載のある地域と区分だけを表示 | 個人用。手元で実行し、原表と抽出結果をGitの外に保存 |
+| 最寄り駅の周辺でどのくらいの価格で売れたか | [近畿の駅別成約年報](#近畿の駅別成約年報)。中古マンション・土地の件数と平均値 | 個人用。年度別の原表と改訂履歴をGitの外に保存 |
 | 同じ掲載の価格がいくら下がったか | [保存・集計が許された掲載ID付きのCSV](listing-observations.md)。初回・直前・直近の価格、変化率、値下げ回数と金額 | 個人用。SQLiteに観測を追記し、必要な時に要約CSVを作成 |
 | 過去にいくらで成約したか | [全国・都道府県などの成約統計](housing-market.md)。街模様の国交省APIによる地域別の取引集計も参照 | 公開統計とオンデマンドの集計 |
 
@@ -38,6 +39,38 @@ python3 -B scripts/source_pipeline.py check --source shinshiro-sale-offers
 python3 -B scripts/update_sale_offers.py --source osaka-sale-offers --offline
 python3 -B scripts/update_sale_offers.py --source shinshiro-sale-offers --offline
 ```
+
+## 近畿の駅別成約年報
+
+公益社団法人近畿圏不動産流通機構の[年刊市況レポート](https://www.kinkireins.or.jp/nenpo/)の表23（中古マンション）と表26（土地）を読み取ります。2016〜2025年度のExcelで確認しました。年度は4月から翌年3月です。路線と駅ごとの成約件数、平均価格、平均㎡単価、平均面積、中古マンションの平均築年数が分かります。
+
+- 駅の集計範囲は町域や駅からの一定半径とは一致しません。1件の成約は件数のみを残します。原表に行がない場合は0件とみなしません。
+- 成約物件の構成や平均築年数は年度によって異なります。平均値から特定の住戸の査定額や値下げ幅は求められません。駅別の売出価格、在庫価格、築年帯別の価格もこの2表にはありません。
+- [2025年度の集計条件](https://www.kinkireins.or.jp/webkanri/kanri/wp-content/uploads/2026/09/c7a605047ca8752a2a178285354e5590.pdf)では専有面積・土地面積10㎡以上が対象で、沿線・駅が未入力の物件などは除かれる場合があります。2016〜2020年度の注記に同じ下限の明記はありません。月報の土地は50〜350㎡のため、月報と年報は別の系列です。
+
+### 個人用の取得と確認
+
+出典を明示した引用と、年報データをまとめて再配布することは分けて扱います。後者の許諾は未確認のため、原本・数値・実行結果を公開Git、Actions、街模様の配信対象に含めません。以下はLinux・macOS、Python 3.12での例です。2016年度の旧形式XLSの読み取りに、既存の依存ファイルから `xlrd` を導入します。
+
+```sh
+market_dir="$HOME/.local/share/urban-ledger-market"
+python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
+
+# 2016年度以降の全駅を保存し、鳳の行だけを表示
+python3 -B scripts/collect_kinki_stations.py --store "$market_dir" --history --station 鳳
+
+# 最新年度の確認。過年度の訂正を調べるときは --history を付ける
+python3 -B scripts/collect_kinki_stations.py --store "$market_dir"
+
+# 通信せず、保存した全原本を再検証してから表示
+python3 -B scripts/collect_kinki_stations.py --store "$market_dir" --offline --station 鳳
+```
+
+駅名と任意の `--line` は原表の表記に完全一致する行を表示します。まず駅名だけで調べてください。年度によって路線名の表記が変わることがあります。同じ年度・物件種別・路線名・駅名が複数行あれば原表順に残し、合算しません。沿線欄の数値0は該当行だけ `"0"` とし、実在の路線に推定で割り当てません。
+
+保存先は `<保存先>/kinki-stations/` です。`raw/<SHA-256>.zip` に原本を保存し、`current.json` の `editions` に年度、URL、ハッシュ、ETagを記録します。各年度の採用版の行を `rows` に保持し、`edition` が版の添字（0始まり）を示します。原本の訂正時は旧版も残します。読み取りや照合が失敗した場合は前の集計を維持します。
+
+`fiscalYear` が年度、`propertyType` が `condo` または `land`、`line` と `station` が原表の路線・駅名です。`count` は件数、`priceManYen` は万円、`unitManYenM2` は万円/㎡、`areaM2` は㎡、中古マンションの `ageYears` は年です。`status` は価格・単価・面積が揃えば `available`、欠ければ `missing`、1件で非公表なら `suppressed` です。平均築年数の欠測は独立に `null` とします。
 
 ## 近畿の月別集計
 
