@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-city-eia",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:04:49Z",
+      "sha256": "56dea166fe9d1dc070c955a815657ea9fa0e08a8e7082f0d3afb20837f2dcd14"
+    },
+    {
+      "observedAt": "2026-12-11T08:24:05Z",
+      "sha256": "6cf98159e5175c6dab437a0e17df43ae554327828dbfa5578e32b4a781b7205d"
+    },
+    {
+      "observedAt": "2026-12-12T13:00:01Z",
+      "sha256": "e77a27e48d371dca0eaeae0e5588dcefb4e150bcba7d3a5ea6b80324f291a8dc"
+    },
+    {
+      "observedAt": "2026-12-12T14:34:56Z",
+      "sha256": "900549e9a6c51b921621e13c29bf4c11987caa912ec7726505e06787d49b3bf9"
+    }
+  ]
+}

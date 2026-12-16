@@ -168,7 +168,7 @@ def check_project(source: str, base: str, head: str) -> None:
     paths = {directory: SNAPSHOT}
     try:
         common = git("merge-base", base, head).decode().strip()
-        additions = append_only_changes(common, head, paths)
+        additions = append_only_changes(common, head, paths, source)
         accepted = accepted_files(base, paths)
     except (UpdateError, ValueError):
         raise ProjectReviewRequired("Project branch includes changes outside append-only observations") from None

@@ -9,6 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from project_history_review import ORIGINALS, PUBLISHED
+from project_history_index import index_path
 from refresh_tree import UnsafeRefresh, prepare_commit, verify_step
 from source_update_pr import BOT_EMAIL, Review, TITLES, git, review_commit, sha
 
@@ -94,21 +95,24 @@ class RefreshTests(unittest.TestCase):
     def test_project_refresh_preserves_subject_and_collection_trailer(self):
         subject = "観測記録を更新"
         trailer = f"Project-Collection: {PROJECT} complete"
-        head = self.commit_from(self.base, {observation(PROJECT): b"Pending\n"},
+        head = self.commit_from(self.base, {observation(PROJECT): b"Pending\n", index_path(PROJECT): b"Index\n"},
                                 f"{subject}\n\nExtra body.\n\n{trailer}")
         new_base = self.commit_from(self.base, {
             observation("nagoya-eia"): b"Other publisher\n",
+            index_path("nagoya-eia"): b"Other index\n",
             f"{ORIGINALS}/osaka-pref-eia/{'b' * 64}.pdf": b"%PDF-example\n",
             REGISTRY: b"Other statistics\n",
         })
         refresh = prepare_commit(PROJECT, self.base, head, new_base)
         verify_step(PROJECT, self.base, head, new_base, refresh)
+        self.assertEqual(git("show", f"{refresh}:{index_path(PROJECT)}"), b"Index\n")
         self.assertEqual(message(refresh), f"{subject}\n\nRoutine-Refresh: {head} {new_base}\n{trailer}\n")
 
     def test_project_holds_changes_from_same_collector_or_publisher(self):
         head = self.commit_from(self.base, {observation(PROJECT): b"Pending\n"},
                                 f"Observation\n\nProject-Collection: {PROJECT} complete")
         for path in (observation(PROJECT), observation("osaka-city-planning-inspections"),
+                     index_path(PROJECT), index_path("osaka-city-planning-inspections"),
                      f"{ORIGINALS}/osaka-city-planning-inspections/{'b' * 64}.pdf"):
             with self.subTest(path=path):
                 new_base = self.commit_from(self.base, {path: b"Main\n"})

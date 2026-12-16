@@ -17,6 +17,7 @@ SOURCE = "osaka-naniwasuji"
 REVIEW_BRANCH = f"automation/project-history-{SOURCE}"
 REVIEW_REF = f"refs/heads/{REVIEW_BRANCH}"
 DIRECTORY = f"{review.PUBLISHED}/{SOURCE}"
+INDEX = review.index_path(SOURCE)
 FIRST = "2026-12-11T12-00-00Z.json"
 SECOND = "2026-12-18T12-00-00Z.json"
 THIRD = "2026-12-25T12-00-00Z.json"
@@ -42,6 +43,9 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         path = Path(DIRECTORY, FIRST)
         path.parent.mkdir(parents=True)
         path.write_bytes(b'"A"\n')
+        index = Path(INDEX)
+        index.parent.mkdir(parents=True)
+        index.write_bytes(review.index_bytes(SOURCE, [(FIRST, path.read_bytes())]))
         Path("scripts").mkdir()
         self.collector_path = "scripts/collect_project_history.py"
         Path(self.collector_path).write_text("# collector v1\n")
@@ -95,8 +99,11 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         tip = self.review_tip()
         self.git("merge-base", "--is-ancestor", pending_tip, tip)
         self.assertEqual(self.git("diff", "--name-status", base, tip).splitlines(), [
-            f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
+            f"M\t{INDEX}", f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
         ])
+        indexed = json.loads(self.git("show", f"{tip}:{INDEX}"))["observations"]
+        self.assertEqual([record["sha256"] for record in indexed],
+                         [hashlib.sha256(raw).hexdigest() for raw in (b'"A"\n', b'"B"\n', b'"A"\n')])
         self.assertEqual(self.git("show", f"{tip}:{DIRECTORY}/{THIRD}"), '"A"')
         self.assertEqual(review.branch_tips("refs/heads/main")["refs/heads/main"], base)
 
@@ -123,7 +130,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         tip = self.review_tip()
         self.assertEqual(self.git("show", "-s", "--format=%P", tip).split(), [pending, base])
         self.assertEqual(self.git("diff", "--name-status", f"{base}...{tip}").splitlines(), [
-            f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
+            f"M\t{INDEX}", f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
         ])
         self.assertEqual(self.git("show", f"{tip}:README.md"), "unrelated change")
         self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", tip))
@@ -178,7 +185,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
                 review.publish(SOURCE)
             tip = self.review_tip()
             self.assertEqual(self.git("diff", "--name-status", "main", tip).splitlines(), [
-                f"A\t{DIRECTORY}/{SECOND}", f"A\t{original}",
+                f"M\t{INDEX}", f"A\t{DIRECTORY}/{SECOND}", f"A\t{original}",
             ])
             self.assertEqual(self.git("show", f"{tip}:{original}"), pdf.decode())
             self.assertEqual(self.pr.call_args.args[2], tip)
@@ -260,7 +267,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         latest = review.branch_tips("refs/heads/main")["refs/heads/main"]
         self.assertNotEqual(latest, original_base)
         self.assertEqual(self.git("diff", "--name-status", f"{latest}...{tip}"),
-                         f"A\t{DIRECTORY}/{SECOND}")
+                         f"M\t{INDEX}\nA\t{DIRECTORY}/{SECOND}")
 
 
     def test_changed_collector_on_default_branch_blocks_review_of_pending_history(self):

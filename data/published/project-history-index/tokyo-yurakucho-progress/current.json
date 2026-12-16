@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "tokyo-yurakucho-progress",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T07:18:21Z",
+      "sha256": "4d41be9f1be3948f358b6f322fa3b54486eec68893e6551712bb8907f0d20eff"
+    }
+  ]
+}

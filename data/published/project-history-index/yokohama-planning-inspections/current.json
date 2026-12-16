@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "yokohama-planning-inspections",
+  "observations": [
+    {
+      "observedAt": "2026-12-13T00:22:23Z",
+      "sha256": "cc615edc45c127e1f7ee734df57c566cc9374c6590db706bdbe84ca78cbb0808"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "tokyo-yurakucho",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T07:18:22Z",
+      "sha256": "61ecadfeb289a148487bfcf747791070f5229b08cc6f701a99bfeb44b6207061"
+    }
+  ]
+}

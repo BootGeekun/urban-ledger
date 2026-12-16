@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "source": "tokyo-planning-council",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:05:02Z",
+      "sha256": "594f7f64652eb05e5b124218877de05575b9439026c8e1f32323c9c4572fb193"
+    },
+    {
+      "observedAt": "2026-12-11T08:24:03Z",
+      "sha256": "e5e07af1bfc1fd6f18e27a69888e689c408fbd18804dc416690a6067128f1e91"
+    },
+    {
+      "observedAt": "2026-12-12T11:25:59Z",
+      "sha256": "9771799a4abf8dd7b61ed5e2b919f05fdb44d1544c9270ce11b7986fb813a0ff"
+    }
+  ]
+}

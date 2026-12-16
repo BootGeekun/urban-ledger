@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-retail-new-fy2026",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T07:25:26Z",
+      "sha256": "0e6c584c1a3962cef7b1cf4d9d322d946623229c8944f116227fa190c31c3ac1"
+    }
+  ]
+}

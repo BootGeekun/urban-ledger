@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "tokyo-eia",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:04:58Z",
+      "sha256": "5f96044481dfb31c759b71df2b1a8023cadae7d8fe8b25a3753515af8d9e6c9c"
+    }
+  ]
+}

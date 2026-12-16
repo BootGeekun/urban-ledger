@@ -6,6 +6,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from project_history_review import ORIGINALS, PDF_NAME, PUBLISHED, SNAPSHOT
+from project_history_index import INDEXES
 from project_sources import COLLECTOR_DOMAINS
 from annual_property_paths import permitted as annual_path
 from source_registry import ANNUAL_PROPERTY
@@ -54,6 +55,7 @@ def _owners(path):
     parent, _, collector = directory.rpartition("/")
     if collector in COLLECTOR_DOMAINS and (
         (parent == PUBLISHED and SNAPSHOT.fullmatch(name)) or
+        (parent == INDEXES and name == "current.json") or
         (parent == ORIGINALS and PDF_NAME.fullmatch(name))
     ):
         return {collector}
