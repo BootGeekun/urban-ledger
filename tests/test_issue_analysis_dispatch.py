@@ -44,7 +44,7 @@ def sender_code():
     return textwrap.dedent(snippet)
 
 
-def run_sender(candidates, event="schedule", outcomes=None, *, issue="0"):
+def run_sender(candidates, event="schedule", outcomes=None, *, issue="0", retry=""):
     calls = []
     outcomes = list(outcomes or [])
 
@@ -55,7 +55,7 @@ def run_sender(candidates, event="schedule", outcomes=None, *, issue="0"):
             raise outcome
         return outcome
 
-    env = {"CANDIDATES": candidates, "MANUAL_ISSUE": issue, "GITHUB_EVENT_NAME": event}
+    env = {"CANDIDATES": candidates, "MANUAL_ISSUE": issue, "GITHUB_EVENT_NAME": event, "RETRY_RUN_ID": retry}
     with patch.dict(os.environ, env), patch.object(subprocess, "run", side_effect=fake_run), redirect_stdout(StringIO()):
         exec(compile(sender_code(), "dispatch-issue-analysis.yml", "exec"), {})
     return calls
@@ -171,6 +171,16 @@ class DispatchTests(unittest.TestCase):
                 run_sender("[]", "workflow_dispatch", issue=issue)
         with self.assertRaisesRegex(SystemExit, "not confirmed"):
             run_sender("[]", "workflow_dispatch", outcomes=[TimeoutError("secret")], issue="105")
+
+    def test_only_manual_dispatch_can_request_recovery_of_a_specific_run(self):
+        calls = run_sender("", "workflow_dispatch", issue="105", retry="1234567890")
+        self.assertEqual(calls[0]["inputs"],
+                         {"issue_number": "105", "operation": "incident", "retry_run_id": "1234567890"})
+        for event in ("workflow_run", "schedule"):
+            self.assertNotIn("retry_run_id", run_sender("[105]", event, retry="123")[0]["inputs"])
+        for number, run_id in (("0", "123"), ("105", "-1"), ("105", "123\n"), ("105", "0")):
+            with self.subTest(number=number, run_id=run_id), self.assertRaises(SystemExit):
+                run_sender("", "workflow_dispatch", issue=number, retry=run_id)
 
     def test_sender_dispatches_all_distinct_incidents_in_order(self):
         calls = run_sender("[51, 52, 53, 54, 55, 51]", "workflow_run")

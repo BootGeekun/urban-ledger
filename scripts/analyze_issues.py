@@ -109,7 +109,7 @@ def main():
         def authorize(operation, issue, reserved_at):
             return admit(read_live, ANALYSIS_REPO, operation, issue,
                          run_id=int(os.environ["GITHUB_RUN_ID"]), run_number=int(os.environ["GITHUB_RUN_NUMBER"]),
-                         now=reserved_at)
+                         now=reserved_at, retry_run_id=os.getenv("RETRY_RUN_ID", ""))
 
         packet = run(
             os.environ["OPERATION"], os.environ["ISSUE_NUMBER"], authorize=authorize,

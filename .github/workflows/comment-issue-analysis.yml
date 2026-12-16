@@ -1,10 +1,6 @@
 name: Comment on a verified collection incident
 on:
   workflow_call:
-    inputs:
-      issue_number:
-        required: true
-        type: number
     secrets:
       packet:
         required: true
@@ -37,6 +33,7 @@ jobs:
       - name: Recheck the incident and publish one diagnosis
         env:
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          # Read the original dispatch string. The publisher checks it against the validated packet.
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
           ANALYSIS_PACKET: ${{ secrets.packet }}
         run: python3 -B scripts/publish_issue_analysis.py
