@@ -34,6 +34,8 @@ python3 scripts/collect_project_history.py --source tokyo-yurakucho
 python3 scripts/collect_project_history.py --source tokyo-yurakucho-progress
 python3 scripts/collect_project_history.py --source osaka-retail-new-fy2026
 python3 scripts/collect_project_history.py --source osaka-city-retail-inspections
+python3 scripts/project_history_index.py --output data/published/project-history-index
+python3 scripts/verify_project_history.py
 ```
 
 [定期収集](../.github/workflows/check-data-updates.yml) は起動時に、鉄道・大型店を含む[収集対象](development-discovery.md)ごとの最終成功時刻を確認します。前回の成功から6日13時間（157時間）以上たった対象を照会します。[Collect official project history](../.github/workflows/collect-project-history.yml) で `source` に `osaka-city-retail-inspections` を指定するとこの一覧だけをすぐに確認できます。空欄なら鉄道・大型店の5対象を確認します。前回のPRが未マージの場合もレビューブランチ上の観測を含めて比較し、変更があれば収集対象ごとのPRに追記します。通信障害時は[共通の再試行期限](update-timing.md#取得失敗時の再試行)を使います。検証・採用後に `main` に入ります。[初回・再試行の扱い](development-discovery.md)

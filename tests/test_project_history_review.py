@@ -50,8 +50,10 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.collector_path = "scripts/collect_project_history.py"
         Path(self.collector_path).write_text("# collector v1\n")
         Path("data/unrelated").write_text("unrelated data")
+        self.git("add", DIRECTORY, "scripts")
+        self.git("commit", "-qm", "Observation before indexes")
         self.git("add", ".")
-        self.git("commit", "-qm", "Add first observation")
+        self.git("commit", "-qm", "Add index")
         self.git("push", "-q", "origin", "main")
         self.unrelated_blob = self.git("rev-parse", "main:data/unrelated")
         checkout = root / "checkout"
@@ -81,6 +83,42 @@ class ProjectHistoryReviewTest(unittest.TestCase):
 
     def review_tip(self):
         return review.branch_tips(REVIEW_REF).get(REVIEW_REF)
+
+    def old_candidate(self, base):
+        pending = {f"{DIRECTORY}/{SECOND}": review.sha(review.git("hash-object", "-w", "--stdin", input=b'"B"\n'))}
+        with TemporaryDirectory() as temp:
+            tree = review.review_tree(base, pending, Path(temp))
+        tip = review.review_commit(base, tree, "Add observation only\n")
+        self.git("push", "-q", "origin", f"{tip}:{REVIEW_REF}")
+        self.expected_history[SECOND] = b'"B"\n'
+        return tip
+
+    def test_retry_rebuilds_pre_index_pending_observation_when_source_did_not_change(self):
+        base = self.git("rev-parse", "main^")
+        old = self.old_candidate(base)
+        with self.assertRaisesRegex(review.UpdateError, "index does not match"):
+            review.append_only_changes(base, old, {DIRECTORY: review.SNAPSHOT}, SOURCE)
+        self.publication(THIRD, b'"B"\n')
+        tip = self.review_tip()
+        self.assertNotEqual(old, tip)
+        self.assertEqual(self.git("show", "-s", "--format=%P", tip).split(), [old, self.git("rev-parse", "main")])
+        self.assertEqual(self.git("show", f"{tip}:{INDEX}"),
+                         review.index_bytes(SOURCE, self.expected_history.items()).decode().strip())
+        self.assertFalse(review.read_review(SOURCE).legacy)
+        self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", tip))
+
+        # A manual squash can leave the old branch behind. It now has nothing to resubmit.
+        self.git("merge", "--squash", tip)
+        self.git("commit", "-qm", "Adopt both")
+        self.git("push", "-q", "origin", "main", f"+{old}:{REVIEW_REF}")
+        self.pr.reset_mock()
+        self.publication(THIRD, b'"B"\n')
+        self.pr.assert_not_called()
+
+    def test_never_repairs_missing_indexes_from_a_modern_branch(self):
+        self.old_candidate(self.git("rev-parse", "main"))
+        with self.assertRaisesRegex(review.UpdateError, "index does not match"):
+            review.read_review(SOURCE)
 
     def test_pending_observations_survive_failed_pr_and_value_reversal(self):
         base = self.git("rev-parse", "main")

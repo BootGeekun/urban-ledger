@@ -53,6 +53,10 @@ class ProjectIndexTests(unittest.TestCase):
             path.write_bytes(index.rebuild(root, source))
         index.verify_indexes(root)
         target = root / index.index_path(SOURCE)
+        target.chmod(0o755)
+        with self.assertRaises(ValueError):
+            index.verify_indexes(root)
+        target.chmod(0o644)
         extra = target.parent / "extra.json"
         extra.write_bytes(target.read_bytes())
         with self.assertRaises(ValueError):

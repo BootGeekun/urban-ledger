@@ -93,6 +93,8 @@ Python 3.12、lxml、pdftotextを使います。対象の一覧は `python3 scri
 ```sh
 python3 scripts/collect_development_discovery.py --source osaka-city-planning-inspections
 python3 scripts/collect_development_discovery.py --source yokohama-planning-inspections
+python3 scripts/project_history_index.py --output data/published/project-history-index
+python3 scripts/verify_project_history.py
 ```
 
 作業用に保存する場合は `--history-dir` と `--originals-dir` で観測・原本のディレクトリを別々に指定できます。

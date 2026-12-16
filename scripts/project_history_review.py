@@ -91,7 +91,7 @@ def next_index(base, source, changes):
         raise UpdateError("Could not extend the accepted project history index") from exc
 
 
-def append_only_changes(base, tip, directories, source):
+def append_only_changes(base, tip, directories, source, *, legacy=False):
     raw = git("diff-tree", "--raw", "--no-commit-id", "--no-renames", "-r", "-z", base, tip)
     entries = iter(raw.removesuffix(b"\0").split(b"\0"))
     changes = {}
@@ -110,6 +110,10 @@ def append_only_changes(base, tip, directories, source):
         changes[path] = sha(blob)
     # The single mutable companion is only valid as an exact projection of the new records.
     if changes or index:
+        # Only read_review may import observations from before the first index.
+        # The admission policy never opts in to accepting a missing companion.
+        if legacy and not index and any(path.startswith(f"{PUBLISHED}/{source}/") for path in changes):
+            return changes
         if (not index or not any(path.startswith(f"{PUBLISHED}/{source}/") for path in changes)
                 or remote_git("cat-file", "blob", index) != next_index(base, source, changes)):
             raise UpdateError("Project history index does not match the new observations")
@@ -304,6 +308,7 @@ class Review:
     directories: dict[str, re.Pattern]
     accepted: dict[str, str]
     pending: dict[str, str]
+    legacy: bool = False
 
 
 def read_review(source, prepared=None):
@@ -327,16 +332,18 @@ def read_review(source, prepared=None):
     accepted = accepted_files(base, directories)
     common = None
     pending = {}
+    legacy = False
     if tip:
         common = sha(git("merge-base", base, tip))
-        for path, blob in append_only_changes(common, tip, directories, source).items():
+        legacy = not git("ls-tree", "-z", common, "--", index_path(source))
+        for path, blob in append_only_changes(common, tip, directories, source, legacy=legacy).items():
             if path in accepted:
                 if accepted[path] != blob:
                     raise UpdateError(f"Conflicting versions of {path}")
             else:
                 pending[path] = blob
     return Review(collector, f"{project}の事業履歴を更新", code_paths, base_branch, branch,
-                  base, tip, common, directories, accepted, pending)
+                  base, tip, common, directories, accepted, pending, legacy)
 
 
 def prepare(source, output):
@@ -419,7 +426,7 @@ def publish_candidate(source, candidate):
     if not new and not review.pending:
         raise UpdateError("The prepared update contains no pending or new observations")
     base_ref, ref = f"refs/heads/{review.base_branch}", f"refs/heads/{review.branch}"
-    if new:
+    if new or (review.pending and review.legacy):
         if source in INSPECTION_VALIDATORS and review.pending:
             check_pending_inspection_review(review)
         changes = review.pending | new | additions

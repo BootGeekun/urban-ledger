@@ -78,7 +78,7 @@ def verify_indexes(root):
         raise ValueError("Project indexes do not match the collector roster")
     for source in COLLECTOR_DOMAINS:
         path = root / index_path(source)
-        if (path.parent.is_symlink() or path.is_symlink() or not path.is_file()
+        if (path.parent.is_symlink() or path.is_symlink() or not path.is_file() or path.stat().st_mode & 0o111
                 or list(path.parent.iterdir()) != [path] or path.read_bytes() != rebuild(root, source)):
             raise ValueError(f"Project index differs from retained history for {source}")
 
