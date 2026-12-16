@@ -7,28 +7,31 @@ import os
 import re
 import sys
 
-from collection_incident_issues import _bot_authored, _has_marker, _pages
-from issue_analysis_admission import MAX_AGE
+from collection_incident_issues import _bot_authored, _has_marker
+from issue_analysis_admission import MARKER, MAX_AGE, already_diagnosed
 from issue_analysis_evidence import ANALYSIS_REPO, checked_body
 from issue_analysis_report import render_report
 from report_collection_incidents import API_ROOT, GitHub
 
 
-MARKER = "<!-- collection-analysis:v1 -->"
 REPO_PATH = f"/repos/{ANALYSIS_REPO}"
 
 
 def publish(api, issue, packet, *, now):
     # Routing comes from the verified dispatch, never from generated content.
     if (not re.fullmatch(r"[1-9][0-9]{0,15}", issue)
-            or not isinstance(packet, dict) or packet.keys() != {"issue", "body_sha256", "report", "usage"}
+            or not isinstance(packet, dict)
+            or packet.keys() != {"issue", "body_sha256", "started_at", "report", "usage"}
             or type(packet["issue"]) is not int or packet["issue"] != int(issue)
             or not re.fullmatch(r"[a-f0-9]{64}", packet["body_sha256"])):
         raise ValueError("Invalid publication request")
+    started = datetime.fromisoformat(packet["started_at"])
+    if started.tzinfo is None or started > now or now - started >= MAX_AGE:
+        return "stale analysis"
     body = render_report(packet["report"], packet["usage"]) + "\n\n" + MARKER
     target = f"{REPO_PATH}/issues/{issue}"
     comments = f"{target}/comments"
-    if any(_bot_authored(row) and _has_marker(row, MARKER) for row in _pages(api, comments)):
+    if already_diagnosed(api, ANALYSIS_REPO, issue):
         return "already posted"
 
     # Check after pagination. A newer collection can have resolved this incident during inference.
@@ -41,8 +44,8 @@ def publish(api, issue, packet, *, now):
     if hashlib.sha256(current.encode()).hexdigest() != packet["body_sha256"]:
         return "issue body changed"
     opened = datetime.fromisoformat(item["created_at"])
-    if opened > now or now - opened >= MAX_AGE:
-        return "outside the new-issue window"
+    if opened > started:
+        return "issue postdates analysis"
 
     # A lost response is ambiguous. Do not retry a POST.
     with api.request("POST", comments, {"body": body}) as response:

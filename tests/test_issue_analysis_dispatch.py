@@ -1,4 +1,4 @@
-"""New issue creation is the only event allowed to request analysis."""
+"""Only trusted incident numbers cross the analysis dispatch boundary."""
 
 from contextlib import redirect_stdout
 from io import BytesIO, StringIO
@@ -16,7 +16,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from collection_incident_issues import BOT_ID, BOT_LOGIN, upsert_issue
-from report_collection_incidents import GitHub
+from issue_analysis_admission import MARKER, pending_incidents
+from report_collection_incidents import GitHub, main
 
 
 REPO = "BootGeekun/urban-ledger"
@@ -31,7 +32,9 @@ def response(payload, status=201):
 
 
 def ticket(number):
-    return {"number": number, "state": "open", "user": BOT, "comments": 0}
+    return {"number": number, "state": "open", "user": BOT, "comments": 0,
+            "created_at": "2026-12-10T01:03:04Z",
+            "body": "<!-- collection-incident:v1:" + "a"*64 + " -->\n<!-- collection-occurrence:v1:10:1:22 -->"}
 
 
 def sender_code():
@@ -41,7 +44,7 @@ def sender_code():
     return textwrap.dedent(snippet)
 
 
-def run_sender(created, event="schedule", outcomes=None):
+def run_sender(candidates, event="schedule", outcomes=None, *, issue="0"):
     calls = []
     outcomes = list(outcomes or [])
 
@@ -52,7 +55,7 @@ def run_sender(created, event="schedule", outcomes=None):
             raise outcome
         return outcome
 
-    env = {"CREATED": created, "GITHUB_EVENT_NAME": event}
+    env = {"CANDIDATES": candidates, "MANUAL_ISSUE": issue, "GITHUB_EVENT_NAME": event}
     with patch.dict(os.environ, env), patch.object(subprocess, "run", side_effect=fake_run), redirect_stdout(StringIO()):
         exec(compile(sender_code(), "dispatch-issue-analysis.yml", "exec"), {})
     return calls
@@ -76,7 +79,7 @@ class DispatchTests(unittest.TestCase):
                 self.api("POST", ENDPOINT, payload={})
             with self.assertRaises(TimeoutError):
                 self.api("POST", ENDPOINT, payload={})
-        self.assertEqual(self.output.read_text().splitlines(), ["created=[11]", "created=[11, 12]"])
+        self.assertEqual(self.output.read_text().splitlines(), ["candidates=[11]", "candidates=[11, 12]"])
 
     def test_non_creations_cannot_enqueue(self):
         for method, suffix, code, change in [
@@ -106,7 +109,68 @@ class DispatchTests(unittest.TestCase):
             for run in (209, 209, 210):
                 upsert_issue(self.api, REPO, "source|check|compare-source|job-failed",
                              "source", "check", "job-failed", run, 1, 22)
-        self.assertEqual(self.output.read_text().splitlines(), ["created=[42]"])
+        self.assertEqual(self.output.read_text().splitlines(), ["candidates=[42]"])
+
+    def test_reconcile_only_unreserved_open_incidents_and_ignore_forged_markers(self):
+        issues = [
+            ticket(1), {**ticket(2), "locked": True}, {**ticket(3), "state": "closed"},
+            {**ticket(4), "user": {**BOT, "id": 44}}, {**ticket(5), "pull_request": {}},
+            {**ticket(6), "body": ticket(6)["body"] + "\n<!-- collection-recovered:v1:now -->"},
+            {**ticket(7), "body": "ordinary issue"}, {**ticket(8), "comments": 1},
+            {**ticket(9), "comments": 2}, ticket(10), ticket(11), ticket(12),
+        ]
+        def read(method, url, payload=None):
+            self.assertEqual(method, "GET")
+            if "?state=open" in url:
+                return response(issues, 200)
+            if "/8/comments?" in url:
+                return response([{"user": BOT, "body": MARKER}], 200)
+            if "/9/comments?" in url:
+                return response([{"user": {"id": 44}, "body": MARKER}, {"user": BOT, "body": "再発"}], 200)
+            self.assertIn("analyze-issues.yml/runs", url)
+            row = {"event": "workflow_dispatch", "head_branch": "main", "actor": BOT,
+                   "created_at": "2026-12-12T01:00:00Z"}
+            return response({"workflow_runs": [
+                {**row, "run_number": 3, "display_title": "Issue analysis / incident / 10", "status": "queued"},
+                {**row, "run_number": 2, "display_title": "Issue analysis / incident / 11", "conclusion": "failure"},
+                {**row, "run_number": 1, "display_title": "Issue analysis / history / 12",
+                 "actor": {"id": 3, "login": "owner"}},
+            ]}, 200)
+        with patch.object(self.api, "request", side_effect=read):
+            self.assertEqual([i["number"] for i in pending_incidents(self.api, REPO, exclude=[1])], [9, 12])
+
+    @patch("report_collection_incidents.report")
+    @patch("report_collection_incidents.audit_scheduler_failures", return_value=[])
+    @patch("report_collection_incidents.pending_incidents", return_value=[ticket(105)])
+    def test_scheduled_audit_finds_missed_incidents_and_manual_reporting_stays_read_only(self, find, audit, report):
+        env = {"GITHUB_REPOSITORY": REPO, "GH_TOKEN": "dummy", "DEFAULT_BRANCH": "main",
+               "GITHUB_EVENT_NAME": "schedule", "RUN_ID": "22", "ATTEMPT": "1"}
+        with patch.dict(os.environ, env), redirect_stdout(StringIO()):
+            main()
+            self.assertEqual(self.output.read_text(), "candidates=[105]\n")
+            report.return_value = ["incident updated"]
+            os.environ["GITHUB_EVENT_NAME"] = "workflow_dispatch"
+            main()
+            find.assert_called_once()
+            os.environ["GITHUB_EVENT_NAME"] = "workflow_run"
+            main()
+            self.assertEqual(find.call_count, 2)
+            self.assertEqual(self.output.read_text().splitlines(), ["candidates=[105]"] * 2)
+            find.side_effect = TimeoutError("secret")
+            with patch("builtins.print") as printer:
+                main()
+                self.assertIn("::warning::", str(printer.call_args_list))
+                self.assertNotIn("secret", str(printer.call_args_list))
+            self.assertEqual(self.output.read_text().splitlines(), ["candidates=[105]"] * 2)
+
+    def test_manual_dispatch_accepts_one_number_and_does_not_mask_transport_failures(self):
+        calls = run_sender("ignored", "workflow_dispatch", issue="105")
+        self.assertEqual(calls, [{"ref": "main", "inputs": {"operation": "incident", "issue_number": "105"}}])
+        for issue in ("", "01", "105\n", "105,106", "-1", "9007199254740992"):
+            with self.subTest(issue=issue), self.assertRaises(SystemExit):
+                run_sender("[]", "workflow_dispatch", issue=issue)
+        with self.assertRaisesRegex(SystemExit, "not confirmed"):
+            run_sender("[]", "workflow_dispatch", outcomes=[TimeoutError("secret")], issue="105")
 
     def test_sender_dispatches_all_distinct_incidents_in_order(self):
         calls = run_sender("[51, 52, 53, 54, 55, 51]", "workflow_run")
@@ -137,15 +201,15 @@ class DispatchTests(unittest.TestCase):
         for path, job, event in [("report-collection-incidents", "report", "workflow_run"),
                                  ("check-data-updates", "audit", "schedule")]:
             text = (workflows / f"{path}.yml").read_text()
-            writer, handoff = text.split(f"\n  {job}:\n", 1)[1].split("\n  analyze-new:\n", 1)
+            writer, handoff = text.split(f"\n  {job}:\n", 1)[1].split("\n  analyze-incidents:\n", 1)
             self.assertIn("group: collection-incident-writer", writer)
-            self.assertIn("steps.incidents.outputs.created", writer)
+            self.assertIn("steps.incidents.outputs.candidates", writer)
             self.assertIn("id: incidents", writer)
             self.assertNotIn("actions: write", writer)
             self.assertNotIn("id-token", writer)
             self.assertIn(f"needs: {job}", handoff)
             self.assertIn(f"github.event_name == '{event}'", handoff)
-            self.assertIn(f"needs.{job}.outputs.created != ''", handoff)
+            self.assertIn(f"needs.{job}.outputs.candidates != ''", handoff)
             self.assertIn("uses: ./.github/workflows/dispatch-issue-analysis.yml", handoff)
             self.assertNotIn("issues: write", handoff)
         sender = (workflows / "dispatch-issue-analysis.yml").read_text()

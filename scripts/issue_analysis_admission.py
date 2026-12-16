@@ -4,11 +4,14 @@ from datetime import datetime, timedelta, timezone
 import re
 import time
 
-from collection_incident_issues import BOT_ID, BOT_LOGIN
+from collection_incident_issues import (
+    BOT_ID, BOT_LOGIN, OCCURRENCE, _bot_authored, _bot_incident, _has_marker, _matches, _pages,
+)
 
 
 JST = timezone(timedelta(hours=9))
 ANALYSIS = ".github/workflows/analyze-issues.yml"
+MARKER = "<!-- collection-analysis:v1 -->"
 TITLE = re.compile(r"Issue analysis / (history|incident) / ([1-9][0-9]{0,15})")
 MAX_AGE = timedelta(hours=24)
 PENDING_TITLES = (None, "", "Analyze collection issues")
@@ -47,12 +50,18 @@ def admit(read, repo, operation, issue, *, run_id, run_number, now):
             time.sleep(2)
 
 
-def _run_history(read, repo, run_number):
-    """Yield a contiguous history starting at this run, loading older pages on demand."""
+def already_diagnosed(api, repo, issue):
+    comments = f"/repos/{repo}/issues/{issue}/comments"
+    return any(_bot_authored(row) and _has_marker(row, MARKER) for row in _pages(api, comments))
+
+
+def _run_history(read, repo, run_number=None):
+    """Read a contiguous history starting at this run, or the newest during reconciliation."""
     endpoint = f"/repos/{repo}/actions/workflows/analyze-issues.yml/runs?per_page=100"
     page = 0
     by_number = {}
-    for number in range(run_number, 0, -1):
+    number = run_number
+    while number is None or number > 0:
         while number not in by_number:
             if page and (len(by_number) < 100 or number >= min(by_number)):
                 message = ("Waiting for this dispatch to appear" if number == run_number
@@ -67,7 +76,57 @@ def _run_history(read, repo, run_number):
             if by_number and older and max(older) >= min(by_number):
                 raise HistoryPending("Ambiguous run history across pages")
             by_number = older
+            if number is None:
+                if not by_number:
+                    return
+                number = max(by_number)
         yield by_number[number]
+        number -= 1
+
+
+def _reservations(history, cutoff, previous=None):
+    for row in history:
+        when = _stamp(row["created_at"])
+        if previous is not None and when > previous:
+            raise ValueError("Unexpected analysis run chronology")
+        if when < cutoff:
+            break
+        previous = when
+        if row["head_branch"] != "main" or row["event"] != "workflow_dispatch" or not _run_actor(row)[1]:
+            continue
+        title = row["display_title"]
+        if title in PENDING_TITLES:
+            raise HistoryPending("Waiting for a prior dispatch title")
+        if title in {"Issue analysis / connect / 0", "Issue analysis / probe / 0"}:
+            continue
+        match = TITLE.fullmatch(title)
+        if not match:
+            raise ValueError("Unrecognized analysis reservation")
+        if match[1] == "incident":
+            yield match[2], when
+
+
+def pending_incidents(api, repo, *, exclude=()):
+    """Find open bot incidents missed by the hand-off. Admission rechecks races before inference."""
+    pending = {}
+    for item in _pages(api, f"/repos/{repo}/issues", "?state=open"):
+        number = item.get("number")
+        if (type(number) is not int or not 0 < number <= 9007199254740991 or number in exclude
+                or item.get("state") != "open" or item.get("locked") or not _bot_incident(item)
+                or "<!-- collection-recovered:" in item["body"] or len(_matches(item, OCCURRENCE)) != 1):
+            continue
+        if item.get("comments") != 0 and already_diagnosed(api, repo, number):
+            continue
+        pending[str(number)] = item
+    if pending:
+        oldest = min(_stamp(item["created_at"]) for item in pending.values())
+        history = _run_history(lambda url: api("GET", url), repo)
+        for number, when in _reservations(history, oldest):
+            if number in pending and when >= _stamp(pending[number]["created_at"]):
+                del pending[number]
+                if not pending:
+                    break
+    return list(pending.values())
 
 
 def _check(read, repo, operation, issue, run_id, run_number, now):
@@ -94,37 +153,24 @@ def _check(read, repo, operation, issue, run_id, run_number, now):
     if (operation == "history" and login != repo.split("/", 1)[0].casefold()
             or operation != "history" and not is_bot):
         raise ValueError("Unexpected analysis run actor")
-    if created > current + timedelta(minutes=1):
+    if created > current + timedelta(minutes=1) or current - created >= MAX_AGE:
         return "stale dispatch"
+    cutoff = current - MAX_AGE
     if operation == "incident":
         item = read(f"/repos/{repo}/issues/{issue}")
         if item.get("state") != "open":
             return "incident no longer open"
         if item.get("locked"):
             return "incident locked"
-        opened = _stamp(item["created_at"])
-        if opened > created or current - opened >= MAX_AGE:
-            return "outside the new-issue window"
+        if "<!-- collection-recovered:" in (item.get("body") or ""):
+            return "incident recovered"
+        cutoff = _stamp(item["created_at"])
+        if cutoff > created:
+            return "issue postdates dispatch"
+        if item.get("comments") != 0 and already_diagnosed(lambda _, url: read(url), repo, issue):
+            return "already posted"
 
-    previous = created
-    for row in history:
-        when = _stamp(row["created_at"])
-        if when > previous:
-            raise ValueError("Unexpected analysis run chronology")
-        if when < current - MAX_AGE:
-            break
-        previous = when
-        if row["head_branch"] != "main" or row["event"] != "workflow_dispatch":
-            continue
-        title = row["display_title"]
-        if title in PENDING_TITLES:
-            raise HistoryPending("Waiting for a prior dispatch title")
-        if title in {"Issue analysis / connect / 0", "Issue analysis / probe / 0"}:
-            continue
-        match = TITLE.fullmatch(title)
-        if not match:
-            raise ValueError("Unrecognized analysis reservation")
-        if operation == "incident" and match.groups() == ("incident", issue):
-            if _run_actor(row)[1]:
-                return "duplicate incident"
+    for reserved, _ in _reservations(history, cutoff, created):
+        if operation == "incident" and reserved == issue:
+            return "duplicate incident"
     return None
