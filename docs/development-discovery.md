@@ -16,6 +16,23 @@
 | `pref.aichi.jp`（愛知県） | `aichi-eia` | [環境アセス事業一覧](https://www.pref.aichi.jp/site/assessment/jigyo-list.html) |
 | `mlit.go.jp`（国土交通省） | `mlit-urban-certifications` | [認定民間都市再生事業計画](https://www.mlit.go.jp/toshi/crd_machi_tk_000016.html) |
 
+## 地域の年表から観測履歴を参照する
+
+収集対象別に `data/published/project-history-index/<収集対象ID>/current.json` を配信します。
+`observations` は観測時刻 `observedAt`（UTC）の昇順です。時刻のコロンをハイフンに置き換えると
+`data/published/project-history/<収集対象ID>/<時刻>.json` を特定できます。
+ファイルを受け取ったら、JSONを解析する前に受信したバイト列の SHA-256 と目録の `sha256` を照合します。
+観測時刻は収集側が変更を確認した時刻です。公表日、着工日、完成予定日は各資料の記載から個別に判断します。
+
+観測記録と原本は追記専用です。変化があった収集対象の目録だけを同じPRで更新します。
+自動取り込みでは、既存の目録に追加分の時刻とハッシュを加えた結果に完全一致する場合だけ目録の変更を認めます。
+新しい収集対象を加える際は初回の観測と目録を一緒にレビューします。全件の再生成と照合には次のコマンドを使います。
+
+```sh
+python3 -B scripts/project_history_index.py --output data/published/project-history-index
+python3 -B scripts/verify_project_history.py
+```
+
 ## 開発計画の一覧から案件を識別する方法
 
 | 公表元・掲載ページ | 収集範囲・識別方法 |
@@ -76,6 +93,8 @@ Python 3.12、lxml、pdftotextを使います。対象の一覧は `python3 scri
 ```sh
 python3 scripts/collect_development_discovery.py --source osaka-city-planning-inspections
 python3 scripts/collect_development_discovery.py --source yokohama-planning-inspections
+python3 scripts/project_history_index.py --output data/published/project-history-index
+python3 scripts/verify_project_history.py
 ```
 
 作業用に保存する場合は `--history-dir` と `--originals-dir` で観測・原本のディレクトリを別々に指定できます。

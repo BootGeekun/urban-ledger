@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "source": "aichi-eia",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:08:50Z",
+      "sha256": "f7ccf3d239554e200349a5dc4447846d1325441cee88b38efe3810a10146949f"
+    },
+    {
+      "observedAt": "2026-12-11T08:23:38Z",
+      "sha256": "cb842599809f820ac805626ae32159b1b6687e3e279a1e85365dcc3f0aef05c2"
+    },
+    {
+      "observedAt": "2026-12-11T08:34:25Z",
+      "sha256": "44707655f0e4d14c289be55caffde6860c9cbec9a7c05820f5864cd0e90748cc"
+    },
+    {
+      "observedAt": "2026-12-11T08:44:29Z",
+      "sha256": "24ba72b97d479d00dfe4da700a2ef72bc3c7dad96d5c9506349ff47677821ad3"
+    },
+    {
+      "observedAt": "2026-12-12T02:20:29Z",
+      "sha256": "1cc2f7936cd4061753401323b42d337897641f548cb736e8e4380da833bc32d5"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "yokohama-eia",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:05:02Z",
+      "sha256": "d52ba35b7895d7c7fb2ba68de65f13238d8c100ef1d43d5b2822198b09394c56"
+    }
+  ]
+}

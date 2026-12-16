@@ -94,6 +94,7 @@ ROUTES.update({
     "data/raw/station-passengers/": Route(STATION, (LAND_STATION,)),
     "data/raw/development-discovery/": Route("project-history", ("project-history",)),
     "data/published/project-history/": Route("project-history", ("project-history",)),
+    "data/published/project-history-index/": Route("project-history", ("project-history",)),
     **{f"data/published/{name}/": Route(LAND_STATION, (LAND_STATION,)) for name in STATION_OUTPUTS},
 })
 

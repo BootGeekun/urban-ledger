@@ -17,6 +17,7 @@ SOURCE = "osaka-naniwasuji"
 REVIEW_BRANCH = f"automation/project-history-{SOURCE}"
 REVIEW_REF = f"refs/heads/{REVIEW_BRANCH}"
 DIRECTORY = f"{review.PUBLISHED}/{SOURCE}"
+INDEX = review.index_path(SOURCE)
 FIRST = "2026-12-11T12-00-00Z.json"
 SECOND = "2026-12-18T12-00-00Z.json"
 THIRD = "2026-12-25T12-00-00Z.json"
@@ -42,12 +43,17 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         path = Path(DIRECTORY, FIRST)
         path.parent.mkdir(parents=True)
         path.write_bytes(b'"A"\n')
+        index = Path(INDEX)
+        index.parent.mkdir(parents=True)
+        index.write_bytes(review.index_bytes(SOURCE, [(FIRST, path.read_bytes())]))
         Path("scripts").mkdir()
         self.collector_path = "scripts/collect_project_history.py"
         Path(self.collector_path).write_text("# collector v1\n")
         Path("data/unrelated").write_text("unrelated data")
+        self.git("add", DIRECTORY, "scripts")
+        self.git("commit", "-qm", "Observation before indexes")
         self.git("add", ".")
-        self.git("commit", "-qm", "Add first observation")
+        self.git("commit", "-qm", "Add index")
         self.git("push", "-q", "origin", "main")
         self.unrelated_blob = self.git("rev-parse", "main:data/unrelated")
         checkout = root / "checkout"
@@ -78,6 +84,42 @@ class ProjectHistoryReviewTest(unittest.TestCase):
     def review_tip(self):
         return review.branch_tips(REVIEW_REF).get(REVIEW_REF)
 
+    def old_candidate(self, base):
+        pending = {f"{DIRECTORY}/{SECOND}": review.sha(review.git("hash-object", "-w", "--stdin", input=b'"B"\n'))}
+        with TemporaryDirectory() as temp:
+            tree = review.review_tree(base, pending, Path(temp))
+        tip = review.review_commit(base, tree, "Add observation only\n")
+        self.git("push", "-q", "origin", f"{tip}:{REVIEW_REF}")
+        self.expected_history[SECOND] = b'"B"\n'
+        return tip
+
+    def test_retry_rebuilds_pre_index_pending_observation_when_source_did_not_change(self):
+        base = self.git("rev-parse", "main^")
+        old = self.old_candidate(base)
+        with self.assertRaisesRegex(review.UpdateError, "index does not match"):
+            review.append_only_changes(base, old, {DIRECTORY: review.SNAPSHOT}, SOURCE)
+        self.publication(THIRD, b'"B"\n')
+        tip = self.review_tip()
+        self.assertNotEqual(old, tip)
+        self.assertEqual(self.git("show", "-s", "--format=%P", tip).split(), [old, self.git("rev-parse", "main")])
+        self.assertEqual(self.git("show", f"{tip}:{INDEX}"),
+                         review.index_bytes(SOURCE, self.expected_history.items()).decode().strip())
+        self.assertFalse(review.read_review(SOURCE).legacy)
+        self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", tip))
+
+        # A manual squash can leave the old branch behind. It now has nothing to resubmit.
+        self.git("merge", "--squash", tip)
+        self.git("commit", "-qm", "Adopt both")
+        self.git("push", "-q", "origin", "main", f"+{old}:{REVIEW_REF}")
+        self.pr.reset_mock()
+        self.publication(THIRD, b'"B"\n')
+        self.pr.assert_not_called()
+
+    def test_never_repairs_missing_indexes_from_a_modern_branch(self):
+        self.old_candidate(self.git("rev-parse", "main"))
+        with self.assertRaisesRegex(review.UpdateError, "index does not match"):
+            review.read_review(SOURCE)
+
     def test_pending_observations_survive_failed_pr_and_value_reversal(self):
         base = self.git("rev-parse", "main")
         self.pr.side_effect = review.UpdateError("PR creation failed")
@@ -95,8 +137,11 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         tip = self.review_tip()
         self.git("merge-base", "--is-ancestor", pending_tip, tip)
         self.assertEqual(self.git("diff", "--name-status", base, tip).splitlines(), [
-            f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
+            f"M\t{INDEX}", f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
         ])
+        indexed = json.loads(self.git("show", f"{tip}:{INDEX}"))["observations"]
+        self.assertEqual([record["sha256"] for record in indexed],
+                         [hashlib.sha256(raw).hexdigest() for raw in (b'"A"\n', b'"B"\n', b'"A"\n')])
         self.assertEqual(self.git("show", f"{tip}:{DIRECTORY}/{THIRD}"), '"A"')
         self.assertEqual(review.branch_tips("refs/heads/main")["refs/heads/main"], base)
 
@@ -123,7 +168,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         tip = self.review_tip()
         self.assertEqual(self.git("show", "-s", "--format=%P", tip).split(), [pending, base])
         self.assertEqual(self.git("diff", "--name-status", f"{base}...{tip}").splitlines(), [
-            f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
+            f"M\t{INDEX}", f"A\t{DIRECTORY}/{SECOND}", f"A\t{DIRECTORY}/{THIRD}",
         ])
         self.assertEqual(self.git("show", f"{tip}:README.md"), "unrelated change")
         self.assertNotIn("Project-Collection:", self.git("show", "-s", "--format=%B", tip))
@@ -178,7 +223,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
                 review.publish(SOURCE)
             tip = self.review_tip()
             self.assertEqual(self.git("diff", "--name-status", "main", tip).splitlines(), [
-                f"A\t{DIRECTORY}/{SECOND}", f"A\t{original}",
+                f"M\t{INDEX}", f"A\t{DIRECTORY}/{SECOND}", f"A\t{original}",
             ])
             self.assertEqual(self.git("show", f"{tip}:{original}"), pdf.decode())
             self.assertEqual(self.pr.call_args.args[2], tip)
@@ -260,7 +305,7 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         latest = review.branch_tips("refs/heads/main")["refs/heads/main"]
         self.assertNotEqual(latest, original_base)
         self.assertEqual(self.git("diff", "--name-status", f"{latest}...{tip}"),
-                         f"A\t{DIRECTORY}/{SECOND}")
+                         f"M\t{INDEX}\nA\t{DIRECTORY}/{SECOND}")
 
 
     def test_changed_collector_on_default_branch_blocks_review_of_pending_history(self):

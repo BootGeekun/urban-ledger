@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-city-planning-inspections",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:04:56Z",
+      "sha256": "82bff2efc8ca204c2831f732a010050c7976a48f014fafcf382c80e10122528a"
+    }
+  ]
+}

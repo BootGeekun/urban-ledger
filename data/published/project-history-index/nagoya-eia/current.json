@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "source": "nagoya-eia",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:04:49Z",
+      "sha256": "dec4367a7fbe373f9b3e745661bbbfea1b87ee0bff62719c715f2a0c5b697292"
+    },
+    {
+      "observedAt": "2026-12-11T08:24:09Z",
+      "sha256": "31cfa71871364a4a9978362a8a966ec73880b922aab0e8fcb67dff27ff3d53ae"
+    },
+    {
+      "observedAt": "2026-12-12T14:50:13Z",
+      "sha256": "c052ef88900d2456cb201bbfe86464aecbb6e8db0eb225971b975dac023f3a96"
+    }
+  ]
+}

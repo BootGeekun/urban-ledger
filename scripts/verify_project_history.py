@@ -18,6 +18,7 @@ from discovery_fetch import MAX_PDF_BYTES as MAX_FINGERPRINT_BYTES, PDF_HEADER, 
 from discovery_osaka import PLANNING
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import MAX_PDF_BYTES, ORIGINALS, PUBLISHED, SNAPSHOT, validate_inspection
+from project_history_index import verify_indexes
 from project_sources import PROJECT_SOURCES, verify_collector_urls
 
 
@@ -252,6 +253,7 @@ def main():
     args = parser.parse_args()
     try:
         count = verify(base=args.base)
+        verify_indexes(ROOT)
     except (OSError, subprocess.CalledProcessError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Verified {count} project observations across {len(PROJECT_SOURCES)} sources and {len(SOURCES)} collectors")

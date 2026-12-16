@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-pref-eia",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:04:57Z",
+      "sha256": "7c84d7e137d53f4489843cfd68e192aa127adcfa1542aa73f6ab56bd22b72772"
+    },
+    {
+      "observedAt": "2026-12-11T08:23:35Z",
+      "sha256": "cb3e5888efa1604b00d08a608524b8c7b164bd8cdf3799f3c8a7aa829f35b911"
+    },
+    {
+      "observedAt": "2026-12-12T14:35:02Z",
+      "sha256": "3bc8a25353a8e947b5629300f089ddfd7e9bf03c9375296535082b62c7873bc5"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
 from collect_project_history import SOURCES as HISTORY_SOURCES
+from project_history_index import index_path, rebuild
 from project_update_policy import PROGRESS, PUBLISHED, RETAIL, check_project
 
 
@@ -60,7 +61,13 @@ class ProjectUpdatePolicyTest(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", *args], text=True).strip()
 
-    def commit(self):
+    def commit(self, *, refresh=True):
+        if refresh:
+            for directory in Path(PUBLISHED).iterdir():
+                if any(directory.glob("*.json")):
+                    path = Path(index_path(directory.name))
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(rebuild(Path.cwd(), directory.name))
         self.git("add", "-A")
         self.git("commit", "-qm", "Record project data")
         return self.git("rev-parse", "HEAD")
@@ -122,6 +129,21 @@ class ProjectUpdatePolicyTest(unittest.TestCase):
         max(Path(PUBLISHED, DISCOVERY).glob("*.json")).unlink()
         with self.assertRaisesRegex(ValueError, "outside append-only observations"):
             check_project(DISCOVERY, self.base, self.commit())
+
+    def test_missing_forged_or_unrelated_index_needs_review(self):
+        self.write(DISCOVERY, FIRST, self.evidence())
+        for label, change in [
+            ("unchanged", lambda: None),
+            ("forged", lambda: Path(index_path(DISCOVERY)).write_text("{}")),
+            ("deleted", lambda: Path(index_path(DISCOVERY)).unlink()),
+            ("unrelated", lambda: Path(index_path(RETAIL)).write_text("{}")),
+        ]:
+            with self.subTest(label=label):
+                change()
+                with self.assertRaisesRegex(ValueError, "outside append-only observations"):
+                    check_project(DISCOVERY, self.base, self.commit(refresh=False))
+                self.git("checkout", "-q", "--detach", self.base)
+                self.write(DISCOVERY, FIRST, self.evidence())
 
     def test_candidate_cannot_insert_before_newer_accepted_observation(self):
         self.write(DISCOVERY, FIRST, self.evidence())

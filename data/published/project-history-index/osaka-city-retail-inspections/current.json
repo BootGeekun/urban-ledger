@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "osaka-city-retail-inspections",
+  "observations": [
+    {
+      "observedAt": "2026-12-12T23:01:42Z",
+      "sha256": "abee0bb847fe23bf26ba2572e424b7157271b062dd7a94695e1704f8e8e2c675"
+    }
+  ]
+}

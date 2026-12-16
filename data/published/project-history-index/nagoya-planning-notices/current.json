@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "source": "nagoya-planning-notices",
+  "observations": [
+    {
+      "observedAt": "2026-12-11T08:04:49Z",
+      "sha256": "f28cadcee76e2ad94339ecb46b5a1fb4c7394e9051e3d55fd7b85b13d8031549"
+    },
+    {
+      "observedAt": "2026-12-11T08:23:38Z",
+      "sha256": "04ab821eb616f50100877227ea08d14170a3e458e446c76e711e5f299ea40aa0"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from time import sleep
 
 import discovery_yokohama
 import osaka_city_retail
+from project_history_index import PUBLISHED, SNAPSHOT, index_bytes, index_path
 from source_update_pr import BOT_NAME, SHA, UpdateError, git, report, review_commit, run, sha
 
 
@@ -24,7 +25,6 @@ SOURCE_TITLES = {
     "tokyo-yurakucho": "有楽町線延伸",
     "tokyo-yurakucho-progress": "有楽町線延伸の工事進捗",
 }
-PUBLISHED = "data/published/project-history"
 ORIGINALS = "data/raw/development-discovery"
 ARCHIVE_SOURCE = "osaka-city-planning-inspections"
 PDF_NAME = re.compile(r"[0-9a-f]{64}\.pdf")
@@ -36,6 +36,7 @@ COLLECTOR_CODE = (
     "scripts/collect_project_history.py",
     "scripts/project_observation_report.py",
     "scripts/project_sources.py",
+    "scripts/project_history_index.py",
     "scripts/project_history_review.py",
     "scripts/source_update_errors.py",
     "scripts/source_update_pr.py",
@@ -45,7 +46,6 @@ DISCOVERY_COLLECTOR = "scripts/collect_development_discovery.py"
 DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, "scripts/project_collection_schedule.py", ":(glob)scripts/discovery_*.py",
                   "requirements-development-discovery.txt")
 SOURCE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-SNAPSHOT = re.compile(r"[0-9]{4}(?:-[0-9]{2}){2}T[0-9]{2}(?:-[0-9]{2}){2}Z\.json")
 
 INSPECTION_VALIDATORS = {
     osaka_city_retail.SOURCE_ID: osaka_city_retail.validate_candidate,
@@ -80,19 +80,43 @@ def branch_tips(*refs):
     return {ref: sha(commit.encode()) for commit, ref in (line.split("\t") for line in lines)}
 
 
-def append_only_changes(base, tip, directories):
+def next_index(base, source, changes):
+    """Use the accepted index prefix so a sparse checkout needs only the new observations."""
+    snapshots = ((Path(path).name, remote_git("cat-file", "blob", blob))
+                 for path, blob in sorted(changes.items()) if path.startswith(f"{PUBLISHED}/{source}/"))
+    previous = remote_git("cat-file", "blob", f"{base}:{index_path(source)}")
+    try:
+        return index_bytes(source, snapshots, previous)
+    except (KeyError, ValueError, TypeError) as exc:
+        raise UpdateError("Could not extend the accepted project history index") from exc
+
+
+def append_only_changes(base, tip, directories, source, *, legacy=False):
     raw = git("diff-tree", "--raw", "--no-commit-id", "--no-renames", "-r", "-z", base, tip)
     entries = iter(raw.removesuffix(b"\0").split(b"\0"))
     changes = {}
+    index = None
     for info, path_bytes in zip(entries, entries):
         old_mode, new_mode, _, blob, status = info.removeprefix(b":").split()
         path = os.fsdecode(path_bytes)
+        if (path == index_path(source) and old_mode == new_mode == b"100644" and status == b"M"):
+            index = sha(blob)
+            continue
         directory, _, name = path.rpartition("/")
         pattern = directories.get(directory)
         if (old_mode != b"000000" or new_mode != b"100644" or status != b"A"
                 or not pattern or not pattern.fullmatch(name)):
             raise UpdateError(f"Unexpected review branch change: {path!r}")
         changes[path] = sha(blob)
+    # The single mutable companion is only valid as an exact projection of the new records.
+    if changes or index:
+        # Only read_review may import observations from before the first index.
+        # The admission policy never opts in to accepting a missing companion.
+        if legacy and not index and any(path.startswith(f"{PUBLISHED}/{source}/") for path in changes):
+            return changes
+        if (not index or not any(path.startswith(f"{PUBLISHED}/{source}/") for path in changes)
+                or remote_git("cat-file", "blob", index) != next_index(base, source, changes)):
+            raise UpdateError("Project history index does not match the new observations")
     return changes
 
 
@@ -284,10 +308,12 @@ class Review:
     directories: dict[str, re.Pattern]
     accepted: dict[str, str]
     pending: dict[str, str]
+    legacy: bool = False
 
 
 def read_review(source, prepared=None):
     collector, project, code_paths = source_settings(source)
+    code_paths = (*code_paths, index_path(source))
     base_branch = os.environ["BASE_BRANCH"]
     branch = f"automation/project-history-{source}"
     base_ref, ref = f"refs/heads/{base_branch}", f"refs/heads/{branch}"
@@ -306,16 +332,18 @@ def read_review(source, prepared=None):
     accepted = accepted_files(base, directories)
     common = None
     pending = {}
+    legacy = False
     if tip:
         common = sha(git("merge-base", base, tip))
-        for path, blob in append_only_changes(common, tip, directories).items():
+        legacy = not git("ls-tree", "-z", common, "--", index_path(source))
+        for path, blob in append_only_changes(common, tip, directories, source, legacy=legacy).items():
             if path in accepted:
                 if accepted[path] != blob:
                     raise UpdateError(f"Conflicting versions of {path}")
             else:
                 pending[path] = blob
     return Review(collector, f"{project}の事業履歴を更新", code_paths, base_branch, branch,
-                  base, tip, common, directories, accepted, pending)
+                  base, tip, common, directories, accepted, pending, legacy)
 
 
 def prepare(source, output):
@@ -398,11 +426,14 @@ def publish_candidate(source, candidate):
     if not new and not review.pending:
         raise UpdateError("The prepared update contains no pending or new observations")
     base_ref, ref = f"refs/heads/{review.base_branch}", f"refs/heads/{review.branch}"
-    if new:
+    if new or (review.pending and review.legacy):
         if source in INSPECTION_VALIDATORS and review.pending:
             check_pending_inspection_review(review)
+        changes = review.pending | new | additions
+        index = next_index(base, source, changes)
+        changes[index_path(source)] = sha(git("hash-object", "-w", "--stdin", input=index))
         with TemporaryDirectory() as temp:
-            tree = review_tree(base, review.pending | new | additions, Path(temp))
+            tree = review_tree(base, changes, Path(temp))
         message = review.title
         if plan.get("complete") is True and not review.pending:
             message += f"\n\nProject-Collection: {source} complete"

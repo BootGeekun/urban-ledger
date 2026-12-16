@@ -83,6 +83,7 @@ class VerificationRoutes(unittest.TestCase):
         checks, _ = verifier.select_checks([
             "data/raw/development-discovery/review.json",
             "data/published/project-history/current.json",
+            "data/published/project-history-index/osaka-city-eia/current.json",
         ])
         self.assertEqual(checks, ("project-history",))
 
