@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collection_incident_issues import BOT_ID, BOT_LOGIN
-from issue_analysis_admission import ANALYSIS, JST, admit
+from issue_analysis_admission import ANALYSIS, JST, MARKER, admit
 
 
 NOW = datetime(2026, 12, 14, 0, 10, tzinfo=JST)
@@ -31,7 +31,7 @@ def reservation(number, operation="incident", issue=None, created_at="2026-12-13
 class AdmissionTests(unittest.TestCase):
     def decide(self, rows, operation="incident", number=None, issue=None, **fields):
         number = number or len(rows)
-        ticket = {"state": "open", "created_at": "2026-12-13T15:05:00Z", **fields}
+        ticket = {"state": "open", "comments": 0, "created_at": "2026-12-13T15:05:00Z", **fields}
         api = Mock(side_effect=[{"workflow_runs": rows}, ticket])
         return admit(api, REPO, operation, str(number if issue is None else issue),
                      run_id=500 + number, run_number=number, now=NOW)
@@ -69,18 +69,41 @@ class AdmissionTests(unittest.TestCase):
         rows = [yesterday, reservation(2), reservation(3)]
         self.assertIsNone(self.decide([yesterday], issue=4, created_at="2026-12-13T14:58:00Z"))
         self.assertIsNone(self.decide(rows + [reservation(4, issue=77)], issue=77))
-        self.assertEqual(self.decide(rows + [reservation(4)]), "duplicate incident")
+        self.assertEqual(self.decide(rows + [reservation(4)], created_at="2026-12-13T14:58:00Z"),
+                         "duplicate incident")
         self.assertEqual(self.decide([reservation(1), reservation(2, issue=1)], issue=1), "duplicate incident")
 
     def test_prior_connection_and_probe_can_be_in_history(self):
         rows = [reservation(1, "probe", 0), reservation(2, "connect", 0), reservation(3)]
         self.assertIsNone(self.decide(rows))
 
-    def test_reject_stale_closed_or_future_incidents(self):
+    def test_older_incident_can_be_diagnosed_once_even_after_a_history_run(self):
+        opened = "2026-12-10T15:10:00Z"
+        previous = reservation(1, "history", 105, created_at="2026-12-11T15:10:00Z")
+        current = reservation(2, issue=105)
+        self.assertIsNone(self.decide([previous, current], issue=105, created_at=opened))
+        for state in ("failure", "cancelled", "success", "skipped"):
+            earlier = reservation(1, issue=105, conclusion=state, created_at="2026-12-11T15:10:00Z")
+            self.assertEqual(self.decide([earlier, current], issue=105, created_at=opened), "duplicate incident")
+
+    def test_posted_marker_prevents_inference_even_if_history_is_unavailable(self):
+        comment = {"user": {**BOT, "type": "Bot"}, "body": f"診断済み\n\n{MARKER}"}
+        ticket = {"state": "open", "created_at": "2026-12-10T15:10:00Z", "comments": 101}
+        rows = {"workflow_runs": [reservation(5, issue=105)]}
+        read = Mock(side_effect=[rows, ticket, [{"body": "再発"}] * 100, [comment]])
+        self.assertEqual(admit(read, REPO, "incident", "105", run_id=505, run_number=5, now=NOW),
+                         "already posted")
+        self.assertTrue(read.call_args.args[0].endswith("/issues/105/comments?per_page=100&page=2"))
+
+    def test_reject_stale_requests_closed_or_future_incidents(self):
         self.assertEqual(self.decide([reservation(1)], state="closed"), "incident no longer open")
         self.assertEqual(self.decide([reservation(1)], locked=True), "incident locked")
-        for stamp in ("2026-12-12T15:10:00Z", "2026-12-13T15:09:02Z"):
-            self.assertEqual(self.decide([reservation(1)], created_at=stamp), "outside the new-issue window")
+        self.assertEqual(self.decide([reservation(1)], body="<!-- collection-recovered:v1:now -->"),
+                         "incident recovered")
+        self.assertEqual(self.decide([reservation(1)], created_at="2026-12-13T15:09:02Z"),
+                         "issue postdates dispatch")
+        stale = reservation(1, created_at="2026-12-12T15:10:00Z")
+        self.assertEqual(self.decide([stale]), "stale dispatch")
         future = reservation(1, created_at="2026-12-13T15:11:01Z")
         self.assertEqual(self.decide([future]), "stale dispatch")
 
@@ -95,7 +118,7 @@ class AdmissionTests(unittest.TestCase):
                         reservation(101),
                         reservation(100, issue=prior_issue, conclusion="failure"),
                     ] + [reservation(n, created_at="2026-12-12T15:09:59Z") for n in range(99, 1, -1)]},
-                    issue_path: {"state": "open", "created_at": "2026-12-13T15:05:00Z"},
+                    issue_path: {"state": "open", "comments": 0, "created_at": "2026-12-13T15:05:00Z"},
                 }
                 read = Mock(side_effect=pages.__getitem__)
                 self.assertEqual(admit(read, REPO, "incident", "301", run_id=801, run_number=301, now=NOW),
@@ -152,7 +175,7 @@ class AdmissionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.decide(rows, number=3)
         missing = Mock(side_effect=[{"workflow_runs": [reservation(1), reservation(3)]},
-                                    {"state": "open", "created_at": "2026-12-13T15:05:00Z"}] * 6)
+                                    {"state": "open", "comments": 0, "created_at": "2026-12-13T15:05:00Z"}] * 6)
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             admit(missing, REPO, "incident", "3", run_id=503, run_number=3, now=NOW)
         self.assertEqual(sleep.call_count, 5)

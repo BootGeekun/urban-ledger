@@ -17,6 +17,7 @@ from collection_failure_signals import (
 from collection_incident_issues import BOT_ID, BOT_LOGIN, close_recovered, open_retry_issues, upsert_issue
 from collection_retry import ISSUE_THRESHOLD, Retry
 from collection_reservation import TIMERS, TITLE, run_history
+from issue_analysis_admission import pending_incidents
 from source_registry import timing_source
 
 
@@ -34,7 +35,7 @@ class GitHub:
         self.token = token
         self.prefix = f"/repos/{repo}/"
         self.repo = repo
-        self.created = []
+        self.candidates = []
 
     def request(self, method, endpoint, payload=None, headers=None):
         if not endpoint.startswith(self.prefix):
@@ -59,25 +60,25 @@ class GitHub:
         with self.request(method, endpoint, payload) as response:
             result = json.load(response)
             if method == "POST" and endpoint == self.prefix + "issues" and response.status == 201:
-                self.record_creation(result)
+                self.queue_analysis(result)
             return result
 
-    def record_creation(self, issue):
-        """Only a confirmed creation, never a comment, update or replay, can request analysis."""
+    def queue_analysis(self, issue):
+        """Forward only the ID of a created or reconciled GitHub Actions incident."""
         number = issue.get("number")
         actor = issue.get("user") or {}
-        if (type(number) is not int or not 0 < number < 10**20 or number in self.created
+        if (type(number) is not int or not 0 < number <= 9007199254740991 or number in self.candidates
                 or "pull_request" in issue or issue.get("state") != "open"
                 or (actor.get("id"), actor.get("login"), actor.get("type")) != (BOT_ID, BOT_LOGIN, "Bot")):
             return
-        self.created.append(number)
+        self.candidates.append(number)
         # Publish as we go so a later sibling failure cannot discard the successful creations.
         if output := os.getenv("GITHUB_OUTPUT"):
             try:
                 with open(output, "a", encoding="utf-8") as stream:
-                    stream.write(f"created={json.dumps(self.created)}\n")
+                    stream.write(f"candidates={json.dumps(self.candidates)}\n")
             except OSError:
-                print("::warning::Could not request analysis for a newly created issue.", file=sys.stderr)
+                print("::warning::Could not request incident analysis.", file=sys.stderr)
 
     @lru_cache(maxsize=12)
     def log_for(self, job_id):
@@ -318,6 +319,13 @@ def main():
                          dry_run=event == "workflow_dispatch")
     else:
         raise ValueError("Unexpected event")
+    # Reconcile after processing recoveries. Do not rely on another failure to find older incidents.
+    if event == "schedule" or (event == "workflow_run" and results):
+        try:
+            for item in pending_incidents(api, repo, exclude=api.candidates):
+                api.queue_analysis(item)
+        except (OSError, URLError, ValueError, TypeError, KeyError) as exc:
+            print(f"::warning::Open incident analysis check incomplete ({type(exc).__name__}).", file=sys.stderr)
     rows = results or ["No reportable collection failure."]
     print("\n".join(rows))
     if summary := os.getenv("GITHUB_STEP_SUMMARY"):

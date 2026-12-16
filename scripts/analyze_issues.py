@@ -76,7 +76,8 @@ def run(operation, issue, *, auth, fetch, respond, authorize):
             or (operation == "incident" and re.fullmatch(r"[1-9][0-9]{0,15}", issue))
             or (operation == "probe" and issue == "0")):
         raise ValueError("Not an approved analysis")
-    if reason := authorize(operation, issue, datetime.now(JST)):
+    started = datetime.now(JST)
+    if reason := authorize(operation, issue, started):
         print(f"::notice::Skipped analysis ({reason}). No inference requested.")
         return
     if operation == "probe":
@@ -92,7 +93,8 @@ def run(operation, issue, *, auth, fetch, respond, authorize):
                 stream.write(f"過去事例の試験（Issue {issue}）\n\n{preview}\n")
         print("Historical report validated. No issue comment requested.")
         return
-    return {"issue": int(issue), "body_sha256": incident.body_sha256, "report": report, "usage": usage}
+    return {"issue": int(issue), "body_sha256": incident.body_sha256, "started_at": started.isoformat(),
+            "report": report, "usage": usage}
 
 
 def main():

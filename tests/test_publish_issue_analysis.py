@@ -48,6 +48,7 @@ class PublishTest(unittest.TestCase):
         }
         self.packet = {
             "issue": 42, "body_sha256": hashlib.sha256(INCIDENT.encode()).hexdigest(),
+            "started_at": (NOW - timedelta(minutes=2)).isoformat(),
             "report": {
                 "category": "access_denied", "observed": "照会先が HTTP 403 を返しました。",
                 "impact": "対象の更新確認が滞っています。", "hypothesis": "照会が拒否された可能性があります。",
@@ -107,12 +108,20 @@ class PublishTest(unittest.TestCase):
             ({"body": INCIDENT + "\n<!-- collection-recovered:v1:2026-12-15T02:59:00Z -->"},
              "closed, locked or recovered"),
             ({"body": INCIDENT.replace("100:1:200", "100:1:201")}, "issue body changed"),
-            ({"created_at": (NOW - timedelta(hours=24)).isoformat()}, "outside the new-issue window"),
-            ({"created_at": (NOW + timedelta(seconds=1)).isoformat()}, "outside the new-issue window"),
+            ({"created_at": (NOW - timedelta(minutes=1)).isoformat()}, "issue postdates analysis"),
         ):
             with self.subTest(changes=changes), patch.dict(self.issue, changes):
                 self.assertEqual(publish(self.api, "42", self.packet, now=NOW), reason)
         self.assertEqual(self.posts, [])
+
+    def test_publish_fresh_analysis_on_an_old_issue_but_never_a_stale_packet(self):
+        self.issue["created_at"] = (NOW - timedelta(days=8)).isoformat()
+        for stamp in (NOW - timedelta(hours=24), NOW + timedelta(minutes=1), NOW.replace(tzinfo=None)):
+            with self.subTest(stamp=stamp), patch.dict(self.packet, started_at=stamp.isoformat()):
+                self.assertEqual(publish(self.api, "42", self.packet, now=NOW), "stale analysis")
+        self.assertEqual(self.gets, [])
+        self.assertEqual(publish(self.api, "42", self.packet, now=NOW), "posted")
+        self.assertEqual(len(self.posts), 1)
 
     def test_rejects_a_different_repository_issue_author_or_pull_request(self):
         for changes in (

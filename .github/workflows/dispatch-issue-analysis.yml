@@ -2,12 +2,17 @@ name: Dispatch collection issue analysis
 on:
   workflow_call:
     inputs:
-      created:
-        description: "Confirmed new incident numbers"
+      candidates:
+        description: "Candidate incident numbers"
         type: string
         required: true
-  # A real bot dispatch to test the hand-off without creating an issue or calling OpenAI.
   workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "0は接続試験。未診断の収集障害Issue番号を指定すると診断を公開します"
+        type: string
+        required: true
+        default: "0"
 
 permissions: {}
 
@@ -26,19 +31,28 @@ jobs:
       actions: write
     steps:
       - name: Dispatch without checking out code or forwarding any issue text
-        continue-on-error: true
+        continue-on-error: ${{ github.event_name != 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          CREATED: ${{ inputs.created }}
+          CANDIDATES: ${{ inputs.candidates }}
+          MANUAL_ISSUE: ${{ inputs.issue_number }}
         run: |
           python3 -B - <<'PY'
           import json
           import os
+          import re
           import subprocess
           import time
 
-          probe = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
-          numbers = [0] if probe else json.loads(os.environ["CREATED"])
+          manual = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+          if manual:
+              number = os.environ["MANUAL_ISSUE"]
+              if not re.fullmatch(r"0|[1-9][0-9]{0,15}", number):
+                  raise SystemExit("Invalid incident number")
+              numbers = [int(number)]
+          else:
+              numbers = json.loads(os.environ["CANDIDATES"])
+          probe = manual and numbers == [0]
           if not probe and (not isinstance(numbers, list) or not numbers or
                             any(type(n) is not int or not 0 < n <= 9007199254740991 for n in numbers)):
               raise SystemExit("Invalid incident numbers")
@@ -59,6 +73,8 @@ jobs:
                                  timeout=min(25, remaining))
               except (subprocess.SubprocessError, OSError):
                   print(f"::warning::Dispatch not confirmed for {number}. Check the analysis runs. No retry.")
+                  if manual:
+                      raise SystemExit("Manual dispatch not confirmed") from None
               else:
                   print(f"Analysis dispatch accepted for {number}.")
           PY

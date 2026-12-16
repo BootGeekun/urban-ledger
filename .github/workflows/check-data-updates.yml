@@ -196,7 +196,7 @@ jobs:
       group: collection-incident-writer
       queue: max
     outputs:
-      created: ${{ steps.incidents.outputs.created }}
+      candidates: ${{ steps.incidents.outputs.candidates }}
     permissions:
       actions: read
       contents: read
@@ -210,13 +210,13 @@ jobs:
         id: incidents
         run: python3 -B scripts/report_collection_incidents.py
 
-  analyze-new:
+  analyze-incidents:
     needs: audit
     if: >-
       !cancelled() && github.event_name == 'schedule' &&
-      needs.audit.outputs.created != '' && vars.ISSUE_ANALYSIS_PAUSED != 'true'
+      needs.audit.outputs.candidates != '' && vars.ISSUE_ANALYSIS_PAUSED != 'true'
     permissions:
       actions: write
     uses: ./.github/workflows/dispatch-issue-analysis.yml
     with:
-      created: ${{ needs.audit.outputs.created }}
+      candidates: ${{ needs.audit.outputs.candidates }}
