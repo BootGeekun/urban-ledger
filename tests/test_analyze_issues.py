@@ -224,6 +224,11 @@ class AnalyzeTests(unittest.TestCase):
         self.assertIn("needs.diagnose.outputs.packet", publish)
         self.assertIn("uses: ./.github/workflows/comment-issue-analysis.yml", publish)
         writer = (workflows / "comment-issue-analysis.yml").read_text()
+        self.assertNotIn("issue_number:", publish)
+        self.assertNotIn("issue_number:", writer)
+        self.assertIn("ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}", writer)
+        self.assertIn("RETRY_RUN_ID: ${{ inputs.retry_run_id }}", diagnose)
+        self.assertIn("format(' / retry {0}', inputs.retry_run_id)", workflow)
         for text in (publish, writer):
             for token in ["'incident'", "github.run_attempt == '1'", "github.actor_id == '41898282'",
                           "vars.ISSUE_ANALYSIS_PAUSED", "issues: write"]:

@@ -1,5 +1,6 @@
 name: Analyze collection issues
-run-name: Issue analysis / ${{ inputs.operation }} / ${{ inputs.issue_number }}
+run-name: >-
+  Issue analysis / ${{ inputs.operation }} / ${{ inputs.issue_number }}${{ inputs.retry_run_id && format(' / retry {0}', inputs.retry_run_id) || '' }}
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +15,10 @@ on:
         type: number
         default: 0
         required: true
+      retry_run_id:
+        description: "投稿ジョブが作られなかった実行の復旧用（内部呼び出し専用）"
+        type: string
+        default: ""
       show_history_summary:
         description: "history の結果を公開の実行サマリーに表示する（Issueには投稿しません）"
         type: boolean
@@ -62,6 +67,7 @@ jobs:
           SHOW_HISTORY_SUMMARY: ${{ inputs.show_history_summary }}
           OPERATION: ${{ inputs.operation }}
           ISSUE_NUMBER: ${{ inputs.issue_number }}
+          RETRY_RUN_ID: ${{ inputs.retry_run_id }}
         run: python3 -B scripts/analyze_issues.py
 
   publish:
@@ -75,8 +81,6 @@ jobs:
       contents: read
       issues: write
     uses: ./.github/workflows/comment-issue-analysis.yml
-    with:
-      issue_number: ${{ inputs.issue_number }}
     # Mask the validated packet in the runner's environment listing, even on a skipped comment.
     secrets:
       packet: ${{ needs.diagnose.outputs.packet }}

@@ -95,6 +95,50 @@ class AdmissionTests(unittest.TestCase):
                          "already posted")
         self.assertTrue(read.call_args.args[0].endswith("/issues/105/comments?per_page=100&page=2"))
 
+    def recover(self, *, prior=None, extras=(), retry="501", before=None, jobs=None):
+        first = reservation(1, issue=105, status="completed", conclusion="failure")
+        first.update(prior or {})
+        number = len(extras) + 2
+        own = reservation(number, issue=105, display_title=f"Issue analysis / incident / 105 / retry {retry}")
+        job = {"name": "diagnose", "run_id": 501, "run_attempt": 1, "status": "completed", "conclusion": "success"}
+        job.update(before or {})
+        responses = {
+            RUNS: {"workflow_runs": [own, *extras, first]},
+            f"/repos/{REPO}/issues/105": {"state": "open", "created_at": "2026-12-10T15:00:00Z", "comments": 0},
+            f"/repos/{REPO}/actions/runs/501/attempts/1/jobs?per_page=100":
+                jobs if jobs is not None else {"total_count": 1, "jobs": [job]},
+        }
+        return admit(responses.__getitem__, REPO, "incident", "105", run_id=500 + number,
+                     run_number=number, now=NOW, retry_run_id=retry)
+
+    def test_explicit_recovery_only_if_the_first_dispatch_failed_before_creating_a_writer(self):
+        self.assertIsNone(self.recover())
+        self.assertIsNone(self.recover(extras=[reservation(2, issue=105, conclusion="skipped")]))
+        for changes in ({"run_attempt": 2}, {"path": "other.yml"}, {"status": "queued"},
+                        {"conclusion": "success"}, {"conclusion": "cancelled"}, {"actor": OWNER},
+                        {"display_title": "Issue analysis / incident / 88"}):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.recover(prior=changes), "unverified failed hand-off")
+        self.assertEqual(self.recover(retry="502"), "unverified failed hand-off")
+        for changes in ({"name": "publish / comment"}, {"run_attempt": 2}, {"run_id": 111},
+                        {"conclusion": "failure"}, {"status": "in_progress"}):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.recover(before=changes), "unverified failed hand-off")
+        for jobs in ({"total_count": 2, "jobs": [{}]}, {"total_count": 1, "jobs": [{}, {}]},
+                     {"total_count": 0, "jobs": []}):
+            self.assertEqual(self.recover(jobs=jobs), "unverified failed hand-off")
+        with self.assertRaises(KeyError):
+            self.recover(jobs={})
+
+    def test_recovery_is_reserved_before_execution_and_cannot_reset_ordinary_admission(self):
+        for state in ("queued", "cancelled", "failure", "success"):
+            duplicate = reservation(2, display_title="Issue analysis / incident / 105 / retry 501", status=state)
+            self.assertEqual(self.recover(extras=[duplicate]), "duplicate recovery")
+            self.assertEqual(self.decide([reservation(1, issue=105), duplicate, reservation(3, issue=105)],
+                                         issue=105), "duplicate incident")
+        with self.assertRaisesRegex(ValueError, "Invalid hand-off recovery"):
+            self.recover(retry="501/jobs")
+
     def test_reject_stale_requests_closed_or_future_incidents(self):
         self.assertEqual(self.decide([reservation(1)], state="closed"), "incident no longer open")
         self.assertEqual(self.decide([reservation(1)], locked=True), "incident locked")
