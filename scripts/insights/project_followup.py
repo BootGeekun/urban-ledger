@@ -51,12 +51,20 @@ def inspect_current(spec, selection, root, primary, as_of):
     current, identities = {}, set()
     ledger = analysis.ProjectLedger(root / "data/published")
     for pid, case in items.items():
-        identity = selection[pid]["identity"]
-        pair = identity["collector"], str(identity["record"])
+        failed = {"unreadable": [], "unverified": []}
+        try:
+            identity = selection[pid]["identity"]
+            collector, record = identity["collector"], identity["record"]
+            if type(record) not in (str, int) or not record or not str(record).strip():
+                raise ValueError("Missing or invalid official record")
+            pair = analysis.key(collector), str(record)
+        except INPUT_ERRORS:
+            current[pid] = failed
+            continue
+        # Only a well-formed pair can collide. Sharing a record is an edition-wide ambiguity.
         if pair in identities:
             raise ValueError("Duplicate official identity in current inputs")
         identities.add(pair)
-        failed = {"unreadable": [], "unverified": []}
         try:
             adopted = assemble({"schemaVersion": 1, "projects": [case]}, root, primary, as_of)["projects"][0]
             for ref, check in adopted["evidenceChecks"].items():

@@ -255,3 +255,14 @@ class FollowupTests(unittest.TestCase):
                 main()
             self.assertEqual(refused.exception.code, 2)
             self.assertEqual(out.read_bytes(), diagnostic)
+
+    def test_bad_official_identity_does_not_prevent_the_next_inspection(self):
+        cases, selection = self.linked_edition()
+        for invalid in ({}, None, {"identity": None}, {"identity": {"record": "fiction"}},
+                        {"identity": {"collector": fixture.KEY}},
+                        {"identity": {"collector": [], "record": "fiction"}},
+                        {"identity": {"collector": fixture.KEY, "record": {}}}):
+            with self.subTest(selection=invalid):
+                rows = self.rows(self.inspect(cases, {**selection, PID: invalid}))
+                self.assertEqual(rows[PID]["status"], "unverified")
+                self.assertEqual(rows[OTHER]["status"], "unchanged")
