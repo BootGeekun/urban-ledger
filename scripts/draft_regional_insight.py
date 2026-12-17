@@ -13,7 +13,7 @@ import sqlite3
 import sys
 from unicodedata import normalize
 
-from insights import budget
+from insights import basis, budget
 from insights.inputs import CODE, check_manifest, digest, read_checked
 from insights.model import ID, PURPOSES, check_fact
 from issue_analysis_transport import TransportError, _MAX_ERROR_BYTES, _MAX_RESPONSE_BYTES, _read_json
@@ -21,6 +21,7 @@ from issue_analysis_transport import TransportError, _MAX_ERROR_BYTES, _MAX_RESP
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "regional-insights"
+SURVEY_ONLY = "Redevelopment survey revisions are reference only"
 MODEL = "gpt-6.2-sol"
 MAX_OUTPUT = 768
 MAX_REQUEST_BYTES = 16_384
@@ -133,6 +134,7 @@ def select_document(manifest, document, area, purpose):
         evidence[key] = fact
     facts = []
     excluded = []
+    has_survey_revision = False
     for key in sorted(requested):
         fact = evidence[key]
         if fact["areaCode"] != area:
@@ -140,9 +142,14 @@ def select_document(manifest, document, area, purpose):
                 raise DraftError("Published reading contains a different area")
             excluded.append(key)
             continue
+        if key == "plan_revisions" or fact["dataset"] == "urban-redevelopment":
+            # A change in a survey entry does not establish project progress.
+            has_survey_revision = True
+            excluded.append(key)
+            continue
         check_fact(fact, {"areaCode": area, "areaName": document["areaName"], "parent": None})
-        if fact["dataset"] == "housing-rent" and "housing_rent_small_base" in document["signals"]:
-            raise NoSelection("Housing rent base is too small for additional analysis")
+        if fact["dataset"] == "housing-rent" and not basis.usable_rent(fact, document["signals"]):
+            raise NoSelection("Housing rent base is too small or the amount is below the reporting unit")
         if (
             fact["unit"] not in UNITS or len(set(fact["sources"])) != len(fact["sources"])
             or not any(value is not None for value in fact["values"].values())
@@ -150,6 +157,8 @@ def select_document(manifest, document, area, purpose):
             raise DraftError("Published reading contains unsupported evidence metadata")
         facts.append(fact)
     if not facts:
+        if has_survey_revision:
+            raise NoSelection(SURVEY_ONLY)
         raise NoSelection("No same-area evidence for this purpose")
     return {
         "areaCode": area,

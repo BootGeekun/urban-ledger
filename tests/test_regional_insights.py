@@ -135,12 +135,15 @@ class EditionTests(unittest.TestCase):
         other = self.dir / "areas/01227.json"
         old = other.stat().st_mtime_ns
         self.assertEqual(self.built["changed"], 3)
+        self.assertEqual(self.built["citationCoverage"]["status"], "initial")
         again = publication.build(self.ledger, [], self.dir, update=True)
         self.assertEqual(again["changed"], 0)
         self.assertFalse(again["catalogChanged"])
         self.assertEqual(self.built["version"], again["version"])
+        self.assertEqual(again["citationCoverage"]["rows"]["people"], {"current": 3, "previous": 3, "lost": []})
         removed = publication.build(self.ledger, ["22131", "27127"], self.dir, update=True)
         self.assertEqual((removed["removed"], removed["withdrawn"], removed["retiredWithdrawals"]), (1, 1, 1))
+        self.assertEqual(removed["citationCoverage"]["rows"]["people"], {"current": 2, "previous": 3, "lost": []})
         self.assertFalse(path.exists())
         self.assertEqual(other.stat().st_mtime_ns, old)
         self.assertNotEqual(again["version"], removed["version"])
