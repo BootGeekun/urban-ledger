@@ -116,11 +116,34 @@ def compact(text):
     return "".join(normalize("NFKC", text).split()).replace("ヶ", "ケ")
 
 
-def _annual(ledger, dataset, code, name, years, *, short=False):
+def municipality_kind(area):
+    if area["geographyType"] == "municipality" and area["areaName"].endswith(("町", "村")):
+        return area["areaName"][-1]
+    return "市区"
+
+
+def statistical_names(area):
+    """Validate an already code-matched row. Never look up a region by short name."""
+    full = compact(area["areaName"])
+    names = {full}
+    if municipality_kind(area) in {"町", "村"}:
+        # Split once: 赤穂郡上郡町 is 上郡町. Never drop a different county on the source side.
+        county, _, town = full.partition("郡")
+        if county and len(town) > 1:
+            names.add(town)
+    # Spelling variants verified against the registry and the source table
+    # for these codes only. A change of name or boundary needs separate review.
+    variant = {("40344", "糟屋郡須惠町"): "須恵町", ("04203", "塩竈市"): "塩竃市"}
+    if other := variant.get((area.get("areaCode"), full)):
+        names.add(other)
+    return names
+
+
+def _annual(ledger, dataset, code, name, years, *, short=False, statistical=False):
     area = ledger.area(dataset, code)
     if not area:
         return []
-    valid = {compact(name)}
+    valid = statistical_names(ledger.cities[code]) if statistical else {compact(name)}
     if short and ledger.cities[code]["geographyType"] == "designated_city_ward":
         parent = ledger.cities[code]["parent"]
         if parent in ledger.cities:
