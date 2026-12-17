@@ -20,6 +20,7 @@ DATA = REPO / "data"
 PUBLISHED = DATA / "published"
 CENSUS = ("census-boundary-totals", "census-small-areas", "census-rental-tenure")
 INSIGHTS = "regional-insights"
+PROJECT_REPORTS = "project-reports"
 REGISTRY = "resident-registry"
 LAND = "land-prices"
 APPRAISAL = "appraisal-roads"
@@ -37,7 +38,7 @@ CHECKS = (
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
     "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, "prefecture-land-price-survey",
     "prefecture-land-price-survey-history",
-    "project-history", INSIGHTS,
+    "project-history", INSIGHTS, PROJECT_REPORTS,
 )
 RETAINED_CHECKS = {
     "census-rental-tenure": ("publish_census_rental_tenure", "--verify"),
@@ -65,6 +66,7 @@ ROUTES.update({
     for name in CENSUS for layer in ("raw", "published")
 })
 ROUTES.update({
+    "data/published/project-reports/": Route(PROJECT_REPORTS, (PROJECT_REPORTS,)),
     "data/published/regional-insights/": Route(INSIGHTS, (INSIGHTS,)),
     "data/reference/regional-insights/": Route(INSIGHTS, (INSIGHTS,)),
     "data/raw/rent/retail-prices/": Route("retail-rent", ("retail-rent",)),
@@ -229,6 +231,13 @@ def verify(checks, stage, *, base_commit=None):
             verify_land_prices(stage)
         elif name == LAND_STATION:
             verify_land_station(stage)
+        elif name == PROJECT_REPORTS:
+            from insights.project_release import verify_release
+
+            folder = PUBLISHED / name
+            # Until the first editorial approval no public inventory exists.
+            if folder.exists() or folder.is_symlink():
+                verify_release(folder)
         elif name in RETAINED_CHECKS:
             comparison = ("--base", base_commit) if base_commit and name in ("project-history", INSIGHTS) else ()
             script(*RETAINED_CHECKS[name], *comparison)

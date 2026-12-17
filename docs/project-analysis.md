@@ -1,0 +1,95 @@
+# 開発計画と地域の変化を照合する
+
+市区ごとの概況に加え、事業区域と周辺地域の違いを明示して、売却・購入・転居・土地活用の判断に使える資料を作る。候補を探す、根拠と統計を確かめる、原稿を照合する、公開を判断する、の順に進める。定期収集、地域の月次解説、公開データの自動更新から独立した手元の作業で、AIサービスの認証や定期生成は不要。
+
+## 事業を確認する
+
+```sh
+umask 077
+export PYTHONPATH=scripts
+work="$HOME/.local/state/urban-ledger/project-analysis"
+mkdir -p "$work/primary"
+python3 -B -m insights.project_candidates --out "$work/candidates.json"
+```
+
+`mlit-urban-certifications` の直近2回の採用観測から、認定番号別に新規掲載・掲載変更・再掲載・掲載取り下げ候補などを列挙する。観測が初めてなら初回一覧として扱う。掲載日、認定日、着工日はそれぞれ違う。資料のハッシュを初めて採取しただけでは原典の改訂としない。この台帳に載らない案件もある。都道府県と市区名が住民基本台帳目録に一意に合う場合だけ地域の候補を付ける。事業者、工区、事業範囲、適用時期は個別の原典で確認する。
+
+`cases.json` は[確認用レポートの入力](project-review.md)に、記述ごとの固有の `id` を加えたもの。ここで用意した `readings` は背景メモとして扱い、詳細版の本文には転載しない。`claims` の `asOf` は資料が述べる時点、`eventDate` は明示できる事実の発生日（YYYY-MM-DD）、`expiresAt` はその案内を現行扱いできなくなる境界（タイムゾーン付き）。予定や目標には発表主体を付ける。期限を過ぎただけで開業済み・供用済みとはしない。
+
+`selection.json` は案件IDをキーにする。次は架空の項目例。`anchor` は当該案件の採用観測の根拠ID。採用行の一意な識別子、事業名、発表主体、所在地、地域コードの範囲を確認する。
+
+```json
+{
+  "sample": {
+    "areaCode": "12345", "category": "road", "scope": "市全体の統計。道路沿いだけの数値は未確認。",
+    "identity": {
+      "anchor": "notice", "collector": "sample-source", "record": "sample-01",
+      "issuer": "試験市", "host": "example.org", "name": "試験市道路の計画", "site": "試験地区"
+    },
+    "places": {}
+  }
+}
+```
+
+- 市までしか確認できない資料を行政区につなぐ場合、`identity.locationEvidence` に `source`（別途照合した一次資料ID）、`project`（原表上の事業名の識別部分）、`address`（原文の所在）を指定する。Poppler の `pdftotext` で同じPDF内の両方を照合する。文字列の一致だけで同一の区域とは保証できないので、同じ表の行や図面を人も確認する。画像だけの資料を根拠に機械的な判定はしない。
+- 再開発地区の調査表とつなぐ場合、`district` に `source`、`name`、`type`、`initialDecision` を指定する。市区、地区名、種類、当初決定日の一致と重複の有無を検査する。隣接地区や当初決定日だけの一致から工事や手続の進捗を推定しない。
+- 駅や地区を特定した場合だけ `places` に `landStation`、`saleStations`、`passengerStations`、`districtSales`、`rentalTowns` を追加する。[入力の選択条件](../scripts/insights/project_tables.py)と[駅の照合例](../tests/test_project_passengers.py)を参照。駅、住所、町丁・字、行政区、事業範囲がそれぞれどこまで重なるかを `scope` に書く。
+
+| 種別 | 優先する比較 |
+| --- | --- |
+| `rail` 鉄道・新駅 | 既存駅の乗降、地価、駅・地区別の成約、人口・昼間人口、借家 |
+| `precinct` 駅前再開発 | 地価、成約、乗降、人口・昼間人口、分譲着工 |
+| `residential` 分譲住宅 | 成約、分譲着工、人口・借家、地価 |
+| `rental` 賃貸住宅・寮 | 貸家着工、借家、支払家賃、人口、乗降、地価、成約 |
+| `retail` 商業施設 | 人口・昼間人口、借家、乗降、成約、地価 |
+| `road` 道路、`logistics` 物流 | 地価、人口・昼間人口、借家。道路前面の交通量や倉庫用地の価格とは区別 |
+| `public` 公共施設 | 人口・昼間人口、借家、乗降 |
+
+### 必要な場合だけ地区別成約を取得する
+
+```sh
+python3 -B -m insights.project_extract --code "$municipality" --district "$district" \
+  --end-year "$year" --out "$work/primary/sales"
+```
+
+`REINFOLIB_API_KEY` を環境に設定する。1市区、最大4地区（`--district` の繰り返し）、対象年まで5年分をXIT001の区分02で年1回ずつ照会する。`references.json` の各 `path` に `--primary-root` からの相対ディレクトリ（例 `sales/`）を付け、配列を `places.districtSales` に指定する。応答全文やキーは出力しない。公表事例から個別に計算した成約㎡単価の中央値で、比較に使う四半期がそろい10件以上ある場合に限る。前年までの通年と当年・前年の上半期を分ける。同じ市区の複数地区を比べる場合は同じ取得記録が必要。報告件数と市場全体の取引総数、駅別の平均値と地区別の中央値、売り出し価格と成約価格は区別する。
+
+### 地価と過去の開業事例
+
+年別の地価変動は地価公示の各年の原本で継続標準地を照合する。最寄り駅別は同名駅を区別できることを確認し、駅を最寄りとする地点と区域内の他地点で、地点ごとの前年比の中央値と件数を比較する。毎年の比較対象は異なり得る。
+
+開業実績と資料がある場合、`precedent` に `claimId` と `opening`（`operator`、`line`、`stations`、`date`）を付ける。鉄道事業者・路線・新駅・日付を照合し、開業直前の1月1日を基準に、前後各5年間の同じ住宅地の標準地を距離帯別に比較する。距離の区切りを変えたときや1駅ずつ除いたときの変動も確認する。駅形状との直線距離は徒歩動線と異なる。景気、他路線、併設の開発、開業を見込んだ先行変化などが残るため、比較結果を開業による効果や将来の予測値として使わない。
+
+## 根拠を固めてから原稿を書く
+
+```sh
+python3 -B -m insights.project_analysis --input "$work/cases.json" --selection "$work/selection.json" \
+  --primary-root "$work/primary" --out "$work/facts-01"
+```
+
+出力先は毎回新規のディレクトリにする。`facts.json` は照合済み記述・統計表・欠測理由、`trace.json` は原典ハッシュと統計の参照版。時点を固定する場合は両工程で同じ `--as-of` を指定する。原本が変わった場合は改めて確認する。
+
+`stories.json` は案件IDごとの `basis`（`facts.json` の値）、`focus`、`lead`、`reviewBy`、`decisions`、`changes`、任意の `related` を持つ。`lead` に `headline`、`reading`、`claimIds`、`tableIds` を付け、`decisions` の `sell`、`buy`、`move`、`land` はそれぞれ独立した解釈と `changesIf`（何が分かれば判断が変わるか）を持つ。`changes` は `before` と `after` の根拠記述IDに `note` を添える。関連案件には `id` と `basis`、両側の根拠ID `here` と `there`、`note` が必要。単に近所という理由で同じ工事・開業とは扱わない。
+
+文章には引用する表のIDと系列（0始まり）と期間を指定する。例えば単位が戸の表なら `{{v:starts:0:2025}}戸`、標本数は `{{n:land:0:2025}}地点`、変化率は `{{pct:starts:0:2024:2025}}%`、百分率の2系列の差は `{{gap:land:0:1:2025}}ポイント`。参照先・単位・一部の数値表現を検査する。文章の意味、年の取り違え、因果の妥当性には別の校閲が必要。[架空の原稿と検証例](../tests/test_project_analysis.py)を参照。
+
+```sh
+python3 -B -m insights.project_analysis --input "$work/cases.json" --selection "$work/selection.json" \
+  --primary-root "$work/primary" --stories "$work/stories.json" --out "$work/review-01"
+```
+
+`review.json` は非公開の閲覧用。`fingerprints.json` は照合基準時点と案件別SHA-256を記録する。元データ、原稿、日時が変わったら再確認する。検証失敗時に新しい版は作られない。
+
+## 公開してよい案件だけを受け渡す
+
+確認者が `fingerprints.json` の `asOf` と `reports` のうち承認する案件IDとダイジェストだけを判断記録に転記し、`schemaVersion` を `1`、`distribution` を `public`、`approvedAt` を承認時刻として記入する。`confirmed` は `sources`（原典）、`scope`（範囲）、`interpretation`（記述）、`redistribution`（再配布条件）の4点を実際に確認した記録。非公開のまま閲覧したい段階では実行しない。
+
+```sh
+python3 -B -m insights.project_release --input "$work/cases.json" --selection "$work/selection.json" \
+  --primary-root "$work/primary" --stories "$work/stories.json" --decision "$work/decision.json" \
+  --out "$work/approved-01"
+```
+
+根拠から復元し、同じ原稿・日時・公開範囲を確認する。期限切れの現行記述や再確認期限を過ぎた案件は先に再審査する。相互参照は同じ市区の対象を一緒に承認する。承認者の認証はGitHubのレビューで別途行う。ダイジェストで分かるのは確認した内容との一致まで。
+
+出力は公開候補の全体版。自動コピー・コミットは行わない。公開前に対象市区と削除予定の差分を確認し、`current.json` と `areas/<code>.json` のみを `data/published/project-reports/` に置く。初回から通常のレビューPRを使い、版・地域の参照・項目・期限・SHA-256の検証を通す。資料、原稿、判断記録、指紋ファイルをGitに入れない。公開済みの期限を迎えたら表示側で最新の案内を取り下げ、新しい資料が確認でき次第更新する。過去版に戻す場合も現在の期限・公表状況を確認する。
