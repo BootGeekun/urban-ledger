@@ -1,0 +1,33 @@
+{
+  "credit": "「日本の地域別将来推計人口（令和５年推計）」（国立社会保障・人口問題研究所）を街模様が加工して作成",
+  "dataset": "population-projections",
+  "license": "https://www.digital.go.jp/resources/open_data/public_data_license_v1.0",
+  "publishedOn": "2023-12-22",
+  "publisher": "国立社会保障・人口問題研究所",
+  "releaseYear": 2023,
+  "sourceFiles": {
+    "hamamatsu": {
+      "bytes": 26155,
+      "etag": "\"f250868b1d3dc1:0\"",
+      "fetchedAt": "2026-12-17T21:49:42Z",
+      "filename": "sankou1.xlsx",
+      "lastModified": "Fri, 24 Apr 2026 06:13:02 GMT",
+      "sha256": "bdfd45869145dc2e20e7ff28eb67b19bb09fc935d7be7f1a9e6bd242d9f445ee",
+      "title": "浜松市３区の男女・年齢（5歳）階級別将来推計人口",
+      "url": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/3kekka/sankou1.xlsx"
+    },
+    "national": {
+      "bytes": 7468240,
+      "etag": "\"29225568b1d3dc1:0\"",
+      "fetchedAt": "2026-12-17T21:49:44Z",
+      "filename": "suikei_kekka.xlsx",
+      "lastModified": "Fri, 24 Apr 2026 06:13:02 GMT",
+      "sha256": "dc503ef87559db7f45d6baa754c8920de0be0d6073d00cef84705219ea9b2b92",
+      "title": "都道府県・市区町村の男女・年齢（5歳）階級別将来推計人口",
+      "url": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/3kekka/suikei_kekka.xlsx"
+    }
+  },
+  "sourceUrl": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/t-page.asp",
+  "terms": "https://www.ipss.go.jp/site-ad/link/anlink.html",
+  "title": "日本の地域別将来推計人口（令和５年推計）"
+}

@@ -35,12 +35,15 @@ CHECKS = (
     "retail-rent", LAND, LAND_STATION, APPRAISAL, *FIXED_ASSET,
     "housing-rent", "construction-period-rent", "housing-stock", REGISTRY, "housing-starts", "resident-ages",
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
+    "population-projections", "economic-census",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
     "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, "prefecture-land-price-survey",
     "prefecture-land-price-survey-history",
     "project-history", INSIGHTS, PROJECT_REPORTS,
 )
 RETAINED_CHECKS = {
+    "population-projections": ("publish_population_projections", "--verify"),
+    "economic-census": ("publish_economic_census", "--verify"),
     "census-rental-tenure": ("publish_census_rental_tenure", "--verify"),
     "census-consistency": ("verify_census_consistency",),
     "project-history": ("verify_project_history",),
@@ -58,7 +61,8 @@ ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
     for name in (*MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
                  "housing-starts", "resident-ages", "census-daytime", "migration-by-age",
-                 "urban-redevelopment", "residential-condo-price-index")
+                 "urban-redevelopment", "residential-condo-price-index",
+                 "population-projections", "economic-census")
     for layer in ("raw", "published")
 }
 ROUTES.update({

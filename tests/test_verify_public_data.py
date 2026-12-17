@@ -11,6 +11,14 @@ import verify_public_data as verifier
 
 
 class VerificationRoutes(unittest.TestCase):
+    def test_project_context_statistics_have_offline_rebuilds(self):
+        for name in ("population-projections", "economic-census"):
+            with self.subTest(name=name), patch.object(verifier, "script") as script:
+                for path in ("raw/{}/manifest.json", "published/{}/prefectures/27.json"):
+                    self.assertEqual(verifier.select_checks(["data/" + path.format(name)])[0], (name,))
+                verifier.verify([name], Path("unused"), base_commit="main")
+                script.assert_called_once_with("publish_" + name.replace("-", "_"), "--verify")
+
     def test_land_and_station_updates_rebuild_the_shared_publications(self):
         shared = "data/published/station-land-areas/current.json"
         land = "data/raw/land-prices/manifest.json"

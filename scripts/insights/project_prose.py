@@ -8,7 +8,7 @@ from unicodedata import normalize
 GOALS = ("sell", "buy", "move", "land")
 TAG = re.compile(r"\{\{(named:[a-z_0-9-]+:[^:{}]+:[0-9-]+|[a-z_0-9:-]+)\}\}")
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
-QUANTITY = re.compile(r"(\d+(?:\.\d+)?)(万㎡|万円(?:/㎡)?|億円|円|%|ポイント|世帯|戸|人|件|地点|倍|㎡|km|m|ha|階|本)")
+QUANTITY = re.compile(r"(\d+(?:\.\d+)?)(万㎡|万円(?:/㎡)?|億円|円|%|ポイント|世帯|事業所|戸|人|件|地点|倍|㎡|km|m|ha|階|本)")
 UNSUPPORTED = re.compile(
     r"(必ず|確実に|間違いなく).{0,8}(上が|下が|値上|値下|儲か|売れ|増え|減る)"
     r"|今が(買い時|売り時)|価格(上昇|下落)は.{0,18}の(効果|おかげ|せい)"
@@ -77,6 +77,8 @@ def resolve(token, tables):
     # and emit it with the value, so a row cannot silently stand in for the total.
     if table["id"] == "town_renters" and op != "named":
         raise ValueError("Census geography must be emitted with its value")
+    if table["id"] == "population_projection" and op != "named":
+        raise ValueError("Name the census or projection series when citing population")
     prefix = ""
     if op == "named" and not rest:
         matches = [i for i, row in enumerate(table["series"]) if row["label"] == series]
