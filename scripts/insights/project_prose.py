@@ -6,9 +6,9 @@ from unicodedata import normalize
 
 
 GOALS = ("sell", "buy", "move", "land")
-TAG = re.compile(r"\{\{(named:[a-z_0-9-]+:[^:{}]+:[0-9-]+|[a-z_0-9:-]+)\}\}")
+TAG = re.compile(r"\{\{((?:named|forecast_pct):[a-z_0-9-]+:[^:{}]+:[0-9-]+|[a-z_0-9:-]+)\}\}")
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
-QUANTITY = re.compile(r"(\d+(?:\.\d+)?)(万㎡|万円(?:/㎡)?|億円|円|%|ポイント|世帯|戸|人|件|地点|倍|㎡|km|m|ha|階|本)")
+QUANTITY = re.compile(r"(\d+(?:\.\d+)?)(万㎡|万円(?:/㎡)?|億円|円|%|ポイント|世帯|事業所|戸|人|件|地点|倍|㎡|km|m|ha|階|本)")
 UNSUPPORTED = re.compile(
     r"(必ず|確実に|間違いなく).{0,8}(上が|下が|値上|値下|儲か|売れ|増え|減る)"
     r"|今が(買い時|売り時)|価格(上昇|下落)は.{0,18}の(効果|おかげ|せい)"
@@ -39,7 +39,7 @@ def _expand(match, tables):
     unit = table["unit"]
     if operation == "n":
         unit = "地点" if table["dataset"] == "land-points" else "件"
-    elif operation == "pct":
+    elif operation in ("pct", "forecast_pct"):
         unit = "%"
     elif operation == "gap" and unit == "%":
         unit = "ポイント"
@@ -67,6 +67,20 @@ def cell(table, series, period, field="values"):
     return Decimal(str(row[field][index]))
 
 
+def _series_index(table, label):
+    matches = [i for i, row in enumerate(table["series"]) if row["label"] == label]
+    if len(matches) != 1:
+        raise ValueError(f"Missing or ambiguous series label in {table['id']}")
+    return str(matches[0])
+
+
+def _change_percent(start, end):
+    if start <= 0 or end < 0:
+        raise ValueError("Invalid calculation or base in percentage")
+    change = ((end - start) * 100 / start).quantize(Decimal(".1"), rounding=ROUND_HALF_UP)
+    return f"{change:+.1f}" if change else "0.0"
+
+
 def resolve(token, tables):
     parts = token.split(":")
     if len(parts) not in (4, 5) or parts[1] not in tables:
@@ -77,22 +91,26 @@ def resolve(token, tables):
     # and emit it with the value, so a row cannot silently stand in for the total.
     if table["id"] == "town_renters" and op != "named":
         raise ValueError("Census geography must be emitted with its value")
+    if op == "forecast_pct":
+        if (key != "population_projection" or table["id"] != key or rest
+                or series not in ("総人口", "20代人口") or a <= "2020"):
+            raise ValueError("Expected an identified projection and its 2020 census baseline")
+        base = cell(table, _series_index(table, "2020年国勢調査 " + series), "2020")
+        estimate = cell(table, _series_index(table, "将来推計 " + series), a)
+        return f"{a}年推計の{series}は2020年国勢調査比で{_change_percent(base, estimate)}"
+    if table["id"] == "population_projection" and op != "named":
+        raise ValueError("Name the census or projection series when citing population")
     prefix = ""
     if op == "named" and not rest:
-        matches = [i for i, row in enumerate(table["series"]) if row["label"] == series]
-        if len(matches) != 1:
-            raise ValueError(f"Missing or ambiguous series label in {key}")
         prefix = series + "は"
-        series = str(matches[0])
+        series = _series_index(table, series)
     if op in ("v", "n", "named") and not rest:
         value = cell(table, series, a, "counts" if op == "n" else "values")
         rendered = format(value.quantize(Decimal(".01"), rounding=ROUND_HALF_UP), ",.2f")
         return prefix + rendered.rstrip("0").rstrip(".")
     if op == "pct" and rest and a < rest[0] and table["unit"] != "%":
         start, end = cell(table, series, a), cell(table, series, rest[0])
-        if start > 0 and end >= 0:
-            change = ((end - start) * 100 / start).quantize(Decimal(".1"), rounding=ROUND_HALF_UP)
-            return f"{change:+.1f}" if change else "0.0"
+        return _change_percent(start, end)
     if op == "gap" and rest and series != a:
         change = cell(table, series, rest[0]) - cell(table, a, rest[0])
         change = change.quantize(Decimal(".01"), rounding=ROUND_HALF_UP)

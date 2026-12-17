@@ -1,0 +1,89 @@
+"""Availability of the actual e-Stat housing workbooks used in project tables.
+
+The 2013 national index is NOT the source of municipal figures. Its 47 local
+workbooks were released separately. Only the date is known from the catalogue,
+so allow each from the following midnight JST. For Oita (44), the date of the
+second release is unknown: use our acquisition date as a conservative bound.
+Keep the identifiers and checksums pinned so a revised workbook is rechecked.
+"""
+
+from datetime import date, datetime, time, timedelta, timezone
+
+_JST = timezone(timedelta(hours=9))
+
+# e-Stat statInfId, SHA-256 of the workbook, public by (JST)
+_LOCAL = {
+    "01": ("000028111400", "4f13269ba371d0211e1b3fa1ab51fa07bb58420a9048b6eceb2a9c0754f9d417", "2015-02-26"),
+    "02": ("000027334484", "35e64753decde48132d19e7351568027b73bd1acaee4105d62c84861d4a02927", "2014-12-19"),
+    "03": ("000027243976", "fcbe346fc6a7733c50967dcc1aa1df8e4872ef4427f37e54fc06350e1ef683e4", "2014-11-13"),
+    "04": ("000027244088", "dec561c920079132f1c3d8c756cb5850594229e7a978c303b6bc5dbee1ed1ed9", "2014-11-13"),
+    "05": ("000027334066", "e0c04e7c46099007979a8f6347b78a7e01ed345af3eba9f04d66d01a12f28bc6", "2014-12-19"),
+    "06": ("000027245786", "c241965c016eb23712e4399f5a44b858d486a73ac6ab23d1e8439769d800a155", "2014-11-27"),
+    "07": ("000027244200", "897d2c55deb8cf8227bf7c10f280693ba1bbc8baec463be77d5f903a31fe66fb", "2014-11-13"),
+    "08": ("000027867646", "4496ead8b8ca9d94ff539753bbba034d8ea333255d152b57b5e20740481e958a", "2015-01-20"),
+    "09": ("000027335239", "edd609abdf8aff78d3fa0808a2a7d5a556fabe060923aa5d2e8c560535aaee29", "2014-12-19"),
+    "10": ("000027868003", "4d9cc7710a2aab0013c16526c88329cbf35c6334d867c2111adc818eb9e48a21", "2015-01-20"),
+    "11": ("000028111672", "61fd793638e0d83aeba614a84b28d62afa91586e3b6eb8f8d81bd310e430fde0", "2015-02-26"),
+    "12": ("000028111981", "ce6f13e97b69c20de2811450fd742a2c0743a3a20d6b19a222547fc38734a564", "2015-02-26"),
+    "13": ("000028111878", "6d4fbde7cb577e0f8f533ffa7c4aa4518ac4490ef1b0bcca6cad260cc9ae95cf", "2015-02-26"),
+    "14": ("000028112110", "33ea22800e0353de1181b8fc86514872f82187eb3c62a7d4a9d949bfd08388e2", "2015-02-26"),
+    "15": ("000027868118", "8b5a17790b721ce9beffc69412b04b7f3db68aca463d9ea25e0d13e265ee5519", "2015-01-20"),
+    "16": ("000027245598", "f033cf471828ab875353345cab9c531f4ae862a3e6b22d3400328257a2072820", "2014-11-27"),
+    "17": ("000027246063", "d07061b76e5a607dc3af2e6bccd18aa7f56cb3f7d68b3131b8a8c7f8b6f31d73", "2014-11-27"),
+    "18": ("000027240794", "1daa43e0581943ef71136d5543cafb362754f827accd2c030487586e705268dc", "2014-10-30"),
+    "19": ("000027246333", "550e6276f95b717bc8355d23d195c1ba828ede2f7f0b6c0499dae5abc13f9b5c", "2014-11-27"),
+    "20": ("000027868235", "d0bbd9f20ee7de6534007e8515e14e73d0d46333f8ffed24846e776061579364", "2015-01-20"),
+    "21": ("000027868326", "550d6223f1d2c181e48a6d3912796227013ebac6f8aeb2a7b2ecb73471681b95", "2015-01-20"),
+    "22": ("000027868427", "96059aaf54031c56727861031bb1329080a1a721390497e97f7aef4148448767", "2015-01-20"),
+    "23": ("000028113104", "c8fb148fc3e59303b037d51e572ccc8eb7d336212d242b45549d88f936ee1e00", "2015-02-26"),
+    "24": ("000027867321", "3c9998d28eec0e08df9edf409068639749752349009bff8b8e843f71935fbf45", "2015-01-20"),
+    "25": ("000027338496", "2a7f1107ecd5d793059124e4096bc561f9f824a52ef5d9547a86190c0f017503", "2014-12-19"),
+    "26": ("000027868659", "e0fc63162f6a8e30b1ede3312dd8af09e722007b7a591d12ac89826b0c061409", "2015-01-20"),
+    "27": ("000028113071", "af77eaa51bd8426fc5162bcaed6f8fe00a4a3ea5701d83dc16e229692962cf69", "2015-02-26"),
+    "28": ("000028113256", "c52061a3fb92d9955cf3ee253308bb4c53fa984f3c42a595b87e968062333ab7", "2015-02-26"),
+    "29": ("000027338666", "33a1faf6f7be0e0c53c19967d82ee73692af0f7630404b79887a8fd887296c7a", "2014-12-19"),
+    "30": ("000027245565", "56cc4f5a48857f8fe914c84a1f3028675535bddf61f23e5a024d34e8470f7fbe", "2014-11-27"),
+    "31": ("000027247181", "ea31484b8afe7b2738b0407a849bc70c7a5e23439aac6c200396cf15691f3e84", "2014-11-27"),
+    "32": ("000027240575", "e10638fcaf111cd41ee136a133a75843d069b58ab43160b4f87f968c002d71de", "2014-10-30"),
+    "33": ("000027867149", "dc5fc574cfec45276b1872876c274e22ec9a091cacec9828d72319020d831a7e", "2015-01-20"),
+    "34": ("000027869179", "d40abc36eabc7dd193b71bc6f301a1dd507b200436f5097c91491a1532eecf8c", "2015-01-20"),
+    "35": ("000027339038", "57d8824be3ae8c3191f3ce08159924a9d5f6e04bfd245715e905959adba6defb", "2014-12-19"),
+    "36": ("000027241132", "ff6eb1115df11c1f0005f2321795ec1a00d864307e30df37cfe5e76b942c6656", "2014-10-30"),
+    "37": ("000027247293", "5394cc296511423d0e7cebda14cc6b850dbb2cba26813463420c5fdcef365f5d", "2014-11-27"),
+    "38": ("000027339440", "9a7743b88373f01772b2bc39b8d639d6a37d153810f8d6a49e7c27a091f16476", "2014-12-19"),
+    "39": ("000027247027", "3a30d5a4adbcb5936e128ff2a74958bc3e78f61421e3df827daa27dbd55cbc98", "2014-11-27"),
+    "40": ("000028113679", "0e984e9a7680fcddbeefa15e8670f569f597be5ed7968d26261e4c42511aada2", "2015-02-26"),
+    "41": ("000027247722", "53a525a8ba54e78a9be12b717f5d2f3b030eb154b1238f9d08fc2b04d1abc9c7", "2014-11-27"),
+    "42": ("000027339476", "3f507bf67487bd3638bb4c36bede5ca77cb126d70594d40bcf71d4d39c068ee7", "2014-12-19"),
+    "43": ("000027340068", "82c5250b9972164c4e546f9ea6aa0812b8524890e6f69673fb440f72daf2ddd1", "2014-12-19"),
+    "44": ("000027340560", "4f4e9c6c46035c1e015936e94400661c04dd8fbe3c8cf1d6f1413451fcdaf6c3", "2026-12-10"),
+    "45": ("000027248277", "a6ae749c4b6abc9bc4a94b8d87f9abdbd8369e2d091e41d523768be8de4cc794", "2014-11-27"),
+    "46": ("000027868746", "e714c097240777756aed959ec461626a792c8fd761fef9471f6139ffc78e0e22", "2015-01-20"),
+    "47": ("000027340438", "a5f67faaa40007decab8f96603fbcc3f6e34c45b0de736414242693374bf5601", "2014-12-19"),
+}
+_NATIONAL = {
+    2018: ("000031865669", "57e6ace5cc226d0ae690cdba128efd4474ecffcc217cd6437f16c9cb3c245a83",
+           datetime.fromisoformat("2019-09-30T14:00:00+09:00")),
+    2023: ("000040209842", "088f1223bb19852414873e5f3a68e7d7cc0423340674f9fd50f42a7536cf959f",
+           datetime.fromisoformat("2024-09-25T14:00:00+09:00")),
+}
+
+
+def _workbook(year, code):
+    if year == 2013 and code and code[:2] in _LOCAL:
+        table, checksum, by = _LOCAL[code[:2]]
+        start = datetime.combine(date.fromisoformat(by) + timedelta(days=1), time.min, _JST)
+        return table, checksum, start
+    if year not in _NATIONAL:
+        raise ValueError("Unverified housing survey release")
+    return _NATIONAL[year]
+
+
+def housing_available(year, code, as_of):
+    return as_of >= _workbook(year, code)[2]
+
+
+def check_housing_source(year, code, source):
+    table, checksum, _ = _workbook(year, code)
+    if source.get("statInfId") != table or source.get("archiveSha256") != checksum:
+        raise ValueError("Recheck the release date of this housing survey workbook")

@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from .project_context import ProjectLedger, compact
 from .project_geography import verify_location
+from .project_local_context import add_context_tables
 from .project_prose import GOALS, changes, plain, reading, relate
 from .project_tables import JST, PROFILES, check_table, public_url, selected_tables
 from .projects import ROOT, assemble, evidence_bytes, instant, pointer, private_location, write_private
@@ -124,6 +125,8 @@ def project_facts(project, profile, ledger, root, primary, as_of):
         verify_district(ledger, code, project["evidence"][district["source"]], district)
     claims = _claims(project, as_of)
     tables, gaps = selected_tables(ledger, code, category, profile["places"], primary, as_of)
+    add_context_tables(ledger, code, profile.get("contextTables", []), tables, gaps, as_of,
+                       economic_industries=profile.get("economicIndustries", ()))
     if "precedent" in profile:
         from .project_precedent import precedent_comparisons
         reference = profile["precedent"]

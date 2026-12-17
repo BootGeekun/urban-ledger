@@ -8,7 +8,8 @@ from math import isfinite
 import re
 from urllib.parse import urlsplit
 
-from .project_context import daytime_context, paid_rent_context, population_context
+from .project_context import PROJECTIONS, daytime_context, paid_rent_context, population_context
+from .project_housing_releases import housing_available
 from .project_land_releases import release_land_comparisons
 from .project_passengers import passenger_comparisons
 from .project_sales import district_tables, validate_summaries
@@ -19,6 +20,10 @@ from .projects import instant, under
 
 
 JST = timezone(timedelta(hours=9))
+PROJECTION_TABLE = "population_projection"
+PROJECTION_PUBLISHED = date(2023, 12, 22)
+PROJECTION_YEARS = tuple(range(2020, 2051, 5))
+PROJECTION_LABELS = ("2020年国勢調査 総人口", "2020年国勢調査 20代人口", "将来推計 総人口", "将来推計 20代人口")
 # The editor chooses the type and pins places. Missing local measurements never change scope.
 PROFILES = {
     "rail": ("鉄道・新駅", "passengers land station sales people daytime towns"),
@@ -47,6 +52,14 @@ def public_url(value):
             or "\\" in value or any(ord(c) <= 32 for c in value)):
         raise ValueError("A public HTTPS citation is required")
     return value
+
+
+def comparison_table(table_id, dataset, title, unit, period_kind, periods, series, summary, method, caution, sources):
+    return {"id": table_id, "dataset": dataset, "title": title, "unit": unit,
+            "periodKind": period_kind, "periods": list(map(str, periods)),
+            "series": [{"label": label, "values": values} for label, values in series],
+            "summary": summary, "method": method, "caution": caution,
+            "sources": list(dict.fromkeys(sources))}
 
 
 def completed_xit001_quarters(year, acquired_at):
@@ -141,7 +154,7 @@ def _period_end(kind, period, dataset):
     return date(year, 12, 31)
 
 
-def check_table(row, as_of):
+def check_table(row, as_of, area_code=None):
     if not all(row[k].strip() for k in ("id", "title", "dataset", "unit", "summary", "caution", "method", "credit")):
         raise ValueError("Incomplete comparison")
     if not row["sources"] or not all(public_url(url) for url in row["sources"]):
@@ -152,7 +165,13 @@ def check_table(row, as_of):
         raise ValueError("Missing or duplicate series or periods")
     kind = row["periodKind"]
     today = as_of.astimezone(JST).date()
-    if any(_period_end(kind, p, row["dataset"]) > today for p in periods):
+    if row["dataset"] == "housing-stock" or row["id"] == "rental_vacancies":
+        if (row["dataset"] != "housing-stock" or row["id"] != "rental_vacancies" or kind != "date"
+                or any(not re.fullmatch(r"[0-9]{4}-10-01", period)
+                       or not housing_available(int(period[:4]), area_code, as_of) for period in periods)):
+            raise ValueError("Housing survey was not released by the analysis date")
+    is_projection = row["dataset"] == PROJECTIONS or row["id"] == PROJECTION_TABLE
+    if not is_projection and any(_period_end(kind, p, row["dataset"]) > today for p in periods):
         raise ValueError("Unexpected statistical period")
     for series in row["series"]:
         if not series["label"].strip() or len(series["values"]) != len(periods) or any(
@@ -163,6 +182,22 @@ def check_table(row, as_of):
             v is not None and (type(v) is not int or v < 0) for v in series["counts"]
         )):
             raise ValueError("Invalid sample sizes")
+    if is_projection:
+        _check_projection(row, today)
+
+
+def _check_projection(row, today):
+    if (row["dataset"] != PROJECTIONS or row["id"] != PROJECTION_TABLE or row["periodKind"] != "year"
+            or row["unit"] != "人" or today < PROJECTION_PUBLISHED
+            or row["periods"] != list(map(str, PROJECTION_YEARS))
+            or [series["label"] for series in row["series"]] != list(PROJECTION_LABELS)
+            or any("counts" in series for series in row["series"])):
+        raise ValueError("Invalid population projection periods or series")
+    base, base_twenty, forecast, forecast_twenty = (series["values"] for series in row["series"])
+    if (any(value is not None for value in [*base[1:], *base_twenty[1:], forecast[0], forecast_twenty[0]])
+            or any(type(total) is not int or type(twenty) is not int or not 0 <= twenty <= total
+                   for total, twenty in zip([base[0], *forecast[1:]], [base_twenty[0], *forecast_twenty[1:]], strict=True))):
+        raise ValueError("Population projection must distinguish census counts from estimates")
 
 
 def selected_tables(ledger, code, category, places, primary_root, as_of):

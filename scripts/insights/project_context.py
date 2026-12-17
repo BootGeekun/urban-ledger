@@ -6,11 +6,15 @@ import re
 from unicodedata import normalize
 
 from .context import COLUMNS
-from .inputs import Ledger, check_manifest, digest, read_checked, regions
+from .inputs import CODE, Ledger, check_manifest, digest, read_checked, regions
 
 
 STATIONS = "reins-kinki-stations"
 DAYTIME = "census-daytime"
+MIGRATION = "migration-by-age"
+PROJECTIONS = "population-projections"
+ECONOMIC = "economic-census"
+PREFECTURE_SHARDS = (PROJECTIONS, ECONOMIC)
 LINE = re.compile(r"line-[0-9a-f]{16}")
 
 
@@ -20,10 +24,11 @@ class ProjectLedger(Ledger):
     def __init__(self, root: Path):
         super().__init__(root)
         self.used = {}
+        self._prefectures = {}
         self.cities = regions(self, include_towns=True)
 
     def manifest(self, dataset):
-        if dataset not in (DAYTIME, STATIONS):
+        if dataset not in (DAYTIME, MIGRATION, STATIONS, *PREFECTURE_SHARDS):
             result = super().manifest(dataset)
         else:
             if dataset not in self._manifests:
@@ -36,6 +41,10 @@ class ProjectLedger(Ledger):
                             or data["frequency"] != "fiscalYear" or data["columns"] != COLUMNS
                             or data["version"] != digest({k: v for k, v in data.items() if k != "version"})):
                         raise ValueError("Unexpected REINS station release")
+                elif dataset in PREFECTURE_SHARDS:
+                    if (data["dataset"] != dataset or "prefectures" not in data
+                            or data["version"] != digest({k: v for k, v in data.items() if k != "version"})):
+                        raise ValueError(f"Invalid prefecture release: {dataset}")
                 else:
                     check_manifest(dataset, data)
                 self._manifests[dataset] = data
@@ -50,6 +59,8 @@ class ProjectLedger(Ledger):
 
     def area(self, dataset, code):
         meta = self.manifest(dataset)
+        if dataset in PREFECTURE_SHARDS:
+            return self._prefecture_area(dataset, meta, code)
         if dataset == STATIONS:
             if not LINE.fullmatch(code):
                 raise ValueError("Use the unique line code for station sales")
@@ -71,6 +82,27 @@ class ProjectLedger(Ledger):
             sha = meta["sha256"][code] if "sha256" in meta else meta["areas"][code]["sha256"]
         self.used[dataset]["files"][code] = sha
         return row
+
+    def _prefecture_area(self, dataset, meta, code):
+        if not CODE.fullmatch(code):
+            raise ValueError(f"Invalid area: {code!r}")
+        prefix = code[:2]
+        ref = meta["prefectures"].get(prefix)
+        if ref is None:
+            return None
+        path = f"prefectures/{prefix}.json"
+        if ref["path"] != path:
+            raise ValueError(f"Invalid prefecture data path: {dataset} {prefix}")
+        pair = (dataset, prefix)
+        if pair not in self._prefectures:
+            payload = read_checked(self.root / dataset / path, ref["sha256"])
+            if (payload["dataset"] != dataset or payload["prefectureCode"] != prefix
+                    or any(payload.get(key) != meta[key] for key in ("referenceDate", "schemaVersion") if key in meta)
+                    or len(payload["areas"]) != ref["areaCount"]):
+                raise ValueError(f"Prefecture shard mismatch: {dataset} {prefix}")
+            self._prefectures[pair] = payload["areas"]
+        self.used[dataset]["files"][path] = ref["sha256"]
+        return self._prefectures[pair].get(code)
 
     def begin(self, code):
         self.used = {}
