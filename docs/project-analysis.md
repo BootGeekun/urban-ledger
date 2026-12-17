@@ -80,6 +80,29 @@ python3 -B -m insights.project_analysis --input "$work/cases.json" --selection "
 
 `review.json` は非公開の閲覧用。`fingerprints.json` は照合基準時点と案件別SHA-256を記録する。元データ、原稿、日時が変わったら再確認する。検証失敗時に新しい版は作られない。
 
+## 前の版から確認し直す箇所を絞る
+
+初回の `review-01` を残したまま、採用データや手元の原典を更新した後で実行する。ネットワークや生成APIへの通信は発生しない。
+
+```sh
+python3 -B -m insights.project_followup --edition "$work/review-01" \
+  --input "$work/cases.json" --selection "$work/selection.json" \
+  --primary-root "$work/primary" --out "$work/check-02.json"
+```
+
+チェック時点は実行時刻。前回の照合時刻から現在までの `--as-of` も指定できる。使うデータは実行時の台帳と手元の資料で、外部サイトの未収集の改訂や過去の採用版を復元する機能はない。案件IDは継続して使用する。前回の原稿と指紋が合わない、入力が空、案件が重複する場合は比較を中止する。
+
+| 判定 | 確認すること |
+|---|---|
+| `unchanged` | 使用した根拠・表と期限に差がない。未使用の全国統計の版番号や照合時刻だけが変わっても再執筆の対象にしない。 |
+| `review` | `claims`、`tables`、`readings`、`changes`、`related` で記録・統計表・目的別解説・経緯・関連先を確認する。期限到達を事業の完了とみなさない。 |
+| `unverified` | 原典ファイルの読込不能は `unreadable`、採用版や固定内容との不一致などは `unverified`。両方が空なら統計や入力を含め個別に再検証する。他の案件も点検して結果を残し、終了コード1を返す。 |
+| `new` / `absent` | 今回の入力への追加・入力からの消失。事業の新規着手や中止を意味しない。 |
+
+目的ごとの影響は前回の引用先からたどる。関連先の根拠版を差し替える必要があるときは `rebind` に対象IDを出す。相手の別の表だけが変わった場合、関連文自体の根拠が変わったとは判定しない。本文で引用していない案内の失効も `expired` で確認する。案件全体の再審査日を迎えたら `reviewDue` で全目的に注意を促す。
+
+結果は点検の手掛かりに限る。元の解説や承認記録は書き換わらない。根拠を確認し、必要な箇所を編集してから別の版を作る。新しい点検結果には新しい出力パスを使う。
+
 ## 公開してよい案件だけを受け渡す
 
 確認者が `fingerprints.json` の `asOf` と `reports` のうち承認する案件IDとダイジェストだけを判断記録に転記し、`schemaVersion` を `1`、`distribution` を `public`、`approvedAt` を承認時刻として記入する。`confirmed` は `sources`（原典）、`scope`（範囲）、`interpretation`（記述）、`redistribution`（再配布条件）の4点を実際に確認した記録。非公開のまま閲覧したい段階では実行しない。

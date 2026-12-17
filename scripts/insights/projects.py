@@ -107,7 +107,9 @@ def check_evidence(source, ledger, primary, as_of):
             decoded = body.decode("utf-8")
             if not all(part in decoded for part in source["contains"]):
                 raise ValueError("Expected text missing from pinned source")
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
+    except OSError as error:
+        return {"state": "needs_recheck", "reason": str(error), "unreadable": True}
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError) as error:
         return {"state": "needs_recheck", "reason": str(error)}
     return {"state": "pinned"}
 

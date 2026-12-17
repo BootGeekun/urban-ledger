@@ -111,7 +111,7 @@ def _sources(project):
             for k, source in project["evidence"].items()}
 
 
-def _facts(project, profile, ledger, root, primary, as_of):
+def project_facts(project, profile, ledger, root, primary, as_of):
     failed = [key for key, status in project["evidenceChecks"].items() if status["state"] != "pinned"]
     if failed:
         raise ValueError(f"Changed evidence in {project['id']}: {failed}")
@@ -164,7 +164,7 @@ def prepare(spec, selection, root, primary, as_of):
     results, identifiers, trace = [], set(), {}
     for project in adopted["projects"]:
         pid = project["id"]
-        report, audit = _facts(project, selection[pid], ledger, root, primary, as_of)
+        report, audit = project_facts(project, selection[pid], ledger, root, primary, as_of)
         ident = report["identity"]
         pair = ident["collector"], ident["record"]
         if pair in identifiers:
