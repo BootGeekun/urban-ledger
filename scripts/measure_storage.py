@@ -26,7 +26,9 @@ class GitError(Exception):
 
 
 def git(repo, *args):
-    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1")
+    # Keep measurement offline even with Git versions predating GIT_NO_LAZY_FETCH.
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="",
+               GIT_TERMINAL_PROMPT="0", GIT_NO_REPLACE_OBJECTS="1")
     proc = subprocess.run(["git", "-C", str(repo), *args], env=env, capture_output=True, check=False)
     if proc.returncode:
         raise GitError(proc.stderr.decode("utf-8", "replace").strip() or f"Git {args[0]} failed")
@@ -72,8 +74,21 @@ def ancestors(path):
     yield ""
 
 
-def tree(repo, commit, top):
-    output = git(repo, "ls-tree", "-r", "-t", "-l", "-z", "--full-tree", commit)
+def local_blob_sizes(repo):
+    # Asking Git for each promised blob by ID (including via ls-tree -l) can
+    # fetch it or abort the entire scan. Enumerate only objects already present.
+    listing = git(repo, "cat-file", "--batch-all-objects", "--unordered",
+                  "--batch-check=%(objectname) %(objecttype) %(objectsize)")
+    sizes = {}
+    for row in listing.splitlines():
+        oid, kind, size = row.split()
+        if kind == b"blob":
+            sizes[oid] = int(size)
+    return sizes
+
+
+def tree(repo, commit, top, blob_sizes):
+    output = git(repo, "ls-tree", "-r", "-t", "-z", "--full-tree", commit)
     directories = {name: Directory() for name in ("", *FOCUS)}
     files = {}
     sizes = {}
@@ -82,15 +97,14 @@ def tree(repo, commit, top):
         if not entry:
             continue
         meta, raw_path = entry.split(b"\t", 1)
-        mode, kind, oid, raw_size = meta.split()
+        mode, kind, oid = meta.split()
         path = raw_path.decode("utf-8", "surrogateescape")
         directory = parent(path)
         directories.setdefault(directory, Directory()).entries += 1
         if kind == b"tree":
             directories.setdefault(path, Directory())
         elif mode in (b"100644", b"100755"):
-            # A missing blob may be listed as BAD by Git when lazy fetching is disabled.
-            size = int(raw_size) if raw_size.isdigit() else None
+            size = blob_sizes.get(oid)
             files[path] = (mode, oid)
             sizes[path] = size
             for dirname in ancestors(directory):
@@ -170,12 +184,13 @@ def measure(repo, ref="HEAD", base=None, top=10):
     commit = resolve(repo, ref)
     date = timestamp(repo, commit)
     shallow = git(repo, "rev-parse", "--is-shallow-repository").strip() == b"true"
-    current, files = tree(repo, commit, top)
+    blob_sizes = local_blob_sizes(repo)
+    current, files = tree(repo, commit, top, blob_sizes)
     comparison = baseline(repo, commit, date, shallow, base)
     if "commit" in comparison:
         old = comparison["commit"]
         try:
-            previous, old_files = (current, files) if old == commit else tree(repo, old, 0)
+            previous, old_files = (current, files) if old == commit else tree(repo, old, 0, blob_sizes)
         except GitError:
             comparison.update(status="unavailable", reason="missing_baseline_objects")
         else:

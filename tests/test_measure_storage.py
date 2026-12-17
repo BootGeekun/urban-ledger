@@ -129,6 +129,25 @@ class StorageTests(TestCase):
         self.assertEqual(result["comparison"]["status"], "incomplete")
         self.assertIsNone(result["comparison"]["totals"]["bytes"])
 
+    def test_partial_clone_counts_shared_local_blobs_per_file_with_offline_origin(self):
+        self.put("data/raw/absent", b"not retained")
+        self.put("docs/one", b"doc")
+        self.put("docs/two", b"doc")
+        self.commit("2026-12-01T00:00:00Z")
+        git(self.repo, "config", "uploadpack.allowFilter", "true")
+        partial = self.temp / "partial"
+        git(self.temp, "clone", "--quiet", "--filter=blob:none", "--no-checkout", self.repo.as_uri(), str(partial))
+        git(partial, "remote", "set-url", "origin", (self.temp / "gone").as_uri())
+        git(partial, "hash-object", "-w", str(self.repo / "docs/one"))
+
+        result = storage.measure(partial)
+        self.assertEqual(result["totals"]["knownBytes"], 6)
+        self.assertEqual(result["totals"]["unknownSizes"], 1)
+        self.assertIsNone(result["totals"]["bytes"])
+        self.assertEqual(result["directories"]["docs"]["bytes"], 6)
+        self.assertEqual(result["directories"]["data/raw"]["unknownSizes"], 1)
+        self.assertEqual(result["topFiles"], [{"path": "docs/one", "bytes": 3}, {"path": "docs/two", "bytes": 3}])
+
     def test_thresholds_and_summary_include_directory_width(self):
         self.put("data/raw/large", b"123456")
         self.put("data/raw/small", b"1234")
