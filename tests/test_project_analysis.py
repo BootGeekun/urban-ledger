@@ -79,6 +79,18 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(population_context(ledger, CODE, NAME), [])
         self.assertEqual(daytime_context(ledger, CODE, NAME), [])
 
+    def test_summary_rounds_the_original_counts_once(self):
+        ledger = Ledger()
+        ledger.data["annual"] = [
+            {"year": year, "population": population, "households": households, "areaName": NAME,
+             "authorityCode": "123456", "referenceDate": f"{year}-01-01", "sourceKind": "official"}
+            for year, population, households in [(2024, 100000, 20000), (2025, 112851, 17430)]
+        ]
+        row, = population_context(ledger, CODE, NAME)
+        self.assertEqual(row["series"][0]["values"][-1], 112.85)
+        self.assertIn("+12.9%", row["summary"])
+        self.assertIn("-12.9%", row["summary"])
+
     def test_daytime_is_an_october_snapshot(self):
         ledger = Ledger()
         ledger.data["annual"] = [{"year": 2025, "referenceDate": "2025-10-01", "areaName": NAME,
