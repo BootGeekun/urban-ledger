@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from insights import context, demography, housing, readings, tenure
+from insights import basis, context, demography, housing, readings, tenure
 from insights.inputs import CODE, DATASETS, MARKETS, Ledger, check_manifest, digest, read_checked, regions
 from insights.retained import RetainedInputs, end_period
 from insights.model import Analysis, PURPOSES, STATION_PREFIXES, check_fact, ID
@@ -168,6 +168,7 @@ def build(ledger, withdrawn, target, *, update=False, verify=False):
     result["removed"] = len(paths.keys() - payloads.keys())
     current = target / "current.json"
     result["catalogChanged"] = not current.exists() or current.read_bytes() != json_bytes(manifest)
+    result["citationCoverage"] = basis.summarize(payloads, current, paths)
     if update:
         write_flat(target, manifest, payloads)
     if verify:

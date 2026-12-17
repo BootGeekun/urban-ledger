@@ -230,6 +230,21 @@ class InsightsSummaryTests(unittest.TestCase):
         self.assertIn("2 地域の 7 地区に記載変更", body)
         self.assertIn("月次処理のAI利用料は0円", body)
 
+    def test_citation_summary_rejects_extra_text_in_public_counts_and_codes(self):
+        file = Path(self.enterContext(TemporaryDirectory())) / "summary.json"
+        rows = {key: {"previous": 2, "current": 1, "lost": ["27127"]} for key in review.basis.BASIS}
+        data = {**SUMMARY, "citationCoverage": {"status": "compared", "rows": rows}}
+        file.write_text(json.dumps(data))
+        self.assertIn("成約単価 | 2 | 1 | 1（27127）", review.details(review.read_summary(file), "1" * 40))
+        for edit in ({"lost": ["27127\n@invalid"]}, {"lost": ["27127", "27127"]}, {"previous": 1, "lost": ["13121", "27127"]},
+                     {"previous": -1}, {"current": True}, {"current": "test"}):
+            bad = {**rows["condo"], **edit}
+            with self.subTest(edit=edit):
+                rows["people"] = bad
+                file.write_text(json.dumps(data))
+                with self.assertRaisesRegex(review.UpdateError, "Invalid citation coverage"):
+                    review.read_summary(file)
+
     def test_validate_summary_without_recorded_changes(self):
         directory = self.enterContext(TemporaryDirectory())
         file = Path(directory) / "summary.json"

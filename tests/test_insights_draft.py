@@ -64,11 +64,12 @@ def area_data():
         "method": "template", "evidence": [
             fact("population"), fact("households", unit="世帯"),
             fact("rent_change", "retail-rent", "27100", "%"),
-            fact("plan_revisions", "urban-redevelopment", unit="地区"),
+            fact("condo_contract", "reins-kinki", unit="万円/㎡・件・万円・％"),
+            fact("plan_revisions", "urban-redevelopment", unit="地区") | {"values": {"changedDistricts": 1}},
         ],
         "signals": ["household_size_down"],
         "readings": {**dict.fromkeys(draft.PURPOSES), "common": base,
-                     "sell": {**base, "evidence": ["plan_revisions"]}},
+                     "sell": {**base, "evidence": ["condo_contract"]}},
         "limitations": ["共通の注意事項です。"],
     }
 
@@ -152,6 +153,15 @@ class DraftTests(unittest.TestCase):
             draft.selection(self.published, AREA, "move")
         self.assertEqual(len(self.prepared()[0]["evidence"]), 2)
 
+    def test_subunit_housing_rent_is_not_an_ai_price(self):
+        document = area_data()
+        rent = fact("housing_rent", "housing-rent", unit="円/月・1住戸")
+        document["evidence"].append({**rent, "values": {"value": 0}})
+        document["readings"]["move"] = {**document["readings"]["common"], "evidence": ["housing_rent"]}
+        self.publish(document)
+        with self.assertRaisesRegex(draft.NoSelection, "reporting unit"):
+            draft.selection(self.published, AREA, "move")
+
     def test_checksum_and_unavailable_purpose_fail_before_dispatch(self):
         path = self.folder / "areas" / f"{AREA}.json"
         path.write_bytes(path.read_bytes() + b" ")
@@ -166,7 +176,7 @@ class DraftTests(unittest.TestCase):
     def test_fingerprint_uses_same_evidence_prompt_and_model_across_releases(self):
         _, payload, original = self.prepared()
         document = area_data()
-        document["evidence"][-1]["values"]["delta"] = 12345
+        document["evidence"][-1]["values"]["changedDistricts"] = 12345
         self.publish(document, monthly="another release")
         selected, changed_payload, new_release = self.prepared()
         self.assertEqual(payload, changed_payload)
@@ -282,7 +292,9 @@ class DraftTests(unittest.TestCase):
 
     def test_offline_shortlist_uses_only_signals_supported_by_current_purpose(self):
         document = area_data()
-        document["signals"] = ["plan_revision_recorded", "population_down_households_up", "land_trends_opposite"]
+        document["signals"] = [
+            "condo_unit_price_up_count_down", "population_down_households_up", "land_trends_opposite",
+        ]
         self.publish(document)
         with patch.object(draft, "request_once", side_effect=AssertionError("selection cannot send requests")):
             result = selection.shortlist(self.published, limit=5)
@@ -295,6 +307,76 @@ class DraftTests(unittest.TestCase):
         unseen = selection.shortlist(self.published, limit=5, recorded={fingerprint})
         self.assertEqual("sell", unseen["candidates"][0]["purpose"])
         self.assertEqual(1, unseen["skipped"]["Draft request already recorded"])
+
+    def test_redevelopment_only_readings_are_held_in_every_draft_mode(self):
+        document = area_data()
+        document["readings"]["move"] = {**document["readings"]["common"], "evidence": ["plan_revisions"]}
+        document["signals"].append("plan_revision_recorded")
+        self.publish(document)
+        with patch.object(selection, "git_read", side_effect=[b"commit\n", b""]):
+            baseline = selection.Baseline(self.root, "a" * 40)
+        with (
+            patch.object(draft, "ROOT", self.root / "repo"),
+            patch.object(draft, "state_path", side_effect=AssertionError("private state")),
+            patch.object(draft, "request_once") as send,
+            patch.object(draft, "estimate", side_effect=AssertionError("no estimate for reference only")),
+            redirect_stderr(io.StringIO()) as stderr,
+        ):
+            args = ["--area", AREA, "--purpose", "move"]
+            self.assertEqual(1, draft.main(args))
+            self.assertEqual(1, draft.main([*args, "--execute"]))
+            self.assertIn("Redevelopment survey revisions are reference only", stderr.getvalue())
+            for options in ({}, {"mode": "quarterly"}, {"baseline": baseline, "changed_only": True}):
+                with self.subTest(options=options):
+                    result = selection.shortlist(self.published, purposes=("move",), **options)
+                    self.assertEqual(0, result["candidateReadings"])
+                    self.assertEqual({}, result["readingChanges"])
+                    self.assertEqual({"Redevelopment survey revisions are reference only": 1}, result["skipped"])
+                    self.assertIn("記載差だけで保留したのは1件", selection.review_summary(result))
+        send.assert_not_called()
+
+    def test_renamed_redevelopment_survey_fact_remains_reference_only(self):
+        document = area_data()
+        document["evidence"][-1]["id"] = "district_changes"
+        document["readings"]["common"]["evidence"].append("district_changes")
+        self.publish(document)
+        selected, _, _ = self.prepared()
+        self.assertIn("district_changes", selected["excludedEvidence"])
+        self.assertEqual([f["id"] for f in selected["evidence"]], ["households", "population"])
+
+    def test_changes_to_redevelopment_reference_do_not_change_mixed_reading_selection(self):
+        _, old_payload, old_estimate = self.prepared()
+        old_manifest, old_files = package_area_release(
+            {"schemaVersion": 1, "dataset": draft.DATASET, "method": "template"}, {AREA: area_data()}
+        )
+        document = area_data()
+        document["readings"]["common"]["evidence"].append("plan_revisions")
+        document["evidence"][-1]["values"]["changedDistricts"] = 3
+        document["evidence"][-1]["text"] = "調査表の摘要と予定年月の記載が更新されました。"
+        document["signals"].append("plan_revision_recorded")
+        self.publish(document)
+        selected, payload, estimate = self.prepared()
+        self.assertEqual(["plan_revisions", "rent_change"], selected["excludedEvidence"])
+        self.assertEqual(old_payload, payload)
+        self.assertEqual(old_estimate["fingerprint"], estimate["fingerprint"])
+        self.assertEqual(old_estimate["reservedUsd"], estimate["reservedUsd"])
+        self.assertEqual([], selection.focus(document, selected))
+
+        git_replies = [b"commit\n", b"100644 blob aaaa\tcurrent.json\n", json.dumps(old_manifest).encode(), old_files[AREA]]
+        with patch.object(selection, "git_read", side_effect=git_replies):
+            baseline = selection.Baseline(self.root, "a" * 40)
+            result = selection.shortlist(self.published, baseline=baseline, changed_only=True, purposes=("common",))
+        self.assertEqual({"unchanged": 1}, result["readingChanges"])
+        self.assertEqual([], result["candidates"])
+        broad = selection.shortlist(self.published, mode="quarterly", purposes=("common",))
+        self.assertEqual(["households", "population"], broad["candidates"][0]["evidence"])
+
+    def test_baseline_git_disables_lazy_fetch_and_transport_protocols(self):
+        with patch.object(selection.subprocess, "run", return_value=Mock(returncode=0, stdout=b"commit\n")) as run:
+            self.assertEqual(b"commit\n", selection.git_read(self.root, "cat-file", "-t", "a" * 40))
+        environment = run.call_args.kwargs["env"]
+        self.assertEqual("1", environment["GIT_NO_LAZY_FETCH"])
+        self.assertEqual("", environment["GIT_ALLOW_PROTOCOL"])
 
     def test_actions_report_only_counts_public_candidates_and_never_opens_private_storage(self):
         output = io.StringIO()
@@ -344,7 +426,7 @@ class DraftTests(unittest.TestCase):
     def test_quarterly_scan_includes_areas_without_focus_and_uses_local_units(self):
         document = area_data()
         document["evidence"].extend([
-            fact("housing_rent", "housing-rent", unit="円/月・1住戸"),
+            fact("housing_rent", "housing-rent", unit="円/月・1住戸") | {"values": {"value": 45000}},
             fact("renter_share", "census-rental-tenure", unit="世帯・％"),
         ])
         document["readings"]["move"] = {

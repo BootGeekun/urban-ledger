@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
+from insights import basis
 from source_update_pr import Review, SHA, UpdateError, git, report, review_commit, sha
 
 
@@ -42,6 +43,11 @@ def read_summary(path):
     if (any(type(count) is not int or count < 0 for count in counts)
             or plan_areas > value["planRevisionDistricts"] or bool(plan_areas) != bool(value["planRevisionDistricts"])):
         raise UpdateError("Invalid regional insights update summary")
+    if "citationCoverage" in value:
+        try:
+            basis.markdown(value["citationCoverage"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise UpdateError("Invalid citation coverage in the regional insights summary") from error
     return value
 
 
@@ -100,10 +106,12 @@ def details(summary, base):
     catalog_bytes = summary["catalogBytes"]
     plan_areas = summary["evidenceCounts"].get("plan_revisions", 0)
     plan_districts = summary["planRevisionDistricts"]
+    citations = basis.markdown(summary["citationCoverage"]) + "\n\n" if "citationCoverage" in summary else ""
     return (f"点検 {summary['total']} 地域、更新 {summary['changed']} 地域、"
             f"削除 {summary['removed']} 地域、撤回 {summary['withdrawn']} 地域、"
             f"保留 {summary['withheld']} 地域。\n\n"
             f"解説を掲載した地域は、{coverage}。\n\n"
+            f"{citations}"
             f"配信用JSONは合計 {payload_bytes + catalog_bytes:,} バイト"
             f"（地域 {payload_bytes:,} バイト、目録 {catalog_bytes:,} バイト）。\n\n"
             f"国の市街地再開発事業の調査表で、{plan_areas:,} 地域の {plan_districts:,} 地区に記載変更がありました。\n\n"

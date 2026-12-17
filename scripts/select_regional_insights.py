@@ -23,7 +23,6 @@ FOCUS_FACTS = {
     "land_trends_opposite": {"land_price", "land_sites"},
     "land_sites_up_rent_flat": {"land_sites", "rent_change"},
     "rental_starts_up_population_down": {"rental_starts", "population"},
-    "plan_revision_recorded": {"plan_revisions"},
     **{
         f"{kind}_{signal}": {f"{kind}_contract"}
         for kind in ("condo", "land")
@@ -47,7 +46,7 @@ def git_read(root, *args):
     result = subprocess.run(
         ["git", "--no-replace-objects", "-C", str(root), *args],
         capture_output=True, timeout=30, check=False,
-        env={"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1",
+        env={"GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "", "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1",
              "GIT_CONFIG_GLOBAL": "/dev/null"},
     )
     if result.returncode != 0:
@@ -163,6 +162,8 @@ def review_summary(result):
     lines = [f"### 追加分析の候補　{mode}", "",
              f"{checks:,}件中、新規 {changes.get('new', 0):,}件、変更 {changes.get('changed', 0):,}件、"
              f"根拠不足等で保留 {sum(result['skipped'].values()):,}件。",
+             f"このうち、地元の根拠が再開発調査表の記載差だけで保留したのは"
+             f"{result['skipped'].get(draft.SURVEY_ONLY, 0):,}件です。",
              f"候補は{result['candidateAreas']:,}地域の計{result['candidateReadings']:,}件です。"]
     if candidates:
         lines.extend(["", f"地域ごとに1件選んだ上位{len(candidates)}件の予約額の試算は {total:.6f} USD です。",
