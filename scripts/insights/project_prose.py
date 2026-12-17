@@ -6,7 +6,7 @@ from unicodedata import normalize
 
 
 GOALS = ("sell", "buy", "move", "land")
-TAG = re.compile(r"\{\{([a-z_0-9:-]+)\}\}")
+TAG = re.compile(r"\{\{(named:[a-z_0-9-]+:[^:{}]+:[0-9-]+|[a-z_0-9:-]+)\}\}")
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 QUANTITY = re.compile(r"(\d+(?:\.\d+)?)(万㎡|万円(?:/㎡)?|億円|円|%|ポイント|世帯|戸|人|件|地点|倍|㎡|km|m|ha|階|本)")
 UNSUPPORTED = re.compile(
@@ -73,10 +73,21 @@ def resolve(token, tables):
         raise ValueError(f"Uncited statistic: {token}")
     op, key, series, a, *rest = parts
     table = tables[key]
-    if op in ("v", "n") and not rest:
+    # Towns and the municipality total share one table. Refer to the label,
+    # and emit it with the value, so a row cannot silently stand in for the total.
+    if table["id"] == "town_renters" and op != "named":
+        raise ValueError("Census geography must be emitted with its value")
+    prefix = ""
+    if op == "named" and not rest:
+        matches = [i for i, row in enumerate(table["series"]) if row["label"] == series]
+        if len(matches) != 1:
+            raise ValueError(f"Missing or ambiguous series label in {key}")
+        prefix = series + "は"
+        series = str(matches[0])
+    if op in ("v", "n", "named") and not rest:
         value = cell(table, series, a, "counts" if op == "n" else "values")
         rendered = format(value.quantize(Decimal(".01"), rounding=ROUND_HALF_UP), ",.2f")
-        return rendered.rstrip("0").rstrip(".")
+        return prefix + rendered.rstrip("0").rstrip(".")
     if op == "pct" and rest and a < rest[0] and table["unit"] != "%":
         start, end = cell(table, series, a), cell(table, series, rest[0])
         if start > 0 and end >= 0:

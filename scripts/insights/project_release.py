@@ -17,6 +17,7 @@ from .projects import ROOT, instant, private_location
 
 DATASET = "project-reports"
 REQUIRED = {"sources", "scope", "interpretation", "redistribution"}
+MAX_PUBLIC_FILE_BYTES = 512 * 1024
 
 
 def authorized_areas(bundle, decision, now):
@@ -63,7 +64,16 @@ def _public_json(raw):
     def invalid_constant(_):
         raise ValueError("Nonfinite value in a public report file")
 
-    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
+    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique, parse_constant=invalid_constant)
+
+
+def _public_bytes(path):
+    # The Worker applies this limit to both the manifest and each area's raw UTF-8 bytes.
+    with path.open("rb") as file:
+        raw = file.read(MAX_PUBLIC_FILE_BYTES + 1)
+    if len(raw) > MAX_PUBLIC_FILE_BYTES:
+        raise ValueError("Public project report file exceeds 512 KiB")
+    return raw
 
 
 def verify_release(folder):
@@ -73,7 +83,7 @@ def verify_release(folder):
     if (folder.is_symlink() or current.is_symlink() or not current.is_file() or areas.is_symlink()
             or (areas.exists() and not areas.is_dir())):
         raise ValueError("Invalid project report release paths")
-    manifest = _public_json(current.read_bytes())
+    manifest = _public_json(_public_bytes(current))
     if (not isinstance(manifest, dict) or manifest.keys() != {*PUBLIC, "dataset", "version", "areas", "sha256"}
             or type(manifest["schemaVersion"]) is not int
             or any(manifest[k] != v for k, v in PUBLIC.items()) or manifest["dataset"] != DATASET
@@ -91,7 +101,7 @@ def verify_release(folder):
         if path.is_symlink() or not path.is_file():
             raise ValueError("Invalid project report area file")
         paths.add(path)
-        raw = path.read_bytes()
+        raw = _public_bytes(path)
         if sha256(raw).hexdigest() != checksum:
             raise ValueError("Project report digest mismatch")
         ids = validate_area(_public_json(raw), code)
