@@ -112,7 +112,7 @@ def _claim(claim, as_of, sources):
         raise ValueError("Public claim expiry disagrees with the edition")
 
 
-def _table(table, as_of, claims):
+def _table(table, as_of, claims, area_code=None):
     _shape(table, "id title dataset unit periodKind periods series summary method caution sources credit", "claimId")
     _id(table["id"])
     for key in ("title", "dataset", "unit", "summary", "method", "caution", "credit"):
@@ -135,7 +135,7 @@ def _table(table, as_of, claims):
         )):
             raise ValueError("Invalid report table series or counts")
     try:
-        check_table(table, as_of)
+        check_table(table, as_of, area_code)
     except OverflowError as error:
         raise ValueError("Statistical value exceeds the public number range") from error
 
@@ -183,7 +183,7 @@ def _project(project, as_of, code):
     claims = _index(project["timeline"], lambda claim: _claim(claim, as_of, sources.keys()))
     if not any(claim["role"] == "current" for claim in claims.values()):
         raise ValueError("An approved project requires a current claim")
-    tables = _index(project["comparisons"], lambda table: _table(table, as_of, claims.keys()))
+    tables = _index(project["comparisons"], lambda table: _table(table, as_of, claims.keys(), code))
 
     def change(value):
         _shape(value, "before after note")

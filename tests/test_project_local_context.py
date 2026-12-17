@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -6,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from insights.project_context import DAYTIME, MIGRATION, ProjectLedger
+from insights.project_housing_releases import check_housing_source, housing_available
 from insights.project_local_context import HOUSING, add_context_tables
 from insights.project_prose import render
 from insights.project_release_checks import _table as validate_public_table
@@ -44,7 +46,7 @@ class ProjectLocalContextTests(unittest.TestCase):
         tables, gaps = list(existing or []), []
         add_context_tables(self.ledger, CODE, list(chosen), tables, gaps, as_of)
         for table in tables:
-            validate_public_table(table, as_of, {})
+            validate_public_table(table, as_of, {}, CODE)
         return {row["id"]: row for row in tables}, gaps
 
     def migration(self):
@@ -82,14 +84,21 @@ class ProjectLocalContextTests(unittest.TestCase):
         self.assertEqual(table["periods"], ["2019", "2020"])
         self.assertEqual(table["sources"], ["https://example.org/west-2019"])
 
-    def test_vacancy_uses_local_archive_and_preserves_zero_and_exclusion(self):
+    def vacancies(self):
         years = [2013, 2018, 2023]
         annual = [{"year": y, "areaName": "福岡市　東区", "geographyType": "designated_city_ward",
                    "rentalVacantDwellings": count} for y, count in zip(years, [110, 120, 0], strict=True)]
-        annual[0]["verification"] = {"source": "https://example.org/local-archive"}
-        self.release(HOUSING, [source(y, referenceDate=f"{y}-10-01", coverageExclusions={
+        adopted = Path(__file__).resolve().parents[1] / "data/published/housing-stock"
+        checked = json.loads((adopted / "current.json").read_text())["yearlyVerification"]
+        local = json.loads((adopted / "areas" / f"{CODE}.json").read_text())["annual"][0]["verification"]
+        annual[0]["verification"] = {**local, "source": "https://example.org/local-archive"}
+        self.release(HOUSING, [source(y, referenceDate=f"{y}-10-01", statInfId=item["statInfId"],
+                                     archiveSha256=item["archiveSha256"], coverageExclusions={
             "affectedAreaCodes": [CODE] if y == 2018 else [], "source": "https://example.org/exclusion",
-        }) for y in years], annual, unit="戸")
+        }) for y, item in zip(years, checked, strict=True)], annual, unit="戸")
+
+    def test_vacancy_uses_local_archive_and_preserves_zero_and_exclusion(self):
+        self.vacancies()
         tables, gaps = self.tables("rental_vacancies")
         row = tables["rental_vacancies"]
         self.assertEqual(row["periods"], ["2013-10-01", "2018-10-01", "2023-10-01"])
@@ -98,6 +107,47 @@ class ProjectLocalContextTests(unittest.TestCase):
                                           "https://example.org/2023"])
         self.assertIn("2018年", gaps[0])
         self.assertEqual(render("2023年は{{v:rental_vacancies:0:2023-10-01}}戸。", {}, tables), "2023年は0戸。")
+
+    def test_vacancy_never_used_between_survey_and_first_release(self):
+        self.vacancies()
+        current = self.tables("rental_vacancies")[0]["rental_vacancies"]
+        for at, count in [
+            ("2015-02-26T23:59:59+09:00", 0), ("2015-02-27T00:00:00+09:00", 1),
+            ("2019-09-30T13:59:59+09:00", 1), ("2019-09-30T14:00:00+09:00", 2),
+            ("2023-10-02T00:00:00+09:00", 2), ("2024-09-25T04:59:59Z", 2),
+            ("2024-09-25T05:00:00Z", 3),
+        ]:
+            with self.subTest(at=at):
+                when = instant(at)
+                tables, gaps = self.tables("rental_vacancies", as_of=when)
+                if count == 0:
+                    self.assertEqual(tables, {})
+                else:
+                    table = tables["rental_vacancies"]
+                    self.assertEqual(table["periods"], current["periods"][:count])
+                    self.assertEqual(table["sources"], current["sources"][:count])
+                    self.assertEqual(bool(gaps), count >= 2)
+                    if count < 3:
+                        self.assertNotIn("2023", table["summary"])
+                if count < 3:
+                    with self.assertRaisesRegex(ValueError, "not released"):
+                        validate_public_table(current, when, {}, CODE)
+
+    def test_vacancy_2013_prefecture_and_corrected_source_guard(self):
+        by = instant("2014-11-01T00:00:00+09:00")
+        self.assertTrue(housing_available(2013, "18201", by))
+        self.assertFalse(housing_available(2013, CODE, by))
+        self.assertFalse(housing_available(2013, "44201", instant("2025-01-01T00:00:00Z")))
+        self.assertTrue(housing_available(2013, "44201", NOW))
+        with self.assertRaisesRegex(ValueError, "Unverified"):
+            housing_available(2028, CODE, NOW)
+        with self.assertRaisesRegex(ValueError, "Recheck"):
+            check_housing_source(2023, CODE, {"statInfId": "000040209842", "archiveSha256": "0" * 64})
+        index = Path(__file__).resolve().parents[1] / "data/raw/housing-stock/2013/manifest.json"
+        workbooks = json.loads(index.read_text())["archives"][1:]
+        self.assertEqual(len(workbooks), 47)
+        for item in workbooks:
+            check_housing_source(2013, item["areaCode"], item)
 
     def test_daytime_type_check_missing_and_replacement(self):
         def row(year, kind, day, night):

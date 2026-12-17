@@ -72,6 +72,22 @@ class ProjectGrowthContextTests(unittest.TestCase):
             validate_public_table(table, when, {})
         return tables, gaps
 
+    def test_projection_rates_pair_like_groups_and_always_label_the_reference_census(self):
+        self.projection()
+        table, = self.collect([PROJECTION_TABLE])[0]
+        table["series"][3]["values"][-1] = 1818
+        refs = {PROJECTION_TABLE: table}
+        self.assertEqual(render("{{forecast_pct:population_projection:総人口:2050}}%。", {}, refs),
+                         "2050年推計の総人口は2020年国勢調査比で+1.5%。")
+        self.assertEqual(render("{{forecast_pct:population_projection:20代人口:2050}}%。", {}, refs),
+                         "2050年推計の20代人口は2020年国勢調査比で-10.0%。")
+        for fragment in ("総人口:2020}}%", "20代人口:2024}}%", "総人口:2050}}人", "0:2050}}%"):
+            with self.subTest(fragment=fragment), self.assertRaises(ValueError):
+                render("{{forecast_pct:population_projection:" + fragment, {}, refs)
+        table["series"][1]["values"][0] = 0
+        with self.assertRaisesRegex(ValueError, "base"):
+            render("{{forecast_pct:population_projection:20代人口:2050}}%", {}, refs)
+
     def test_projection_keeps_2025_and_later_in_the_estimate_series(self):
         path = self.projection()
         table, = self.collect([PROJECTION_TABLE])[0]

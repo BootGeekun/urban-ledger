@@ -4,6 +4,7 @@ from datetime import date
 
 from .project_context import DAYTIME, MIGRATION, _annual
 from .project_growth_context import economic_context, population_projection
+from .project_housing_releases import check_housing_source, housing_available
 from .project_tables import JST, PROJECTION_TABLE, check_table, comparison_table
 
 
@@ -43,7 +44,8 @@ def _migration_label(value):
     return f"{abs(value):,}人の{'転入' if value > 0 else '転出'}超過"
 
 
-def _domestic_migration(ledger, code, area, today, _gaps):
+def _domestic_migration(ledger, code, area, as_of, _gaps):
+    today = as_of.astimezone(JST).date()
     name = area["areaName"]
     meta = ledger.manifest(MIGRATION)
     bands = meta["ageBands"]
@@ -82,12 +84,14 @@ def _domestic_migration(ledger, code, area, today, _gaps):
     )
 
 
-def _rental_vacancies(ledger, code, area, today, gaps):
+def _rental_vacancies(ledger, code, area, as_of, gaps):
     name = area["areaName"]
     meta = ledger.manifest(HOUSING)
     if meta["unit"] != "戸":
         raise ValueError("Unexpected housing stock unit")
-    releases = [row for row in _releases(meta) if date.fromisoformat(row["referenceDate"]) <= today][-3:]
+    releases = [row for row in _releases(meta) if housing_available(row["year"], code, as_of)][-3:]
+    if not releases:
+        return None
     years = [row["year"] for row in releases]
     periods = [row["referenceDate"] for row in releases]
     if periods != [f"{year}-10-01" for year in years]:
@@ -112,8 +116,9 @@ def _rental_vacancies(ledger, code, area, today, gaps):
         values.append(count)
         if count is not None:
             # The 2013 national index points to a different table from the local workbook.
-            source = row["verification"]["source"] if row["year"] == 2013 else release["source"]
-            citations.append(source)
+            source = row["verification"] if row["year"] == 2013 else release
+            check_housing_source(row["year"], code, source)
+            citations.append(source["source"])
     if restricted_years:
         joined = "・".join(map(str, restricted_years))
         gaps.append(f"{joined}年の住宅・土地統計調査では、調査対象から除外された地域があるため市区全体の賃貸用空き家数を比較できません。")
@@ -135,7 +140,8 @@ def _rental_vacancies(ledger, code, area, today, gaps):
     )
 
 
-def _daytime(ledger, code, area, today, _gaps):
+def _daytime(ledger, code, area, as_of, _gaps):
+    today = as_of.astimezone(JST).date()
     name = area["areaName"]
     meta = ledger.manifest(DAYTIME)
     fields = ("daytimePopulation", "nighttimePopulation")
@@ -195,7 +201,7 @@ def add_context_tables(ledger, code, chosen, tables, gaps, as_of, *, economic_in
             selected = economic_context(ledger, code, area, today, economic_industries)
         else:
             row = (population_projection(ledger, code, area, today) if key == PROJECTION_TABLE
-                   else build[key](ledger, code, area, today, gaps))
+                   else build[key](ledger, code, area, as_of, gaps))
             selected = [row] if row else []
         if not selected:
             tables[:] = [table for table in tables if table["id"] != key]
@@ -203,5 +209,5 @@ def add_context_tables(ledger, code, chosen, tables, gaps, as_of, *, economic_in
         for row in selected:
             existing = next((i for i, table in enumerate(tables) if table["id"] == row["id"]), len(tables))
             row["credit"] = ledger.manifest(row["dataset"])["credit"]
-            check_table(row, as_of)
+            check_table(row, as_of, code)
             tables[existing:existing + 1] = [row]

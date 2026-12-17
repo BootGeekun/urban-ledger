@@ -9,6 +9,7 @@ import re
 from urllib.parse import urlsplit
 
 from .project_context import PROJECTIONS, daytime_context, paid_rent_context, population_context
+from .project_housing_releases import housing_available
 from .project_land_releases import release_land_comparisons
 from .project_passengers import passenger_comparisons
 from .project_sales import district_tables, validate_summaries
@@ -153,7 +154,7 @@ def _period_end(kind, period, dataset):
     return date(year, 12, 31)
 
 
-def check_table(row, as_of):
+def check_table(row, as_of, area_code=None):
     if not all(row[k].strip() for k in ("id", "title", "dataset", "unit", "summary", "caution", "method", "credit")):
         raise ValueError("Incomplete comparison")
     if not row["sources"] or not all(public_url(url) for url in row["sources"]):
@@ -164,6 +165,11 @@ def check_table(row, as_of):
         raise ValueError("Missing or duplicate series or periods")
     kind = row["periodKind"]
     today = as_of.astimezone(JST).date()
+    if row["dataset"] == "housing-stock" or row["id"] == "rental_vacancies":
+        if (row["dataset"] != "housing-stock" or row["id"] != "rental_vacancies" or kind != "date"
+                or any(not re.fullmatch(r"[0-9]{4}-10-01", period)
+                       or not housing_available(int(period[:4]), area_code, as_of) for period in periods)):
+            raise ValueError("Housing survey was not released by the analysis date")
     is_projection = row["dataset"] == PROJECTIONS or row["id"] == PROJECTION_TABLE
     if not is_projection and any(_period_end(kind, p, row["dataset"]) > today for p in periods):
         raise ValueError("Unexpected statistical period")
