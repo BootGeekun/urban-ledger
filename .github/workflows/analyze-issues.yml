@@ -7,7 +7,7 @@ on:
       operation:
         type: choice
         description: "手動はconnectかhistory。incidentとprobeは内部呼び出し専用"
-        options: [connect, history, incident, probe]
+        options: [connect, history, incident, probe, regional-trial]
         default: connect
         required: true
       issue_number:
@@ -23,10 +23,14 @@ on:
         description: "history の結果を公開の実行サマリーに表示する（Issueには投稿しません）"
         type: boolean
         default: false
+      trial_sample:
+        description: "地域の単発計測用。固定の公開統計のみ。通常は空欄"
+        type: string
+        default: ""
 
 permissions: {}
 concurrency:
-  group: urban-ledger-issue-analysis
+  group: ${{ inputs.operation == 'regional-trial' && 'urban-ledger-regional-trial' || 'urban-ledger-issue-analysis' }}
   queue: max
 
 jobs:
@@ -36,14 +40,16 @@ jobs:
       github.event.repository.default_branch == 'main' &&
       github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
       ((github.actor == github.repository_owner &&
-        ((inputs.operation == 'connect' && inputs.issue_number == 0) ||
+        ((inputs.operation == 'regional-trial' && inputs.issue_number == 0 &&
+          !inputs.retry_run_id && !inputs.show_history_summary) ||
+         (inputs.operation == 'connect' && inputs.issue_number == 0) ||
          (inputs.operation == 'history' && contains(fromJSON('[105,88,76]'), inputs.issue_number)))) ||
        (github.actor == 'github-actions[bot]' && github.actor_id == '41898282' &&
         ((inputs.operation == 'incident' && inputs.issue_number > 0) ||
          (inputs.operation == 'probe' && inputs.issue_number == 0)))) &&
       vars.ISSUE_ANALYSIS_PAUSED != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: ${{ inputs.operation == 'regional-trial' && 45 || 5 }}
     outputs:
       ready: ${{ steps.analyze.outputs.ready }}
       packet: ${{ steps.analyze.outputs.packet }}
@@ -57,8 +63,25 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
+      - name: Measure the fixed public sample without publishing any drafts
+        id: measure
+        if: inputs.operation == 'regional-trial'
+        env:
+          OPENAI_WIF_AUDIENCE: ${{ vars.OPENAI_WIF_AUDIENCE }}
+          OPENAI_IDENTITY_PROVIDER_ID: ${{ vars.OPENAI_IDENTITY_PROVIDER_ID }}
+          OPENAI_ISSUE_ANALYSIS_SERVICE_ACCOUNT_ID: ${{ vars.OPENAI_ISSUE_ANALYSIS_SERVICE_ACCOUNT_ID }}
+        run: python3 -B scripts/measure_regional_trial.py
+      - name: Keep only sealed results for one day
+        if: "!cancelled() && inputs.operation == 'regional-trial' && (steps.measure.outcome == 'success' || steps.measure.outcome == 'failure')"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: regional-trial
+          path: ${{ runner.temp }}/regional-trial/*.der
+          if-no-files-found: ignore
+          retention-days: 1
       - name: Verify the identity or analyse one verified incident
         id: analyze
+        if: inputs.operation != 'regional-trial'
         env:
           GH_TOKEN: ${{ github.token }}
           OPENAI_WIF_AUDIENCE: ${{ vars.OPENAI_WIF_AUDIENCE }}
