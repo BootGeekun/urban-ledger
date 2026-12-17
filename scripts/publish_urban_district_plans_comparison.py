@@ -3,6 +3,7 @@
 
 import argparse
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
@@ -65,7 +66,17 @@ def compare(old_districts, current_districts, old_rows):
     }
 
 
-def build_release(raw_dir=RAW, registry_dir=REGISTRY):
+@dataclass(frozen=True)
+class SurveyPair:
+    """Preserve the original identities for reviewers, outside published area files."""
+
+    previous: dict
+    current: dict
+    current_release: tuple
+    comparison_release: tuple
+
+
+def build_pair(raw_dir=RAW, registry_dir=REGISTRY):
     current, current_raw = read_edition(raw_dir)
     previous, previous_raw = read_edition(raw_dir.parent / PREVIOUS_AS_OF, PREVIOUS_AS_OF)
     corrected_on = previous.get("correctedOn")
@@ -73,9 +84,12 @@ def build_release(raw_dir=RAW, registry_dir=REGISTRY):
                                      or corrected_on < PREVIOUS_AS_OF):
         raise ValueError("Invalid official correction date for the previous edition")
     current_index, current_areas = survey(current, current_raw, registry_dir)
-    current_manifest, _ = package_area_release(current_index, current_areas)
+    current_release = package_area_release(current_index, current_areas)
+    current_manifest = current_release[0]
     previous_index, previous_areas = survey(previous, previous_raw, registry_dir, allow_empty_dates=True)
-    areas, counts = compare(districts(previous_raw, previous_areas), districts(current_raw, current_areas), previous_raw)
+    old = districts(previous_raw, previous_areas)
+    new = districts(current_raw, current_areas)
+    areas, counts = compare(old, new, previous_raw)
     if (counts["previousDistrictCount"] != previous_index["counts"]["districtCount"]
             or counts["districtCount"] != current_manifest["counts"]["districtCount"]):
         raise ValueError("Regionally indexed districts differ from the official edition totals")
@@ -95,7 +109,14 @@ def build_release(raw_dir=RAW, registry_dir=REGISTRY):
             "旧版にのみ照合できた行は、旧版の地区名と原表位置を保持します。地区名の変更や廃止の判定は行いません。",
         ],
     }
-    return package_area_release(manifest, {code: {"areaCode": code, **area} for code, area in sorted(areas.items())})
+    comparison = package_area_release(
+        manifest, {code: {"areaCode": code, **area} for code, area in sorted(areas.items())}
+    )
+    return SurveyPair(old, new, current_release, comparison)
+
+
+def build_release(raw_dir=RAW, registry_dir=REGISTRY):
+    return build_pair(raw_dir, registry_dir).comparison_release
 
 
 def main():
