@@ -1,6 +1,7 @@
 """Validate the public project-report protocol at its own edition time."""
 
 from datetime import date
+from ipaddress import IPv4Address, IPv6Address
 import re
 from urllib.parse import urlsplit
 
@@ -16,6 +17,9 @@ ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
                    r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
 SAFE_INTEGER = 2**53 - 1
+DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", re.ASCII | re.IGNORECASE)
+URL_AUTHORITY = re.compile(r"(?:\[([0-9a-f:.]+)\]|([a-z0-9.-]+))(?::[0-9]+)?", re.ASCII | re.IGNORECASE)
+NUMERIC_LABEL = re.compile(r"(?:[0-9]+|0x[0-9a-f]*)", re.ASCII | re.IGNORECASE)
 
 
 def _shape(value, required, optional=""):
@@ -51,13 +55,32 @@ def _instant(value):
 
 
 def _url(value):
-    if not isinstance(value, str) or re.search(r"[\s\x00-\x20\x7f]", value):
+    if not isinstance(value, str) or re.search(r"[\s\x00-\x20\x7f\ufeff]", value):
         raise ValueError("Invalid public report URL")
     public_url(value)
     url = urlsplit(value)
     _ = url.port  # urlsplit defers validation of the port until it is read.
-    if re.search(r"[<>^|]", url.hostname):
+    authority = URL_AUTHORITY.fullmatch(url.netloc)
+    if not authority:
         raise ValueError("Invalid public report URL host")
+    ipv6, hostname = authority.groups()
+    if ipv6:
+        IPv6Address(ipv6)
+        return
+    # Use host forms that both urlsplit and the Worker's WHATWG URL parser interpret
+    # consistently. Require canonical IPv4 when the final label looks numeric.
+    host = hostname.removesuffix(".").lower()
+    labels = host.split(".")
+    if len(host) > 253 or not all(DNS_LABEL.fullmatch(label) for label in labels):
+        raise ValueError("Invalid public report URL host")
+    if NUMERIC_LABEL.fullmatch(labels[-1]):
+        IPv4Address(host)
+    try:
+        for label in labels:
+            if label.startswith("xn--"):
+                label.encode("ascii").decode("idna")
+    except UnicodeError as error:
+        raise ValueError("Invalid public report URL host") from error
 
 
 def _day(value):
@@ -97,6 +120,8 @@ def _table(table, as_of, claims):
     if "claimId" in table:
         _refs([table["claimId"]], claims)
     _items(table["periods"], plain, nonempty=True)
+    if "0000" in table["periods"]:
+        raise ValueError("Statistical periods must have a positive year")
     _items(table["sources"], _url, nonempty=True)
     if len(set(table["sources"])) != len(table["sources"]) or not isinstance(table["series"], list) or not table["series"]:
         raise ValueError("Missing series or duplicate statistical sources")

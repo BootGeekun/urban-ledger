@@ -1,4 +1,5 @@
 """Project-specific, read-only views of releases. No external requests or annual backfills."""
+from decimal import Decimal, ROUND_HALF_UP
 import json
 from pathlib import Path
 import re
@@ -124,9 +125,14 @@ def population_context(ledger, code, name):
     series = []
     labels = []
     for field, desc, unit in (("population", "人口", "人"), ("households", "世帯数", "世帯")):
-        values = [round(r[field] / first[field] * 100, 2) for r in rows]
+        base = first[field]
+        values = [float((Decimal(100 * r[field]) / base).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+                  for r in rows]
         series.append({"label": desc, "values": values})
-        labels.append(f"{desc}は{first[field]:,}{unit}から{last[field]:,}{unit}（{values[-1]-100:+.1f}%）")
+        # A second rounding of the displayed index can change even the first decimal.
+        rate = (Decimal(100 * (last[field] - base)) / base).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+        change = f"{rate:+.1f}" if rate else "0.0"
+        labels.append(f"{desc}は{base:,}{unit}から{last[field]:,}{unit}（{change}%）")
     return [{"id": "people", "dataset": dataset, "title": f"{name}の人口と世帯数の変化",
              "periodKind": "year", "periods": list(map(str, years)), "unit": f"{years[0]}年＝100",
              "series": series, "summary": f"{years[0]}年から{years[-1]}年に、" + "、".join(labels) + "となりました。",

@@ -79,6 +79,18 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(population_context(ledger, CODE, NAME), [])
         self.assertEqual(daytime_context(ledger, CODE, NAME), [])
 
+    def test_summary_rounds_the_original_counts_once(self):
+        ledger = Ledger()
+        ledger.data["annual"] = [
+            {"year": year, "population": population, "households": households, "areaName": NAME,
+             "authorityCode": "123456", "referenceDate": f"{year}-01-01", "sourceKind": "official"}
+            for year, population, households in [(2024, 100000, 20000), (2025, 112851, 17430)]
+        ]
+        row, = population_context(ledger, CODE, NAME)
+        self.assertEqual(row["series"][0]["values"][-1], 112.85)
+        self.assertIn("+12.9%", row["summary"])
+        self.assertIn("-12.9%", row["summary"])
+
     def test_daytime_is_an_october_snapshot(self):
         ledger = Ledger()
         ledger.data["annual"] = [{"year": 2025, "referenceDate": "2025-10-01", "areaName": NAME,
@@ -146,6 +158,23 @@ class ContextTests(unittest.TestCase):
             stats["test"]["series"][0]["values"][0] = value
             with self.assertRaises(ValueError):
                 render("{{pct:test:0:2024:2025}}", {}, stats)
+
+    def test_place_name_and_value_are_a_single_reference(self):
+        row = {**table(), "id": "town_renters", "unit": "%"}
+        row["series"][0]["label"] = "架空町一丁目"
+        row["series"][1]["label"] = "架空区全体"
+        stats = {"town_renters": row}
+        text = "{{named:town_renters:架空区全体:2025}}%"
+        self.assertEqual(render(text, {}, stats), "架空区全体は85%")
+        row["series"].reverse()
+        self.assertEqual(render(text, {}, stats), "架空区全体は85%")
+        for wrong in ("架空区全体は{{v:town_renters:1:2025}}%", "{{named:town_renters:架空区:2025}}%",
+                      "{{named:town_renters:架空区全体:2024}}%", "{{named:town_renters:架空区全体:2025}}戸"):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                render(wrong, {}, stats)
+        row["series"][1]["label"] = "架空区全体"
+        with self.assertRaises(ValueError):
+            render(text, {}, stats)
 
     def test_real_dates_and_completed_statistical_periods(self):
         for kind, period in (("date", "2026-02-30"), ("year", "2026"), ("month", "2026-12"),

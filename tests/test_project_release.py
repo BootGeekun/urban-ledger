@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from insights.inputs import digest
-from insights.project_release import DATASET, PUBLIC, stage_release, verify_release
+from insights.project_release import DATASET, MAX_PUBLIC_FILE_BYTES, PUBLIC, stage_release, verify_release
 from publish_retail_rent import json_bytes
 
 
@@ -168,6 +168,60 @@ class PublicReleaseTests(unittest.TestCase):
         manifest.update(version=digest(manifest), areas={})
         (self.root / "current.json").write_bytes(json_bytes(manifest))
         verify_release(self.root)
+
+    def test_release_size_limit_uses_utf8_bytes_and_applies_to_manifest_and_area(self):
+        bundle = release_area()
+        source = bundle["projects"][0]["sources"]["official"]
+        padding, remainder = divmod(MAX_PUBLIC_FILE_BYTES - len(json_bytes(bundle)), len("架".encode()))
+        source["locator"] += "架" * padding + "x" * remainder
+        folder = self.root / "staged"
+        stage_release({CODE: bundle}, folder)
+        self.assertEqual((folder / "areas" / f"{CODE}.json").stat().st_size, MAX_PUBLIC_FILE_BYTES)
+        manifest = folder / "current.json"
+        raw = manifest.read_bytes()
+        manifest.write_bytes(raw.ljust(MAX_PUBLIC_FILE_BYTES, b" "))
+        verify_release(folder)
+        with manifest.open("ab") as file:
+            file.write(b" ")
+        with self.assertRaisesRegex(ValueError, "exceeds 512 KiB"):
+            verify_release(folder)
+
+        source["locator"] += "x"
+        too_large = self.root / "too-large"
+        with self.assertRaisesRegex(ValueError, "exceeds 512 KiB"):
+            stage_release({CODE: bundle}, too_large)
+        self.assertFalse(too_large.exists())
+
+    def test_passes_only_utf8_json_and_positive_statistical_years(self):
+        bundle = release_area()
+        with self.assertRaises(UnicodeDecodeError):
+            verify_release(self.repack(bundle, raw=json.dumps(bundle, ensure_ascii=False).encode("utf-16")))
+        table = bundle["projects"][0]["comparisons"][0]
+        table.update(periodKind="fiscal_year", periods=["0000", "2022"])
+        with self.assertRaisesRegex(ValueError, "positive year"):
+            verify_release(self.repack(bundle))
+
+    def test_citations_use_https_hosts_the_worker_can_parse(self):
+        for url in ("https://example.org/日本語#page=4", "https://xn--wgv71a.example/", "https://127.0.0.1:8080/path",
+                    "https://[2001:db8::1]/path"):
+            with self.subTest(url=url):
+                bundle = release_area()
+                bundle["projects"][0]["sources"]["official"]["url"] = url
+                bundle["projects"][0]["comparisons"][0]["sources"] = [url]
+                verify_release(self.repack(bundle))
+        for url in ("https://%.example.test/document", "https://example.123/", "https://999.0.0.1/",
+                    "https://example.org:65536/", "https://[fe80::1%25eth0]/", "https://[::1]extra/",
+                    "https://xn--invalid-.example/", "https://user@example.org/", "https://example.org/白\u00a0空",
+                    "https://example.org/白\ufeff空"):
+            for citation in ("claim", "table"):
+                with self.subTest(url=url, citation=citation), self.assertRaises(ValueError):
+                    bundle = release_area()
+                    project = bundle["projects"][0]
+                    if citation == "claim":
+                        project["sources"]["official"]["url"] = url
+                    else:
+                        project["comparisons"][0]["sources"] = [url]
+                    verify_release(self.repack(bundle))
 
 
 if __name__ == "__main__":
