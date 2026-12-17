@@ -11,6 +11,7 @@ from subprocess import CalledProcessError, run
 import sys
 from tempfile import TemporaryDirectory
 
+from insights.inputs import DATASETS as INSIGHT_INPUTS
 from source_registry import REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
 
 
@@ -18,6 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 DATA = REPO / "data"
 PUBLISHED = DATA / "published"
 CENSUS = ("census-boundary-totals", "census-small-areas", "census-rental-tenure")
+INSIGHTS = "regional-insights"
 REGISTRY = "resident-registry"
 LAND = "land-prices"
 APPRAISAL = "appraisal-roads"
@@ -35,12 +37,13 @@ CHECKS = (
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
     "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, "prefecture-land-price-survey",
     "prefecture-land-price-survey-history",
-    "project-history",
+    "project-history", INSIGHTS,
 )
 RETAINED_CHECKS = {
     "census-rental-tenure": ("publish_census_rental_tenure", "--verify"),
     "census-consistency": ("verify_census_consistency",),
     "project-history": ("verify_project_history",),
+    INSIGHTS: ("publish_regional_insights", "--verify-retained"),
 }
 
 
@@ -62,6 +65,8 @@ ROUTES.update({
     for name in CENSUS for layer in ("raw", "published")
 })
 ROUTES.update({
+    "data/published/regional-insights/": Route(INSIGHTS, (INSIGHTS,)),
+    "data/reference/regional-insights/": Route(INSIGHTS, (INSIGHTS,)),
     "data/raw/rent/retail-prices/": Route("retail-rent", ("retail-rent",)),
     "data/derived/rent/retail-prices/": Route("retail-rent", ("retail-rent",)),
     "data/published/retail-rent/": Route("retail-rent", ("retail-rent",)),
@@ -129,16 +134,17 @@ class Plan:
 def verification_plan(repo, base, head):
     if base is None:
         return Plan(CHECKS, "Full rebuild requested")
+    base_commit = None
     try:
         base_commit = git(repo, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip().decode("ascii")
         head_commit = git(repo, "rev-parse", "--verify", "--end-of-options", f"{head}^{{commit}}").strip().decode("ascii")
         if head_commit != git(repo, "rev-parse", "HEAD").strip().decode("ascii"):
-            return Plan(CHECKS, "Full rebuild because the requested head is not checked out")
+            return Plan(CHECKS, "Full rebuild because the requested head is not checked out", base_commit)
         diff = git(repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", base_commit, head_commit, "--")
         if git(repo, "status", "--porcelain=v1", "-z"):
             return Plan(CHECKS, "Full rebuild because the checkout has local changes", base_commit)
     except (CalledProcessError, OSError):
-        return Plan(CHECKS, "Full rebuild because Git could not read the complete diff")
+        return Plan(CHECKS, "Full rebuild because Git could not read the complete diff", base_commit)
     # Without rename detection, both locations of a move are reported as changed paths.
     checks, reason = select_checks(os.fsdecode(path) for path in diff.split(b"\0") if path)
     return Plan(checks, reason, base_commit)
@@ -224,7 +230,7 @@ def verify(checks, stage, *, base_commit=None):
         elif name == LAND_STATION:
             verify_land_station(stage)
         elif name in RETAINED_CHECKS:
-            comparison = ("--base", base_commit) if name == "project-history" and base_commit else ()
+            comparison = ("--base", base_commit) if base_commit and name in ("project-history", INSIGHTS) else ()
             script(*RETAINED_CHECKS[name], *comparison)
         elif name in REINS:
             script("publish_reins", "--source", name, "--output", stage / name)
@@ -239,6 +245,15 @@ def verify(checks, stage, *, base_commit=None):
             rebuild_release(name, stage)
 
 
+def include_reading_guard(checks):
+    # The source PR that would invalidate an already cited observation must
+    # correct/withdraw the reading too. New months and years may proceed.
+    related = {*INSIGHT_INPUTS, LAND, LAND_STATION}
+    if INSIGHTS not in checks and related.intersection(checks):
+        return (*checks, INSIGHTS)
+    return checks
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="Base Git revision for a scoped verification. Omit to verify everything.")
@@ -246,12 +261,13 @@ def main():
     parser.add_argument("--plan", action="store_true", help="Print the selected checks without running them.")
     args = parser.parse_args()
     plan = verification_plan(REPO, args.base, args.head)
-    print(f"{plan.reason}. Checks to run are {', '.join(plan.checks)}.", flush=True)
+    checks = include_reading_guard(plan.checks)
+    print(f"{plan.reason}. Checks to run are {', '.join(checks)}.", flush=True)
     if args.plan:
         return
     try:
         with TemporaryDirectory(prefix="verify-public-data-") as folder:
-            verify(plan.checks, Path(folder), base_commit=plan.base_commit)
+            verify(checks, Path(folder), base_commit=plan.base_commit)
     except (CalledProcessError, OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
 

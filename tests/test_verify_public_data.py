@@ -92,6 +92,20 @@ class VerificationRoutes(unittest.TestCase):
             verifier.verify(("project-history",), Path("stage"), base_commit="9" * 40)
         script.assert_called_once_with("verify_project_history", "--base", "9" * 40)
 
+    def test_regional_insights_publication_and_withdrawals_use_the_retained_check(self):
+        paths = ["data/published/regional-insights/current.json", "data/reference/regional-insights/withdrawals.json"]
+        self.assertIn("regional-insights", verifier.CHECKS)
+        self.assertEqual(verifier.select_checks(paths)[0], ("regional-insights",))
+        self.assertEqual(verifier.select_checks(paths[:1])[0], ("regional-insights",))
+        self.assertEqual(verifier.select_checks(paths[1:])[0], ("regional-insights",))
+        with patch.object(verifier, "script") as script:
+            verifier.verify(("regional-insights",), Path("stage"), base_commit="9" * 40)
+            verifier.verify(("regional-insights",), Path("stage"))
+        self.assertEqual(script.call_args_list, [
+            call("publish_regional_insights", "--verify-retained", "--base", "9" * 40),
+            call("publish_regional_insights", "--verify-retained"),
+        ])
+
     def test_station_land_areas_use_the_rebuilt_context_and_directory(self):
         stage = Path("stage")
         with patch.object(verifier, "script") as script, patch.object(verifier, "compare_output") as compare:
@@ -212,6 +226,45 @@ class VerificationDiff(unittest.TestCase):
         plan = verifier.verification_plan(self.repo, "HEAD^1", "HEAD")
         self.assertEqual(plan.checks, verifier.CHECKS)
         self.assertIn("local changes", plan.reason)
+
+    def test_known_base_survives_the_full_plan_fallback(self):
+        self.write("first")
+        self.commit()
+        self.write("second")
+        self.commit()
+        base = self.git("rev-parse", "HEAD^1").stdout.decode().strip()
+        plan = verifier.verification_plan(self.repo, "HEAD^1", "missing-head")
+        self.assertEqual(plan.checks, verifier.CHECKS)
+        self.assertEqual(plan.base_commit, base)
+
+
+class VerifyReadingGuard(unittest.TestCase):
+    def test_cli_runs_retained_readings_guard_for_every_published_input(self):
+        from insights.inputs import DATASETS
+
+        base = "9" * 40
+        for dataset in DATASETS:
+            with self.subTest(dataset=dataset):
+                checks, reason = verifier.select_checks([f"data/published/{dataset}/current.json"])
+                plan = verifier.Plan(checks, reason, base)
+                with (patch.object(sys, "argv", ["verify_public_data.py", "--base", "HEAD^1"]),
+                      patch.object(verifier, "verification_plan", return_value=plan),
+                      patch.object(verifier, "verify") as verify,
+                      patch("builtins.print")):
+                    verifier.main()
+                verify.assert_called_once()
+                selected = verify.call_args.args[0]
+                self.assertEqual(selected.count("regional-insights"), 1)
+                self.assertLessEqual(set(checks), set(selected))
+                self.assertEqual(verify.call_args.kwargs, {"base_commit": base})
+
+    def test_guard_keeps_unrelated_and_already_guarded_plans_unchanged(self):
+        for paths in (["data/published/project-history/current.json"],
+                      ["data/published/regional-insights/current.json"],
+                      ["data/published/retail-rent/current.json", "data/published/regional-insights/current.json"]):
+            with self.subTest(paths=paths):
+                checks, _ = verifier.select_checks(paths)
+                self.assertEqual(verifier.include_reading_guard(checks), checks)
 
 
 if __name__ == "__main__":
