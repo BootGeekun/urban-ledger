@@ -3,7 +3,7 @@
 from datetime import date
 
 from .housing import _round_percentage
-from .project_context import ECONOMIC, PROJECTIONS, compact
+from .project_context import ECONOMIC, PROJECTIONS, compact, municipality_kind, statistical_names
 from .project_tables import (PROJECTION_LABELS, PROJECTION_PUBLISHED, PROJECTION_TABLE, PROJECTION_YEARS,
                              comparison_table)
 
@@ -30,7 +30,7 @@ def population_projection(ledger, code, area, today):
     hamamatsu = code in HAMAMATSU_WARDS
     source = "hamamatsu" if hamamatsu else "national"
     if (row is None or row["retiredOn"] is not None or row["areaCode"] != code or row["source"] != source
-            or compact(row["areaName"]) != compact(name) or row["geographyType"] != kind
+            or compact(row["areaName"]) not in statistical_names(area) or row["geographyType"] != kind
             or row["prefectureName"] != area["prefectureName"]
             or row["geographyDate"] != ("2024-01-01" if hamamatsu else "2023-12-01")):
         return None
@@ -49,7 +49,7 @@ def population_projection(ledger, code, area, today):
     base_only = [None] * (len(PROJECTION_YEARS) - 1)
     values = [[totals[0], *base_only], [twenties[0], *base_only], [None, *totals[1:]], [None, *twenties[1:]]]
     local = ("2020年の値は、2024年の浜松市の3区の範囲に合わせた参考表の国勢調査人口です。" if hamamatsu
-             else "推計の市区は2023年12月1日時点の区域です。")
+             else f"推計の{municipality_kind(area)}は2023年12月1日時点の区域です。")
     return comparison_table(
         PROJECTION_TABLE, PROJECTIONS, f"{name}の将来推計人口（総人口と20代）", "人", "year", PROJECTION_YEARS,
         zip(PROJECTION_LABELS, values, strict=True),
@@ -58,7 +58,7 @@ def population_projection(ledger, code, area, today):
         "2020年10月1日の国勢調査を基準とする令和5年推計を使用。"
         "各推計年は10月1日時点で、20代は20〜24歳と25〜29歳の合計です。" + local,
         "2025〜2050年の全ての値は2023年12月公表の推計です。"
-        "市区全体が対象で、個別事業による将来の人口や需給の変化は分かりません。",
+        f"{municipality_kind(area)}全体が対象で、個別事業による将来の人口や需給の変化は分かりません。",
         [manifest["sourceUrl"], manifest["sourceFiles"][source]["url"]],
     )
 
@@ -83,7 +83,7 @@ def economic_context(ledger, code, area, today, industries):
     name = area["areaName"]
     kind = {"special_ward": "0", "designated_city_ward": "0", "designated_city": "1",
             "municipality": "2" if name.endswith("市") else "3"}[area["geographyType"]]
-    if row is None or compact(row["areaName"]) != compact(name) or row["areaTypeCode"] != kind:
+    if row is None or compact(row["areaName"]) not in statistical_names(area) or row["areaTypeCode"] != kind:
         return []
 
     tables = []
@@ -110,7 +110,7 @@ def economic_context(ledger, code, area, today, industries):
         tables.append(comparison_table(
             f"economic_{field}", ECONOMIC, f"{name}の{title}（経済センサス）", unit, "date", [survey],
             series, "".join(summaries), method,
-            "事業所の所在地に基づく市区全体の集計です。現在の事業所数や住民の就業構成、計画地周辺の商圏は分かりません。",
+            f"事業所の所在地に基づく{municipality_kind(area)}全体の集計です。現在の事業所数や住民の就業構成、計画地周辺の商圏は分かりません。",
             [sources[table_number]],
         ))
     return tables
