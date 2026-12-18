@@ -37,6 +37,10 @@ class ReservationTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, GITHUB_RUN_ID="10", GITHUB_RUN_ATTEMPT="1",
                                      GITHUB_ACTOR="operator", GITHUB_REF="refs/heads/main", DEFAULT_BRANCH="main",
                                      SOURCE="all", RESERVATION="", RECOVER="true", SCHEDULED="false"))
+        # The complete data test suite can take longer than the three minutes
+        # separating the delayed start fixture from its expiry. Compare runs
+        # against the same instant used by the in-memory GitHub history.
+        self.enterContext(patch.object(scheduler, "datetime", wraps=datetime)).now.return_value = NOW
         self.enterContext(patch.object(scheduler, "note"))
         self.enterContext(patch.object(scheduler, "output", side_effect=self.outputs.__setitem__))
         self.api = self.enterContext(patch.object(scheduler, "api", side_effect=self.github))
