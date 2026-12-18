@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import publish_family_services as family
+from family_childcare_local import attach_local_childcare
 
 
 def ages(*counts):
@@ -157,6 +158,83 @@ class FamilyReleaseTest(unittest.TestCase):
         self.assertEqual(forecast["applicants"], 13660)
         self.assertEqual(next(r for r in care["annual"] if r["year"] == 2026)["applicants"], 13773)
         self.assertEqual(self.by_id[forecast["sourceId"]]["period"], "2025年度版")
+
+    def test_childcare_references_are_weighted_counts_with_no_double_counted_wards(self):
+        comparisons = self.meta["childcareBenchmarks"]
+        for name, count, expected in [
+                ("national", 1741, [(2797199, 483168, 2567, 1456), (2765235, 473953, 2254, 1361),
+                                     (2729681, 468894, 2435, 1742)]),
+                ("tokyoWards", 23, [(226526, 43400, 114, 93), (224607, 42695, 99, 88),
+                                    (226677, 44988, 600, 547)])]:
+            rows = {r["year"]: r for r in comparisons[name]}
+            for year, values in enumerate(expected, start=2024):
+                row = rows[year]
+                self.assertEqual(tuple(row[k] for k in ("applicants", "oneYearApplicants", "waiting",
+                                                        "oneYearWaiting")), values)
+                self.assertEqual(row["sourceId"], f"childcare-{year}")
+                self.assertEqual(row["municipalities"], count)
+                self.assertEqual(row["provisional"], year == 2026)
+        self.assertIn("暫定", "".join(self.by_id["childcare-2026"]["notes"]))
+
+    def test_no_benchmark_when_an_age_band_or_year_is_missing(self):
+        rows = self.row("13112")["childcare"]["annual"]
+        for change in (lambda v: v.pop(0), lambda v: v[1]["byAge"]["1"].update(waiting=None),
+                       lambda v: v[0].update(waiting=v[0]["waiting"] + 1)):
+            altered = deepcopy(rows)
+            change(altered)
+            with self.assertRaises(ValueError):
+                family.childcare_totals([rows, altered], [r["year"] for r in rows])
+
+    def test_april_intake_and_district_counts_remain_separate_from_national_series(self):
+        ward = self.row("13112")
+        self.assertNotIn("localChildcare", self.row("13121"))
+        if ward["childcare"]["annual"][-1]["year"] != 2026:
+            self.assertNotIn("localChildcare", ward)
+            return
+        local = ward["localChildcare"]
+        refs = {entry["id"]: entry for entry in local["sources"]}
+        self.assertEqual(set(refs), {local["sourceId"], local["aprilSelectionSourceId"],
+                                     local["monthlySelectionSourceId"]})
+        self.assertFalse(set(refs) & self.by_id.keys())
+        self.assertTrue(all(s["url"].startswith("https://www.city.setagaya.lg.jp/") for s in refs.values()))
+        self.assertIn("転園", "".join(refs[local["aprilSelectionSourceId"]]["notes"]))
+        self.assertIn("月別", refs[local["monthlySelectionSourceId"]]["name"])
+        self.assertEqual(local["monthlySelection"], [
+            {"month": "2026-05", "zeroYearCandidates": 508, "oneYearCandidates": 1166},
+            {"month": "2026-10", "zeroYearCandidates": 1738, "oneYearCandidates": 911},
+        ])
+        source = refs[local["sourceId"]]
+        self.assertEqual(source["publisher"], ward["areaName"])
+        self.assertTrue(source["url"].endswith("/33363/9.pdf"))
+        self.assertRegex(source["sha256"], "^[0-9a-f]{64}$")
+        self.assertTrue(source["terms"].startswith("https://www.city.setagaya.lg.jp/"))
+        self.assertEqual((local["reportedOn"], local["asOf"]), ("2026-05-28", "2026-04-01"))
+        before, after = local["annual"]
+        self.assertEqual([s["year"] for s in local["annual"]], [2025, 2026])
+        self.assertEqual(after["oneYearAprilApplicants"] - before["oneYearAprilApplicants"], 330)
+        self.assertEqual(after["oneYearPopulation"] - before["oneYearPopulation"], 118)
+        self.assertEqual((after["aprilApplicants"], after["oneYearAprilApplicants"]), (6741, 3009))
+        self.assertEqual(ward["childcare"]["annual"][-1]["byAge"]["1"]["applicants"], 4326)
+        districts = {d["name"]: d["waiting"] for d in after["oneYearWaitingByDistrict"]}
+        self.assertEqual((len(districts), sum(districts.values()), districts["玉川"] + districts["砧"]),
+                         (5, 148, 110))
+        self.assertEqual((before["oneYearLicensedNurseryVacancies"], after["oneYearLicensedNurseryVacancies"]),
+                         (53, 24))
+        self.assertEqual(local["oneYearSecondRoundPlaces"], 51)
+        self.assertEqual(local["oneYearNewFacilityGoal"], {"targetMonth": "2027-04", "atLeast": 100})
+
+    def test_stale_local_report_and_conflicting_district_totals_are_omitted(self):
+        for correction in (False, True):
+            ward = self.row("13112")
+            ward.pop("localChildcare", None)
+            series = ward["childcare"]["annual"]
+            series[:] = [r for r in series if r["year"] <= 2026]
+            if correction:
+                series[-2]["byAge"]["1"]["waiting"] += 1
+            else:
+                series.append({"year": 2027, "asOf": "2027-04-01"})
+            attach_local_childcare(family.ROOT, {"13112": ward})
+            self.assertNotIn("localChildcare", ward)
 
     def check_invalid(self, kind, field, values, *, period=None):
         # Isolate the publication checks from parsing and hashing. Include the medical release

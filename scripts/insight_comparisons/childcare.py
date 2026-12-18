@@ -1,10 +1,11 @@
 """Compare age counts and April childcare observations without inferring causes."""
+from family_childcare_sources import FIRST_YEAR as FIRST_PLAN_EDITION, TARGET_YEAR
 from insights import demography
 from insights.model import Analysis
+from .care_reading import reading
 from .sources import FAMILY, fact, page, unique
 
 
-TARGET_YEAR = 2029
 BANDS = ("0", "1", "2", "3+")
 
 
@@ -48,7 +49,8 @@ def changes(pair, fields):
 
 
 def valid_plan(plan, fields):
-    if (not plan or plan.get("reasons") != [] or not isinstance(plan.get("byAge"), dict)
+    if (not plan or type(plan.get("edition")) is not int or type(plan.get("year")) is not int
+            or plan.get("reasons") != [] or not isinstance(plan.get("byAge"), dict)
             or set(plan["byAge"]) != {"0", "1-2", "3+"} or not all(isinstance(b, dict) for b in plan["byAge"].values())):
         return False
     for field in fields:
@@ -59,13 +61,17 @@ def valid_plan(plan, fields):
     return True
 
 
+def comparable_editions(old, new, target, observed_year):
+    return (all(type(n) is int for n in (old, new, target)) and target == TARGET_YEAR
+            and FIRST_PLAN_EDITION <= old and old + 1 == new < target and new <= observed_year)
+
+
 def plan_revision(header, care, year):
     revision = care.get("revision")
-    if not revision or revision.get("reasons") != [] or revision.get("year") != TARGET_YEAR:
+    if not revision or revision.get("reasons") != []:
         return None
-    old, new = revision["fromEdition"], revision["toEdition"]
-    if (type(old) is not int or type(new) is not int or old + 1 != new
-            or new > year or new >= TARGET_YEAR):
+    old, new = revision.get("fromEdition"), revision.get("toEdition")
+    if not comparable_editions(old, new, revision.get("year"), year):
         return None
     plans = [unique(care["plans"], year=TARGET_YEAR, edition=edition) for edition in (old, new)]
     fields = ("applicants", "capacity")
@@ -75,7 +81,9 @@ def plan_revision(header, care, year):
     if any(type(revision.get(k)) is not int or revision[k] != values[k] for k in ("applicantsChange", "capacityChange")):
         return None
     links = [source(header, p, p["edition"], plan=True) for p in plans]
-    return {**values, "fromEdition": old, "toEdition": new}, links
+    band = changes([p["byAge"]["1-2"] for p in plans], fields)
+    return {**values, **{"band" + k[0].upper() + k[1:]: v for k, v in band.items()},
+            "fromEdition": old, "toEdition": new, "target": TARGET_YEAR}, links
 
 
 def signed_change(n):
@@ -84,11 +92,15 @@ def signed_change(n):
 
 def plan_fact(code, name, year, values, links):
     old, new = values["fromEdition"], values["toEdition"]
-    if (type(old) is not int or type(new) is not int or old + 1 != new
-            or new > year or new >= TARGET_YEAR or len(links) != 2
+    if (not comparable_editions(old, new, values.get("target"), year) or len(links) != 2
             or not all(source_page(link, y, plan=True) for link, y in zip(links, (old, new)))):
         raise ValueError("Invalid comparison of plan editions")
-    verify_changes(values, ("applicants", "capacity"), ("fromEdition", "toEdition"))
+    verify_changes(values, ("applicants", "capacity", "bandApplicants", "bandCapacity"),
+                   ("fromEdition", "toEdition", "target"))
+    for suffix in ("Before", "After"):
+        if (values["bandApplicants" + suffix] > values["applicants" + suffix]
+                or values["bandCapacity" + suffix] > values["capacity" + suffix]):
+            raise ValueError("Inconsistent planned 1–2 year age band")
     return fact(
         code, name, "childcare_plan", FAMILY, f"{TARGET_YEAR}-04-01", "人",
         values, links,
@@ -96,7 +108,49 @@ def plan_fact(code, name, year, values, links):
         f"保育申込者の見込みは{values['applicantsBefore']:,}人から{values['applicantsAfter']:,}人"
         f"（{signed_change(values['applicantsChange'])}）、利用定員の計画は{values['capacityBefore']:,}人から"
         f"{values['capacityAfter']:,}人（{signed_change(values['capacityChange'])}）です。"
-        "計画表では1歳と2歳の定員をまとめて示しています。", kind="plan",
+        f"このうち1歳と2歳を合わせた申込見込みは{values['bandApplicantsBefore']:,}人から"
+        f"{values['bandApplicantsAfter']:,}人、定員計画は{values['bandCapacityBefore']:,}人から"
+        f"{values['bandCapacityAfter']:,}人に変わりました。", kind="plan",
+    )
+
+
+def plan_vs_actual(header, care, previous, row, year):
+    """Hold the reference date fixed. A later projection is not an observation."""
+    plan = unique(care["plans"], edition=year - 1, year=year)
+    capacities = row.get("capacityByAge")
+    if (not valid_plan(plan, ("applicants", "capacity"))
+            or not isinstance(capacities, dict) or set(capacities) != {"0", "1-2", "3+"}
+            or any(type(n) is not int or n < 0 for n in capacities.values())
+            or type(row.get("capacity")) is not int or sum(capacities.values()) != row["capacity"]):
+        return None
+    values = changes((plan["byAge"]["1-2"], {
+        "applicants": sum(row["byAge"][k]["applicants"] for k in ("1", "2")),
+        "capacity": capacities["1-2"],
+    }), ("applicants", "capacity"))
+    values.update(edition=year - 1, allApplicants=row["applicants"], allCapacity=row["capacity"],
+                  waitingOne=row["byAge"]["1"]["waiting"],
+                  priorApplicants=sum(previous["byAge"][k]["applicants"] for k in ("1", "2")))
+    return values, [source(header, previous, year - 1), source(header, plan, year - 1, plan=True),
+                    source(header, row, year)]
+
+
+def actual_fact(code, name, year, totals, ones, values, links):
+    verify_changes(values, ("applicants", "capacity"), ("edition", "allApplicants", "allCapacity", "waitingOne", "priorApplicants"))
+    if (values["edition"] != year - 1 or len(links) != 3 or not source_page(links[0], year - 1)
+            or not source_page(links[1], year - 1, plan=True) or not source_page(links[2], year)
+            or any(type(values[k]) is not int for k in ("edition", "allApplicants", "allCapacity", "waitingOne", "priorApplicants"))
+            or not ones["applicantsBefore"] <= values["priorApplicants"] <= totals["applicantsBefore"]
+            or values["waitingOne"] != ones["waitingAfter"] or values["allApplicants"] != totals["applicantsAfter"]
+            or not ones["applicantsAfter"] <= values["applicantsAfter"] <= values["allApplicants"]
+            or values["capacityAfter"] > values["allCapacity"]):
+        raise ValueError("Invalid plan versus outcome")
+    return fact(
+        code, name, "childcare_plan_check", FAMILY, f"{year}-04-01", "人", values, links,
+        f"{name}の{year}年4月1日について、{year - 1}年度の計画と実績を照合しました。"
+        f"1・2歳の申込者は前年実績{values['priorApplicants']:,}人、見込み{values['applicantsBefore']:,}人、実績{values['applicantsAfter']:,}人、"
+        f"利用定員は計画{values['capacityBefore']:,}人、実績{values['capacityAfter']:,}人です。"
+        f"全年齢の実績は申込者{values['allApplicants']:,}人、利用定員{values['allCapacity']:,}人です。",
+        kind="plan",
     )
 
 
@@ -135,7 +189,7 @@ def comparison(ledger, city):
     common = (set(ledger.manifest(demography.AGES)["years"])
               & set(ledger.manifest(demography.REGISTRY)["years"])
               & {row["year"] for row in care["annual"]})
-    if not common or max(common) - 1 not in common:
+    if not common or max(common) <= FIRST_PLAN_EDITION or max(common) - 1 not in common:
         return None
     year = max(common)
     annual = [unique(care["annual"], year=y) for y in (year - 1, year)]
@@ -158,7 +212,16 @@ def comparison(ledger, city):
     infants = changes([row["byAge"]["1"] for row in annual], ("applicants", "waiting"))
     header = ledger.manifest(FAMILY)
     links = [source(header, row, row["year"]) for row in annual]
-    return render(code, name, year, ages, headline, infants, age_links, links, plan_revision(header, care, year))
+    benchmarks = header.get("childcareBenchmarks", {}).get("national", [])
+    for observation, flag in zip(annual, ("previousProvisional", "provisional"), strict=True):
+        reference = unique(benchmarks, year=observation["year"])
+        if reference:
+            if reference.get("sourceId") != observation["sourceId"] or type(reference.get("provisional")) is not bool:
+                raise ValueError("Invalid childcare revision status")
+            if reference["provisional"]:
+                headline[flag] = 1
+    return render(code, name, year, ages, headline, infants, age_links, links, plan_revision(header, care, year),
+                  plan_vs_actual(header, care, *annual, year))
 
 
 def verify_changes(values, fields, additional=()):
@@ -173,23 +236,32 @@ def verify_changes(values, fields, additional=()):
 def replay(document):
     population, totals, age_one, *plans = document["evidence"]
     year = int(population["period"].split("/")[-1][:4])
-    plan = (plans[0]["values"], plans[0]["sources"]) if plans else None
+    extras = {f["id"]: (f["values"], f["sources"]) for f in plans}
+    if len(extras) != len(plans) or set(extras) - {"childcare_plan", "childcare_plan_check"}:
+        raise ValueError("Unexpected childcare evidence")
+    plan = extras.get("childcare_plan")
     return render(document["areaCode"], document["areaName"], year, population["values"], totals["values"],
-                  age_one["values"], population["sources"], totals["sources"], plan)
+                  age_one["values"], population["sources"], totals["sources"], plan,
+                  extras.get("childcare_plan_check"))
 
 
-def render(code, name, year, ages, headline, infants, age_links, links, plan):
+def render(code, name, year, ages, headline, infants, age_links, links, plan, actual=None):
     verify_changes(ages, ("age0To14", "age0To4"))
-    for item in (headline, infants):
-        verify_changes(item, ("applicants", "waiting"))
+    flags = headline.keys() & {"previousProvisional", "provisional"}
+    if any(type(headline[f]) is not int or headline[f] != 1 for f in flags):
+        raise ValueError("Unknown revision flag")
+    verify_changes(headline, ("applicants", "waiting"), flags)
+    verify_changes(infants, ("applicants", "waiting"))
     if (ages["age0To14Change"] >= 0 or headline["applicantsChange"] <= 0 or headline["waitingChange"] <= 0
-            or len(age_links) != 2 or len(links) != 2 or year < 2026
+            or len(age_links) != 2 or len(links) != 2 or year <= FIRST_PLAN_EDITION
             or not all(source_page(link, y) for link, y in zip(links, (year - 1, year)))):
         raise ValueError("Ineligible childcare comparison")
     for suffix in ("Before", "After"):
+        other_applicants = headline["applicants" + suffix] - infants["applicants" + suffix]
+        other_waiting = headline["waiting" + suffix] - infants["waiting" + suffix]
         if (ages["age0To4" + suffix] > ages["age0To14" + suffix]
-                or any(row["waiting" + suffix] > row["applicants" + suffix] for row in (headline, infants))
-                or any(infants[key + suffix] > headline[key + suffix] for key in ("applicants", "waiting"))):
+                or infants["waiting" + suffix] > infants["applicants" + suffix]
+                or not 0 <= other_waiting <= other_applicants):
             raise ValueError("Invalid age subtotal")
     period = f"{year - 1}-04-01/{year}-04-01"
     facts = [
@@ -214,29 +286,11 @@ def render(code, name, year, ages, headline, infants, age_links, links, plan):
     ]
     if plan:
         facts.append(plan_fact(code, name, year, *plan))
+    if actual:
+        facts.append(actual_fact(code, name, year, headline, infants, *actual))
     signals = ["children_down_applications_waiting_up"]
     if ages["age0To4Change"] < 0 and infants["applicantsChange"] > 0 and infants["waitingChange"] > 0:
         signals.append("under_fives_down_age_one_applications_waiting_up")
-    summary = (
-        f"{name}で{year - 1}年から{year}年にかけて、1月1日の0〜14歳人口は{-ages['age0To14Change']:,}人減り、"
-        f"4月1日の保育申込者は{headline['applicantsChange']:,}人増えました。"
-        f"待機児童は{headline['waitingBefore']:,}人から{headline['waitingAfter']:,}人となり、"
-        f"{year}年の待機児童のうち1歳児は{infants['waitingAfter']:,}人です。"
-    )
-    caution = (
-        "人口と保育は対象年齢も集計日も異なり、申込者には利用中の子どもも含まれます。"
-        "給付や助成の効果、希望園への入りやすさは分かりません。"
-    )
-    if plan:
-        caution += "計画は同じ将来時点の見直しです。改定幅の差から将来の不足人数は算出できません。"
-    else:
-        caution += f"{TARGET_YEAR}年4月を対象にした保育計画の改定幅は、比較を保留しています。"
-    if "under_fives_down_age_one_applications_waiting_up" in signals:
-        title = "乳幼児の人数と保育の申込みを分けて見る"
-        body = "0〜4歳に絞っても人口は減っています。1歳児の保育申込者と待機児童はともに増えています。"
-    else:
-        title = "保育の申込みと待機を年齢別に見る"
-        body = "小中学生を含む年齢層の人口だけでは、保育を必要とする家庭がどの年齢の枠を探しているかは分かりません。"
-    return page("municipality", facts, signals, summary, caution, {"move": (
-        title, body, "通える園ごとに、希望する入園月と年齢の募集枠、利用調整の条件を確認してください。",
-    )})
+    summary, caution, text = reading(name, year, ages, headline, infants, plan[0] if plan else None,
+                                     actual[0] if actual else None)
+    return page("municipality", facts, signals, summary, caution, {"move": text})

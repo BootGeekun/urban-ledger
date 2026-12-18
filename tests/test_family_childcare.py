@@ -19,7 +19,7 @@ def _pages(*, next_actual=False, next_plan=False):
     for plan, index in [(False, sources.ACTUAL_INDEX), (True, sources.PLAN_INDEX)]:
         links = []
         next_edition = next_plan if plan else next_actual
-        for era in range(7, 10 if next_edition else 9):
+        for era in range(7 if plan else 6, 10 if next_edition else 9):
             page = index + ("/teikyo-taisei-r" if plan else "/r") + str(era)
             links.append(f'<a href="{page}">令和{era}年度</a>')
             root = f"/assets/contents/node/basic_page/field_ref_resources/abc/{era}/"
@@ -30,8 +30,9 @@ def _pages(*, next_actual=False, next_plan=False):
                 files.append(f'<a href="{root}other.zip">採択市区町村</a>')
             else:
                 title = f"保育所等関連状況取りまとめ（令和{era}年4月1日）"
+                sheet = "申込者の状況" if era == 6 else "定員・申込者の状況"
                 files = [f'<a href="{root}unrelated.xlsx">（参考）資料1から6</a>',
-                         f'<a href="{root}actual.xlsx">（参考）定員・申込者の状況'
+                         f'<a href="{root}actual.xlsx">（参考）{sheet}'
                          f'（令和{era}年4月1日）（Excel／814KB）</a>']
             pages[page] = (f"<title>{title}</title>" + "".join(files)).encode()
         pages[index] = "".join(links).encode()
@@ -62,6 +63,14 @@ def _observation():
     tables = {"申込者の状況": _actual_sheet(), "定員の状況": _actual_sheet(False)}
     with patch.object(care, "read_sheets", return_value=tables):
         return care._actuals(b"", 2025, {("東京都", "足立区"): "13121"})["13121"]
+
+
+def _april_2024(applicants):
+    rows = _actual_sheet(applicants)
+    rows[3][1] = rows[3][1].replace("７", "６").replace("定員の状況", "利用定員の状況")
+    rows[5][1] = "＊市区町村からの報告に基づき単純に積み上げた数値である。"
+    rows[6] = [None] * 64
+    return rows
 
 
 def _plan(edition):
@@ -102,6 +111,8 @@ class ChildcareSourcesTest(unittest.TestCase):
         def sample(url, **options):
             era = int(url.split("/")[-2])
             if url.endswith("actual.xlsx"):
+                if era == 6:
+                    return {"申込者の状況": _april_2024(True), "定員の状況": _april_2024(False)}
                 tables = {"申込者の状況": _actual_sheet(), "定員の状況": _actual_sheet(False)}
                 for rows in tables.values():
                     rows[3][1] = rows[3][1].replace("７", str(era))
@@ -119,6 +130,7 @@ class ChildcareSourcesTest(unittest.TestCase):
                                       discovery=listing, municipalities={("東京都", "足立区"): "13121"},
                                       years=listing["years"])
                 data = result["areas"]["13121"]["childcare"]
+                self.assertEqual(data["annual"][0]["year"], 2024)
                 self.assertEqual(data["annual"][-1]["asOf"], "2027-04-01")
                 self.assertEqual(data["revision"]["toEdition"], latest)
                 self.assertEqual(data["revision"]["fromEdition"], latest - 1)
@@ -127,9 +139,9 @@ class ChildcareSourcesTest(unittest.TestCase):
     def test_discover_uses_annual_pages_and_prefecture_labels(self):
         pages = _pages(next_actual=True)
         discovery = care.discover(fetch=pages.__getitem__)
-        self.assertEqual(discovery["actualYears"], [2025, 2026, 2027])
+        self.assertEqual(discovery["actualYears"], [2024, 2025, 2026, 2027])
         self.assertEqual(discovery["planYears"], [2025, 2026])
-        self.assertEqual(len(discovery["links"]), 97)
+        self.assertEqual(len(discovery["links"]), 98)
         self.assertTrue(discovery["plans"]["2025"]["workbooks"]["東京都"].endswith("/7/13.xlsx.xlsx"))
         self.assertFalse(any("unrelated" in link or link.endswith(".zip") for link in discovery["links"]))
         # Replaying a retained discovery result never requests HTML. Reject a substituted origin before fetch.
@@ -137,7 +149,7 @@ class ChildcareSourcesTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             care.collect(fetch=lambda u: urls.append(u) or b"invalid", municipalities={},
                          years=discovery["years"], discovery=discovery)
-        self.assertEqual(urls, [discovery["actual"]["2025"]["url"]])
+        self.assertEqual(urls, [discovery["actual"]["2024"]["url"]])
         discovery["actual"]["2025"]["url"] = "https://example.org/a.xlsx"
         with self.assertRaises(ValueError):
             care.collect(fetch=self.fail, municipalities={}, years=discovery["years"], discovery=discovery)
@@ -150,6 +162,13 @@ class ChildcareSourcesTest(unittest.TestCase):
                 pages[url] = pages[url].replace(before.encode(), after.encode())
                 care.discover(fetch=pages.__getitem__)
 
+    def test_2024_workbook_requires_its_own_label_and_not_the_aggregate_appendix(self):
+        pages = _pages()
+        page = sources.ACTUAL_INDEX + "/r6"
+        pages[page] = pages[page].replace("（参考）申込者".encode(), "（参考）定員・申込者".encode())
+        with self.assertRaises(ValueError):
+            care.discover(fetch=pages.__getitem__)
+
     def test_safe_workbook_reader_ignores_phonetics_and_rejects_nonstatic_cells(self):
         data = _book('<c r="A1" t="s"><v>0</v></c><c r="C1"><v>0</v></c>')
         self.assertEqual(excel.read_sheets(data, width=3, height=1)["市"][1], ["足立区", None, 0])
@@ -160,6 +179,16 @@ class ChildcareSourcesTest(unittest.TestCase):
 
 
 class ChildcareObservationTest(unittest.TestCase):
+    def test_2024_has_two_static_sheets_without_a_separate_unit_label(self):
+        for applicants in (True, False):
+            rows = _april_2024(applicants)
+            names = {("東京都", "足立区"): "13121"}
+            self.assertIn("13121", care._actual_table(rows, 2024, names, applicants=applicants))
+            for n, column, changed in ((5, 1, None), (6, 15, "百人"), (3, 1, "令和５年４月１日")):
+                with self.subTest(row=n, applicants=applicants), self.assertRaises(ValueError):
+                    bad = deepcopy(rows)
+                    bad[n][column] = changed
+                    care._actual_table(bad, 2024, names, applicants=applicants)
     def test_age_categories_exclusions_and_capacity_scopes(self):
         row = _observation()
         self.assertEqual(row["asOf"], "2025-04-01")
@@ -261,7 +290,8 @@ class ChildcareReleaseTest(unittest.TestCase):
         self.assertIn("01403", self.areas)
         self.assertNotIn("01696", self.areas)
         self.assertNotIn("27144", self.areas)
-        for year, expected in [(2025, (2765235, 2254, 39469, 3029282, 3187464, 164, 1361, 516, 213)),
+        for year, expected in [(2024, (2797199, 2567, 40480, 3044678, 3202796, 161, 1456, 722, 228)),
+                               (2025, (2765235, 2254, 39469, 3029282, 3187464, 164, 1361, 516, 213)),
                                (2026, (2729681, 2435, 37672, 3016417, 3172919, 220, 1742, 375, 98))]:
             rows = [row for data in self.areas.values() for row in data["annual"] if row["year"] == year]
             self.assertEqual(len(rows), 1741)
@@ -270,7 +300,10 @@ class ChildcareReleaseTest(unittest.TestCase):
             by_age = [sum(r["byAge"][key]["waiting"] for r in rows) for key in ("0", "1", "2", "3+")]
             self.assertEqual((*totals, *by_age), expected)
             self.assertTrue(all(r["sourceId"] == f"childcare-{year}" for r in rows))
-            for source_id in (f"childcare-{year}", f"childcare-plan-{year}"):
+            source_ids = [f"childcare-{year}"]
+            if year >= sources.FIRST_YEAR:
+                source_ids.append(f"childcare-plan-{year}")
+            for source_id in source_ids:
                 source = self.sources[source_id]
                 self.assertEqual(source["publisher"], "こども家庭庁")
                 self.assertEqual(source["terms"], "https://www.cfa.go.jp/copyright-policy")

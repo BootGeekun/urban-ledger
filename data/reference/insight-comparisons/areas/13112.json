@@ -4,16 +4,17 @@
   "readings": {
     "move": {
       "method": "ai-assisted",
-      "inputDigest": "1ccd2525b3e8247ec57d314b708b6c5efc678e7e36018af63ac26aa5db1d684f",
+      "inputDigest": "feabe339e221f2be12f9036c2f67ef11e996df840b16cbcffde26a7d708431ea",
+      "title": "復職月と進級のタイミング",
+      "body": "保育の定員には、前のクラスから進級する子の分も含まれます。復職月が決まっていれば、その月から新たに通える枠が関わります。",
+      "next": "選考中の転出などで空きが出る場合もあり、公表時の募集人数だけで通える園を候補から外すと選択肢が狭まります。",
       "evidence": [
         "child_population",
         "childcare_totals",
         "childcare_age_1",
-        "childcare_plan"
-      ],
-      "title": "申込みの実績と定員計画を年齢別に追う",
-      "body": "待機は特定の年齢に偏り、区全体の申込実績と先々の申込見込みの改定は異なる向きに動いています。計画では隣り合う年齢が合算されています。",
-      "next": "年齢別の計画を開き、区全体と希望年齢の区分で申込見込みの改定幅を比べてください。"
+        "childcare_plan",
+        "childcare_plan_check"
+      ]
     }
   }
 }

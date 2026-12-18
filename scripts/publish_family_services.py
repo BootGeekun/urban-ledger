@@ -150,7 +150,44 @@ def normalized(root, name):
     return table, meta["normalizedSha256"]
 
 
+def childcare_totals(series, years):
+    """Sum children, not municipal percentages. Never treat an absent age or town as zero."""
+    from family_childcare_sources import PROVISIONAL
+
+    if (not series or not years or any([r["year"] for r in annual] != years for annual in series)):
+        raise ValueError("Incomplete municipal coverage in childcare comparison")
+    result = []
+    for year, rows in zip(years, zip(*series, strict=True), strict=True):
+        item = {"year": year, "sourceId": f"childcare-{year}", "municipalities": len(rows),
+                "provisional": year in PROVISIONAL}
+        for field, age_key in (("applicants", "oneYearApplicants"), ("waiting", "oneYearWaiting")):
+            overall = infants = 0
+            for row in rows:
+                bands = row["byAge"]
+                counts = [bands[k][field] for k in ("0", "1", "2", "3+")]
+                if (row["sourceId"] != item["sourceId"] or type(row[field]) is not int
+                        or total(counts) != row[field]):
+                    raise ValueError(f"Invalid childcare age counts for {year}")
+                overall += row[field]
+                infants += bands["1"][field]
+            item[field], item[age_key] = overall, infants
+        result.append(item)
+    return result
+
+
+def childcare_benchmarks(geo, sources):
+    # Administrative wards inherit their parent city's survey and must not contribute again.
+    cities = {code: area["childcare"]["annual"] for code, area in geo.items() if area["geographyType"] != WARD}
+    tokyo = {code for code in cities if geo[code]["geographyType"] == "special_ward"}
+    if len(cities) != 1741 or tokyo != {str(code) for code in range(13101, 13124)}:
+        raise ValueError("Review the national and Tokyo childcare comparison boundaries")
+    years = sorted(int(s["id"][-4:]) for s in sources if re.fullmatch(r"childcare-[0-9]{4}", s["id"]))
+    return {"national": childcare_totals(list(cities.values()), years),
+            "tokyoWards": childcare_totals([cities[code] for code in sorted(tokyo)], years)}
+
+
 def build(root=ROOT):
+    from family_childcare_local import attach_local_childcare
     from family_childcare_sources import TARGET_YEAR
     from family_school_sources import TABLES
 
@@ -219,6 +256,7 @@ def build(root=ROOT):
                 raise ValueError(f"Unexpected survey field in {name}")
             check_series(code, kind, values[field], periods)
             geo[code].update(values)
+    attach_local_childcare(root, geo)
     if len(set(s["id"] for s in sources)) != len(sources):
         raise ValueError("Duplicate family source id")
     payloads = {}
@@ -239,6 +277,7 @@ def build(root=ROOT):
         payloads[code] = json_bytes({"schemaVersion": 1, **area})
     meta = {
         "schemaVersion": 1, "dataset": FAMILY_DATASET, "sources": sources, "methods": METHODS,
+        "childcareBenchmarks": childcare_benchmarks(geo, sources),
         "sourceVersions": versions, "sha256": {c: sha256(raw).hexdigest() for c, raw in payloads.items()},
     }
     meta["version"] = version = fingerprint(meta)
@@ -267,7 +306,8 @@ def release(root=ROOT, *, update=False, retained=False, base=None):
         if {p.name for p in (out / "areas").iterdir()} != {c + ".json" for c in prev["areas"]}:
             raise ValueError("Unaccounted published family area")
         changed = base and subprocess.check_output(
-            ["git", "diff", "--name-only", base, "HEAD", "--", str(OUT), "scripts/publish_family_services.py"],
+            ["git", "diff", "--name-only", base, "HEAD", "--", str(OUT), "scripts/publish_family_services.py",
+             "scripts/family_childcare_local.py", "data/reference/family-services"],
             cwd=root,
         )
         if not changed:

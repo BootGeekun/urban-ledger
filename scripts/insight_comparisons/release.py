@@ -114,10 +114,10 @@ class Comparisons(Sources):
             "credits": credits, "sourceTerms": terms,
             "methods": {
                 "childcare": "両年とも年齢階級の欠測や未配分の人口がない市町村・特別区で、前年から当年にかけて年初の0〜14歳人口が減り、4月の保育申込者と待機児童が増えた地域。"
-                             "1歳の実績は単独、保育計画は同じ2029年4月を対象とした年度版を比較。",
+                             "1歳の実績は単独。1・2歳は前年に見込んだ4月とその実績、同じ将来の4月に対する計画の改定を分けて表示。",
                 "market": "両指数とレインズが同じ単独都道府県をカバーする場合に、前年同月と当月の原数値を比較。"
-                          "価格は原系列、販売量は季節調整済み。レインズは2025年1月のシステム変更をまたがない。",
-                "review": "数値と増減はプログラムで確定。AIを使った解説は入力と引用の一致を検査し、掲載には人の確認が必要です。",
+                          "連続する6か月と前年の同じ6か月がそろえば前後3か月も比較。価格は原系列、販売量は季節調整済み。指数は月次の単純平均、成約報告は合計。2025年1月のシステム変更はまたがない。",
+                "review": "数値、時点、増減の説明は計算で確定。AIの補足は入力と引用の一致を検査し、人が採用を判断。補足がなくても集計結果と読み方を表示。",
             },
         }
 
@@ -137,8 +137,27 @@ class Comparisons(Sources):
             raise ChangedInputs("Published comparison evidence no longer matches its source")
         for key, current in expected["readings"].items():
             used = page["readings"][key]
-            if (used["method"] not in ("template", "ai-assisted")
-                    or any(used[field] != current[field] for field in ("inputDigest", "summary", "caution", "evidence"))):
+            if not isinstance(used, dict):
+                raise ChangedInputs("Malformed published comparison")
+            candidate = current
+            if "perspective" in used:
+                # Revalidate selected prose even if an outer hash was recomputed.
+                # A supplement can never replace a reproducible reading.
+                import draft_regional_insight as draft
+                extra = used["perspective"]
+                if (template_only(page) or not isinstance(extra, dict)
+                        or set(extra) != {"title", "body", "next"}):
+                    raise ChangedInputs("Unexpected published supplement")
+                try:
+                    verified = draft.validate_reading(
+                        {**extra, "evidence": current["evidence"]}, current["evidence"],
+                        comparison=page["scope"], editorial=True,
+                    )
+                except draft.DraftError as error:
+                    raise ChangedInputs("Invalid published supplement") from error
+                candidate = {**current, "method": "ai-assisted",
+                             "perspective": {k: verified[k] for k in extra}}
+            if used != candidate:
                 raise ChangedInputs("Published comparison citations or summary changed")
         return expected, page
 

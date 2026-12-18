@@ -11,7 +11,14 @@ ACTUAL_INDEX = CFA + "/policies/hoiku/torimatome"
 PLAN_INDEX = CFA + "/policies/hoiku/shin-plan-jisshikeikaku"
 ACTUAL_TITLE = "保育所等関連状況取りまとめ"
 PLAN_TITLE = "保育提供体制の確保のための実施計画"
-FIRST_YEAR, TARGET_YEAR = 2025, 2029
+# The 2023 workbook has only totals. Age-specific observations start one year
+# before the first edition of the 2025–29 plan.
+FIRST_OBSERVATION, FIRST_YEAR, TARGET_YEAR = 2024, 2025, 2029
+# Check the release notes before removing a provisional flag. The status below
+# is from page 1 of the full CFA report, not an inference from any municipal row.
+PROVISIONAL = {
+    2026: "全体版1ページによると、熊本県内の数値が未確定のため、2026年4月の集計は暫定値です。",
+}
 ASSET = re.compile(re.escape(CFA + "/assets/contents/node/basic_page/field_ref_resources/")
                    + r"[0-9a-f-]+/[0-9a-f]+/[a-zA-Z0-9_%.-]+\.xlsx")
 ACTUAL_NOTES = [
@@ -34,16 +41,17 @@ PLAN_NOTES = [
 
 def _index_pages(fetch, index):
     prefix = index + ("/r" if index == ACTUAL_INDEX else "/teikyo-taisei-r")
+    first = FIRST_OBSERVATION if index == ACTUAL_INDEX else FIRST_YEAR
     pages = {}
     for label, href in Listing(fetch(index)).links:
         match = re.fullmatch(r"令和([0-9]{1,2})年度", label)
-        if not match or (year := 2018 + int(match[1])) < FIRST_YEAR:
+        if not match or (year := 2018 + int(match[1])) < first:
             continue
         url = urljoin(index, href)
         if year in pages or url.removesuffix("/") != prefix + str(year - 2018):
             raise ValueError(f"Unexpected or repeated childcare edition on {index}: {label}")
         pages[year] = url
-    if not pages or sorted(pages) != list(range(FIRST_YEAR, max(pages) + 1)):
+    if not pages or sorted(pages) != list(range(first, max(pages) + 1)):
         raise ValueError(f"Missing childcare editions on {index}")
     return dict(sorted(pages.items()))
 
@@ -51,11 +59,16 @@ def _index_pages(fetch, index):
 def _annual_link(body, year, url):
     listing = Listing(body)
     period = f"(令和{year - 2018}年4月1日)"
+    title = _annual_title(year)
     links = [urljoin(url, href) for name, href in listing.links
-             if name.startswith(f"(参考)定員・申込者の状況{period}(Excel/")]
+             if name.startswith(f"(参考){title}{period}(Excel/")]
     if not listing.title.startswith(ACTUAL_TITLE + period) or len(links) != 1:
         raise ValueError(f"Expected one municipal enrolment and capacity file for April {year}")
     return {"page": url, "url": links[0]}
+
+
+def _annual_title(year):
+    return "申込者の状況" if year == 2024 else "定員・申込者の状況"
 
 
 def _plan_links(body, year, url):
@@ -96,9 +109,12 @@ def _checked_links(actual, plans):
 
 def validate_discovery(result):
     actual, plans = result["actualYears"], result["planYears"]
-    if (not actual or not all(type(y) is int and FIRST_YEAR <= y < FIRST_YEAR + 100 for y in actual)
-            or actual != list(range(FIRST_YEAR, max(actual) + 1))
-            or plans not in (actual, actual[:-1]) or len(plans) < 2
+    if (not actual or not all(type(y) is int and FIRST_OBSERVATION <= y < FIRST_YEAR + 100 for y in actual)
+            or actual != list(range(FIRST_OBSERVATION, max(actual) + 1))):
+        raise ValueError("Incomplete or inconsistent childcare source list")
+    # A new survey may arrive before the next plan edition.
+    common = [year for year in actual if year >= FIRST_YEAR]
+    if (plans not in (common, common[:-1]) or len(plans) < 2
             or result["years"] != actual or set(result["actual"]) != set(map(str, actual))
             or set(result["plans"]) != set(map(str, plans))
             or result["links"] != _checked_links(result["actual"], result["plans"])):
@@ -119,7 +135,7 @@ def discover(*, fetch):
 
 
 def source(year, entry, *, plan=False):
-    name = PLAN_TITLE + "（市区町村全域）" if plan else ACTUAL_TITLE + "（参考）定員・申込者の状況"
+    name = PLAN_TITLE + "（市区町村全域）" if plan else ACTUAL_TITLE + "（参考）" + _annual_title(year)
     info = {
         "id": f"childcare-plan-{year}" if plan else f"childcare-{year}",
         "name": name, "publisher": "こども家庭庁", "url": entry["page"] if plan else entry["url"],
@@ -129,4 +145,6 @@ def source(year, entry, *, plan=False):
     }
     if plan:
         info["workbooks"] = entry["workbooks"]
+    elif year in PROVISIONAL:
+        info["notes"].append(PROVISIONAL[year])
     return info

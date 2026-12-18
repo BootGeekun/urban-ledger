@@ -4,27 +4,33 @@
   "readings": {
     "buy": {
       "method": "ai-assisted",
-      "inputDigest": "79aa98fc63362fe05ddc942348ac02dc5e28d256a133753b02c7250a015a1e8c",
+      "inputDigest": "3c9c0e918859278d033e9887df781c2fd727177b14e0cca61e316fa9d3b01825",
+      "title": "築年帯を固定すると予算は届くか",
+      "body": "近隣の取引例で築浅の住戸が目立つと、地域の成約単価が手持ち予算より遠く見えることがあります。",
+      "next": "同じ広さと築年帯に絞っても予算を超えるなら、駅からの距離と築年のどちらを緩めるかで候補が変わります。",
       "evidence": [
         "condo_price_index",
         "condo_sales_volume",
-        "condo_contract_count"
-      ],
-      "title": "価格指数だけで予算を決める前に",
-      "body": "登記を基にした販売量と中古の成約報告は、価格指数とは逆の動きです。都内でも限られた予算で比較できる住戸の数は、この集計では分かりません。",
-      "next": "候補駅ごとに予算と面積の条件をそろえ、実際に成約した事例の数を確認してください。"
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
     },
     "sell": {
       "method": "ai-assisted",
-      "inputDigest": "3fcd2c5635e8fecc735348415bcb62dfaf75fc8c66547601bd16a3d853cd941f",
+      "inputDigest": "6187c2f2bc622ac0cabcbde6f3ad1ecd1d8c7b75f595f7383a25b8117e6d4d44",
+      "title": "引き渡し期限から逆算する",
+      "body": "買い替えで引き渡し日を動かせない場合は、強気の売出価格で待つ期間にも費用がかかります。",
+      "next": "空室中の管理費と借入費用を月ごとに足すと、希望額を待つ費用と早めに条件を見直す負担を比べられます。",
       "evidence": [
         "condo_price_index",
         "condo_sales_volume",
-        "condo_contract_count"
-      ],
-      "title": "希望の価格帯に近い成約を探す",
-      "body": "価格指数と中古の成約報告では対象となる物件が異なります。希望する価格帯で取引が成立しているかは、都全体の指標だけでは分かりません。",
-      "next": "同じ最寄り駅の成約事例で、築年数や駅までの距離が近い住戸に絞って確認してください。"
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
     }
   }
 }

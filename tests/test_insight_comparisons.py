@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import draft_regional_insight as draft
 from insight_comparisons import childcare, market
-from insight_comparisons.release import Comparisons
+from insight_comparisons.release import ChangedInputs, Comparisons
 from insight_comparisons.sources import DATASET, FAMILY, KINKI, MONTHLY, PRICE, VOLUME
 from insights import budget
 from insights.inputs import digest
@@ -31,8 +31,8 @@ YEARS = (2025, 2026)
 CHILD_IDS = ["child_population", "childcare_totals", "childcare_age_1", "childcare_plan"]
 READING = {
     "title": "年齢と通える園の範囲を確認",
-    "body": "地域全体の定員計画では、希望園の年齢別の募集状況が見えにくい可能性があります。",
-    "next": "希望する入園月の募集枠を園ごとに確認してください。",
+    "body": "通える園が限られる家庭では、年齢別の募集枠が入居時期を決める手掛かりです。",
+    "next": "転居前に通勤経路を変えられるなら、候補の園を広げる余地があります。",
     "evidence": CHILD_IDS,
 }
 
@@ -243,6 +243,150 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(CHILD_IDS[:-1], page["readings"]["move"]["evidence"])
             self.assertIn("保留", page["readings"]["move"]["caution"])
 
+    def care_with_outcome(self):
+        care = self.ledger.area(FAMILY, CITY)["childcare"]
+        before, after = care["annual"]
+        # The count of one-year-olds went up but their share dropped.
+        before.update(waiting=5)
+        before["byAge"]["1"]["waiting"] = 5
+        after.update(waiting=8, capacity=45, capacityByAge={"0": 10, "1-2": 20, "3+": 15})
+        after["byAge"]["1"]["waiting"] = 6
+        after["byAge"]["2"]["waiting"] = 2
+        # The earlier forecast for April 2026 and the revision for April 2029
+        # must use different rows, even though both reference the 2025 plan.
+        forecast = deepcopy(care["plans"][0])
+        forecast.update(year=2026, applicants=49, capacity=69)
+        forecast["byAge"]["1-2"].update(applicants=19, capacity=19)
+        care["plans"].insert(0, forecast)
+        new = care["plans"][-1]["byAge"]
+        new["1-2"].update(applicants=23, capacity=18)
+        new["3+"].update(applicants=18, capacity=32)
+        return care
+
+    def care_page(self, care):
+        original = self.ledger.area
+        item = {**original(FAMILY, CITY), "childcare": care}
+        with patch.object(self.ledger, "area", side_effect=lambda k, c: item if k == FAMILY else original(k, c)):
+            return self.ledger.template(CITY)
+
+    def test_prior_observation_forecast_actual_and_future_revision_are_distinct(self):
+        page = self.care_page(self.care_with_outcome())
+        _, totals, one, revision, outcome = page["evidence"]
+        self.assertEqual(outcome["id"], "childcare_plan_check")
+        self.assertEqual(outcome["period"], "2026-04-01")
+        self.assertEqual(outcome["sources"], [totals["sources"][0], revision["sources"][0], totals["sources"][1]])
+        self.assertEqual(outcome["values"], dict(
+            edition=2025, priorApplicants=20, applicantsBefore=19, applicantsAfter=21, applicantsChange=2,
+            capacityBefore=19, capacityAfter=20, capacityChange=1, allApplicants=41, allCapacity=45, waitingOne=6))
+        self.assertEqual(one["values"]["applicantsAfter"], 11)
+        self.assertEqual(revision["values"]["bandApplicantsChange"], 3)
+        self.assertEqual(revision["values"]["bandCapacityChange"], -2)
+        reading = page["readings"]["move"]
+        self.assertIn("100.0％から75.0％", reading["body"])
+        self.assertIn("20人から19人に減る", reading["body"])
+        self.assertIn("21人に増え", reading["body"])
+        self.assertIn("見込み比+2人", reading["body"])
+        for detail in ("定員が申込者を4人", "申込者が定員を1人", "2029年", "申込見込みは3人増", "定員計画は2人減"):
+            self.assertIn(detail, reading["next"])
+        self.assertEqual(page, childcare.replay(page))
+
+    def test_no_age_one_lead_when_only_other_ages_are_waiting(self):
+        care = self.care_with_outcome()
+        for row in care["annual"]:
+            row["byAge"]["1"]["waiting"] = 0
+            row["byAge"]["2"]["waiting"] = row["waiting"]
+        page = self.care_page(care)
+        reading = page["readings"]["move"]
+        self.assertIn("保育の待機は5人から8人", reading["title"])
+        self.assertTrue(reading["body"].startswith("2026年4月の1・2歳の申込者は"))
+        self.assertNotIn("両年とも0人", reading["body"])
+        self.assertEqual(page["evidence"][2]["values"]["waitingAfter"], 0)
+        self.assertEqual(page, childcare.replay(page))
+
+    def test_unusable_forecast_and_unusable_revision_are_independently_omitted(self):
+        for edit in (lambda p, a: p.update(edition=2024), lambda p, a: p.update(year=2027),
+                     lambda p, a: p.update(reasons=["実績不一致"]), lambda p, a: p.update(capacity=70),
+                     lambda p, a: p["byAge"].pop("1-2"), lambda p, a: a.update(capacity=44),
+                     lambda p, a: a["capacityByAge"].update({"1-2": None})):
+            care = self.care_with_outcome()
+            edit(care["plans"][0], care["annual"][-1])
+            page = self.care_page(care)
+            self.assertEqual(page["readings"]["move"]["evidence"], CHILD_IDS)
+            self.assertNotIn("見込み比", page["readings"]["move"]["body"])
+            self.assertEqual(page, childcare.replay(page))
+        care = self.care_with_outcome()
+        care["revision"]["year"] = 2029.0
+        page = self.care_page(care)
+        self.assertEqual(page["readings"]["move"]["evidence"], [*CHILD_IDS[:-1], "childcare_plan_check"])
+        self.assertEqual(page, childcare.replay(page))
+
+    def test_replay_rejects_contradictory_age_counts_and_plan_dates(self):
+        base = self.care_page(self.care_with_outcome())
+        for key, value in (("edition", 2026), ("allApplicants", 42), ("allCapacity", 19),
+                           ("waitingOne", 5), ("priorApplicants", 9), ("priorApplicants", 41),
+                           ("priorApplicants", True), ("applicantsChange", -2)):
+            page = deepcopy(base)
+            page["evidence"][-1]["values"][key] = value
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                childcare.replay(page)
+        page = deepcopy(base)
+        page["evidence"][-1]["sources"].reverse()
+        with self.assertRaises(ValueError):
+            childcare.replay(page)
+        page = deepcopy(base)
+        plan = page["evidence"][-2]
+        plan["values"].update(target=2029.0)
+        with self.assertRaises(ValueError):
+            childcare.replay(page)
+        plan["values"].update(target=2029, fromEdition=2024, toEdition=2025)
+        plan["sources"] = [url[:-1] + str(y) for url, y in zip(plan["sources"], (6, 7))]
+        with self.assertRaises(ValueError):
+            childcare.replay(page)
+        # Two other children waiting, but zero applicants outside age one.
+        page = deepcopy(base)
+        page["evidence"][2]["values"].update(applicantsAfter=41, applicantsChange=31)
+        with self.assertRaisesRegex(ValueError, "age subtotal"):
+            childcare.replay(page)
+
+    def test_extra_survey_year_does_not_create_a_pre_plan_comparison(self):
+        care = self.care_with_outcome()
+        care["annual"] = [observation(2024, 0), observation(2025, 1)]
+        city = self.ledger.cities[CITY]
+        for key in ("resident-ages", "resident-registry"):
+            self.ledger.manifest(key)["years"] = [2024, 2025]
+        item = {**self.ledger.area(FAMILY, CITY), "childcare": care}
+        with (patch.object(self.ledger, "area", return_value=item),
+              patch.object(childcare, "age_pair", side_effect=AssertionError("unsupported plan cycle"))):
+            self.assertIsNone(childcare.comparison(self.ledger, city))
+
+    def test_provisional_status_follows_the_survey_across_reporting_years(self):
+        header = self.ledger.manifest(FAMILY)
+        refs = [{"year": year, "sourceId": f"childcare-{year}", "provisional": year == 2026}
+                for year in (2025, 2026, 2027)]
+        header["childcareBenchmarks"] = {"national": refs}
+        care = self.care_with_outcome()
+        page = self.care_page(care)
+        self.assertIn("2026年4月1日（暫定）", page["readings"]["move"]["summary"])
+        self.assertNotIn("previousProvisional", page["evidence"][1]["values"])
+        self.assertEqual(page, childcare.replay(page))
+        header["sources"].append(dict(header["sources"][-1], id="childcare-2027", period="2027年4月1日",
+                                      pageUrl="https://www.cfa.go.jp/policies/hoiku/torimatome/r9"))
+        for key in ("resident-ages", "resident-registry"):
+            self.ledger.manifest(key)["years"].append(2027)
+        care["annual"].append(observation(2027, 9))
+        ages = [dict(age0To4=10, age5To9=20, age10To14=v, age0To14=v + 30) for v in (30, 29)]
+        with patch.object(childcare, "age_pair", return_value=(*ages, [
+                "https://www.e-stat.go.jp/2026", "https://www.e-stat.go.jp/2027"])):
+            page = self.care_page(care)
+        self.assertIn("前年同日（暫定）", page["readings"]["move"]["summary"])
+        totals = page["evidence"][1]["values"]
+        self.assertNotIn("provisional", totals)
+        self.assertEqual(totals["previousProvisional"], 1)
+        self.assertEqual(page, childcare.replay(page))
+        totals["previousProvisional"] = True
+        with self.assertRaisesRegex(ValueError, "revision flag"):
+            childcare.replay(page)
+
     def test_population_decline_is_held_if_either_year_has_unassigned_ages(self):
         original = self.ledger.area
         for i in (0, 1):
@@ -297,7 +441,6 @@ class ComparisonTests(unittest.TestCase):
     def test_note_requires_valid_digest_and_exact_citations(self):
         data = self.annotation()
         item = data["readings"]["move"]
-        item["body"] = "希望する園の年齢別の募集枠は、地域全体の定員計画だけでは分かりません。"
         self.note.write_bytes(json_bytes(data))
         report = build(self.root, update=True)
         self.assertEqual(1, report["methods"]["ai-assisted"])
@@ -307,9 +450,14 @@ class ComparisonTests(unittest.TestCase):
         actual = json.loads((self.out / f"areas/{CITY}.json").read_bytes())["readings"]["move"]
         self.assertEqual(original["summary"], actual["summary"])
         self.assertEqual(original["caution"], actual["caution"])
-        self.assertEqual(item["body"], actual["body"])
+        self.assertEqual(item["body"], actual["perspective"]["body"])
+        for key in ("title", "body", "next"):
+            self.assertEqual(original[key], actual[key])
         for changes in (
             {"inputDigest": "0" * 64}, {"evidence": CHILD_IDS[:-1]}, {"evidence": [*CHILD_IDS, "other"]},
+            {"body": "保育の見込みは実績と異なる向きです。"},
+            {"body": "保育の定員では判断できません。"},
+            {"body": "保育の枠は分かりません。"}, {"next": "園の枠を確認してください。"},
             {"summary": "差し替え"}, {"body": "保育の待機は助成の結果です。"},
             {"body": "保育の待機児童数は減りました。"}, {"title": "保育の需要は二十件"},
             {"next": "足立区の募集状況を確認してください。"}, {"body": "保育の募集枠は不足しています。"},
@@ -320,6 +468,23 @@ class ComparisonTests(unittest.TestCase):
             page = self.ledger.template(CITY)
             self.assertTrue(apply_notes(page, self.note, {"足立区"}), changes)
             self.assertEqual(original, page["readings"]["move"])
+
+    def test_supplement_cannot_override_facts_or_bypass_editorial_gate_on_replay(self):
+        self.note.write_bytes(json_bytes(self.annotation()))
+        build(self.root, update=True)
+        ledger = Comparisons(self.published)
+        ledger.checked_page(CITY)
+        manifest = ledger.release
+        header = {k: v for k, v in manifest.items() if k not in {"version", "areas", "sha256"}}
+        pages = {c: json.loads((self.out / f"areas/{c}.json").read_bytes()) for c in manifest["areas"]}
+        original = pages[CITY]["readings"]["move"]
+        for patch_data in ({"perspective": None}, {"extra": "余分な説明"},
+                           {"title": "別の見出し"}, {"method": "template"},
+                           {"perspective": {**original["perspective"], "body": "保育の枠は分かりません。"}}):
+            pages[CITY]["readings"]["move"] = {**original, **patch_data}
+            write_flat(self.out, *package_area_release(header, pages))
+            with self.assertRaises(ChangedInputs):
+                Comparisons(self.published).checked_page(CITY)
 
     def test_explicit_full_withdrawal_empties_the_release_and_can_be_reversed(self):
         codes = sorted(self.ledger.release["areas"])
@@ -358,8 +523,8 @@ class ComparisonTests(unittest.TestCase):
         buy = self.ledger.template(code)["readings"]["buy"]
         note = {
             "title": "似た条件の成約を比べる",
-            "body": "販売量と価格指数では、対象となる住戸に違いがあるかもしれません。",
-            "next": "候補駅と専有面積をそろえて中古マンションの成約単価を比較してください。",
+            "body": "期限に余裕があれば、似た住戸の成約が出るまで候補を並べて予算の上限を決める方法があります。",
+            "next": "駅近の成約だけが続くなら、徒歩圏を広げた候補は分けて考えます。",
             "method": "ai-assisted", "evidence": buy["evidence"], "inputDigest": buy["inputDigest"],
         }
         path = self.note.with_name(code + ".json")
@@ -483,6 +648,8 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual([], api["tools"])
             self.assertFalse(api["store"])
             self.assertEqual("plan", envelope["evidence"][-1]["kind"])
+            self.assertNotIn("資料を併せても何が分からないか", api["instructions"])
+            self.assertIn("具体的な含意", api["instructions"])
             self.assertEqual(CHILD_IDS, [f["id"] for f in envelope["evidence"]])
             self.assertNotIn("足立区", api["input"])
             self.assertNotIn("https:", api["input"])
@@ -523,8 +690,8 @@ class ComparisonTests(unittest.TestCase):
         selected, request, estimate = prepare()
         result = {
             "title": "似た条件の成約を比べる",
-            "body": "販売量と価格指数では、対象となる住戸に違いがあるかもしれません。",
-            "next": "候補駅と専有面積をそろえて中古マンションの成約単価を比較してください。",
+            "body": "期限に余裕があれば、似た住戸の成約が出るまで候補を並べて予算の上限を決める方法があります。",
+            "next": "駅近の成約だけが続くなら、徒歩圏を広げた候補は分けて考えます。",
             "evidence": [f["id"] for f in selected["evidence"]],
         }
         self.assertNotIn("大阪府", request["input"])

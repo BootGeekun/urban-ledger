@@ -1,0 +1,93 @@
+{
+  "areaCode": "13112",
+  "attribution": {
+    "publisher": "世田谷区",
+    "terms": "https://www.city.setagaya.lg.jp/02002/7723.html",
+    "license": "世田谷区の著作権・リンク・免責事項を参照。原資料の転載や再利用を許諾するものではありません。",
+    "processing": "街模様が区の公表した数値を抜き出し、対象年と年齢に沿って整理しました。"
+  },
+  "sources": [
+    {
+      "id": "local-childcare-13112-2026",
+      "name": "令和8年度保育待機児童等の状況について",
+      "period": "2026年5月28日報告",
+      "pageUrl": "https://www.city.setagaya.lg.jp/02236/33363.html",
+      "url": "https://www.city.setagaya.lg.jp/documents/33363/9.pdf",
+      "sha256": "da08485ff13e38b243a24bc9048988186c883598848a638de94db8a500dfe455",
+      "notes": [
+        "2ページの地域別待機児童数は4月1日現在の人数です。地域ごとの申込者数や入園倍率は示していません。",
+        "3ページの4月人口を使用。4月入園申込者数は区の一次選考の集計と一致します。",
+        "4ページの欠員数は4月1日の区立・私立認可保育園が対象です。個々の園でこれから募集する人数とは異なります。",
+        "5ページの二次選考に向けた確保数は2026年4月入園分です。2027年4月開設の新規施設の定員は報告当時の目標です。"
+      ]
+    },
+    {
+      "id": "local-childcare-13112-2026-april",
+      "name": "認可保育施設4月一次入園申込み状況等について",
+      "period": "2025年・2026年4月入園",
+      "pageUrl": "https://www.city.setagaya.lg.jp/01044/33613.html",
+      "url": "https://www.city.setagaya.lg.jp/documents/33613/07_ninkahoikushisetu4gatu1ji_nyuenmoushikomijoukyoutou.pdf",
+      "sha256": "c504bfc7121e1411853f314e3477ce74bc87df8c98698ff8332d5708d6ae2a91",
+      "notes": [
+        "1ページの4月一次選考の申込者数は転園等を含みます。国の4月1日の集計は利用中の子も含むため、別の系列として扱います。"
+      ]
+    },
+    {
+      "id": "local-childcare-13112-2026-monthly",
+      "name": "認可保育施設入園申込者数の推移（月別選考対象者数）",
+      "period": "2026年5月・10月入園",
+      "pageUrl": "https://www.city.setagaya.lg.jp/01044/33613.html",
+      "url": "https://www.city.setagaya.lg.jp/documents/33613/02_r8nenreigetu_moushikomishasunosuii_r9nen01gatu.pdf",
+      "sha256": "dbbacddfdf6e53fac30c7438834c80272f960f3b8c96dbb61a46de7f480c1948",
+      "notes": [
+        "1ページの区全域の月別選考対象者数を使用。4月の一次選考や4月1日の待機児童数とは別の集計です。",
+        "前の月に申し込んだ子も対象になり得ます。各月の新規申込者数として扱わず、月をまたぐ合計も出しません。"
+      ]
+    }
+  ],
+  "report": {
+    "sourceId": "local-childcare-13112-2026",
+    "aprilSelectionSourceId": "local-childcare-13112-2026-april",
+    "monthlySelectionSourceId": "local-childcare-13112-2026-monthly",
+    "monthlySelection": [
+      {"month": "2026-05", "zeroYearCandidates": 508, "oneYearCandidates": 1166},
+      {"month": "2026-10", "zeroYearCandidates": 1738, "oneYearCandidates": 911}
+    ],
+    "reportedOn": "2026-05-28",
+    "asOf": "2026-04-01",
+    "annual": [
+      {
+        "year": 2025,
+        "aprilApplicants": 6194,
+        "oneYearAprilApplicants": 2679,
+        "oneYearPopulation": 5749,
+        "licensedNurseryVacancies": 1113,
+        "oneYearLicensedNurseryVacancies": 53,
+        "oneYearWaitingByDistrict": [
+          {"name": "世田谷", "waiting": 9},
+          {"name": "北沢", "waiting": 1},
+          {"name": "玉川", "waiting": 10},
+          {"name": "砧", "waiting": 23},
+          {"name": "烏山", "waiting": 0}
+        ]
+      },
+      {
+        "year": 2026,
+        "aprilApplicants": 6741,
+        "oneYearAprilApplicants": 3009,
+        "oneYearPopulation": 5867,
+        "licensedNurseryVacancies": 1028,
+        "oneYearLicensedNurseryVacancies": 24,
+        "oneYearWaitingByDistrict": [
+          {"name": "世田谷", "waiting": 19},
+          {"name": "北沢", "waiting": 5},
+          {"name": "玉川", "waiting": 67},
+          {"name": "砧", "waiting": 43},
+          {"name": "烏山", "waiting": 14}
+        ]
+      }
+    ],
+    "oneYearSecondRoundPlaces": 51,
+    "oneYearNewFacilityGoal": {"targetMonth": "2027-04", "atLeast": 100}
+  }
+}

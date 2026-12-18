@@ -48,8 +48,9 @@ def selected_note(item, template, scope, names):
     )
     if any(name in result[k] for k in ("title", "body", "next") for name in names):
         raise draft.DraftError("A selected note must not introduce place names")
-    # The editor cannot replace the summary, units, IDs, source links or limitations.
-    return {**template, **{k: result[k] for k in ("title", "body", "next")}, "method": "ai-assisted"}
+    # Even a valid contribution must never replace the measured explanation.
+    return {**template, "method": "ai-assisted",
+            "perspective": {k: result[k] for k in ("title", "body", "next")}}
 
 
 def apply_notes(page, path, names):

@@ -6,7 +6,7 @@ import re
 
 from check_housing_starts_update import normalized
 from family_childcare_sources import (
-    FIRST_YEAR, PLAN_TITLE, PREFECTURE_CODES, TARGET_YEAR, discover, source, validate_discovery,
+    FIRST_OBSERVATION, FIRST_YEAR, PLAN_TITLE, PREFECTURE_CODES, TARGET_YEAR, discover, source, validate_discovery,
 )
 from family_childcare_xlsx import read_sheets
 
@@ -53,15 +53,22 @@ def _count(value):
 
 def _actual_table(rows, year, names, *, applicants):
     title = "申込者の状況" if applicants else "定員の状況"
+    if year == 2024 and not applicants:
+        title = "利用定員の状況"
     fields = APPLICATIONS if applicants else FACILITIES
     age_labels = (["合計", "0歳児", "1歳児", "2歳児", "3歳以上児"] if applicants
                   else ["合計", "0歳児", "1,2歳児", "3歳以上児"])
     width = len(fields)
     stop = 4 + width * len(age_labels)
     where = f"{year} {title}"
+    if year == 2024:
+        # Both R6 sheets use a footnote instead of a unit on row 6.
+        if (5 not in rows or rows[5][1] != "＊市区町村からの報告に基づき単純に積み上げた数値である。"
+                or any(c is not None for c in rows.get(6, []))):
+            raise ValueError(f"{where}: unexpected 2024 reference notes or units")
     if (not {3, 6, 7, 8}.issubset(rows)
             or normalized(rows[3][1] or "") != f"(参考){title}(令和{year - 2018}年4月1日)"
-            or normalized(rows[6][stop - 1] or "") != "(人)"
+            or (year != 2024 and normalized(rows[6][stop - 1] or "") != "(人)")
             or [normalized(c or "") for c in rows[7][4:stop:width]] != age_labels
             or rows[8][2:stop] != ["都道府県", "市区町村"] + fields * len(age_labels)
             or any(c is not None for c in rows[8][stop:])):
@@ -263,7 +270,7 @@ def collect(*, fetch, municipalities, years, discovery=None):
     validate_discovery(discovery)
     years = list(years)
     if (not years or not set(years).issubset(discovery["actualYears"]) or years[-1] > TARGET_YEAR
-            or years != list(range(FIRST_YEAR, years[-1] + 1))):
+            or years != list(range(FIRST_OBSERVATION, years[-1] + 1))):
         raise ValueError("Check childcare coverage and the 2025–29 plan cycle")
     editions = [year for year in years if year in discovery["planYears"]]
     if len(editions) < 2 or editions[-1] >= TARGET_YEAR:
