@@ -10,7 +10,7 @@ from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
 from publish_existing_home_sales_volume import ARCHIVE_KEYS
 from publish_property_assessments import MEASURES as LAND_MEASURES
 from publish_residential_condo_price_index import SERIES
-from source_registry import REGIONAL_REINS, REINS_REPORTS
+from source_registry import LIFULL, REGIONAL_REINS, REINS_REPORTS
 from source_update_pr import (
     LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
 )
@@ -502,9 +502,43 @@ def check_reins_reports(source, base, head, changes):
     require(changes == expected, "Unexpected REINS report files")
 
 
+def check_lifull(base, head, changes):
+    """Only a complete new month with an unchanged five-month overlap is routine."""
+    from publish_lifull_condo_response import AREAS, checked_observation, observation_path, validate
+
+    raw, published = SOURCE_PATHS[LIFULL]
+    manifest = raw + "manifest.json"
+    old, new = (read_json(commit, manifest) for commit in (base, head))
+    previous, latest = validate(old), validate(new)
+    stable_fields(old, new, {"editions"})
+    require(not new["withdrawn"] and new["editions"][:-1] == old["editions"],
+            "LIFULL release was withdrawn or the edition history changed")
+    next_month(previous["through"], latest["through"])
+    require(previous["announcedOn"] < latest["announcedOn"] and previous["sourceUrl"] != latest["sourceUrl"],
+            "LIFULL update has no new announcement")
+    expected = modified_paths(manifest, published + "current.json",
+                              *(published + f"areas/{code}.json" for code in AREAS))
+    expected[str(observation_path(latest))] = "A"
+    require(changes == expected, "LIFULL update must retain one new observation and refresh every area")
+    before, after = (checked_observation(read_json(commit, str(observation_path(edition))), edition)
+                     for commit, edition in ((base, previous), (head, latest)))
+    require(sorted(before["monthSha256"].items())[1:] == sorted(after["monthSha256"].items())[:-1],
+            "LIFULL historical inputs were revised")
+    for code, area in after["areas"].items():
+        for key, values in area.items():
+            rows = values["rows"]
+            require(rows[:-1] == before["areas"][code][key]["rows"][1:], "LIFULL historical figures were revised")
+            require(all(row["gapPct"] is not None for row in rows)
+                    and all(values[field] is not None for field in values.keys() - {"rows"}),
+                    "Missing LIFULL indicator")
+            require(abs(rows[-1]["gapPct"] - rows[-2]["gapPct"]) <= 100
+                    and max(abs(values[k]) for k in ("listingChangePct", "responseChangePct")) <= 50,
+                    "Large change in LIFULL indicators")
+
+
 def check_statistics(source: str, base: str, head: str) -> None:
     """Raise ValueError with a review reason when the verified update is outside policy."""
-    checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
+    checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts, LIFULL: check_lifull,
               **{name: partial(check_annual_property, name)
                  for name in ("property-assessments", "property-tax-receipts", "appraisal-roads")},
               **{name: partial(check_regional_market, name) for name in REGIONAL_MARKETS},

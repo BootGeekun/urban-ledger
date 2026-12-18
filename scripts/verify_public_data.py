@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from insights.inputs import DATASETS as INSIGHT_INPUTS
-from source_registry import REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
+from source_registry import FAMILY_SOURCES, LIFULL, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -20,6 +20,7 @@ DATA = REPO / "data"
 PUBLISHED = DATA / "published"
 CENSUS = ("census-boundary-totals", "census-small-areas", "census-rental-tenure")
 INSIGHTS = "regional-insights"
+MONTHLY_OUTPUTS = (INSIGHTS, "family-services", "insight-comparisons")
 PROJECT_REPORTS = "project-reports"
 REGISTRY = "resident-registry"
 LAND = "land-prices"
@@ -37,11 +38,14 @@ CHECKS = (
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
     "population-projections", "economic-census",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
-    "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, "prefecture-land-price-survey",
+    "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, LIFULL, "prefecture-land-price-survey",
     "prefecture-land-price-survey-history",
-    "project-history", INSIGHTS, PROJECT_REPORTS,
+    "project-history", INSIGHTS, PROJECT_REPORTS, *FAMILY_SOURCES, "family-services", "insight-comparisons",
 )
 RETAINED_CHECKS = {
+    **{name: ("update_family_source", "--source", name, "--offline") for name in FAMILY_SOURCES},
+    "family-services": ("publish_family_services", "--verify-retained"),
+    "insight-comparisons": ("publish_insight_comparisons", "--verify-retained"),
     "population-projections": ("publish_population_projections", "--verify"),
     "economic-census": ("publish_economic_census", "--verify"),
     "census-rental-tenure": ("publish_census_rental_tenure", "--verify"),
@@ -59,7 +63,7 @@ class Route:
 
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
-    for name in (*MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
+    for name in (*MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, LIFULL, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
                  "housing-starts", "resident-ages", "census-daytime", "migration-by-age",
                  "urban-redevelopment", "residential-condo-price-index",
                  "population-projections", "economic-census")
@@ -70,9 +74,15 @@ ROUTES.update({
     for name in CENSUS for layer in ("raw", "published")
 })
 ROUTES.update({
+    f"data/{layer}/{name}/": Route(name, (name,))
+    for name in FAMILY_SOURCES for layer in ("raw", "derived")
+})
+ROUTES.update({
+    **{f"data/published/{name}/": Route(INSIGHTS, (name,)) for name in MONTHLY_OUTPUTS},
+    "data/reference/insight-comparisons/": Route(INSIGHTS, ("insight-comparisons",)),
+    # Both sets of readings use the same municipal withdrawal register.
+    "data/reference/regional-insights/": Route(INSIGHTS, (INSIGHTS, "insight-comparisons")),
     "data/published/project-reports/": Route(PROJECT_REPORTS, (PROJECT_REPORTS,)),
-    "data/published/regional-insights/": Route(INSIGHTS, (INSIGHTS,)),
-    "data/reference/regional-insights/": Route(INSIGHTS, (INSIGHTS,)),
     "data/raw/rent/retail-prices/": Route("retail-rent", ("retail-rent",)),
     "data/derived/rent/retail-prices/": Route("retail-rent", ("retail-rent",)),
     "data/published/retail-rent/": Route("retail-rent", ("retail-rent",)),
@@ -243,7 +253,8 @@ def verify(checks, stage, *, base_commit=None):
             if folder.exists() or folder.is_symlink():
                 verify_release(folder)
         elif name in RETAINED_CHECKS:
-            comparison = ("--base", base_commit) if base_commit and name in ("project-history", INSIGHTS) else ()
+            uses_base = name == "project-history" or name in MONTHLY_OUTPUTS
+            comparison = ("--base", base_commit) if base_commit and uses_base else ()
             script(*RETAINED_CHECKS[name], *comparison)
         elif name in REINS:
             script("publish_reins", "--source", name, "--output", stage / name)

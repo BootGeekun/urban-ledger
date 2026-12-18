@@ -73,6 +73,11 @@ jobs:
             /data/raw/resident-registry/listing-observation.json
             /data/raw/resident-ages/manifest.json
             /data/raw/resident-ages/listing-observation.json
+            /data/raw/family-childcare/manifest.json
+            /data/raw/family-schools/manifest.json
+            /data/raw/family-after-school/manifest.json
+            /data/raw/family-medical-aid/manifest.json
+            /data/raw/lifull-condo-response/manifest.json
             /data/raw/census-small-areas/2025/manifest.json
             /data/raw/residential-condo-price-index/manifest.json
             /data/raw/reins-monthly/manifest.json
@@ -173,7 +178,11 @@ jobs:
             exit "$rc"
           }
           ended=$(jq -r '.applicationEndedOn // empty' "$plan")
-          if [[ -n "$ended" ]]; then
+          if [[ "$SOURCE" == lifull-condo-response ]] && jq -e '.withdrawn == true' "$plan" >/dev/null; then
+            # Record the local check for scheduling, never as proof of external recovery.
+            echo "checked_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE: release withdrawn; official source not checked." >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$ended" ]]; then
             echo "application_ended=true" >> "$GITHUB_OUTPUT"
             echo "$SOURCE: application period ended $ended JST; official source not checked." >> "$GITHUB_STEP_SUMMARY"
           else
@@ -206,7 +215,7 @@ jobs:
               collect=true
               echo "$SOURCE: new source revision or changed inputs require preparation." >> "$GITHUB_STEP_SUMMARY"
             fi
-          elif ! jq -e .applicationEndedOn "$plan" >/dev/null; then
+          elif ! jq -e '.applicationEndedOn or .withdrawn' "$plan" >/dev/null; then
             echo "$SOURCE: no new source revision detected." >> "$GITHUB_STEP_SUMMARY"
           fi
           printf 'collect=%s\nrevision=%s\nattempt=%s\n' "$collect" "$revision" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -297,7 +306,7 @@ jobs:
             python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
           fi
       - name: Install the PDF reader for tabular data
-        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
+        if: inputs.source == 'family-medical-aid' || inputs.source == 'family-after-school' || inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
         run: *install-pdf-reader
       - name: Install Japanese CMaps for the West REINS annual PDFs
         if: inputs.source == 'reins-periodic-west'
@@ -432,6 +441,11 @@ jobs:
             exit "$rc"
           }
           ended=$(jq -r '.applicationEndedOn // empty' <<< "$plan")
+          if [[ "$SOURCE" == lifull-condo-response ]] && jq -e '.withdrawn == true' <<< "$plan" >/dev/null; then
+            echo "skip_submission=true" >> "$GITHUB_OUTPUT"
+            echo "$SOURCE: release withdrawn; official source not checked." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [[ -n "$ended" ]]; then
             echo "application_ended=true" >> "$GITHUB_OUTPUT"
             echo "$SOURCE: application period ended $ended JST; official source not checked." >> "$GITHUB_STEP_SUMMARY"
@@ -506,6 +520,7 @@ jobs:
           steps.retry.outputs.preserve != 'true' &&
           (needs.check.outputs.held_stage != 'prepare' || needs.prepare.result == 'success') &&
           (needs.check.outputs.held_stage != 'review' || steps.recheck.outcome == 'success') &&
+          steps.recheck.outputs.skip_submission != 'true' &&
           steps.recheck.outputs.application_ended != 'true' &&
           needs.prepare.outputs.application_ended != 'true' &&
           (steps.recheck.outputs.checked_at != '' || needs.check.outputs.checked_at != '')

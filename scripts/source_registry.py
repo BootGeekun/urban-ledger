@@ -19,6 +19,13 @@ ANNUAL_PROPERTY = MappingProxyType({
     "osaka-standard-roads": "annual_osaka_standard_roads",
     "nta-road-maps": "annual_nta_road_maps",
 })
+LIFULL = "lifull-condo-response"
+FAMILY_SOURCES = MappingProxyType({
+    "family-childcare": ("childcare", "childcare"),
+    "family-schools": ("school", "schools"),
+    "family-after-school": ("club", "afterSchool"),
+    "family-medical-aid": ("medical", "medicalAid"),
+})
 REGIONAL_REINS = ("reins-kinki", "reins-kinki-stations", "reins-chubu", "reins-west", "reins-east")
 REINS_REPORTS = (
     "reins-detail-east", "reins-detail-chubu", "reins-detail-kinki", "reins-detail-west",
@@ -109,6 +116,10 @@ SOURCES = build_registry((
              offline=True, pass_source=True, interval_hours=157 if name.startswith("reins-periodic-") else 13,
              requirements=XLS_REQUIREMENTS if name in ("reins-periodic-east", "reins-periodic-kinki") else None)
       for name in REINS_REPORTS),
+    *(Source(name, "update_family_source.py", "update_family_source.py", check_args=("--check",),
+             offline=True, pass_source=True, interval_hours=157) for name in FAMILY_SOURCES),
+    Source(LIFULL, "update_lifull_condo_response.py", "update_lifull_condo_response.py",
+           check_args=("--check",), offline=True, interval_hours=157),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))
