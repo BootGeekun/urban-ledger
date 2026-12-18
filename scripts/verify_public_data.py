@@ -12,7 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from insights.inputs import DATASETS as INSIGHT_INPUTS
-from source_registry import FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
+from source_registry import FAMILY_SOURCES, LIFULL, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -38,7 +38,7 @@ CHECKS = (
     "migration-by-age", *CENSUS, "census-consistency", "census-daytime",
     "population-projections", "economic-census",
     "urban-redevelopment", "urban-district-plans", "urban-district-plans-comparison",
-    "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, "prefecture-land-price-survey",
+    "residential-condo-price-index", *MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, LIFULL, "prefecture-land-price-survey",
     "prefecture-land-price-survey-history",
     "project-history", INSIGHTS, PROJECT_REPORTS, *FAMILY_SOURCES, "family-services", "insight-comparisons",
 )
@@ -63,7 +63,7 @@ class Route:
 
 ROUTES = {
     f"data/{layer}/{name}/": Route(name, (name,))
-    for name in (*MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
+    for name in (*MARKET, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS, LIFULL, *FIXED_ASSET, APPRAISAL, "housing-rent", "housing-stock",
                  "housing-starts", "resident-ages", "census-daytime", "migration-by-age",
                  "urban-redevelopment", "residential-condo-price-index",
                  "population-projections", "economic-census")

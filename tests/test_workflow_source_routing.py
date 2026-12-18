@@ -281,6 +281,40 @@ python3() {
                     if stage == "review":
                         self.assertEqual("skip_submission=true" in output, not changed)
 
+    def test_withdrawn_lifull_does_not_confirm_recovery_or_resubmit_an_old_patch(self):
+        stub = r"""
+python3() {
+  [[ "$2" == scripts/source_pipeline.py && "$3" == check ]] || return 90
+  if [[ "$GITHUB_JOB" == check ]]; then
+    echo "$TEST_PLAN" > "$RUNNER_TEMP/plan.json"
+  else
+    echo "$TEST_PLAN"
+  fi
+}
+"""
+        for stage in ("check", "review"):
+            with self.subTest(stage=stage), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                env = {"RUNNER_TEMP": tmp, "GITHUB_ENV": str(root / "env"),
+                       "GITHUB_OUTPUT": str(root / "out"), "GITHUB_STEP_SUMMARY": str(root / "summary"),
+                       "GITHUB_JOB": stage, "GITHUB_RUN_ATTEMPT": "2", "REVISION": "abc",
+                       "SOURCE": "lifull-condo-response", "COLLECTION_TIMEOUT": "7m",
+                       "TEST_PLAN": json.dumps({"revision": "abc", "changed": False, "withdrawn": True})}
+                script = TIMEOUT_STUB + stub + shell_step(STATS_FETCH_STEPS[stage])
+                if stage == "check":
+                    script += "\n" + shell_step("Check for an existing source update PR")
+                subprocess.run(["bash", "-eu", "-c", script], cwd=ROOT, env=env, check=True)
+                output = (root / "out").read_text()
+                self.assertNotIn("COLLECTION_FETCH_SUCCEEDED", (root / "env").read_text())
+                self.assertIn("official source not checked", (root / "summary").read_text())
+                self.assertNotIn("no new source revision", (root / "summary").read_text())
+                if stage == "check":
+                    self.assertIn("collect=false", output)
+                    self.assertIn("checked_at=", output)
+                else:
+                    self.assertIn("skip_submission=true", output)
+                    self.assertNotIn("checked_at=", output)
+
     def test_shared_policy_in_all_three_statistics_fetch_stages(self):
         self.assertNotIn("NTA_DENIED", REUSABLE)
         self.assertEqual(REUSABLE.count("- *record-retry"), 1)

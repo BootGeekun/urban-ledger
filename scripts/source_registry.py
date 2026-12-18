@@ -19,6 +19,7 @@ ANNUAL_PROPERTY = MappingProxyType({
     "osaka-standard-roads": "annual_osaka_standard_roads",
     "nta-road-maps": "annual_nta_road_maps",
 })
+LIFULL = "lifull-condo-response"
 FAMILY_SOURCES = MappingProxyType({
     "family-childcare": ("childcare", "childcare"),
     "family-schools": ("school", "schools"),
@@ -117,6 +118,8 @@ SOURCES = build_registry((
       for name in REINS_REPORTS),
     *(Source(name, "update_family_source.py", "update_family_source.py", check_args=("--check",),
              offline=True, pass_source=True, interval_hours=157) for name in FAMILY_SOURCES),
+    Source(LIFULL, "update_lifull_condo_response.py", "update_lifull_condo_response.py",
+           check_args=("--check",), offline=True, interval_hours=157),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

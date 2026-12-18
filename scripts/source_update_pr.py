@@ -13,7 +13,9 @@ from time import sleep
 from urllib.parse import quote, urlparse
 
 from annual_property_paths import permitted as annual_path
-from source_registry import ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS
+from source_registry import (
+    ANNUAL_PROPERTY, FAMILY_SOURCES, LIFULL, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS,
+)
 
 
 REINS = ("reins-monthly", "reins-activity")
@@ -25,7 +27,7 @@ MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
     **{s: (f"data/raw/{s}/", f"data/derived/{s}/") for s in FAMILY_SOURCES},
     **{source: (f"data/raw/{source}/", f"data/published/{source}/")
-       for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS, *REGIONAL_REINS, *REINS_REPORTS)},
+       for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS, *REGIONAL_REINS, *REINS_REPORTS, LIFULL)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
     "resident-ages": ("data/raw/resident-ages/", "data/published/resident-ages/"),
     "residential-condo-price-index": (
@@ -123,6 +125,8 @@ FAMILY_MODULES = (
     "family_school_sources", "family_school_tables", "family_schools", "update_family_source",
 )
 SOURCE_MODULES = {
+    LIFULL: (*MLIT_XLS_MODULES, "inspection_fields", "kinki_reins", "kinki_station_prices", "osaka_city_retail",
+             "lifull_workbook", "publish_lifull_condo_response", "update_lifull_condo_response"),
     **dict.fromkeys(FAMILY_SOURCES, FAMILY_MODULES),
     **dict.fromkeys(REINS_REPORTS, REINS_REPORT_MODULES),
     **dict.fromkeys(REGIONAL_REINS, REGIONAL_REINS_MODULES),
@@ -170,6 +174,7 @@ COMMON_REVIEW_INPUTS = (
     "scripts/verify_public_data.py",
 )
 TITLES = {
+    LIFULL: "中古マンションの掲載価格と反響価格の差率・変化率を更新",
     "family-childcare": "市区町村別の保育申込者・待機児童・定員計画を更新",
     "family-schools": "学校基本調査の児童・生徒・園児数を更新",
     "family-after-school": "放課後児童クラブの登録・待機児童数を更新",
@@ -391,6 +396,15 @@ def validate_paths(source, base, tree):
                 old_mode != b"100644" or new_mode != b"100644"
                 or not annual_path("appraisal-roads", decoded, added=False)):
             raise UpdateError(f"Unexpected appraisal correction path: {decoded!r}")
+        if source == LIFULL:
+            from lifull_workbook import AREAS
+            raw, published = SOURCE_PATHS[source]
+            archive = decoded.startswith(raw) and re.fullmatch(r"observations/[0-9a-f]{64}\.json", decoded[len(raw):])
+            existing = decoded in (raw + "manifest.json", published + "current.json") or any(
+                decoded == published + f"areas/{code}.json" for code in AREAS)
+            if new_mode != b"100644" or not (
+                    archive and old_mode == b"000000" or existing and old_mode == b"100644"):
+                raise UpdateError(f"Unexpected LIFULL update path: {decoded!r}")
         if source in REGIONAL_REINS or source in REINS_REPORTS:
             raw, published = SOURCE_PATHS[source]
             archive = decoded.startswith(raw) and re.fullmatch(r"tables/[0-9a-f]{64}\.json", decoded[len(raw):])
@@ -512,6 +526,10 @@ class Review:
         if self.source in FAMILY_SOURCES:
             series = json.loads(git("show", f"{tree}:data/derived/{self.source}/series.json"))
             details.append(f"対象地域 {len(series['areas']):,}。採用後、月次の地域解説更新で他の資料と照合して配信します。")
+        elif self.source == LIFULL:
+            details.extend((areas, "掲載物件と問い合わせがあった物件の平均価格を間取り区分別に比較。"
+                            "直近6か月の差率と3か月平均の変化を収録します。同一物件の値引き率ではありません。"
+                            "前版と重複する5か月の入力値に訂正がある場合や、欠測がある場合は自動マージを保留します。"))
         elif self.source == "nta-road-maps":
             details.append("図の出典とハッシュのみ。国税庁の原図で西区役所前の道路区間、矢印、金額と借地権割合を確認し、"
                            "街模様の該当区間の表示は別途更新してください。")
@@ -667,12 +685,18 @@ class Review:
 
     def create_pr(self, commit):
         change = "追加・訂正された月次行数" if self.source in ("residential-condo-price-index", VOLUME) else "変更地域数"
-        body = ("公式統計の原本、集計データ、配信用JSONの更新案です。"
+        summary = "公式統計の原本、集計データ、配信用JSONの更新案です。"
+        comparison = "原本・加工値"
+        if self.source == LIFULL:
+            summary = ("株式会社LIFULLの中古マンション月報から算出した派生指標と原本ハッシュの更新案です。"
+                       "Excel原本や価格一覧は保存しません。")
+            comparison = "原本ハッシュ・派生指標"
+        body = (f"{summary}"
                 f"最新版の収録期間、{change}、起点コミットは最新のコミットメッセージに記載しています。"
                 "\n\n**Verify public data** を実行し、自動採用が有効な場合は対象かどうかを判定します。"
                 "PRのマージ欄に **Approve workflows to run** が表示されたら選んでください。"
                 "\n\n手動確認が必要な場合は、**Checks** と **Files changed** で検証結果、収録期間、"
-                "対象地域、原本・加工値の差分を確認し、採用する場合はマージしてください。")
+                f"対象地域、{comparison}の差分を確認し、採用する場合はマージしてください。")
         try:
             return self.api("pulls", f"head={self.branch}", f"base={self.base}",
                             f"title={TITLES[self.source]}", f"body={body}", method="POST")
@@ -728,6 +752,12 @@ class Review:
                 return
 
         tree, paths = patch_tree(self.source, base, patch)
+        if self.source == LIFULL:
+            # Check the proposed tree, including reused artifacts. The plan hashes
+            # the canonical manifest bytes; self.digest instead hashes the revision string.
+            manifest = SOURCE_PATHS[LIFULL][0] + "manifest.json"
+            if manifest not in paths or hashlib.sha256(git("show", f"{tree}:{manifest}")).hexdigest() != self.revision:
+                raise UpdateError("LIFULL patch does not match the checked manifest revision")
         if self.source in SALE_OFFERS:
             self.check_sale_append(base, pr, tip, tree)
         details = self.details(base, tree, paths)
