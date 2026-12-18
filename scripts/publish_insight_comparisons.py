@@ -89,7 +89,7 @@ def generate(ledger, notes):
         methods.update(r["method"] for r in page["readings"].values())
         signals.update(page["signals"])
         pages[code] = page
-    if not pages:
+    if not pages and not ledger.fully_withdrawn():
         raise ValueError("Refusing an empty comparison release")
     skipped.extend(f"{code} unavailable" for code in sorted(notes.keys() - pages.keys() - set(ledger.withdrawn)))
     manifest, payloads = package_area_release(ledger.metadata(), pages)

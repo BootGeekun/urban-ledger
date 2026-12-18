@@ -43,7 +43,11 @@ def read_manifest(root):
         raise ValueError("Unexpected comparison manifest link")
     manifest = json.loads(path.read_bytes())
     check_manifest(DATASET, manifest)
-    if (manifest["schemaVersion"] != 1 or not manifest["areas"]
+    withdrawn = manifest.get("withdrawn")
+    if (manifest["schemaVersion"] != 1 or not isinstance(withdrawn, list)
+            or not (manifest["areas"] or withdrawn)
+            or not all(isinstance(k, str) and area_code(k) == k for k in withdrawn)
+            or withdrawn != sorted(set(withdrawn)) or set(withdrawn).intersection(manifest["areas"])
             or not all(area_code(k) == k for k in manifest["areas"])):
         raise ValueError("Invalid comparison manifest")
     return manifest
@@ -60,6 +64,15 @@ class Comparisons(Sources):
         municipal = read_withdrawals(reference / "regional-insights/withdrawals.json", prefectures=False)
         prefectures = read_withdrawals(reference / DATASET / "withdrawals.json", prefectures=True)
         return sorted(municipal + prefectures)
+
+    def fully_withdrawn(self):
+        """Do not mistake missing inputs for an editorial recall of the previous release."""
+        if not self.withdrawn or not (self.root / DATASET / "current.json").is_file():
+            return False
+        # Once all pages are removed, the retained register lets verification
+        # reproduce that release without a prior checkout or an empty Git folder.
+        previous = self.release["areas"] or self.release["withdrawn"]
+        return set(previous).issubset(self.withdrawn)
 
     def template(self, code):
         if code in self.withdrawn:
@@ -100,7 +113,7 @@ class Comparisons(Sources):
             "sourceVersions": {k: v["version"] for k, v in headers.items()},
             "credits": credits, "sourceTerms": terms,
             "methods": {
-                "childcare": "同じ市町村・特別区の前年と当年で、年初の0〜14歳人口が減り、4月の保育申込者と待機児童が増えた地域。"
+                "childcare": "両年とも年齢階級の欠測や未配分の人口がない市町村・特別区で、前年から当年にかけて年初の0〜14歳人口が減り、4月の保育申込者と待機児童が増えた地域。"
                              "1歳の実績は単独、保育計画は同じ2029年4月を対象とした年度版を比較。",
                 "market": "両指数とレインズが同じ単独都道府県をカバーする場合に、前年同月と当月の原数値を比較。"
                           "価格は原系列、販売量は季節調整済み。レインズは2025年1月のシステム変更をまたがない。",

@@ -243,6 +243,17 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(CHILD_IDS[:-1], page["readings"]["move"]["evidence"])
             self.assertIn("保留", page["readings"]["move"]["caution"])
 
+    def test_population_decline_is_held_if_either_year_has_unassigned_ages(self):
+        original = self.ledger.area
+        for i in (0, 1):
+            ages = original("resident-ages", CITY)
+            row = ages["annual"][i]
+            row["age65Plus"] -= 2
+            row["unallocatedPopulation"] = 2
+            with self.subTest(index=i), patch.object(self.ledger, "area",
+                    side_effect=lambda k, c: ages if k == "resident-ages" else original(k, c)):
+                self.assertIsNone(self.ledger.template(CITY))
+
     def test_age_band_and_annual_boundaries_are_not_interchangeable(self):
         original = self.ledger.area
         item = original(FAMILY, CITY)
@@ -309,6 +320,29 @@ class ComparisonTests(unittest.TestCase):
             page = self.ledger.template(CITY)
             self.assertTrue(apply_notes(page, self.note, {"足立区"}), changes)
             self.assertEqual(original, page["readings"]["move"])
+
+    def test_explicit_full_withdrawal_empties_the_release_and_can_be_reversed(self):
+        codes = sorted(self.ledger.release["areas"])
+        for path, prefectures in ((self.withdrawals, False), (self.prefecture_withdrawals, True)):
+            path.write_bytes(json_bytes(dict(schemaVersion=1,
+                withdrawn=[code for code in codes if code.endswith("000") == prefectures])))
+        self.assertEqual(len(codes), build(self.root, update=True)["removed"])
+        self.assertEqual({}, Comparisons(self.published).release["areas"])
+        self.assertEqual([], list((self.out / "areas").glob("*.json")))
+        (self.out / "areas").rmdir()  # An empty directory is not tracked by Git.
+        self.assertEqual(0, verify_retained(self.root)["areas"])
+        self.assertEqual(0, build(self.root, update=True)["changed"])
+        self.withdrawals.write_bytes(json_bytes(dict(schemaVersion=1, withdrawn=[])))
+        build(self.root, update=True)
+        self.assertEqual({CITY, TOWN}, set(Comparisons(self.published).release["areas"]))
+
+    def test_unexpected_empty_release_is_rejected_even_with_a_partial_withdrawal(self):
+        self.withdrawals.write_bytes(json_bytes(dict(schemaVersion=1, withdrawn=[CITY])))
+        before = (self.out / "current.json").read_bytes()
+        with patch.object(Comparisons, "templates", return_value=()):
+            with self.assertRaisesRegex(ValueError, "empty comparison"):
+                build(self.root, update=True)
+        self.assertEqual(before, (self.out / "current.json").read_bytes())
 
     def test_withdrawal_removes_public_area_and_blocks_private_request(self):
         self.withdrawals.write_bytes(json_bytes(dict(schemaVersion=1, withdrawn=[CITY])))

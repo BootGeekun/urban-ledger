@@ -113,6 +113,9 @@ def age_pair(ledger, city, year):
     if (not all(demography._year_row(registry, y) for y in years)
             or not all(sources) or sources[0] == sources[1]
             or not all(row and demography._scope(analysis, row) and demography._valid_age_bands(row) for row in rows)
+            # The raw series remains available. Either year can have an unassigned
+            # population large enough to reverse the 0–14 or 0–4 trend.
+            or any(row["unallocatedPopulation"] or row["missingAgeBandCount"] for row in rows)
             or demography._age_registry_conflict(analysis, rows, registry)):
         return None
     return rows[0], rows[1], sources
@@ -155,8 +158,6 @@ def comparison(ledger, city):
     infants = changes([row["byAge"]["1"] for row in annual], ("applicants", "waiting"))
     header = ledger.manifest(FAMILY)
     links = [source(header, row, row["year"]) for row in annual]
-    if before["unallocatedPopulation"] or after["unallocatedPopulation"]:
-        ages.update(unallocatedBefore=before["unallocatedPopulation"], unallocatedAfter=after["unallocatedPopulation"])
     return render(code, name, year, ages, headline, infants, age_links, links, plan_revision(header, care, year))
 
 
@@ -178,14 +179,12 @@ def replay(document):
 
 
 def render(code, name, year, ages, headline, infants, age_links, links, plan):
-    unallocated = ("unallocatedBefore", "unallocatedAfter") if "unallocatedBefore" in ages else ()
-    verify_changes(ages, ("age0To14", "age0To4"), unallocated)
+    verify_changes(ages, ("age0To14", "age0To4"))
     for item in (headline, infants):
         verify_changes(item, ("applicants", "waiting"))
     if (ages["age0To14Change"] >= 0 or headline["applicantsChange"] <= 0 or headline["waitingChange"] <= 0
             or len(age_links) != 2 or len(links) != 2 or year < 2026
-            or not all(source_page(link, y) for link, y in zip(links, (year - 1, year)))
-            or any(type(ages[k]) is not int or ages[k] < 0 for k in unallocated)):
+            or not all(source_page(link, y) for link, y in zip(links, (year - 1, year)))):
         raise ValueError("Ineligible childcare comparison")
     for suffix in ("Before", "After"):
         if (ages["age0To4" + suffix] > ages["age0To14" + suffix]
@@ -228,8 +227,6 @@ def render(code, name, year, ages, headline, infants, age_links, links, plan):
         "人口と保育は対象年齢も集計日も異なり、申込者には利用中の子どもも含まれます。"
         "給付や助成の効果、希望園への入りやすさは分かりません。"
     )
-    if ages.get("unallocatedBefore") or ages.get("unallocatedAfter"):
-        caution += "年齢階級に配分されていない人口もあります。"
     if plan:
         caution += "計画は同じ将来時点の見直しです。改定幅の差から将来の不足人数は算出できません。"
     else:
