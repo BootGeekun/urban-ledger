@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13224",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "30d97bb6d18b749fc6c6effcfad0248c9517381d5103d3c37d17b0cbec109e42",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "申込みと待機の変化幅を比べる",
+      "body": "市全体で保育の申込者数が変わった幅に比べ、待機児童数の変化は小さく、待機の年齢にも偏りがあります。市全体の申込者には利用中の子どもも含まれます。",
+      "next": "新規の利用を考える場合は、候補の園で新たに募集する人数を希望年齢別に確認してください。"
+    }
+  }
+}

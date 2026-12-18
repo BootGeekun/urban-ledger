@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "01000",
+  "readings": {
+    "buy": {
+      "method": "ai-assisted",
+      "inputDigest": "247dfe5d6a59bc5508824fdca62a479d6128df738e67b78832b463ed21f0c14a",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count"
+      ],
+      "title": "広い地域の価格と身近な取引を分けて読む",
+      "body": "価格と販売量の向きが分かれています。道内の成約報告を併せても、検討中の地区に比較できる物件がどれだけあるかは分かりません。",
+      "next": "まず同じ地区で築年数と面積が近い成約を探し、事例が乏しければ期間を広げてください。"
+    },
+    "sell": {
+      "method": "ai-assisted",
+      "inputDigest": "100ceafe5312646c55044f51de201a7649344f8476016d6269616005e9e9c111",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count"
+      ],
+      "title": "成約した場所と時期を確かめる",
+      "body": "登記と成約報告は集計の基準が異なります。道全体の価格指数だけでは、近所で似た住戸がいつ、いくらで売れたかまでは分かりません。",
+      "next": "同じ地区の成約事例で、契約時期と面積当たりの価格を見比べてください。"
+    }
+  }
+}

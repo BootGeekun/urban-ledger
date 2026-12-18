@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13229",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "ec18888eccbcfdca1d2fdf1315117837370bd2c5de899827fa90aecbbb4b95e1",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "待機が集中する年齢が前年と変わった",
+      "body": "前年の待機は別の年齢で見られ、今回は特定の年齢に集中しました。計画の総数が同じでも、クラスごとの募集枠が同じとは限りません。",
+      "next": "入園を希望する年度のクラスを確認し、同じ年齢の募集人数を候補の園で見比べてください。"
+    }
+  }
+}

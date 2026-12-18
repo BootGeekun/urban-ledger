@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13112",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "1ccd2525b3e8247ec57d314b708b6c5efc678e7e36018af63ac26aa5db1d684f",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "申込みの実績と定員計画を年齢別に追う",
+      "body": "待機は特定の年齢に偏り、区全体の申込実績と先々の申込見込みの改定は異なる向きに動いています。計画では隣り合う年齢が合算されています。",
+      "next": "年齢別の計画を開き、区全体と希望年齢の区分で申込見込みの改定幅を比べてください。"
+    }
+  }
+}

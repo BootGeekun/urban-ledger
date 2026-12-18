@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13111",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "c3cf7190356eed486a9e825a0424fb433ac73c9f2e2e8342a8aa442176bbd88a",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "待機の偏りと保育計画をどう読むか",
+      "body": "区全体の子どもの人数だけでは見えにくいのが、特定の年齢に集中する待機です。定員の計画は年齢をまとめているため、希望クラスに空きがあるかは分かりません。",
+      "next": "候補の園で入園時のクラスとその募集予定を確認してください。"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13119",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "594b7804508439d03179c6347c90840b59b6b3107ea40d78ba51280668e45043",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "申込見込みと定員の見直しに違い",
+      "body": "申込見込みと利用定員の計画が逆方向に見直されました。直近の調査の待機児童は特定の年齢に偏り、計画全体の差をそのまま希望クラスの空きとみなすことはできません。",
+      "next": "通える地区の整備計画と、希望年齢の募集予定を別々に確認してください。"
+    }
+  }
+}

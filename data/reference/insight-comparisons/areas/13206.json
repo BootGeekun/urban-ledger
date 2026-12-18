@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13206",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "ff4005dffd66765acdd9382f4fcab505467bf1ca1d759e402bdef3870c352a38",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "申込みと待機は同じ幅で動かない",
+      "body": "申込者数の変化より待機児童数の変化が大きく、特定の年齢で待機が目立ちます。申込者にはすでに保育を利用している子どもも含まれます。",
+      "next": "候補の園で希望クラスに新規の申込みが何件あり、そのうち何件が利用決定に至ったかを確かめてください。"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13210",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "c5f65c032032b6dcbb3b76c3ad86ba099001791c75ba8e808abc55b07f54f060",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "計画の数字が同じでも実績は動く",
+      "body": "同じ時点を対象にした保育計画の総数は据え置かれていますが、直近の申込みと待機には動きがあります。待機の内訳には年齢の偏りがあります。",
+      "next": "希望するクラスについて、新規募集と進級予定の人数を園ごとに確かめてください。"
+    }
+  }
+}

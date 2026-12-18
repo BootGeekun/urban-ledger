@@ -73,6 +73,10 @@ jobs:
             /data/raw/resident-registry/listing-observation.json
             /data/raw/resident-ages/manifest.json
             /data/raw/resident-ages/listing-observation.json
+            /data/raw/family-childcare/manifest.json
+            /data/raw/family-schools/manifest.json
+            /data/raw/family-after-school/manifest.json
+            /data/raw/family-medical-aid/manifest.json
             /data/raw/census-small-areas/2025/manifest.json
             /data/raw/residential-condo-price-index/manifest.json
             /data/raw/reins-monthly/manifest.json
@@ -297,7 +301,7 @@ jobs:
             python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
           fi
       - name: Install the PDF reader for tabular data
-        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
+        if: inputs.source == 'family-medical-aid' || inputs.source == 'family-after-school' || inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
         run: *install-pdf-reader
       - name: Install Japanese CMaps for the West REINS annual PDFs
         if: inputs.source == 'reins-periodic-west'

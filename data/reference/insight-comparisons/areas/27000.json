@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "27000",
+  "readings": {
+    "buy": {
+      "method": "ai-assisted",
+      "inputDigest": "7b09643fd21df812469f554beed8319af26db5e48eb7f08b65013b92180ea3cf",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count"
+      ],
+      "title": "成約件数も見てから価格を比べる",
+      "body": "販売量と成約報告の動きは重なりますが、価格指数とは向きが違います。府内の価格指数だけでは、検討中の広さの住戸にどれだけ取引例があるかは分かりません。",
+      "next": "候補駅と専有面積、築年数をそろえ、成約単価と比較に使える件数を併せて確認してください。"
+    },
+    "sell": {
+      "method": "ai-assisted",
+      "inputDigest": "c20c177642df0adef864209dd27712d69cea2ffd56d1268e1c043e093f69e8f2",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count"
+      ],
+      "title": "売り出す前に成約事例の幅を確かめる",
+      "body": "価格指数と取引の動きが分かれた月です。府内のどの地域で、どんな築年数の物件に買い手がついたかは、府全体の数字だけでは分かりません。",
+      "next": "同じ沿線と築年帯で成約した住戸の件数を確認し、売り出し中の競合と面積当たりの価格を比べてください。"
+    }
+  }
+}

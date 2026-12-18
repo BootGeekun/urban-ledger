@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13218",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "0a3c891ab8749234116e6e31deaefdf9a1d2e733cfbc090ba6f9f638215a7939",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "年齢別の人口と保育の計画に注目",
+      "body": "年少人口全体と、そのうち最も低い年齢区分で動きが分かれています。申込見込みと定員計画も逆方向に見直され、入園を考える年齢に絞って確かめたい地域です。",
+      "next": "計画の年齢区分を切り替えて申込見込みと定員を比べ、候補の園では希望クラスの募集枠を確かめてください。"
+    }
+  }
+}

@@ -13,7 +13,7 @@ from time import sleep
 from urllib.parse import quote, urlparse
 
 from annual_property_paths import permitted as annual_path
-from source_registry import ANNUAL_PROPERTY, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS
+from source_registry import ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS
 
 
 REINS = ("reins-monthly", "reins-activity")
@@ -23,6 +23,7 @@ LAND_COUNTS = "land-transaction-counts"
 REGIONAL_MARKETS = (VOLUME, TRANSACTIONS)
 MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
+    **{s: (f"data/raw/{s}/", f"data/derived/{s}/") for s in FAMILY_SOURCES},
     **{source: (f"data/raw/{source}/", f"data/published/{source}/")
        for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS, *REGIONAL_REINS, *REINS_REPORTS)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
@@ -50,6 +51,7 @@ SOURCE_PATHS = {
 }
 # A pending patch can stay in review only while its inputs and outputs match its base.
 SOURCE_INPUTS = {
+    **dict.fromkeys(FAMILY_SOURCES, ("data/published/resident-ages/catalog.json",)),
     "appraisal-roads": (
         "data/raw/land-prices/manifest.json", ":(glob)data/raw/land-prices/L01-??_GML.zip",
         "data/derived/land-prices/manifest.json", "data/derived/land-prices/points.csv",
@@ -114,7 +116,14 @@ REINS_REPORT_MODULES = (
     "reins_report_market", "reins_report_pdf_year", "reins_report_sources", "reins_report_summaries",
     "reins_report_topics", "reins_report_values", "update_reins_reports",
 )
+FAMILY_MODULES = (
+    *MLIT_XLS_MODULES, *REINS_MODULES, "market_download", "inspection_fields", "osaka_city_retail",
+    "kinki_reins", "kinki_station_prices", "publish_population_projections", "family_catalog",
+    "family_childcare", "family_childcare_sources", "family_childcare_xlsx", "family_school_pdfs",
+    "family_school_sources", "family_school_tables", "family_schools", "update_family_source",
+)
 SOURCE_MODULES = {
+    **dict.fromkeys(FAMILY_SOURCES, FAMILY_MODULES),
     **dict.fromkeys(REINS_REPORTS, REINS_REPORT_MODULES),
     **dict.fromkeys(REGIONAL_REINS, REGIONAL_REINS_MODULES),
     "osaka-sale-offers": (*SALE_OFFER_MODULES, SALE_OFFERS["osaka-sale-offers"], "osaka_retail_notices"),
@@ -161,6 +170,10 @@ COMMON_REVIEW_INPUTS = (
     "scripts/verify_public_data.py",
 )
 TITLES = {
+    "family-childcare": "市区町村別の保育申込者・待機児童・定員計画を更新",
+    "family-schools": "学校基本調査の児童・生徒・園児数を更新",
+    "family-after-school": "放課後児童クラブの登録・待機児童数を更新",
+    "family-medical-aid": "こども医療費助成の市区町村別要件を更新",
     "property-assessments": "全国の宅地と家屋の固定資産評価を更新",
     "property-tax-receipts": "全国の固定資産税・都市計画税の決算を更新",
     "appraisal-roads": "鑑定評価書の相続税路線価と同年の公示地価を更新",
@@ -340,6 +353,14 @@ def validate_paths(source, base, tree):
         if (not decoded.startswith(SOURCE_PATHS[source]) or
                 {old_mode, new_mode} - {b"000000", b"100644"}):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
+        if source in FAMILY_SOURCES:
+            raw, derived = SOURCE_PATHS[source]
+            ext = "pdf" if source in ("family-medical-aid", "family-after-school") else "xlsx"
+            original = decoded.startswith(raw) and re.fullmatch(rf"originals/[0-9a-f]{{64}}\.{ext}", decoded[len(raw):])
+            if new_mode != b"100644" or not (
+                    decoded in (raw + "manifest.json", derived + "series.json")
+                    or (original and old_mode == b"000000")):
+                raise UpdateError(f"Unexpected family survey path: {decoded!r}")
         if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
         if source == "station-passengers":
@@ -488,7 +509,10 @@ class Review:
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):
                 areas += f" ({len(current['areas'])} total in the updated release)"
-        if self.source == "nta-road-maps":
+        if self.source in FAMILY_SOURCES:
+            series = json.loads(git("show", f"{tree}:data/derived/{self.source}/series.json"))
+            details.append(f"対象地域 {len(series['areas']):,}。採用後、月次の地域解説更新で他の資料と照合して配信します。")
+        elif self.source == "nta-road-maps":
             details.append("図の出典とハッシュのみ。国税庁の原図で西区役所前の道路区間、矢印、金額と借地権割合を確認し、"
                            "街模様の該当区間の表示は別途更新してください。")
         elif self.source in SALE_OFFERS:

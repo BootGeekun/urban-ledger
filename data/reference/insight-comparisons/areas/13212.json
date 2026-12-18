@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13212",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "d9f215879d907e28774ee23f790eb79f2728e9df47f50d82a45559875c5ebac7",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "全体の待機が近い数字でも内訳は変わる",
+      "body": "保育の申込みも待機も、特定の年齢に絞ると市全体とは逆の動きです。市の合計だけを見ると、ほかの年齢で起きた変化を見落とします。",
+      "next": "希望クラスとその次のクラスを分けて、通える園の募集状況を確かめてください。"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13209",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "1e23081c21b58636daa5b7064a80042a504a52e945f22420923c76ab7c098235",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "待機の内訳と計画の改定幅に注目",
+      "body": "待機の変化は特定の年齢で目立ちます。申込見込みの見直し幅は定員計画と開きがありますが、この差を待機人数に置き換えることはできません。",
+      "next": "希望する園のある地区で、対象クラスの受け付け人数と新しい施設の予定を確認してください。"
+    }
+  }
+}

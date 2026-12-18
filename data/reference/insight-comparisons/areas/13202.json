@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13202",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "e8af9bef09fbb1bd208660976625718b4deda3f8881212ad64ad945ec782fe18",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "直近の待機と先々の計画を読み分ける",
+      "body": "保育の申込実績と先々の申込見込みの改定は逆方向です。前年に待機が集中した年齢だけでなく、今回はほかの年齢にも待機が見られます。",
+      "next": "入園する年度を決め、その年のクラスごとの募集予定を自治体の案内で確かめてください。"
+    }
+  }
+}

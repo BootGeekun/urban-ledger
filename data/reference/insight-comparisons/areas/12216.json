@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "12216",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "bbb1d5d0d1672987fbd53816d0dfb1a8a29e18d27b6632905897508034f00a4f",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "申込者と待機が逆方向に動いた年齢に注目",
+      "body": "待機は前年も今回も同じ年齢に集中していますが、その年齢に限ると申込みは待機と逆方向に動きました。申込者の人数だけでは、希望が重なった園までは分かりません。",
+      "next": "候補の園の募集枠と希望者数を、同じ入園月で見比べてください。"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13121",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "1b03c790e6ff9552169ec36c85deb30378dda4c19b524b4895d1aeef598ad14b",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "入園する年齢で待機の見え方が変わる",
+      "body": "区全体の待機の内訳を見ると、年齢による偏りが目立ちます。保育の定員計画では隣り合う年齢をまとめるため、希望クラスの募集枠は読み取れません。",
+      "next": "通える園ごとに、希望する年齢の募集予定と在園児の進級後に残る枠を確かめてください。"
+    }
+  }
+}

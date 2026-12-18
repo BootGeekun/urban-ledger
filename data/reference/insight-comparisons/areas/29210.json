@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "29210",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "d62e4899e83a347a9e8758eec4a0fad7e1de52627c3d40f6210149c923b94efd",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "計画を読み解くには対象年齢をそろえる",
+      "body": "先々の申込見込みと定員が逆方向に見直されました。直近の待機児童の実数はわずかで、予定される定員と申込見込みの差から入園の可否は判断できません。",
+      "next": "入園予定の年度に合わせ、通える施設ごとのクラスと募集時期を調べてください。"
+    }
+  }
+}

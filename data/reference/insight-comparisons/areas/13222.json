@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13222",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "a8ad0cba12e643896a62d9e77359de9b67c8b27eacd5cf9d1a384d2a31db79ab",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "子どもの年齢を絞ると人口の動きが変わる",
+      "body": "年少人口のうち最も低い年齢区分に絞ると、小中学生を含む年少人口全体とは逆の動きです。計画の総数が変わらなくても、実際の申込みや待機には動きがありました。",
+      "next": "年齢別に保育の申込状況を開き、希望するクラスの募集予定を園ごとに確かめてください。"
+    }
+  }
+}

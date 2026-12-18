@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13000",
+  "readings": {
+    "buy": {
+      "method": "ai-assisted",
+      "inputDigest": "79aa98fc63362fe05ddc942348ac02dc5e28d256a133753b02c7250a015a1e8c",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count"
+      ],
+      "title": "価格指数だけで予算を決める前に",
+      "body": "登記を基にした販売量と中古の成約報告は、価格指数とは逆の動きです。都内でも限られた予算で比較できる住戸の数は、この集計では分かりません。",
+      "next": "候補駅ごとに予算と面積の条件をそろえ、実際に成約した事例の数を確認してください。"
+    },
+    "sell": {
+      "method": "ai-assisted",
+      "inputDigest": "3fcd2c5635e8fecc735348415bcb62dfaf75fc8c66547601bd16a3d853cd941f",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count"
+      ],
+      "title": "希望の価格帯に近い成約を探す",
+      "body": "価格指数と中古の成約報告では対象となる物件が異なります。希望する価格帯で取引が成立しているかは、都全体の指標だけでは分かりません。",
+      "next": "同じ最寄り駅の成約事例で、築年数や駅までの距離が近い住戸に絞って確認してください。"
+    }
+  }
+}

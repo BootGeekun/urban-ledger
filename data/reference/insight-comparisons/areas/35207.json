@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "35207",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "ff85ff474266b82478124c7ac8e5eaf1890f987bbcb455ae9b18f26d914534b0",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan"
+      ],
+      "title": "市全体と年齢別で申込みの向きが分かれる",
+      "body": "特定の年齢で申込みと待機が逆方向に動きました。前年はその年齢に待機が集中していましたが、今回はほかの年齢にも待機があります。",
+      "next": "希望クラスで新たに募集する人数と、希望園を限定した申込みの扱いを確かめてください。"
+    }
+  }
+}
