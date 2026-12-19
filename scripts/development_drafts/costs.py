@@ -59,10 +59,14 @@ AUDIT = ("challenge", "verify")
 TRACKS = {"decision": ("decide",), "normal": NORMAL, "deep": DEEP, "audit": AUDIT}
 
 
-def reserve(step):
+def reserve(step, *, inputs=None):
     item = STEPS[step]
+    if inputs is None:
+        inputs = item.inputs
+    if type(inputs) is not int or not 0 < inputs <= item.inputs:
+        raise DraftError("Invalid input allowance")
     rate = RATES[item.model]
-    return item.inputs * max(rate[:4]) + item.outputs * rate[-1]
+    return inputs * max(rate[:4]) + item.outputs * rate[-1]
 
 
 def ceiling(track):

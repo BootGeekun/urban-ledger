@@ -21,7 +21,7 @@ def _ready(job, step):
 
 def _current(job, cases):
     case = cases.get(job["case"])
-    return bool(case and case["evidence_id"] == job["evidence"] and job["edition"] == editorial.EDITION)
+    return bool(case and case["evidence_id"] == job["evidence"] and job["edition"] in editorial.EDITIONS)
 
 
 def _time_left(job, step, end, at):
@@ -127,6 +127,8 @@ class Desk:
             raise DraftError("An earlier request must be reconciled before spending")
         grouped = defaultdict(list)
         for k, job in jobs.items():
+            if job["edition"] == editorial.CONDITIONAL:
+                continue  # The comparison must stay on the operator-confirmed channel.
             if not any(p["state"] == "ready" for p in job["parts"].values()):
                 continue
             if not _current(job, self.cases):

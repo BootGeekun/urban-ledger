@@ -7,19 +7,22 @@ from .provider import packed
 
 
 def outcome(job, case):
-    if not case or case["evidence_id"] != job["evidence"] or job["edition"] != editorial.EDITION:
+    if not case or case["evidence_id"] != job["evidence"] or job["edition"] not in editorial.EDITIONS:
         return "withdrawn"
-    if job.get("stop"):
-        return job["stop"]
     parts = job["parts"]
+    if any(p.get("usage", {}).get("overrun") for p in parts.values()):
+        return "overrun"
     if any(p["state"] in {"unknown", "sending"} for p in parts.values()):
         return "unconfirmed"
+    if job.get("stop"):
+        return job["stop"]
     if any(p["state"] != "complete" for p in parts.values()):
         return "waiting"
     if job["track"] == "decision":
         return "scored"
     for step, part in parts.items():
-        if not editorial.valid(case, step, part["result"]) or part["result"]["verdict"] == "hold":
+        if (not editorial.valid(case, step, part["result"], edition=job["edition"])
+                or part["result"]["verdict"] == "hold"):
             return "validation"
     return "private-review"
 
@@ -44,7 +47,7 @@ def summary(state, cases, now, *, private=False):
         case = lookup.get(job["case"])
         status = outcome(job, case)
         parts = job["parts"]
-        task = {"case": job["case"], "track": job["track"], "status": status,
+        task = {"case": job["case"], "track": job["track"], "status": status, "edition": job["edition"],
                 "estimatedUsd": dollars(sum(p.get("debit", 0) for p in parts.values())),
                 "heldUsd": dollars(sum(p["reserve"] for p in parts.values() if "debit" not in p)),
                 "started": job["start"], "steps": {}}
