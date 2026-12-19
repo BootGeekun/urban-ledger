@@ -33,6 +33,12 @@ PREF_TABLES = {
     "要綱対象事業(本則)の表": ("guideline", ("評価書受理",)),
     "要綱対象事業(都市計画)の表": ("guideline-planning", ("大阪府都市計画地方審議会",)),
 }
+CITY_DOCUMENTS = {
+    "配慮書": "計画段階環境配慮書",
+    "方法書": "環境影響評価方法書",
+    "準備書": "環境影響評価準備書",
+    "評価書": "環境影響評価書",
+}
 PLANNING_TYPES = {
     "draft": ("地区計画等原案縦覧のお知らせ", "過去の地区計画等原案の縦覧"),
     "proposal": ("都市計画案縦覧のお知らせ", "過去の都市計画案の縦覧"),
@@ -112,6 +118,26 @@ def data_rows(table, count, report_kind=None):
         yield row, transfer
 
 
+def comparison_scale(kind, header, row):
+    """Keep only a single stated length or daily capacity. Preserve the original unit."""
+    if kind == "city":
+        value = text(row[4])
+        if text(row[3]) == "道路":
+            pattern = r"長さ[0-9]+(?:\.[0-9]+)?キロメートル"
+        elif text(row[3]).startswith("廃棄物処理施設"):
+            pattern = r"処理能力(?:一|1)日あたり[0-9]+トン"
+        else:
+            return None
+    elif (kind in {"guideline", "guideline-planning"} and header.count("事業概要") == 1
+          and header.index("事業概要") < len(row)):
+        value = text(row[header.index("事業概要")])
+        pattern = (r"道路の建設(?:[0-9]+車線、)?延長[0-9]+(?:\.[0-9]+)?キロメートル"
+                   r"|廃棄物処理施設の建設処理能力(?:一|1)日あたり[0-9]+トン")
+    else:
+        return None
+    return value if re.fullmatch(pattern, norm(value)) else None
+
+
 def eia_records(source, root):
     body = content(source, root)
     base = SOURCES[source]["url"]
@@ -139,6 +165,8 @@ def eia_records(source, root):
             if not re.fullmatch(r"[0-9]+", number) or not title:
                 raise ValueError("事業番号または事業名が確認できません")
             item = {"id": f"{kind}-{number}", "title": title}
+            if scale := comparison_scale(kind, header, row):
+                item["scaleNote"] = scale
             urls = {source_url(base, href, detail_pattern) for href in row[1].xpath(".//a/@href")} - {None, base}
             if urls:
                 url = unique(list(urls), "案件詳細リンク")
@@ -286,8 +314,52 @@ def collect(source, get):
     return checked(planning_records(root, get) if source == PLANNING else eia_records(source, root))
 
 
+def city_submission_dates(section):
+    """Keep the city's submissions and dispatches separate from prefectural receipts."""
+    groups = {}
+    active, blocks = False, None
+    for node in section:
+        if node.xpath("self::h2|./h2"):
+            active, blocks = norm(text(node)) == "手続きの実施状況", None
+        elif node.xpath("self::h3|./h3"):
+            blocks = []
+            if active:
+                groups.setdefault(norm(text(node)), []).append(blocks)
+        elif blocks is not None:
+            # Some method sections have an empty in-page anchor before the text.
+            if node.tag == "a" and node.get("class") == "mol_anchor_name" and not text(node):
+                continue
+            blocks.append(node)
+
+    dates = {}
+    for stage, document in CITY_DOCUMENTS.items():
+        matches = groups.get(stage + "手続き", [])
+        if len(matches) != 1 or not matches[0]:
+            continue
+        blocks = matches[0]
+        first = blocks[0]
+        if first.get("class") != "mol_textblock" or sum(
+                len(re.findall(r"(?:提出|送付):", norm(text(block)))) for block in blocks) != 1:
+            continue
+        # Only the first list item identifies the document. The remaining lines
+        # can contain notice, inspection and opinion dates for the same stage.
+        # Inline markup may qualify a date (e.g. an emphasized 予定); only <br> ends a line.
+        nodes = first.xpath("./*[1][self::ul]/li[1]//text()|./*[1][self::ul]/li[1]//br")
+        parts = "".join(norm(s) if isinstance(s, str) else "\n" for s in nodes).splitlines()
+        if len(parts) < 2 or parts[0] != document or not norm(text(first)).startswith(document):
+            continue
+        line = re.fullmatch(rf"(提出|大阪府へ提出|送付):({FULL_DATE})", parts[1])
+        if not line or not line[2].endswith("日"):
+            continue
+        try:
+            dates[stage + line[1].removeprefix("大阪府へ")] = date_value(line[2])
+        except ValueError:
+            continue  # Invalid optional dates must not discard the document links.
+    return dates
+
+
 def extract_detail(source, url, body):
-    """Return the project heading and linked project-specific official PDFs."""
+    """Return the project heading, linked official PDFs and supported project facts."""
     root = page(body)
     section = content(source, root)
     title = text(unique(root.xpath("//h1"), "事業詳細の見出し"))
@@ -313,6 +385,8 @@ def extract_detail(source, url, body):
         if document_url and label:
             documents.setdefault(document_url, {"url": document_url, "title": label})
     detail = {"title": title, "documents": [documents[key] for key in sorted(documents)]}
+    if source == CITY_EIA and (submissions := city_submission_dates(section)):
+        detail["submissionDates"] = submissions
     if source == PREF_EIA:
         places = []
         for paragraph in section.xpath("./p[br]"):

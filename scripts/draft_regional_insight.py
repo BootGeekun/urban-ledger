@@ -22,7 +22,7 @@ from issue_analysis_transport import TransportError, _MAX_ERROR_BYTES, _MAX_RESP
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "regional-insights"
 SURVEY_ONLY = "Redevelopment survey revisions are reference only"
-MODEL = "gpt-6.2-sol"
+MODEL = budget.SOL
 MAX_OUTPUT = 768
 MAX_REQUEST_BYTES = 16_384
 INPUT_TOKEN_HEADROOM = 4_096
@@ -228,12 +228,21 @@ def estimate(payload, selected):
     }
 
 
-def usage_from(response):
-    if response.get("model") != MODEL or response.get("service_tier") != "default":
+def usage_from(response, *, model=MODEL):
+    if response.get("model") != model or response.get("service_tier") != "default":
         raise DraftError("Unexpected model or pricing tier")
     usage = response["usage"]
-    details = usage.get("input_tokens_details") or {}
-    writes = details.get("cache_write_tokens_details") or {}
+
+    def details_for(obj, name):
+        value = obj.get(name)
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise DraftError("Invalid token usage details")
+        return value
+
+    details = details_for(usage, "input_tokens_details")
+    writes = details_for(details, "cache_write_tokens_details")
     counts = {
         "inputTokens": usage["input_tokens"],
         "outputTokens": usage["output_tokens"],
@@ -241,7 +250,7 @@ def usage_from(response):
         "cachedInputTokens": details.get("cached_tokens", 0),
         "cacheWriteTokens": details.get("cache_write_tokens", 0),
         "cacheWrite12hTokens": writes.get("ttl_12h_tokens", 0),
-        "reasoningTokens": (usage.get("output_tokens_details") or {}).get("reasoning_tokens", 0),
+        "reasoningTokens": details_for(usage, "output_tokens_details").get("reasoning_tokens", 0),
     }
     if any(type(count) is not int or not 0 <= count <= 1_000_000 for count in counts.values()):
         raise DraftError("Invalid response token counts")
@@ -255,7 +264,7 @@ def usage_from(response):
     ):
         raise DraftError("Inconsistent response token counts")
     counts["cacheWrite30mTokens"] = short
-    return counts, budget.token_cost(input_tokens, output_tokens, cached, short, long)
+    return counts, budget.token_cost(input_tokens, output_tokens, cached, short, long, model=model)
 
 
 def parse_draft(response, allowed):
