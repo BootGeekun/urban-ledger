@@ -118,9 +118,18 @@ def _token(value, stage):
 
 def get_access_token(*, for_repair=False) -> str:
     """Exchange the job's GitHub OIDC token for a short-lived OpenAI token."""
+    account = "OPENAI_REPAIR_SERVICE_ACCOUNT_ID" if for_repair else "OPENAI_ISSUE_ANALYSIS_SERVICE_ACCOUNT_ID"
+    return _exchange(account)
+
+
+def get_draft_access_token() -> str:
+    """Only the editorial workflow's identity. Never fall back to an incident identity."""
+    return _exchange("OPENAI_DEVELOPMENT_DRAFTS_SERVICE_ACCOUNT_ID")
+
+
+def _exchange(account):
     _setting("OPENAI_WIF_AUDIENCE", re.escape(_AUDIENCE))
     provider = _setting("OPENAI_IDENTITY_PROVIDER_ID", r"idp_[A-Za-z0-9_-]+")
-    account = "OPENAI_REPAIR_SERVICE_ACCOUNT_ID" if for_repair else "OPENAI_ISSUE_ANALYSIS_SERVICE_ACCOUNT_ID"
     service_account = _setting(account, r"user-[A-Za-z0-9_-]+")
     credential = _setting("ACTIONS_ID_TOKEN_REQUEST_TOKEN", _BEARER)
     host, path = _github_endpoint()
@@ -137,6 +146,23 @@ def get_access_token(*, for_repair=False) -> str:
         error_types=_TOKEN_ERRORS,
     )
     return _token(exchanged.get("access_token"), "OpenAI token exchange")
+
+
+def check_draft_access():
+    """Read one page of metadata per service. Do not log any of the returned data."""
+    token = get_draft_access_token()
+    errors = []
+    for name, endpoint in (("Batch", "/v1/batches?limit=1"), ("Files", "/v1/files?purpose=batch&limit=1")):
+        try:
+            response = _request_json(name, "api.openai.com", endpoint, bearer=token)
+            if response.get("object") != "list" or not isinstance(response.get("data"), list):
+                raise TransportError(f"{name} returned an unexpected response")
+        except TransportError as exc:
+            errors.append(str(exc))
+        else:
+            print(f"{name} metadata read succeeded")
+    if errors:
+        raise TransportError(", ".join(errors))
 
 
 def create_response(access_token: str, payload: dict) -> dict:
