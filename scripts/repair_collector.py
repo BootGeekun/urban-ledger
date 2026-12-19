@@ -9,7 +9,7 @@ from urllib.parse import quote
 import data_admission as admission
 import issue_analysis_transport as transport
 import repair_proposal as proposal
-from report_data_defect import REPO, Evidence, live_evidence, note, number, open_issue, output
+from report_data_defect import REPO, Evidence, decode, live_evidence, note, number, open_issue, output
 from source_update_pr import git, sha
 
 
@@ -18,13 +18,13 @@ def branch(issue):
 
 
 def live(issue):
-    """Only the reporting workflow may pass its own newly-created, unmodified issue."""
+    """Accept only newly recorded defects or the exact incident with one verified diagnosis."""
     if (os.environ["GITHUB_EVENT_NAME"] != "workflow_run"
             or os.environ["GITHUB_WORKFLOW_REF"] != f"{REPO}/.github/workflows/report-data-defect.yml@refs/heads/main"):
         raise ValueError("Unexpected caller")
     evidence = live_evidence()
     row = admission.api(f"issues/{issue}")
-    if (row["number"] != issue or not open_issue(row, evidence) or row["comments"] != 0
+    if (row["number"] != issue or not open_issue(row, evidence) or row["comments"] != int(bool(getattr(evidence, "incident", 0)))
             or row["labels"] or row["assignees"]
             or admission.api("git/ref/heads/main")["object"]["sha"] != os.environ["GITHUB_SHA"]):
         raise ValueError("Issue or main changed")
@@ -35,10 +35,48 @@ def live(issue):
     return evidence
 
 
-def propose(issue):
-    import discovery_aichi
+def generic_verdict(case, plan, review=False):
+    from repair_plan import approved
+    body = plan.request(case.source, review)
+    response = transport.create_response(transport.get_access_token(for_repair=True), body)
+    return approved(body, proposal.message(response))
 
-    probe = proposal.probe_for(live(issue))
+
+def changes_for(evidence, issue, packet):
+    if not isinstance(evidence, Evidence):
+        from repair_plan import Plan
+        return Plan.read(evidence.source, packet).files(issue)
+    probe = proposal.probe_for(evidence)
+    if not probe:
+        raise ValueError("Missing reproduction")
+    return proposal.files(packet, issue, probe)
+
+
+def propose(issue):
+    evidence = live(issue)
+    if not isinstance(evidence, Evidence):
+        from repair_replay import replay, Fault
+        plan = replay(evidence)
+        if not plan:
+            note(f"{evidence.source} で再現と正解を一意に確認できず、AIを呼ばずに保留します。")
+            return
+        if isinstance(plan, Fault):
+            body = plan.request(evidence.source)
+            if body:
+                reply = transport.create_response(transport.get_access_token(for_repair=True), body)
+                if plan.report(reply):
+                    note("修正案を実行サマリーに記録しました。独立した正解を確認できず自動適用を保留します。")
+                    return
+            note("実装だけから修復方法を特定できず、障害Issueを残します。")
+            return
+        if generic_verdict(evidence, plan):
+            output("proposal", plan.encode())
+            note(f"{evidence.source} の公式資料で不具合を再現しました。修復候補を隔離テストに渡します。")
+        else:
+            note("変換の妥当性を確認できず、修復を保留しました。")
+        return
+    import discovery_aichi
+    probe = proposal.probe_for(evidence)
     if probe is None or discovery_aichi._events(probe.text) != probe.incorrect:
         note("採用済みの根拠不足または現行コードで再現せず。AIは呼び出さず、Issueを残します。")
         return
@@ -59,11 +97,16 @@ REVIEW_CHECKS = ("correct_year", "general_solution", "preserves_other_dates", "n
 
 def review(issue):
     # New Responses request, no conversation, tool, PR text or author explanation.
-    probe = proposal.probe_for(live(issue))
-    if not probe:
-        raise ValueError("Missing reproduction")
+    evidence = live(issue)
     packet = os.environ["PROPOSAL"]
-    changes = proposal.files(packet, issue, probe)
+    changes = changes_for(evidence, issue, packet)
+    if not isinstance(evidence, Evidence):
+        from repair_plan import Plan
+        if generic_verdict(evidence, Plan.read(evidence.source, packet), review=True):
+            output("reviewed", proposal.digest(changes))
+        else:
+            note("独立審査で保留しました。下書きの確認が必要です。")
+        return
     schema = {"type": "object", "additionalProperties": False, "required": list(REVIEW_CHECKS),
               "properties": {key: {"type": "boolean"} for key in REVIEW_CHECKS}}
     body = {
@@ -110,6 +153,8 @@ def publish(issue, changes):
                for path, text in changes.items()]
     tree = post("git/trees", {"base_tree": sha(git("rev-parse", "HEAD^{tree}")), "tree": entries})
     title = f"愛知県の手続日程の年の引き継ぎを修正（障害 #{issue}）"
+    if not isinstance(evidence, Evidence):
+        title = f"{evidence.source} の入力処理を修正（障害 #{issue}）"
     commit = post("git/commits", {"message": title, "parents": [base], "tree": tree["sha"]})
     tip = sha(commit["sha"].encode())
     if commit["tree"]["sha"] != tree["sha"] or [p["sha"] for p in commit["parents"]] != [base]:
@@ -128,6 +173,10 @@ def publish(issue, changes):
             "修正前は追加テストのみ失敗し、修正後は愛知県のテストがすべて成功しました。\n\n"
             f"Codexによる修正候補です。{handling}"
             "元のデータPRは別途確認してください。")
+    if not isinstance(evidence, Evidence):
+        body = (f"{evidence.context()} に関連する {evidence.source} の修復です。障害 #{issue}。\n\n"
+                "公式資料で失敗を再現し、従来の表記と同じ値になることを隔離テストで確認しました。"
+                f"公開データの採用は別途判定します。{handling}")
     draft = not automatic
     pr = post("pulls", {"head": branch(issue), "base": "main", "title": title, "body": body, "draft": draft})
     if pr["draft"] is not draft or pr["base"]["ref"] != "main" or pr["head"]["sha"] != tip:
@@ -146,16 +195,13 @@ def main():
         return propose(issue)
     if sys.argv[1:] == ["review"]:
         return review(issue)
-    evidence = Evidence.decode(os.environ["EVIDENCE"])
-    probe = proposal.probe_for(evidence)
-    if not probe:
-        raise ValueError("Missing reproduction")
-    changes = proposal.files(os.environ["PROPOSAL"], issue, probe)
+    evidence = decode(os.environ["EVIDENCE"])
+    changes = changes_for(evidence, issue, os.environ["PROPOSAL"])
     if sys.argv[1:] == ["verify"]:
         import repair_sandbox
         repair_sandbox.verify(changes)
         output("digest", proposal.digest(changes))
-        note("修正前は追加テストだけが失敗し、修正後は愛知県の全テストが成功しました。")
+        note("修正前は追加テストだけが失敗し、修正後は隔離テストが成功しました。")
     elif sys.argv[1:] == ["publish"]:
         publish(issue, changes)
     else:

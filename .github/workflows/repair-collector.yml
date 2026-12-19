@@ -29,7 +29,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
       vars.COLLECTOR_REPAIR == 'enabled' && vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       actions: read
       contents: read
@@ -43,16 +43,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          sparse-checkout: |
-            scripts
-            tests
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install the pinned parser
         run: >-
-          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt -r requirements-housing-rent.txt
       - name: Reproduce on main and request one tool-free candidate
         id: codex
         env:
@@ -102,7 +99,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
-          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt -r requirements-housing-rent.txt
       - name: Require a failing regression, then a passing suite
         id: test
         env:
@@ -136,6 +133,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Load registered parser metadata
+        if: startsWith(inputs.evidence, 'collector:')
+        run: >-
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: writer
         with:

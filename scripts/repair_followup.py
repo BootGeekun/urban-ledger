@@ -9,9 +9,9 @@ import sys
 from time import sleep
 
 from data_admission import Hold, api, require, strict_protection
-from repair_collector import branch
+from repair_collector import branch, changes_for
 import repair_proposal as proposal
-from report_data_defect import REPO, live_evidence, note, number, open_issue, output
+from report_data_defect import REPO, Evidence, live_evidence, note, number, open_issue, output
 from source_update_pr import SHA, git, sha
 
 
@@ -66,8 +66,8 @@ def wait_for_ci(candidate):
 def clean_issue(issue):
     evidence = live_evidence()
     row = api(f"issues/{issue}")
-    require(row["number"] == issue and open_issue(row, evidence) and not any(
-            row[k] for k in ("comments", "assignees", "labels")), "障害Issueに変更があります")
+    require(row["number"] == issue and open_issue(row, evidence) and not row["assignees"]
+            and not row["labels"] and row["comments"] == int(bool(getattr(evidence, "incident", 0))), "障害Issueに変更があります")
     return evidence
 
 
@@ -110,8 +110,7 @@ def verify_commit(commit, tree):
 
 def check_files(candidate, issue, evidence, commit):
     # Read bytes only. The untrusted tree is never checked out.
-    probe = proposal.probe_for(evidence)
-    changes = proposal.files(os.environ["PROPOSAL"], issue, probe)
+    changes = changes_for(evidence, issue, os.environ["PROPOSAL"])
     require(proposal.digest(changes) == candidate.digest, "検証した候補と異なります")
     git("fetch", "--no-tags", "--no-write-fetch-head", "--depth=2", "--filter=blob:none", "origin", commit)
     require(sha(git("rev-parse", commit + "^{tree}")) == candidate.tree, "ツリーが一致しません")
@@ -120,6 +119,13 @@ def check_files(candidate, issue, evidence, commit):
     for path, text in changes.items():
         require(git("ls-tree", commit, "--", path).startswith(b"100644 blob ")
                 and git("show", f"{commit}:{path}") == text.encode(), "ファイルが検証済みの内容と異なります")
+    if not isinstance(evidence, Evidence):
+        from repair_replay import replay
+        from repair_plan import Plan
+        plan = Plan.read(evidence.source, os.environ["PROPOSAL"])
+        require(replay(evidence, plan=plan, issue=issue) == plan,
+                "同じ入力での再収集と修復結果を確認できません")
+        return
     import repair_source
     repair_source.confirm(evidence, changes)
 
@@ -138,10 +144,15 @@ def finish(candidate, issue):
     commit = merged(candidate)
     require(os.environ["RECOVERED"] == commit, "採用後の確認が完了していません")
     evidence = clean_issue(issue)
-    text = (f"修復PR #{candidate.pr} の採用後に愛知県の該当事業を再取得し、"
+    if isinstance(evidence, Evidence):
+        text = (f"修復PR #{candidate.pr} の採用後に愛知県の該当事業を再取得し、"
             f"終了日 {evidence.accepted_end} と手続・資料が採用済みの記録に一致しました。"
             f"抽出処理の復旧を確認しました。データPR #{evidence.pr} は未採用のまま別途確認が必要です。\n\n"
             f"[照合記録](https://github.com/{REPO}/actions/runs/{number(os.environ['GITHUB_RUN_ID'])})")
+    else:
+        text = (f"修復PR #{candidate.pr} の採用後に {evidence.source} の公式資料を再取得し、"
+                f"問題の入力と処理結果を照合しました。公開データの採用は別途確認してください。\n\n"
+                f"[照合記録](https://github.com/{REPO}/actions/runs/{number(os.environ['GITHUB_RUN_ID'])})")
     url = f"repos/{REPO}/issues/{issue}"
     response = subprocess.check_output(["gh", "api", url + "/comments", "--method", "POST", "--input", "-"],
                                        input=json.dumps({"body": text}).encode(), timeout=30)
@@ -150,7 +161,7 @@ def finish(candidate, issue):
     require(row["body"] == text and row["user"]["id"] == BOT_ID and row["user"]["login"] == BOT_LOGIN,
             "復旧コメントを確認できません")
     latest = api(f"issues/{issue}")
-    require(open_issue(latest, evidence) and latest["comments"] == 1 and not latest["labels"]
+    require(open_issue(latest, evidence) and latest["comments"] == 1 + int(bool(getattr(evidence, "incident", 0))) and not latest["labels"]
             and not latest["assignees"] and merged(candidate) == commit, "復旧確認後に状態が変わりました")
     response = subprocess.check_output(["gh", "api", url, "--method", "PATCH", "-f", "state=closed",
                                         "-f", "state_reason=completed"], timeout=30)
@@ -164,7 +175,7 @@ def main(mode):
         run_id = wait_for_ci(candidate)
         evidence = eligible(candidate, issue, run_id)
         check_files(candidate, issue, evidence, candidate.tip)
-        note("初回CI成功。公式ページの同じ事業で元の誤りと修正後の全項目を照合しました。")
+        note("初回CI成功。公式資料で修復結果を照合しました。")
         output("checked", str(run_id))
     elif mode == "merge":
         eligible(candidate, issue, number(os.environ["CHECKED_RUN"]))
@@ -175,7 +186,7 @@ def main(mode):
     elif mode == "recheck":
         commit = merged(candidate)
         check_files(candidate, issue, clean_issue(issue), commit)
-        note("採用後の版で公式ページを再取得し、対象事業の手続と資料を照合しました。")
+        note("採用後の版で公式ページを再取得し、対象の処理結果を照合しました。")
         output("recovered", commit)
     elif mode == "close":
         finish(candidate, issue)
