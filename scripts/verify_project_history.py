@@ -19,6 +19,7 @@ from discovery_osaka import PLANNING
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import MAX_PDF_BYTES, ORIGINALS, PUBLISHED, SNAPSHOT, validate_inspection
 from project_history_index import verify_indexes
+from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_sources import PROJECT_SOURCES, verify_collector_urls
 
 
@@ -110,6 +111,7 @@ def verify_discovery(data, observed, baseline, previous):
     require(type(data["schemaVersion"]) is int and data["schemaVersion"] == 1, "invalid discovery schema")
     require(observation_time(data["baselineObservedAt"]) == baseline, "discovery baseline changed")
     require(isinstance(data["projects"], list), "invalid projects list")
+    require(not reversed_periods(data), PERIOD_ERROR)
     current = {}
     for row in data["projects"]:
         key = row["id"]

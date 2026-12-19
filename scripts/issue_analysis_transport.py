@@ -116,11 +116,12 @@ def _token(value, stage):
     return value
 
 
-def get_access_token() -> str:
+def get_access_token(*, for_repair=False) -> str:
     """Exchange the job's GitHub OIDC token for a short-lived OpenAI token."""
     _setting("OPENAI_WIF_AUDIENCE", re.escape(_AUDIENCE))
     provider = _setting("OPENAI_IDENTITY_PROVIDER_ID", r"idp_[A-Za-z0-9_-]+")
-    service_account = _setting("OPENAI_ISSUE_ANALYSIS_SERVICE_ACCOUNT_ID", r"user-[A-Za-z0-9_-]+")
+    account = "OPENAI_REPAIR_SERVICE_ACCOUNT_ID" if for_repair else "OPENAI_ISSUE_ANALYSIS_SERVICE_ACCOUNT_ID"
+    service_account = _setting(account, r"user-[A-Za-z0-9_-]+")
     credential = _setting("ACTIONS_ID_TOKEN_REQUEST_TOKEN", _BEARER)
     host, path = _github_endpoint()
     identity = _request_json("GitHub OIDC", host, path, bearer=credential)

@@ -1,0 +1,133 @@
+name: Propose a verified collector repair
+on:
+  workflow_call:
+    inputs:
+      issue_number:
+        type: string
+        required: true
+      evidence:
+        type: string
+        required: true
+
+permissions: {}
+env:
+  ISSUE_NUMBER: ${{ inputs.issue_number }}
+  EVIDENCE: ${{ inputs.evidence }}
+  DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+  DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+
+jobs:
+  propose:
+    if: >-
+      github.repository == 'BootGeekun/urban-ledger' && github.event_name == 'workflow_run' &&
+      github.workflow_ref == 'BootGeekun/urban-ledger/.github/workflows/report-data-defect.yml@refs/heads/main' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      vars.COLLECTOR_REPAIR == 'enabled' && vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    outputs:
+      proposal: ${{ steps.codex.outputs.proposal }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned parser
+        run: >-
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
+      - name: Reproduce on main and request one tool-free candidate
+        id: codex
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_WIF_AUDIENCE: ${{ vars.OPENAI_WIF_AUDIENCE }}
+          OPENAI_IDENTITY_PROVIDER_ID: ${{ vars.OPENAI_IDENTITY_PROVIDER_ID }}
+          OPENAI_REPAIR_SERVICE_ACCOUNT_ID: ${{ vars.OPENAI_REPAIR_SERVICE_ACCOUNT_ID }}
+        run: python3 -B scripts/repair_collector.py propose
+
+  verify:
+    needs: propose
+    if: >-
+      needs.propose.outputs.proposal != '' && github.run_attempt == '1' &&
+      vars.COLLECTOR_REPAIR == 'enabled' && vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.test.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Prepare the offline test sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
+      - name: Require a failing regression, then a passing suite
+        id: test
+        env:
+          PROPOSAL: ${{ needs.propose.outputs.proposal }}
+        run: python3 -B scripts/repair_collector.py verify
+
+  publish:
+    needs: [propose, verify]
+    if: >-
+      needs.verify.outputs.digest != '' && github.run_attempt == '1' &&
+      github.ref == 'refs/heads/main' && vars.COLLECTOR_REPAIR == 'enabled' &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
+    runs-on: ubuntu-24.04
+    environment: collector-repair
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: |
+            scripts
+            tests
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: writer
+        with:
+          app-id: ${{ vars.REPAIR_PUBLISHER_APP_ID }}
+          private-key: ${{ secrets.REPAIR_PUBLISHER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-metadata: read
+      - name: Submit the exact tested bytes for human review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPAIR_TOKEN: ${{ steps.writer.outputs.token }}
+          PROPOSAL: ${{ needs.propose.outputs.proposal }}
+          VERIFIED_DIGEST: ${{ needs.verify.outputs.digest }}
+        run: python3 -B scripts/repair_collector.py publish
