@@ -87,16 +87,41 @@ class Panel:
             self.round_id = uuid4().hex
 
     def save(self, sources):
-        for role, questions in self.requests.items():
-            path = self.directory / f"{role}.questions.json"
+        paths = {role: self.directory / f"{role}.questions.json" for role in self.requests}
+        for path in paths.values():
             if path.is_symlink() or path.exists() and (
                     not path.is_file() or _strict_json(path.read_bytes()).get("kind") != "project_link_questions"):
                 raise ValueError("Refusing to overwrite a different review file")
-            write_private(path, compact({"kind": "project_link_questions", "role": role, "questions": questions}) + "\n")
+        # Pin the round before writing reproducible question files. An
+        # interruption during the very first handoff must be resumable.
         state = {"kind": "project_link_inputs", "panelId": self.round_id, "sources": sources,
                  "verifiedAnswers": self.accepted}
         write_private(self.directory / "inputs.json", compact(state) + "\n")
+        for role, path in paths.items():
+            packet = {"kind": "project_link_questions", "role": role, "questions": self.requests[role]}
+            write_private(path, compact(packet) + "\n")
 
 
 def panel_id(case_id, role, payload):
     return digest([Panel.engine, case_id, role, payload["instructions"], payload["input"], payload["text"]])
+
+
+class Assisted:
+    """Reuse verified panel votes without relabelling them as provider responses."""
+
+    def __init__(self, panel, provider):
+        self.panel = panel
+        self.provider = provider
+        if not panel.accepted:
+            raise ValueError("A verified seed round is required")
+        for key, value in panel.accepted.items():
+            if not any(key in answers and digest(answers[key]) == value for answers in panel.answers.values()):
+                raise ValueError("Verified answer missing from the seed panel")
+
+    def for_question(self, case_id, role, payload):
+        key = panel_id(case_id, role, payload)
+        if key in self.panel.accepted:
+            return self.panel
+        if key in self.panel.answers[role]:
+            raise ValueError("Finish validating the local panel before requesting more votes")
+        return self.provider

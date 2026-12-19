@@ -4,7 +4,7 @@ import re
 
 from draft_regional_insight import compact
 from .provider import MODELS, Voter, request_id
-from .panel import Panel, panel_id
+from .panel import Assisted, Panel, panel_id
 from .assessment import proof_text
 
 ROLES = {
@@ -111,6 +111,8 @@ def _vote(voter, case, role, request, verify):
         payload = request(role)
     except ValueError:
         return {"role": role, "status": "unsafe_evidence"}
+    if isinstance(voter, Assisted):
+        voter = voter.for_question(case["caseId"], role, payload)
     result = voter.vote(case["caseId"], role, payload)
     # Budget exhaustion is a property of this invocation. No vote was placed
     # and an offline replay should not depend on the current month.

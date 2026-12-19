@@ -90,12 +90,13 @@ def _read(db, fingerprint, purpose, model):
 class Voter:
     """Share the UTC budget with regional drafts, including across concurrent processes."""
 
-    def __init__(self, db, *, key=None, limit=0, retry_auth=False):
+    def __init__(self, db, *, key=None, limit=0, retry_auth=False, before_send=None):
         if type(limit) is not int or limit < 0 or type(retry_auth) is not bool:
             raise ValueError("Invalid vote limit or retry mode")
         if key is not None and (not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9._~-]+", key)):
             raise ValueError("Invalid API credentials")
         self.db = db
+        self.before_send = before_send
         self._key = key
         self.limit = limit
         self.sent = 0
@@ -142,6 +143,8 @@ class Voter:
             return result(*_read(self.db, fingerprint, purpose, model))
 
         reference = budget.client_request_id(self.db, fingerprint)
+        if self.before_send:
+            self.before_send()
         self.sent += 1
         try:
             reply = draft.request_once(payload, self._key, reference)

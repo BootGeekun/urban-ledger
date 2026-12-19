@@ -56,7 +56,7 @@ def response(payload, key, reference, *, uncertain=False):
     }
 
 
-class HistoryTests(unittest.TestCase):
+class SyntheticHistory(unittest.TestCase):
     def setUp(self):
         base = Path(self.enterContext(TemporaryDirectory()))
         self.root, self.db_path = base / "ledger", base / "private/drafts.sqlite3"
@@ -105,6 +105,8 @@ class HistoryTests(unittest.TestCase):
     def report(self):
         return build_report(records.inventory(self.root), Voter(None))
 
+
+class HistoryTests(SyntheticHistory):
     def test_deltas_ignore_order_status_and_first_pdf_hash_but_detect_replacement_and_return(self):
         first = observation(documents=[{"url": PDF}])
         other = observation(id="2", title="別の地区の計画")
