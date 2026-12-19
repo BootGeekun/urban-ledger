@@ -2,6 +2,7 @@
 import argparse
 import base64
 from hashlib import sha256
+from copy import deepcopy
 import io
 import json
 import os
@@ -112,14 +113,24 @@ def receive(folder, state, save, cases):
         raise DraftError("Keep reservation until execution and costs are confirmed")
     address = folder / "pilot"
     try:
-        receipt = handoff.unseal(address, download(run["id"]))
+        blob = download(run["id"])
+        receipt = handoff.unseal(address, blob)
+        # Apply a multi-group receipt atomically. In particular a malformed
+        # second group must not commit the first on a retryable read failure.
+        candidate = deepcopy(state)
+        handoff.accept(candidate, cases, receipt, desk.clock())
+        path = address / f"{run['id']}-{sha256(blob).hexdigest()}.der"
+        if not path.exists():
+            with path.open("xb") as stream:
+                stream.write(blob)
     except Exception:
         if ticket["mode"] == "read":
             del state["handoff"]
             save()
             raise DraftError("Read receipt unavailable. A fresh read is safe") from None
         raise
-    handoff.accept(state, cases, receipt, desk.clock())
+    state.clear()
+    state.update(candidate)
     save()
     print(json.dumps(report.summary(state, cases, desk.clock()), ensure_ascii=False, indent=2))
     if receipt.get("stopped"):

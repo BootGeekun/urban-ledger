@@ -16,10 +16,12 @@ from test_development_drafts import NOW, STATEMENT, Stub, fixture
 
 
 class BatchServer(Stub):
-    def find(self, trace, identities):
+    def find(self, trace, identities, *, recover=False):
         for data in self.batches.values():
             if provider.digest(data["metadata"]["ledger"]) == trace:
                 return data
+        if recover:
+            return None
         raise AssertionError("missing batch")
 
 
@@ -204,3 +206,104 @@ class PilotTest(unittest.TestCase):
         order = self.order("submit")
         self.assertEqual(len(order["requests"]), 1)
         self.assertEqual(order["requests"][0][1], "prepare")
+
+    def test_withdrawal_between_dispatch_and_receipt_does_not_discard_batch_ids(self):
+        ticket = self.order("submit")
+        receipt = handoff.run_remote(ticket, self.cases, self.api, lambda: NOW)
+        self.cases.clear()
+        handoff.accept(self.state, self.cases, receipt, NOW)
+        self.assertEqual(len(self.state["groups"]), 2)
+        self.api.finish()
+        self.advance("read")
+        self.assertEqual(journal.held(self.state, NOW)[0], costs.amount("0.021"))
+        self.assertNotIn("店先", provider.packed(report.summary(self.state, self.cases, NOW, private=True)))
+
+    def test_all_posted_standard_parts_stay_chargeable_after_withdrawal(self):
+        from test_development_drafts import answer
+        first = answer({"body": {"model": costs.SOL}, "custom_id": "prepare-stub"})["response"]["body"]
+        second = answer({"body": {"model": costs.ASTRA}, "custom_id": "challenge-stub"})["response"]["body"]
+        ticket = self.order("standard")
+        for other in (second, provider.RequestError()):
+            state = deepcopy(self.state)
+            with patch.object(self.api, "respond", create=True, side_effect=[first, other, provider.RequestError()]):
+                receipt = handoff.run_remote(ticket, self.cases, self.api, lambda: NOW)
+            handoff.accept(state, [], receipt, NOW)
+            parts = state["jobs"][ticket["requests"][0][0]]["parts"]
+            self.assertEqual(parts["prepare"]["state"], "invalid")
+            charged = other is second
+            self.assertEqual(parts["challenge"]["state"], "invalid" if charged else "unknown")
+            self.assertEqual("debit" in parts["challenge"], charged)
+            self.assertEqual(journal.held(state, NOW)[0], costs.amount("0.035" if charged else "0.007"))
+            if charged:
+                self.assertEqual(parts["write"]["state"], "unknown")
+                self.assertNotIn("debit", parts["write"])
+            self.assertEqual(parts["verify"]["state"], "unused")
+
+    def test_batch_accepted_before_disconnect_can_be_found_without_resending(self):
+        original = self.api.submit
+        def lose_second(file_id, trace):
+            reply = original(file_id, trace)
+            if len(self.api.batches) == 2:
+                raise provider.RequestError()
+            return reply
+
+        self.api.submit = lose_second
+        self.advance("submit")
+        self.api.finish()
+        self.advance("read")
+        self.assertEqual([g["state"] for g in self.state["groups"].values()], ["closed", "closed"])
+        self.assertEqual(len(self.api.batches), 2)
+        self.assertEqual(journal.held(self.state, NOW)[0], costs.amount("0.021"))
+
+    def test_cannot_buy_screen_without_time_to_dispatch_first_wave(self):
+        at = journal.month_end(NOW) - timedelta(hours=84, minutes=5)
+        statement = STATEMENT | {"as_of": at.isoformat()}
+        state = journal.fresh()
+        work = desk.Desk(state, lambda: None, None, self.cases, now=lambda: at)
+        self.assertTrue(work.reserve(statement, "pilot"))
+        self.assertFalse(state.get("pilot"))
+        self.assertFalse(state["jobs"])
+
+    def test_new_month_may_resume_fully_unsent_articles_but_never_rebuy_decisions(self):
+        self.advance("screen")
+        later = journal.month_end(NOW) + timedelta(minutes=1)
+        self.work.now = lambda: later
+        self.work.expire()
+        statement = STATEMENT | {"as_of": later.isoformat()}
+        self.assertEqual(journal.held(self.state, later)[1], 0)
+        ticket = handoff.authorize(self.state, self.cases, "submit", statement, self.sha,
+                                   self.number + 1, later, "cert")
+        self.assertEqual([r[1] for r in ticket["requests"]], ["prepare", "challenge", "prepare"])
+        self.assertEqual(journal.held(self.state, later)[1], costs.ceiling("normal") + costs.ceiling("deep"))
+        self.assertEqual(len(self.api.traces), 3)
+
+
+    def test_recovery_requires_a_unique_trace_and_input_match_and_complete_search(self):
+        client = provider.OpenAI("stub")
+        trace = "a" * 64
+        good = {"metadata": {"ledger": trace}, "id": "batch_one", "input_file_id": "file-a"}
+        other = good | {"id": "batch_two"}
+        for rows, more, ok in (([good], False, True), ([good, other], False, False),
+                               ([good], True, False), ([good | {"input_file_id": "file-b"}], False, False)):
+            page = {"data": rows, "last_id": rows[-1]["id"], "has_more": more}
+            with patch.object(client, "_send", return_value=page), patch.object(client, "retrieve", return_value=good) as get:
+                result = client.find(provider.digest(trace), provider.digest([None, "file-a"]), recover=True)
+                self.assertEqual(result, good if ok else None)
+                self.assertEqual(get.call_count, int(ok))
+
+    def test_invalid_read_receipt_only_releases_the_read_and_can_be_rechecked(self):
+        self.advance("submit")
+        self.api.finish()
+        ticket = self.order("read")
+        receipt = handoff.run_remote(ticket, self.cases, self.api, lambda: NOW)
+        list(receipt["parents"].values())[-1]["data"].clear()
+        unchanged = deepcopy(self.state)
+        del unchanged["handoff"]
+        with (patch.object(pilot, "get_run", return_value={"id": 1, "status": "completed", "conclusion": "success"}),
+              patch.object(pilot, "download", return_value=b""), patch.object(handoff, "unseal", return_value=receipt),
+              self.assertRaises(costs.DraftError)):
+            pilot.receive(Path("not-used"), self.state, lambda: None, self.cases)
+        self.assertEqual(self.state, unchanged)
+        self.advance("read")
+        self.assertEqual(len(self.api.batches), 2)
+        self.assertEqual(journal.held(self.state, NOW)[0], costs.amount("0.021"))

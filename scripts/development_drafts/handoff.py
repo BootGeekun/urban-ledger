@@ -46,7 +46,10 @@ def check_signature(envelope, pin):
     cert = base64.b64decode(ticket["recipient"], validate=True)
     if sha256(cert).hexdigest() != pin or len(cert) > 1024:
         raise DraftError("Different booking desk")
-    public = _openssl("x509", "-inform", "DER", "-pubkey", "-noout", "-checkend", "0", data=cert)
+    # Avoid starting an order whose receipt key cannot last through its waves.
+    seconds = {"screen": 85 * 3600, "standard": 1200, "submit": 84 * 3600, "read": 0}
+    public = _openssl("x509", "-inform", "DER", "-pubkey", "-noout", "-checkend",
+                      str(seconds[ticket["mode"]]), data=cert)
     with TemporaryDirectory() as tmp:
         key, sig = Path(tmp) / "sender.pub", Path(tmp) / "request.sig"
         key.write_bytes(public)
@@ -102,12 +105,13 @@ def describe(state, cases, mode):
     # Settling old charges must still work after withdrawal of a source.
     evidence, selected = ("", {}) if mode == "read" else seed(cases)
     requests, needed = [], set()
+    groups = defaultdict(list)
     if not state.get("pilot") or any(key not in state["jobs"] for key in selected):
         raise DraftError("Book the pilot before authorizing Actions")
     if mode == "read":
         for key in state["pilotKeys"]:
             needed.update(p["group"] for p in state["jobs"][key]["parts"].values()
-                          if p["state"] == "sent" and state["groups"][p["group"]]["state"] == "sent")
+                          if p["state"] == "sent" and state["groups"][p["group"]]["state"] in {"sent", "sending"})
     for key, (case, track) in selected.items():
         job = state["jobs"][key]
         if job["track"] != track or job["edition"] != editorial.EDITION:
@@ -128,20 +132,28 @@ def describe(state, cases, mode):
                     prev = {p: part["result"] for p, part in prior.items()}
                     row = editorial.request(case, track, step, prev)
                     requests.append([key, step, digest(row)])
+                    groups[STEPS[step].model].append((key, step, row))
     if not requests and not (mode == "read" and needed):
         raise DraftError("No eligible operation")
     parents = []
     for trace in sorted(needed):
         g = state["groups"][trace]
-        parents.append({"trace": digest(trace), "ident": digest([g["id"], g["input"]]),
+        parents.append({"trace": digest(trace), "ident": digest([g.get("id"), g["input"]]),
+                        "recover": g["state"] == "sending",
                         "members": {digest(cid): pair for cid, pair in g["members"].items()}})
-    return {"mode": mode, "requests": requests, "parents": parents, "evidence": evidence}
+    # Commit the exact operations locally. A withdrawal after dispatch must
+    # not prevent matching paid jobs or force resubmission of old text.
+    booked = {digest([r for _, _, r in entries]): {r["custom_id"]: [k, s] for k, s, r in entries}
+              for entries in groups.values()}
+    return {"mode": mode, "requests": requests, "parents": parents, "evidence": evidence}, booked
 
 
 def authorize(state, cases, mode, statement, sha, number, now, certificate):
     if state.get("handoff"):
         raise DraftError("Reconcile the earlier remote operation first")
-    plan = describe(state, cases, mode)
+    if mode in {"submit", "standard"}:
+        planner.renew_unused(state, cases, statement, now)
+    plan, booked = describe(state, cases, mode)
     end = now + timedelta(minutes=15)
     if mode != "read":
         window = journal.observe(state, statement, now)
@@ -157,6 +169,8 @@ def authorize(state, cases, mode, statement, sha, number, now, certificate):
     ticket = dict(plan, sha=sha, number=number, expires=end.isoformat(), recipient=certificate)
     owner_order(ticket, sha, number, now)
     state["handoff"] = ticket
+    if booked:
+        state["bookedGroups"] = booked
     return ticket
 
 
@@ -194,8 +208,14 @@ def _parents(ticket, selected, client):
         known = identifier(parent["ident"], r"[a-f0-9]{64}")
         if not 1 <= len(members) <= 4 or trace in results:
             raise DraftError("Unexpected parent or group size")
-        remote = client.find(trace, known)
-        if digest([remote["id"], remote["input_file_id"]]) != known:
+        recover = parent.get("recover", False)
+        if recover and ticket["mode"] != "read":
+            raise DraftError("Recovery is read-only")
+        remote = client.find(trace, known, recover=recover)
+        if recover and remote is None:
+            results[trace] = None
+            continue
+        if digest([None if recover else remote["id"], remote["input_file_id"]]) != known:
             raise DraftError("Parent does not match receipt")
         original = identifier(remote["metadata"]["ledger"], r"[a-f0-9]{64}")
         if digest(original) != trace:
@@ -326,6 +346,10 @@ def accept(state, cases, receipt, now):
         if set(receipt["parents"]) != {p["trace"] for p in ticket["parents"]}:
             raise DraftError("Missing parent from receipt")
         for trace, result in receipt["parents"].items():
+            if result is None:
+                if not any(p["trace"] == trace and p.get("recover") for p in ticket["parents"]):
+                    raise DraftError("Missing confirmed parent")
+                continue  # Keep the reservation without resubmitting.
             original = result["meta"]["metadata"]["ledger"]
             if digest(original) != trace:
                 raise DraftError("Wrong parent in receipt")
@@ -333,8 +357,9 @@ def accept(state, cases, receipt, now):
             summary = result["meta"]
             batches.bind(group, summary)
             group["providerStatus"] = summary["status"]
-            if group["state"] != "sent":
+            if group["state"] not in {"sent", "sending"}:
                 raise DraftError("Unexpected prior settlement")
+            group["state"] = "sent"
             if summary["status"] not in PENDING:
                 batches.close(state, group, lookup, now, summary, result["data"])
     elif mode == "standard":
@@ -356,26 +381,19 @@ def accept(state, cases, receipt, now):
             part.update(state="sent", elapsedMs=result["elapsedMs"], sent=at.isoformat())
             batches.settle(state, job, "decide", result["body"], lookup.get(job["case"]), now)
     else:
-        prev = {(k, step): p["result"] for k, j in jobs.items() for step, p in j["parts"].items()
-                if p.get("result")}
-        grouped = defaultdict(list)
-        for k, step, expected in ticket["requests"]:
-            job = jobs[k]
-            case = lookup[job["case"]]
-            if job["evidence"] != case["evidence_id"] or not _ready(job, step):
-                raise DraftError("Reconcile receipt against the booked evidence")
-            before = {s: prev[k, s] for s in editorial.prerequisites(job["track"], step)}
-            row = editorial.request(case, job["track"], step, before)
-            if digest(row) != expected:
-                raise DraftError("Reconstructed request mismatch")
-            grouped[STEPS[step].model].append((k, step, row))
-        if not receipt.get("stopped") and len(receipt["groups"]) != len(grouped):
+        booked = state["bookedGroups"]
+        expected = sorted([k, s] for k, s, _ in ticket["requests"])
+        seen = sorted(pair for members in booked.values() for pair in members.values())
+        unknown = receipt.get("uncertain")
+        if (expected != seen or not receipt["groups"].keys() <= booked.keys()
+                or any(not _ready(jobs[k], s) for k, s in seen)
+                or (unknown and unknown not in booked.keys() - receipt["groups"].keys())):
+            raise DraftError("Receipt differs from the booked operations")
+        if not receipt.get("stopped") and len(receipt["groups"]) != len(booked):
             raise DraftError("Incomplete Batch receipt")
-        for entries in grouped.values():
-            trace = digest([r for _, _, r in entries])
+        for trace, members in booked.items():
             if trace in state["groups"]:
                 raise DraftError("Repeated Batch")
-            members = {r["custom_id"]: [k, step] for k, step, r in entries}
             group = {"members": members, "trace": trace, "sent": at.isoformat()}
             remote = receipt["groups"].get(trace)
             if remote:
@@ -389,8 +407,9 @@ def accept(state, cases, receipt, now):
             else:
                 raise DraftError("Missing Batch receipt")
             state["groups"][trace] = group
-            for k, step, _ in entries:
+            for k, step in members.values():
                 jobs[k]["parts"][step].update(state="sent", group=trace)
+        del state["bookedGroups"]
     state.setdefault("orders", []).append({"number": ticket["number"], "digest": receipt["order"],
                                             "at": now.isoformat(), "mode": mode, "stopped": receipt.get("stopped"),
                                             "http": receipt.get("http")})

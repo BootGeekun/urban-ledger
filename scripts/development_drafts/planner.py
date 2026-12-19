@@ -1,5 +1,6 @@
 """Choose work from adopted facts, not from untrusted text or model recommendations."""
 from copy import deepcopy
+from datetime import timedelta
 
 from . import editorial, journal
 from .costs import DraftError, ceiling, dollars
@@ -91,13 +92,35 @@ def compare(state, cases, seats=2):
             "local": [c["id"] for c in _choose(cohort, seats)]}
 
 
+def renew_unused(state, cases, statement, now):
+    """Only renew work proven to have never left the desk. Keep prior charges."""
+    current = {journal.key(c, "normal") for c in cases if c["question"]}
+    for k in state.get("pilotKeys", ()):
+        job = state["jobs"][k]
+        if (k not in current or job.get("stop") != "period" or job["edition"] != editorial.EDITION
+                or journal.stamp(job["expires"]) > now
+                or not all(p["state"] == "unused" and p.get("debit") == 0 for p in job["parts"].values())):
+            continue
+        if journal.admission(state, statement, now, job["track"]):
+            continue
+        job["expires"] = journal.budget(state, statement, now)["end"].isoformat()
+        job["start"] = now.isoformat()
+        del job["stop"]
+        for part in job["parts"].values():
+            part.update(state="ready")
+            del part["debit"], part["billed"]
+
+
 def book(state, pairs, statement, now, *, pilot=False):
     """The caller persists even a refusal. Don't buy half a ranking experiment."""
-    journal.observe(state, statement, now)
+    window = journal.observe(state, statement, now)
     if not pairs:
         return []
     if pilot and (state.get("pilot") or sum(ceiling(t) for _, t in pairs) > PILOT_LIMIT):
         raise DraftError("Pilot is closed")
+    # Allow time to receive the screening and dispatch both first-wave groups.
+    if pilot and window["end"] - now < timedelta(hours=85):
+        return [{"case": c["id"], "track": t, "reason": "period"} for c, t in pairs]
     groups = [pairs] if pilot else [[p] for p in pairs if p[1] != "decision"] + [
         [p for p in pairs if p[1] == "decision"]]
     deferred = []

@@ -147,18 +147,25 @@ class OpenAI:
     def retrieve(self, batch_id):
         return self._send("/batches/" + identifier(batch_id, BATCH))
 
-    def find(self, trace, identities):
+    def find(self, trace, identities, *, recover=False):
         """Resolve only previous submissions; never pass remote file IDs through dispatch."""
         suffix = ""
+        matches = set()
         for _ in range(5):
             page = self._send("/batches?limit=100" + suffix)
             for item in page["data"]:
                 if (digest((item.get("metadata") or {}).get("ledger")) == trace
-                        and digest([item["id"], item["input_file_id"]]) == identities):
-                    return self.retrieve(item["id"])
-            if not page.get("has_more"):
+                        and digest([None if recover else item["id"], item["input_file_id"]]) == identities):
+                    if not recover:
+                        return self.retrieve(item["id"])
+                    matches.add(identifier(item["id"], BATCH))
+            if page.get("has_more") is False:
+                if recover:
+                    return self.retrieve(matches.pop()) if len(matches) == 1 else None
                 break
             suffix = "&after=" + identifier(page["last_id"], BATCH)
+        if recover:
+            return None  # Partial list or more than one match. No release or retry.
         raise DraftError("Prior batch unavailable")
 
     def content(self, file_id):

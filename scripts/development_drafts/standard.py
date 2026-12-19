@@ -58,11 +58,13 @@ def accept(state, jobs, lookup, ticket, receipt, now):
         raise DraftError("Unexpected Standard sequence")
     for step in steps[:len(data)]:
         job["parts"][step].update(state="sent", elapsedMs=data[step]["elapsedMs"])
-        batches.settle(state, job, step, data[step]["body"], lookup.get(job["case"]), now, batch=False)
     if receipt.get("uncertain"):
         step = receipt["uncertain"]
-        if step != steps[len(data)]:
+        if len(data) >= len(steps) or step != steps[len(data)] or not receipt.get("stopped"):
             raise DraftError("Unexpected pending step")
         job["parts"][step].update(state="unknown")
+    # A withdrawal detected on the first reply must not release a later charge.
+    for step in steps[:len(data)]:
+        batches.settle(state, job, step, data[step]["body"], lookup.get(job["case"]), now, batch=False)
     if receipt.get("stopped"):
         journal.stop(job, job.get("stop", "halted-standard"), now)

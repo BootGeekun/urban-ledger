@@ -82,6 +82,8 @@ class Desk:
 
     def expire(self):
         """Release unsent work across a withdrawal or a time boundary, even with no spending room."""
+        if self.state.get("handoff"):
+            raise DraftError("Reconcile the earlier remote operation first")
         at = self.now()
         for job in self.state["jobs"].values():
             if not any(part["state"] == "ready" for part in job["parts"].values()):
