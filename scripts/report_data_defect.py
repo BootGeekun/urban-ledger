@@ -75,7 +75,7 @@ class Evidence:
             f"[対象の差分](https://github.com/{REPO}/commit/{self.head}) · "
             f"[検証実行](https://github.com/{REPO}/actions/runs/{self.run})", "",
             "元のPRを保留し、修正が必要なら別のPRでレビューしてください。"
-            "再収集した期間と資料の対応を照合し、再検証・採用を確認してからこのIssueを閉じます。",
+            "修正の採用後、公式資料を再取得して期間と資料の対応を確認するまで、このIssueを閉じません。",
         ))
 
 
@@ -107,7 +107,7 @@ def trusted_run():
     return run_id, candidate
 
 
-def inspect(run_id, candidate):
+def observations(candidate):
     """Check only the appended blobs. The submitted tree is never checked out."""
     admission.fetch_publication(candidate)
     paths = {f"{PUBLISHED}/{SOURCE}": SNAPSHOT}
@@ -117,17 +117,23 @@ def inspect(run_id, candidate):
         raise ValueError("Expected both accepted and new observations")
     latest = max(accepted)
     prior = snapshot(latest, accepted[latest])
-    defects = []
+    records = []
     for path, blob in sorted(additions.items()):
         current = snapshot(path, blob)
         if (path <= latest or current.keys() != DISCOVERY_FIELDS or current["source"] != SOURCE
                 or type(current["schemaVersion"]) is not int or current["schemaVersion"] != 1
                 or any(prior[k] != current[k] for k in IDENTITY - {"observedAt"})):
             raise ValueError("Unexpected project history")
-        defects.extend(reversed_periods(current))
+        records.append(current)
+    return prior, records
+
+
+def inspect(run_id, candidate):
+    prior, records = observations(candidate)
+    defects = [period for record in records for period in reversed_periods(record)]
     if defects:
         # A mixed batch gets one incident and a human review, never a guessed reproducer.
-        prior_end = reference_end(prior, current) if len(additions) == len(set(defects)) == 1 else None
+        prior_end = reference_end(prior, records[0]) if len(records) == len(set(defects)) == 1 else None
         return Evidence(run_id, candidate.number, candidate.head, defects[0], len(defects), prior_end)
     return None
 

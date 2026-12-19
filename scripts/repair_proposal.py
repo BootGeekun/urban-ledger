@@ -77,13 +77,17 @@ import、内省、外部アクセス、テスト変更、出典の年・月日�
                                 "strict": True, "schema": schema}}}
 
 
-def suggestion(response):
+def message(response):
     messages = [m for m in response["output"] if m["type"] != "reasoning"]
     if (response.get("status") != "completed" or len(messages) != 1 or messages[0]["type"] != "message"
             or messages[0]["role"] != "assistant" or len(messages[0]["content"]) != 1
             or messages[0]["content"][0]["type"] != "output_text"):
         raise ValueError("Expected one completed response")
-    reply = json.loads(messages[0]["content"][0]["text"], object_pairs_hook=unique_object)
+    return json.loads(messages[0]["content"][0]["text"], object_pairs_hook=unique_object)
+
+
+def suggestion(response):
+    reply = message(response)
     if type(reply) is not dict or set(reply) != {"decision", "function"}:
         raise ValueError("Unexpected response")
     if reply["decision"] == "review" and reply["function"] == "":
