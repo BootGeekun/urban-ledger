@@ -1,6 +1,7 @@
-"""Private regional draft ledger. USD amounts are integer nanodollars."""
+"""Shared private draft and project link ledger. USD amounts are integer nanodollars."""
 from contextlib import closing, contextmanager
 from decimal import Decimal
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -16,14 +17,18 @@ CACHED_TOKEN = 100
 OUTPUT_TOKEN = 10_000
 CACHE_WRITE_30M = 2_500
 CACHE_WRITE_12H = 5_000
+SOL = "gpt-6.2-sol"
+ASTRA = "gpt-6.3-astra"
+# Standard short-context prices, including both cache-write durations.
+RATE = {SOL: 1, ASTRA: 4}
 
 
 def dollars(nanodollars):
     return f"{Decimal(nanodollars) / NANODOLLARS:.9f}"
 
 
-def token_cost(input_tokens, output_tokens, cached=0, write_30m=0, write_12h=0):
-    return (
+def token_cost(input_tokens, output_tokens, cached=0, write_30m=0, write_12h=0, *, model=SOL):
+    return RATE[model] * (
         (input_tokens - cached - write_30m - write_12h) * INPUT_TOKEN
         + cached * CACHED_TOKEN
         + write_30m * CACHE_WRITE_30M
@@ -32,9 +37,13 @@ def token_cost(input_tokens, output_tokens, cached=0, write_30m=0, write_12h=0):
     )
 
 
-def reserve_cost(input_tokens, output_tokens):
+def reservation(input_tokens, output_tokens, *, model):
     # Cover the most expensive standard short-context cache write in the reservation.
-    return input_tokens * CACHE_WRITE_12H + output_tokens * OUTPUT_TOKEN
+    return token_cost(input_tokens, output_tokens, write_12h=input_tokens, model=model)
+
+
+# Preserve the existing two-argument estimate for regional drafts.
+reserve_cost = partial(reservation, model=SOL)
 
 
 class BudgetError(ValueError):
@@ -106,6 +115,7 @@ def connect(path: Path, *, create=False):
 
 def reserve(db, *, fingerprint, now, model, area_code, purpose, input_estimate, output_limit, retry_auth=False):
     """Commit the reservation before the request. Only confirmed authentication failures can be retried."""
+    reserve_cost = partial(reservation, model=model)
     month = now.strftime("%Y-%m")
     with db:
         db.execute("BEGIN IMMEDIATE")
