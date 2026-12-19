@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass
+from functools import partial
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import sleep
 
+import discovery_notice_scope
 import discovery_yokohama
 import osaka_city_retail
 from project_history_index import PUBLISHED, SNAPSHOT, index_bytes, index_path
@@ -48,6 +50,8 @@ DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, "scripts/project_collect
 SOURCE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 INSPECTION_VALIDATORS = {
+    **{source: partial(discovery_notice_scope.validate_candidate, source)
+       for source in discovery_notice_scope.SOURCES},
     osaka_city_retail.SOURCE_ID: osaka_city_retail.validate_candidate,
     discovery_yokohama.SOURCE_ID: discovery_yokohama.validate_candidate,
 }

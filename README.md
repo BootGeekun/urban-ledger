@@ -4,7 +4,7 @@
 
 [市区ごとの読み解きと月次更新](docs/regional-insights.md)では、人口・地価・家賃・住宅供給・成約などの公表値から、地域共通と4つの目的別の解説を作ります。[配信用の目録](data/published/regional-insights/current.json)で出典、採用版、集計条件を確認できます。[AIの下書き](docs/insight-drafts.md)と[開発計画の確認用レポート](docs/project-review.md)は手元にだけ保存します。
 
-鉄道事業の開業目標・進捗資料、大型店届出、都市圏の開発計画などの観測方法（9出典・16収集対象）は、[変更履歴](docs/project-history.md)と[開発計画の定期収集](docs/development-discovery.md)にまとめています。住宅市場の月次統計は[成約価格・登録・販売量・取引件数の読み方](docs/housing-market.md)を参照してください。
+鉄道事業の開業目標・進捗資料、大型店届出、都市圏の開発計画などの観測方法（13出典・20収集対象）は、[変更履歴](docs/project-history.md)と[開発計画の定期収集](docs/development-discovery.md)にまとめています。住宅市場の月次統計は[成約価格・登録・販売量・取引件数の読み方](docs/housing-market.md)を参照してください。
 
 [売出価格と売り物件の動向](docs/sale-market.md)では、市有物件の価格観測、近畿・中部の月別統計、[近畿の駅別成約年報](docs/sale-market.md#近畿の駅別成約年報)、手元の掲載履歴を分けて扱います。[4機構の地域別指標](docs/regional-reins.md)を定期収集します。各機構のPDF・Excel原本と個人の掲載履歴は公開リポジトリに含めません。
 

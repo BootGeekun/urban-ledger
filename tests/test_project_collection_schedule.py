@@ -48,7 +48,7 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(set(schedule.DISCOVERY_SOURCES), set(discovery.SOURCES))
         self.assertEqual(schedule.HISTORY_SOURCES, set(history.SOURCES))
         self.assertEqual(Counter(schedule.BOOTSTRAP_PHASES.values()),
-                         dict.fromkeys(range(8), 2))
+                         dict.fromkeys(range(10), 2))
         domain_slots = {(COLLECTOR_DOMAINS[key], phase) for key, phase in schedule.BOOTSTRAP_PHASES.items()}
         self.assertEqual(len(domain_slots), len(COLLECTOR_DOMAINS))
         publishers = set()
@@ -70,7 +70,7 @@ class ScheduleTest(unittest.TestCase):
 
         specs = discovery.SOURCES | history.SOURCES
         verify_collector_urls(specs)
-        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (9, 16))
+        self.assertEqual((len(PROJECT_SOURCES), len(COLLECTOR_DOMAINS)), (13, 20))
         tokyo = PROJECT_SOURCES["metro.tokyo.lg.jp"]
         self.assertEqual(set(tokyo.collectors), {"tokyo-eia", "tokyo-planning-council"})
         self.assertEqual(len({urlsplit(specs[key]["url"]).hostname for key in tokyo.collectors}), 2)
@@ -103,7 +103,7 @@ class ScheduleTest(unittest.TestCase):
             ])
             text = target.read_text()
         self.assertEqual(json.loads(result), sorted(COLLECTOR_DOMAINS))
-        self.assertIn("今回 **9出典・16収集対象**", text)
+        self.assertIn("今回 **13出典・20収集対象**", text)
         self.assertEqual(text.count("metro.tokyo.lg.jp"), 1)
         self.assertIn("| 東京都 | `metro.tokyo.lg.jp` | `tokyo-eia`、`tokyo-planning-council` |", text)
         self.assertIn("| 横浜市 | `city.yokohama.lg.jp` | `yokohama-eia`、`yokohama-planning-inspections` |", text)
@@ -137,7 +137,7 @@ class ScheduleTest(unittest.TestCase):
     def test_sources_without_markers_bootstrap_in_their_own_time_slot(self):
         ticks = [NOW + n * schedule.TICK for n in range(schedule.BOOTSTRAP_TICKS)]
         batches = [schedule.due_sources(sorted(schedule.BOOTSTRAP_PHASES), {}, t) for t in ticks]
-        self.assertEqual(list(map(len, batches)), [2] * 8)
+        self.assertEqual(list(map(len, batches)), [2] * schedule.BOOTSTRAP_TICKS)
         self.assertEqual(sorted(s for batch in batches for s in batch), sorted(schedule.BOOTSTRAP_PHASES))
         for t, batch in zip(ticks, batches):
             delayed = t + timedelta(hours=2, minutes=59)
@@ -163,15 +163,19 @@ class ScheduleTest(unittest.TestCase):
         now = NOW
         known = {}
         sources = sorted(schedule.BOOTSTRAP_PHASES)
-        # A sparse trigger sees only four phases directly. Empty slots must catch the rest.
+        # A sparse trigger sees only some phases directly. Empty slots must catch the rest.
         for _ in range(schedule.BOOTSTRAP_TICKS):
-            pair = schedule.due_sources(sources, known, now)
-            self.assertIn(len(pair), (1, 2))
-            self.assertTrue(known.keys().isdisjoint(pair))
-            known.update(dict.fromkeys(pair, now))
+            due = schedule.due_sources(sources, known, now)
+            # With 10 phases, a sparse 18h trigger can cross 157h before all first checks finish.
+            # Renewals must not block or consume the bootstrap pair.
+            renewals = {source for source, last in known.items() if now >= last + schedule.CHECK_INTERVAL}
+            self.assertEqual(set(due) & known.keys(), renewals)
+            self.assertIn(len(set(due) - renewals), (1, 2))
+            known.update(dict.fromkeys(due, now))
             now += 6 * schedule.TICK
         self.assertEqual(sorted(known), sources)
-        self.assertEqual(schedule.due_sources(sources, known, now), [])
+        self.assertEqual(set(schedule.due_sources(sources, known, now)),
+                         {key for key, last in known.items() if now >= last + schedule.CHECK_INTERVAL})
 
     def test_backup_retries_both_failed_first_attempts_without_adding_a_second_pair(self):
         sources = sorted(schedule.BOOTSTRAP_PHASES)
