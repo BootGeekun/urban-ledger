@@ -1,0 +1,102 @@
+name: Report verified data defects
+on:
+  workflow_run:
+    workflows: ["Verify public data"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      verify_run_id:
+        description: "対象のデータPRで最初に実行した Verify public data の実行ID"
+        type: string
+        required: true
+      record:
+        description: "確認した矛盾をIssueに記録する。手動点検ではAIを起動しません"
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  inspect:
+    if: >-
+      github.repository == 'BootGeekun/urban-ledger' &&
+      github.event.repository.default_branch == 'main' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      ((github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'automation/project-history-aichi-eia'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      evidence: ${{ steps.check.outputs.evidence }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+        run: python3 -B scripts/report_data_defect.py inspect
+
+  record:
+    needs: inspect
+    if: >-
+      needs.inspect.outputs.evidence != '' && github.run_attempt == '1' &&
+      (github.event_name == 'workflow_run' || inputs.record) &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
+    concurrency:
+      group: verified-data-defect-writer
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: write
+    outputs:
+      created: ${{ steps.issue.outputs.created }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE: ${{ needs.inspect.outputs.evidence }}
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+        run: python3 -B scripts/report_data_defect.py record
+
+  # A GITHUB_TOKEN-created issue need not emit another Actions event.
+  repair:
+    needs: [inspect, record]
+    if: >-
+      github.event_name == 'workflow_run' && github.run_attempt == '1' &&
+      needs.record.outputs.created != '' && vars.COLLECTOR_REPAIR == 'enabled' &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    uses: ./.github/workflows/repair-collector.yml
+    with:
+      issue_number: ${{ needs.record.outputs.created }}
+      evidence: ${{ needs.inspect.outputs.evidence }}

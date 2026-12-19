@@ -10,6 +10,7 @@ from discovery_fetch import MAX_PDF_BYTES, PDF_HEADER, validators
 from osaka_city_retail import SOURCE_ID as OSAKA_CITY_RETAIL
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import PUBLISHED, SNAPSHOT, accepted_files, append_only_changes
+from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_sources import COLLECTOR_DOMAINS
 from source_update_pr import UpdateError, git
 
@@ -79,6 +80,7 @@ def linked_evidence(projects, hosts):
 
 def check_discovery(source, before, after, publisher_host):
     require(type(after["schemaVersion"]) is int and after["schemaVersion"] == 1, "Project schema changed")
+    require(not reversed_periods(after), PERIOD_ERROR)
     unchanged = DISCOVERY_FIELDS - {"observedAt", "pdfFingerprints"}
     require(canonical({key: before[key] for key in unchanged}) == canonical({key: after[key] for key in unchanged}),
             "Project facts or archive changed")
