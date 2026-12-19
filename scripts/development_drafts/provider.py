@@ -122,6 +122,9 @@ class OpenAI:
             for r in rows
         ):
             raise DraftError("Expected independent, same-model Responses requests")
+        # A Files permission alone cannot run or reconcile a batch. In
+        # particular, don't create even the input file when Batch GET is denied.
+        self.check()
         boundary = "ledger-" + uuid4().hex
         parts = []
         for name, value in (("purpose", "batch"), ("expires_after[anchor]", "created_at"),

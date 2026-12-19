@@ -34,6 +34,11 @@ def summary(state, cases, now, *, private=False):
         {"status": g.get("providerStatus", g["state"]), "requests": len(g["members"]),
          "elapsedSeconds": g.get("elapsedSeconds"), "reconciled": g["state"] == "closed"}
         for g in state["groups"].values()]
+    for group in state.get("operator", {}).values():
+        result["batches"].append({
+            "channel": "dashboard", "status": group["state"], "requests": len(group["members"]),
+            "submitBy": group.get("submitBy"), "reconciled": group["state"] == "closed",
+        })
     result["tasks"] = []
     for job in state["jobs"].values():
         case = lookup.get(job["case"])
@@ -44,7 +49,7 @@ def summary(state, cases, now, *, private=False):
                 "heldUsd": dollars(sum(p["reserve"] for p in parts.values() if "debit" not in p)),
                 "started": job["start"], "steps": {}}
         for step, part in parts.items():
-            detail = {name: part[name] for name in ("state", "transport", "elapsedMs", "billed", "usage")
+            detail = {name: part[name] for name in ("state", "transport", "channel", "elapsedMs", "billed", "usage")
                       if name in part}
             if "usage" in detail:
                 usage = dict(detail["usage"])

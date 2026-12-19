@@ -85,6 +85,32 @@ python3 -B -m development_drafts export
 - `standard --statement "$STATEMENT"` は、同じ予算内で未着手の1案件を通常料金の Responses で試す任意の別経路。自動切替は禁止。Batch と同じ工程を二重に生成しない。`export` はまだ有効な根拠に対応する原稿と判定を非公開ディレクトリに出力する。
 - この試験は登録済み3件まで。後続の調査枠を試算するには `python3 -B -m development_drafts plan --mode regular --seats 2 --deep 1` を使う。月末メモは `plan --mode audit --audit-id 番号` で候補を確認する。汎用のローカル実行は `start --mode regular --statement "$STATEMENT"`、精算は `poll`、次の段階は `advance --statement "$STATEMENT"`。ローカル実行には別途認可された環境変数が必要で、短期認証のトークンはランナーの外へ出さない。
 
+### 結果の ZIP を別の接続で受け取る
+
+GitHub API は使えても、Actions のファイル保管先への転送が失敗する場合がある。対応する実行からオリジナルの ZIP を GitHub の画面か GitHub 連携で取得し、リポジトリ外に置く。再実行せず、次のコマンドで実行番号、コミット、所有者、ファイルサイズと SHA-256 を検証する。
+
+```sh
+python3 -B -m development_drafts.pilot receive --archive "$RECEIPT_ZIP"
+```
+
+### 短期認証で Batch を使えないとき
+
+Files の操作が許可されても、Batch を作成・照会できるとは限らない。API 経由の発注ではファイルを送る前に読み取り権限を確認する。書き込み可否は読み取りだけでは確定できない。権限の拡張、新しい API キー、障害対応用の認証への切替は行わない。
+
+初回試験では、同じプロジェクトの [Batches 画面](https://platform.openai.com/batches) を操作できる所有者が、選別後の執筆を引き受けることもできる。この経路は手動。画面からの重複送信や別端末からの支出は台帳で防げない。台帳、送信担当、プロジェクトを一つに固定する。
+
+1. 上記の `screen` と `receive` で選別結果を受け取る。Batch の `submit`、通常料金の `standard` は同じ案件に使わない。
+2. 下記の `stage` は今回の工程を一度だけ予約し、非公開台帳と同じディレクトリにモデル別の入力ファイルを作る。この段階で API に送信しない。出力はファイル名（内容の SHA-256 を含む）、モデル、件数、予約額、送信期限（UTC）。有効期限は最大20分。
+3. 同じ依頼がすでにないことを画面と照合し、期限前に各ファイルを一度だけ送る。対象は `/v1/responses`、24時間枠。受付の成否が不明なとき、途中で止まったとき、期限切れのときは再送しない。入力の照合値と受付状態を確認するまで予約を維持する。
+4. 所有者が該当ジョブの完了、入力、モデルと件数を確認する。ダウンロードした出力ファイルを送信時の原本と組み合わせ、ジョブごとに `collect` する。一部失敗なら同じジョブの `--errors` も指定する。全件失敗なら `--output` を省略する。成功行と失敗行で全件を照合できた場合だけ精算する。費用不明の行は予約を残し、続く未送信分は解放する。
+5. `status` で受取状況を確認する。照合が済んだら次の工程で手順2から繰り返す。料金は出力の使用量から計算した見積額。手動経路の出力元と割引適用は所有者の確認に依存する。請求明細とは別に扱う。
+
+```sh
+python3 -B -m development_drafts.console stage --statement "$STATEMENT"
+python3 -B -m development_drafts.console collect --input "$ORIGINAL_JSONL" --output "$OUTPUT_JSONL" --confirmed-complete
+python3 -B -m development_drafts status
+```
+
 ## 安全に止める
 
 GitHub 側は `DEVELOPMENT_DRAFTS_PAUSED=true` で新しい実行を停止する。受領票の消失や POST の応答不明では支払い枠を保持し、再送しない。証跡と請求を確認してから復旧する。期限切れ・キャンセルでも完了分が課金されうる。結果の順番には依存せず、親ジョブ、入力ファイル、依頼内容、各行の識別子を照合する。台帳を空にしての再試行はしない。

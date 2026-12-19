@@ -58,12 +58,21 @@ def get_run(ticket):
     return run
 
 
-def download(run_id):
+def download(run_id, archive_file=None):
     files = github(f"actions/runs/{run_id}/artifacts")["artifacts"]
     record, = [x for x in files if x["name"] == "private-receipt" and not x["expired"]]
     if record["workflow_run"]["id"] != run_id or record["size_in_bytes"] > 4_400_000:
         raise DraftError("Unexpected receipt archive")
-    zip_data = github(f"actions/artifacts/{record['id']}/zip", raw=True)
+    if archive_file is None:
+        zip_data = github(f"actions/artifacts/{record['id']}/zip", raw=True)
+    else:
+        # Some runners cannot follow the artifact storage redirect. A ZIP
+        # downloaded through GitHub is still checked against the exact run.
+        journal.private_location(archive_file, journal.ROOT)
+        if not archive_file.is_file() or archive_file.stat().st_size != record["size_in_bytes"]:
+            raise DraftError("Unexpected local receipt size")
+        with archive_file.open("rb") as stream:
+            zip_data = stream.read(4_400_001)
     if "sha256:" + sha256(zip_data).hexdigest() != record["digest"]:
         raise DraftError("Artifact did not match GitHub")
     with ZipFile(io.BytesIO(zip_data)) as archive:
@@ -97,7 +106,7 @@ def issue(folder, state, save, cases, mode, statement):
     print(f"Booked workflow number {number}. Use receive to check it.")
 
 
-def receive(folder, state, save, cases):
+def receive(folder, state, save, cases, archive_file=None):
     ticket = state.get("handoff")
     if not ticket:
         raise DraftError("No outstanding hand-off")
@@ -113,7 +122,7 @@ def receive(folder, state, save, cases):
         raise DraftError("Keep reservation until execution and costs are confirmed")
     address = folder / "pilot"
     try:
-        blob = download(run["id"])
+        blob = download(run["id"], archive_file)
         receipt = handoff.unseal(address, blob)
         # Apply a multi-group receipt atomically. In particular a malformed
         # second group must not commit the first on a retryable read failure.
@@ -141,7 +150,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("enroll", "screen", "submit", "read", "receive", "standard"))
     parser.add_argument("--statement", type=Path)
+    parser.add_argument("--archive", type=Path, help="Original GitHub artifact ZIP for receive")
     args = parser.parse_args()
+    if args.archive and args.mode != "receive":
+        parser.error("Only receive takes an artifact ZIP")
     if bool(args.statement) != (args.mode in ("screen", "submit", "standard")):
         parser.error("Only screen, submit and standard require --statement")
     os.umask(0o077)
@@ -152,7 +164,7 @@ def main():
             certificate = handoff.recipient(folder / "pilot")
             print(sha256(base64.b64decode(certificate)).hexdigest())
         elif args.mode == "receive":
-            receive(folder, state, save, cases)
+            receive(folder, state, save, cases, args.archive)
         else:
             statement = None
             if args.statement:
