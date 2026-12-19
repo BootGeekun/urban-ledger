@@ -128,6 +128,8 @@ def describe(state, cases, mode):
                     if not _ready(job, step):
                         continue
                     prior = {p: job["parts"][p] for p in editorial.prerequisites(track, step)}
+                    if any("operator" in p for p in prior.values()):
+                        raise DraftError("Continue the dashboard trial through the same channel")
                     needed.update(p["group"] for p in prior.values())
                     prev = {p: part["result"] for p, part in prior.items()}
                     row = editorial.request(case, track, step, prev)
