@@ -184,7 +184,10 @@ def claim(state, case, track, statement, now):
 
 def stop(job, reason, now):
     # Never cancel a posted or ambiguously submitted step on a local timeout.
-    job["stop"] = reason
+    # Independent first-wave results can arrive in either order. Preserve an
+    # earlier technical failure even when another row is an editorial hold.
+    if reason != "editorial-hold" or not job.get("stop"):
+        job["stop"] = reason
     for p in job["parts"].values():
         if p["state"] == "ready":
             p.update(state="unused", debit=0, billed=utc(now).isoformat())

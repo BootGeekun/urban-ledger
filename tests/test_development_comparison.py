@@ -73,6 +73,10 @@ class ComparisonTest(unittest.TestCase):
             src, = self.stage()
             self.assertEqual(len(rows(src)), size)
             self.assertNotIn("旧版", src.decode())
+            if size == 3:
+                for r in rows(src):
+                    draft = provider.parse_json(r["body"]["input"])["previous"]["write"]
+                    self.assertEqual(set(draft), {*editorial.DRAFT_FIELDS, "evidence"})
             self.collect(src)
         with self.assertRaises(costs.DraftError):
             self.stage(start=True)
@@ -137,12 +141,32 @@ class ComparisonTest(unittest.TestCase):
 
     def test_comparison_specific_input_overrun_counts_cost_and_stops(self):
         normal, deep = self.stage(start=True)
-        self.collect(normal)
         self.collect(deep, over=True)
+        self.collect(normal, held=True)
         self.assertTrue(self.state["suspended"])
         job = next(self.state["jobs"][k] for k in self.state["comparison"]
                    if self.state["jobs"][k]["track"] == "deep")
         self.assertEqual(job["stop"], "overrun")
+        self.assertEqual(report.outcome(job, next(c for c in self.cases if c["id"] == job["case"])), "overrun")
         self.assertGreater(job["parts"]["challenge"]["debit"], 0)
         with self.assertRaises(costs.DraftError):
             self.stage()
+
+    def test_failed_earlier_order_retains_charge_even_when_hold_arrives_last(self):
+        normal, deep = self.stage(start=True)
+        cid = rows(deep)[0]["custom_id"]
+        error = provider.packed({"custom_id": cid, "error": {"code": "failed"}}).encode()
+        console.collect(self.state, self.cases, NOW, deep, b"", error)
+        self.collect(normal, held=True)
+        task = next(t for t in report.summary(self.state, self.cases, NOW)["tasks"]
+                    if t["track"] == "deep" and t["edition"] == editorial.CONDITIONAL)
+        self.assertEqual(task["status"], "unconfirmed")
+        self.assertEqual(task["heldUsd"], "0.778240000")
+
+    def test_later_uncertainty_blocks_the_next_wave(self):
+        for src in self.stage(start=True):
+            self.collect(src)
+        then = NOW + timedelta(minutes=2)
+        revised = STATEMENT | {"as_of": then.isoformat(), "other_pending_usd": "0.10"}
+        with self.assertRaisesRegex(costs.DraftError, "outstanding"):
+            console.prepare(self.state, self.cases, revised, then)

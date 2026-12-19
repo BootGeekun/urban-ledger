@@ -37,8 +37,9 @@ def select(state, original, space, now, *, start):
     """Return first-edition selections, or the separate, one-shot comparison keys."""
     if not start and "comparison" not in state:
         return original
-    if start and ("comparison" in state or space["end"] - now < timedelta(hours=85)
-                  or space["defer"] or space["pending"]):
+    if space["defer"]:
+        raise costs.DraftError("Settle outstanding costs before a comparison wave")
+    if start and ("comparison" in state or space["end"] - now < timedelta(hours=85) or space["pending"]):
         raise costs.DraftError("Need one closed pilot, sufficient time and settled costs")
     selected, new = {}, {}
     paid = 0

@@ -9,11 +9,13 @@ from .provider import packed
 def outcome(job, case):
     if not case or case["evidence_id"] != job["evidence"] or job["edition"] not in editorial.EDITIONS:
         return "withdrawn"
-    if job.get("stop"):
-        return job["stop"]
     parts = job["parts"]
+    if any(p.get("usage", {}).get("overrun") for p in parts.values()):
+        return "overrun"
     if any(p["state"] in {"unknown", "sending"} for p in parts.values()):
         return "unconfirmed"
+    if job.get("stop"):
+        return job["stop"]
     if any(p["state"] != "complete" for p in parts.values()):
         return "waiting"
     if job["track"] == "decision":

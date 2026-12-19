@@ -153,6 +153,10 @@ def request(case, track, step, prior, *, edition=EDITION):
     instructions = GUIDE + DIRECTIONS[step]
     if edition == CONDITIONAL:
         instructions += CONDITIONAL_RULES + ("" if step in REVIEW else PROPOSE)
+        if step in REVIEW:
+            # Don't supply the writer's internal decision or justification. A
+            # condition missing from the published text is missing for readers.
+            prior = {k: {field: v[field] for field in (*DRAFT_FIELDS, "evidence")} for k, v in prior.items()}
     body = {
         "model": limits.model, "tools": [], "store": False,
         "max_output_tokens": limits.outputs, "reasoning": {"effort": "low"},
