@@ -6,19 +6,28 @@ local file as provider proof, or a failed download as permission to resubmit.
 """
 import argparse
 from collections import defaultdict
+from copy import deepcopy
 from datetime import timedelta
 from hashlib import sha256
 import os
 from pathlib import Path
 import sys
 
-from . import batches, costs, desk, editorial, evidence, handoff, journal, provider
+from . import batches, comparison, costs, desk, editorial, evidence, handoff, journal, provider
 from .__main__ import single_writer
 
 MAX = 4_194_304
 
 
-def prepare(state, cases, statement, now):
+def prepare(state, cases, statement, now, *, compare_holds=False):
+    """Reserve every row in this wave together, or none of them."""
+    trial = deepcopy(state)
+    files = _prepare(trial, cases, statement, now, compare_holds)
+    state.update(trial)
+    return files
+
+
+def _prepare(state, cases, statement, now, compare_holds):
     """Build a single wave from existing reservations. Only reviewed pilot articles."""
     if (not state.get("pilot") or state.get("handoff") or state.get("bookedGroups")
             or any(p["state"] in {"unknown", "sent", "sending"} for j in state["jobs"].values()
@@ -33,10 +42,13 @@ def prepare(state, cases, statement, now):
     selected = handoff.seed(cases)[1]
     if set(selected) != set(state["pilotKeys"]):
         raise costs.DraftError("Match the original selection")
+    selected = comparison.select(state, selected, space, now, start=compare_holds)
+    edition = editorial.CONDITIONAL if "comparison" in state else editorial.EDITION
     grouped = defaultdict(list)
     for key, (case, track) in selected.items():
         job = state["jobs"][key]
-        if (job["edition"] != editorial.EDITION or job["track"] != track
+        if (job["edition"] != edition or job["track"] != track or job["case"] != case["id"]
+                or job["evidence"] != case["evidence_id"]
                 or (track == "decision" and job["parts"]["decide"]["state"] != "complete")):
             raise costs.DraftError("Check the completed screening and current evidence")
         if track == "decision" or job.get("stop"):
@@ -47,7 +59,11 @@ def prepare(state, cases, statement, now):
             if not desk._time_left(job, step, space["end"], deadline):
                 raise costs.DraftError("Leave enough time to submit and collect")
             prev = {p: job["parts"][p]["result"] for p in editorial.prerequisites(track, step)}
-            row = editorial.request(case, track, step, prev)
+            limit = editorial.input_limit(step, edition)
+            part = job["parts"][step]
+            if part.get("inputLimit", limit) != limit or part["reserve"] != costs.reserve(step, inputs=limit):
+                raise costs.DraftError("Check reserved input and price")
+            row = editorial.request(case, track, step, prev, edition=edition)
             grouped[row["body"]["model"]].append((key, step, row))
     if not grouped:
         raise costs.DraftError("No unsent review work")
@@ -65,7 +81,7 @@ def prepare(state, cases, statement, now):
             "model": model, "sha": digest, "size": len(payload), "members": members,
             "submission": "official-dashboard", "state": "awaiting-console", "start": now.isoformat(),
             "submitBy": deadline.isoformat(),
-            "reserveUsd": costs.dollars(sum(costs.reserve(step) for _, step, _ in entries)),
+            "reserveUsd": costs.dollars(sum(state["jobs"][k]["parts"][s]["reserve"] for k, s, _ in entries)),
         }
         for key, step in members.values():
             state["jobs"][key]["parts"][step].update(state="sending", sent=now.isoformat(), operator=digest)
@@ -138,6 +154,8 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     stage = sub.add_parser("stage", help="Reserve and export the next wave once")
     stage.add_argument("--statement", type=Path, required=True)
+    stage.add_argument("--compare-holds", action="store_true",
+                       help="Explicitly start one conditional comparison after all initial drafts were held")
     done = sub.add_parser("collect", help="Import a completed job checked by the operator")
     done.add_argument("--input", type=Path, required=True)
     done.add_argument("--output", type=Path)
@@ -152,7 +170,7 @@ def main():
         if args.action == "stage":
             statement = provider.parse_json(_read(args.statement))
             desk.Desk(state, save, None, cases)._observe(statement)
-            files = prepare(state, cases, statement, desk.clock())
+            files = prepare(state, cases, statement, desk.clock(), compare_holds=args.compare_holds)
             save()  # A lost file is not permission to release or recreate the order.
             for key, data in files.items():
                 record = state["operator"][key]

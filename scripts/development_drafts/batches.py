@@ -21,15 +21,18 @@ def settle(state, job, step, body, case, now, *, batch=True):
         return
     part.update(usage=usage, debit=usage["estimated"], billed=now.isoformat(),
                 transport="decisions" if step == "decide" else ("batch" if batch else "standard"))
+    if "inputLimit" in part and usage["input"] > part["inputLimit"]:
+        usage["overrun"] = True
     if usage["overrun"] or part["debit"] > part["reserve"]:
         state["suspended"] = True
         quarantine(job, step, "overrun", now)
         return
-    if not case or case["evidence_id"] != job["evidence"] or job["edition"] != editorial.EDITION:
+    if not case or case["evidence_id"] != job["evidence"] or job["edition"] not in editorial.EDITIONS:
         quarantine(job, step, "withdrawn", now)
         return
     try:
-        result = editorial.scores(body) if step == "decide" else editorial.reading(case, step, body)
+        result = (editorial.scores(body) if step == "decide"
+                  else editorial.reading(case, step, body, edition=job["edition"]))
     except DraftError:
         quarantine(job, step, "validation", now)
         return
