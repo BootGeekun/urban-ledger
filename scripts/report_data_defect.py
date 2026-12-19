@@ -97,13 +97,12 @@ def trusted_run():
         trigger = event["workflow_run"]
         run_id = number(trigger["id"])
     run = admission.api(f"actions/runs/{run_id}")
-    require(run["id"] == run_id and run["head_branch"] == BRANCH
+    require(run["id"] == run_id and run["head_branch"] in admission.BRANCHES
             and run["conclusion"] in {"success", "failure"}, "Not a registered data check")
     if not manual:
         require(trigger["head_sha"] == run["head_sha"] and trigger["run_attempt"] == run["run_attempt"]
                 and trigger["conclusion"] == run["conclusion"] == "failure", "Stale or unrelated check")
     _, _, candidate = admission.publisher_context(run, REPO)
-    require(candidate.source == SOURCE, "Unexpected collector")
     return run_id, candidate
 
 
@@ -138,11 +137,27 @@ def inspect(run_id, candidate):
     return None
 
 
+def decode(text):
+    if text.startswith("collector:"):
+        from repair_cases import Case
+        return Case.decode(text)
+    return Evidence.decode(text)
+
+
 def live_evidence():
-    evidence = Evidence.decode(os.environ["EVIDENCE"])
+    evidence = decode(os.environ["EVIDENCE"])
+    if getattr(evidence, "incident", 0):
+        from repair_cases import from_diagnosis
+        admission.require(from_diagnosis() == evidence, "収集障害の状態が変わりました")
+        return evidence
     run_id, candidate = trusted_run()
     admission.require((run_id, candidate.number, candidate.head) == (evidence.run, evidence.pr, evidence.head),
                       "The verified observation changed")
+    if isinstance(evidence, Evidence):
+        admission.require(candidate.source == SOURCE, "Unexpected collector")
+    else:
+        from repair_cases import rebuild
+        admission.require(rebuild(run_id, candidate) == evidence, "再生成の失敗を確認できません")
     return evidence
 
 
@@ -153,11 +168,15 @@ def authored(issue):
 
 
 def open_issue(issue, evidence):
+    if not isinstance(evidence, Evidence):
+        return evidence.matches(issue)
     return (authored(issue) and issue["state"] == "open" and issue["locked"] is False
             and issue["title"] == TITLE and issue["body"] == evidence.body())
 
 
 def prior_issue(evidence):
+    marker = getattr(evidence, "marker", MARKER)
+    title = getattr(evidence, "title", TITLE)
     # No search-index delay. A closed issue suppresses replays of the very same head.
     for page in range(1, 101):
         batch = admission.api(f"issues?state=all&creator=github-actions%5Bbot%5D&per_page=100&page={page}")
@@ -167,7 +186,7 @@ def prior_issue(evidence):
             if not authored(issue):
                 continue
             lines = (issue.get("body") or "").splitlines()
-            if (MARKER in lines or issue.get("title") == TITLE) and (
+            if (marker in lines or issue.get("title") == title) and (
                     issue["state"] == "open" or f"<!-- observation-head:{evidence.head} -->" in lines):
                 return number(issue["number"])
         if len(batch) < 100:
@@ -176,11 +195,15 @@ def prior_issue(evidence):
 
 
 def record(evidence):
+    if getattr(evidence, "incident", 0):
+        output("created", str(evidence.incident))
+        note(f"既存の収集障害 #{evidence.incident} を再利用します。")
+        return
     previous = prior_issue(evidence)
     if previous:
         note(f"同じ障害は #{previous} に記録済みです。新規の起票・修復はありません。")
         return
-    payload = json.dumps({"title": TITLE, "body": evidence.body()}).encode()
+    payload = json.dumps({"title": getattr(evidence, "title", TITLE), "body": evidence.body()}).encode()
     # Never retry a POST whose result is ambiguous. Reconcile from GitHub on the next check.
     response = subprocess.run(["gh", "api", f"repos/{REPO}/issues", "--method", "POST", "--input", "-"],
                               input=payload, capture_output=True, check=True, timeout=30)
@@ -195,15 +218,27 @@ def record(evidence):
 def main():
     if sys.argv[1:] == ["inspect"]:
         try:
-            evidence = inspect(*trusted_run())
+            if os.environ.get("DIAGNOSIS") == "true":
+                from repair_cases import from_diagnosis
+                evidence = from_diagnosis()
+            else:
+                run_id, candidate = trusted_run()
+                evidence = inspect(run_id, candidate) if candidate.source == SOURCE else None
+                if evidence is None:
+                    from repair_cases import rebuild
+                    evidence = rebuild(run_id, candidate)
         except admission.Hold as exc:
             note(f"起票対象外 · {exc}")
             return
         if evidence:
+            output("collector", getattr(evidence, "source", SOURCE))
             output("evidence", evidence.encode())
-            note(evidence.body())
+            if getattr(evidence, "incident", 0):
+                note(f"{evidence.source} の収集障害 #{evidence.incident} を確認しました。")
+            else:
+                note(evidence.body())
         else:
-            note("登録済みの期間矛盾はありません。")
+            note("修復に進める障害はありません。")
     elif sys.argv[1:] == ["record"]:
         if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch":
             event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
