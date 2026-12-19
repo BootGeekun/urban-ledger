@@ -122,12 +122,12 @@ def get_access_token(*, for_repair=False) -> str:
     return _exchange(account)
 
 
-def get_draft_access_token() -> str:
+def get_draft_access_token(*, check_batch=False) -> str:
     """Only the editorial workflow's identity. Never fall back to an incident identity."""
-    return _exchange("OPENAI_DEVELOPMENT_DRAFTS_SERVICE_ACCOUNT_ID")
+    return _exchange("OPENAI_DEVELOPMENT_DRAFTS_SERVICE_ACCOUNT_ID", check_batch=check_batch)
 
 
-def _exchange(account):
+def _exchange(account, *, check_batch=False):
     _setting("OPENAI_WIF_AUDIENCE", re.escape(_AUDIENCE))
     provider = _setting("OPENAI_IDENTITY_PROVIDER_ID", r"idp_[A-Za-z0-9_-]+")
     service_account = _setting(account, r"user-[A-Za-z0-9_-]+")
@@ -145,12 +145,18 @@ def _exchange(account):
         },
         error_types=_TOKEN_ERRORS,
     )
+    if check_batch:
+        scope = exchanged.get("scope")
+        if isinstance(scope, str) and scope.strip():
+            print("Explicit Batch write scope:", "present" if "api.batch.write" in scope.split() else "absent")
+        else:
+            print("Explicit Batch scope not reported")
     return _token(exchanged.get("access_token"), "OpenAI token exchange")
 
 
 def check_draft_access():
     """Read one page of metadata per service. Do not log any of the returned data."""
-    token = get_draft_access_token()
+    token = get_draft_access_token(check_batch=True)
     errors = []
     for name, endpoint in (("Batch", "/v1/batches?limit=1"), ("Files", "/v1/files?purpose=batch&limit=1")):
         try:
