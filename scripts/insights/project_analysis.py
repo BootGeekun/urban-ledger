@@ -153,10 +153,7 @@ def project_facts(project, profile, ledger, root, primary, as_of):
         "comparisons": tables, "limits": gaps,
         "unknown": [plain(x) for x in project["unknown"]], "watch": [plain(x) for x in project["watch"]],
     }
-    # The file hash alone cannot distinguish two projects from the same list.
-    # Bind the selectors and checked values in the private trace only.
-    trace = {"evidence": {k: s["sha256"] for k, s in project["evidence"].items()},
-             "citationDigest": fingerprint(project["evidence"]), "statistics": ledger.used}
+    trace = {"evidence": {k: s["sha256"] for k, s in project["evidence"].items()}, "statistics": ledger.used}
     # The full release trace stays private. Distant edits to unused areas do not invalidate written copy.
     item["basis"] = fingerprint({"inputs": item, "evidence": trace["evidence"], "selection": profile})
     return item, trace

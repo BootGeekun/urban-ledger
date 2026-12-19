@@ -14,6 +14,14 @@ umask 077
 export PYTHONPATH=scripts
 private="$HOME/project-review"
 app="$HOME/src/machi-moyo"
+
+# 追跡する原稿を初めて組み立てるときだけ実行。すでに固定済みの版では省略
+python3 -B -m project_links.edition \
+  --input "$private/inputs/cases.json" --selection "$private/inputs/selection.json" \
+  --stories "$private/inputs/stories.json" --primary-root "$private/primary" \
+  --out "$private/edition"
+
+# 以後、同じ原稿を基準に更新を確認
 python3 -B -m project_links.refresh \
   --app "$app" --work "$private/run" \
   --cases "$private/inputs/cases.json" --edition "$private/edition" \
@@ -26,7 +34,7 @@ python3 -B -m project_links.refresh \
 - `--watch` を追加すると、起動時と各確認の終了から3時間後に同じ確認を繰り返します。プロセスを止めると終了します。収集処理を再実行しません。ソフトウェアを更新した場合は、内容を確認して再起動します。
 - `--trial` はコミット済みの `HEAD` を使ったオフライン試算です。Gitの対象データを取得済みのチェックアウトを使い、別の `--work` を指定します。回答フォルダは読み取り専用です。`--watch` や `--execute` とは併用できません。
 - `--panel` を省くと既定では規則だけで処理します。指定すると検証済みの回答を役割ごとに再利用し、足りない設問を `*.questions.json` に出します。独立した回答が届いたら既存の回答を残して追記します。新規のエージェントは起動しません。
-- 新しい原稿では引用する行と期待値も `trace.json` で固定します。旧版は作成時の `SHA256SUMS` が `edition` の親にあり、同じ親からの相対パスで4ファイルすべてを検証できる場合だけ使用できます。元の記録がなければ、原典を確認して原稿を組み直します。
+- `project_links.edition` は通常の原稿組み立てと同じ検査を行い、引用する行と期待値も `trace.json` で固定します。旧版は作成時の `SHA256SUMS` が `edition` の親にあり、同じ親からの相対パスで4ファイルすべてを検証できる場合だけ使用できます。元の記録がなければ、原典を確認して原稿を組み直します。
 
 ## 何が変わると判定をやり直すか
 
