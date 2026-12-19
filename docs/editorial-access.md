@@ -6,7 +6,7 @@
 
 1. OpenAI 側で既存の GitHub OIDC プロバイダーを使い、解説用の短期認証を作成します。対象は `BootGeekun/urban-ledger`、`refs/heads/main`、`.github/workflows/development-drafts.yml` に限定します。長期キーの設定や既存サービスアカウントの権限追加は不要です。
 2. 共通の `OPENAI_WIF_AUDIENCE` と `OPENAI_IDENTITY_PROVIDER_ID` を使い、解説用の ID だけを GitHub Actions 変数 `OPENAI_DEVELOPMENT_DRAFTS_SERVICE_ACCOUNT_ID` に登録します。
-3. 所有者が main の **Development drafts** を手動で起動します。初回の試行だけを受け付けます。停止するときは `DEVELOPMENT_DRAFTS_PAUSED` を `true` にします。既に起動したジョブや API リクエストは別途確認します。
+3. 所有者が main の **Development drafts** を `connect` で手動起動します。初回の試行だけを受け付けます。課金を伴う `pilot` は[非公開台帳の手順](development-drafts.md)から実行します。停止するときは `DEVELOPMENT_DRAFTS_PAUSED` を `true` にします。既に起動したジョブや API リクエストは別途確認します。
 
 接続確認はトークン交換後に Batch と Files の一覧を各1件だけ読み、一覧の内容は出力しません。推論、ファイルの作成、公開は行いません。GET の成功から作成権限やモデルの利用可否までは確認できません。
 
