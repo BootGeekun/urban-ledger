@@ -61,7 +61,9 @@ def held(state, now):
                     paid += part["debit"]
             else:
                 pending += part["reserve"]
-                delayed |= now - stamp(entry["start"]) >= timedelta(days=4)
+                if part["state"] != "ready":
+                    sent = state.get("groups", {}).get(part.get("group"), {}).get("sent")
+                    delayed |= now - stamp(part.get("sent") or sent or entry["start"]) >= timedelta(days=4)
     return paid, pending, delayed
 
 

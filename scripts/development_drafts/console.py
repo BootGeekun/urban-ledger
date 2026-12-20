@@ -5,6 +5,7 @@ confirms the matching completed batch in the dashboard. Never treat a mere
 local file as provider proof, or a failed download as permission to resubmit.
 """
 import argparse
+from contextlib import nullcontext
 from collections import defaultdict
 from copy import deepcopy
 from datetime import timedelta
@@ -13,25 +14,23 @@ import os
 from pathlib import Path
 import sys
 
-from . import batches, comparison, costs, desk, editorial, evidence, handoff, journal, provider
+from . import batches, closure, comparison, costs, desk, editorial, evidence, handoff, journal, monthly, provider
 from .__main__ import single_writer
 
 MAX = 4_194_304
 
 
-def prepare(state, cases, statement, now, *, compare_holds=False):
+def prepare(state, cases, statement, now, *, compare_holds=False, article=None):
     """Reserve every row in this wave together, or none of them."""
     trial = deepcopy(state)
-    files = _prepare(trial, cases, statement, now, compare_holds)
+    files = _prepare(trial, cases, statement, now, compare_holds, article)
     state.update(trial)
     return files
 
 
-def _prepare(state, cases, statement, now, compare_holds):
-    """Build a single wave from existing reservations. Only reviewed pilot articles."""
-    if (not state.get("pilot") or state.get("handoff") or state.get("bookedGroups")
-            or any(p["state"] in {"unknown", "sent", "sending"} for j in state["jobs"].values()
-                   for p in j["parts"].values())):
+def _prepare(state, cases, statement, now, compare_holds, article):
+    """No implicit transition between the original pilot and a new article."""
+    if monthly.blocked(state):
         raise costs.DraftError("Settle existing orders before preparing a console batch")
     space = journal.observe(state, statement, now)
     if space["over"]:
@@ -39,11 +38,17 @@ def _prepare(state, cases, statement, now, compare_holds):
     deadline = min(now + timedelta(minutes=20), journal.stamp(statement["as_of"]) + timedelta(days=1))
     if deadline - now < timedelta(minutes=5):
         raise costs.DraftError("Refresh the statement before preparing a dashboard order")
-    selected = handoff.seed(cases)[1]
-    if set(selected) != set(state["pilotKeys"]):
-        raise costs.DraftError("Match the original selection")
-    selected = comparison.select(state, selected, space, now, start=compare_holds)
-    edition = editorial.CONDITIONAL if "comparison" in state else editorial.EDITION
+    if article is not None:
+        if compare_holds:
+            raise costs.DraftError("Select one mode")
+        selected = monthly.select(state, cases, statement, now, article)
+        edition = editorial.MONTHLY
+    else:
+        selected = handoff.seed(cases)[1]
+        if not state.get("pilot") or set(selected) != set(state["pilotKeys"]):
+            raise costs.DraftError("Match the original selection")
+        selected = comparison.select(state, selected, space, now, start=compare_holds)
+        edition = editorial.CONDITIONAL if "comparison" in state else editorial.EDITION
     grouped = defaultdict(list)
     for key, (case, track) in selected.items():
         job = state["jobs"][key]
@@ -152,25 +157,42 @@ def _read(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    queue = sub.add_parser("queue", help="List all leads without requesting access or spending")
+    queue.add_argument("--statement", type=Path)
     stage = sub.add_parser("stage", help="Reserve and export the next wave once")
     stage.add_argument("--statement", type=Path, required=True)
-    stage.add_argument("--compare-holds", action="store_true",
-                       help="Explicitly start one conditional comparison after all initial drafts were held")
+    mode = stage.add_mutually_exclusive_group()
+    mode.add_argument("--compare-holds", action="store_true",
+                      help="Explicitly start one conditional comparison after all initial drafts were held")
+    mode.add_argument("--article", metavar="ORDER", action="append",
+                      help="Select a reviewed article and wave from queue. Repeat for up to 8 articles.")
     done = sub.add_parser("collect", help="Import a completed job checked by the operator")
     done.add_argument("--input", type=Path, required=True)
     done.add_argument("--output", type=Path)
     done.add_argument("--errors", type=Path)
     done.add_argument("--confirmed-complete", action="store_true", required=True)
+    close = sub.add_parser("resolve", help="Close documented failed rows or an expired file never submitted")
+    close.add_argument("--confirmation", type=Path, required=True)
+    close.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     os.umask(0o077)
     folder = journal.private_dir()
-    cases = evidence.load_cases(journal.ROOT)
+    cases = evidence.load_cases(journal.ROOT) if args.action != "resolve" else []
+    if args.action == "queue":
+        statement = provider.parse_json(_read(args.statement)) if args.statement else None
+        ready = (folder / "usage.sqlite3").exists()
+        with (journal.open_book(folder) if ready else nullcontext((journal.fresh(), None))) as (state, _):
+            print(provider.packed({"initialized": ready, **monthly.overview(state, cases, desk.clock(), statement)}))
+        return
     with journal.open_book(folder, write=True) as (state, save), single_writer(folder):
         now = desk.clock()
         if args.action == "stage":
             statement = provider.parse_json(_read(args.statement))
-            desk.Desk(state, save, None, cases)._observe(statement)
-            files = prepare(state, cases, statement, desk.clock(), compare_holds=args.compare_holds)
+            work = desk.Desk(state, save, None, cases)
+            work.expire()
+            work._observe(statement)
+            files = prepare(state, cases, statement, desk.clock(), compare_holds=args.compare_holds,
+                            article=args.article)
             save()  # A lost file is not permission to release or recreate the order.
             for key, data in files.items():
                 record = state["operator"][key]
@@ -178,6 +200,10 @@ def main():
                 with path.open("xb") as stream:
                     stream.write(data)
                 print(path.name, record["model"], len(record["members"]), record["reserveUsd"], record["submitBy"])
+        elif args.action == "resolve":
+            closure.reconcile(state, provider.parse_json(_read(args.confirmation)), _read(args.evidence), now)
+            save()
+            print("Closed without a replacement order. Retain the records and review the balance.")
         else:
             collect(state, cases, now, _read(args.input), _read(args.output) if args.output else b"",
                     _read(args.errors) if args.errors else b"")

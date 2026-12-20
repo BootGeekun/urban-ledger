@@ -75,11 +75,14 @@ def compare(state, cases, seats=2):
     cohort = [c for c in cases if journal.key(c, "decision") in state["jobs"]]
     if not 0 < seats < len(cohort):
         return None
+    identity = digest(sorted(c["evidence_id"] for c in cohort))
     scored = []
     for case in cohort:
         job = state["jobs"][journal.key(case, "decision")]
         decision = job["parts"]["decide"]
-        if job["edition"] != editorial.EDITION or decision["state"] != "complete":
+        booked_seats = job.get("seats", 2 if journal.key(case, "decision") in state.get("pilotKeys", ()) else None)
+        if (job["edition"] != editorial.EDITION or decision["state"] != "complete"
+                or job.get("cohort") != identity or booked_seats != seats):
             return None
         scored.append((editorial.score(decision["result"]), case))
     scored.sort(key=lambda row: (-row[0], int(row[1]["id"])))
@@ -90,6 +93,21 @@ def compare(state, cases, seats=2):
     return {"scores": [{"case": c["id"], "score": score} for score, c in scored],
             "suggested": expected, "independent": [c["id"] for c in others[:seats - count]],
             "local": [c["id"] for c in _choose(cohort, seats)]}
+
+
+def comparisons(state, cases):
+    """Only compare complete rounds with known seat counts and unchanged evidence."""
+    rounds = {}
+    for case in cases:
+        key = journal.key(case, "decision")
+        job = state["jobs"].get(key)
+        if not job:
+            continue
+        seats = job.get("seats", 2 if key in state.get("pilotKeys", ()) else None)
+        if seats is not None:
+            rounds.setdefault((job.get("cohort"), seats), []).append(case)
+    return [dict(seats=n, **ballot) for (_, n), members in rounds.items()
+            if (ballot := compare(state, members, n))]
 
 
 def renew_unused(state, cases, statement, now):
@@ -111,7 +129,7 @@ def renew_unused(state, cases, statement, now):
             del part["debit"], part["billed"]
 
 
-def book(state, pairs, statement, now, *, pilot=False):
+def book(state, pairs, statement, now, *, pilot=False, seats=2):
     """The caller persists even a refusal. Don't buy half a ranking experiment."""
     window = journal.observe(state, statement, now)
     if not pairs:
@@ -141,6 +159,7 @@ def book(state, pairs, statement, now, *, pilot=False):
             job["edition"] = editorial.EDITION
             if track == "decision":
                 job["cohort"] = digest(sorted(c["evidence_id"] for c, kind in group if kind == "decision"))
+                job["seats"] = seats
         else:
             if pilot:
                 candidate["pilot"] = now.isoformat()

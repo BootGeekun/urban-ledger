@@ -86,21 +86,24 @@ def issue(folder, state, save, cases, mode, statement):
     if state.get("handoff"):
         raise DraftError("Use receive to reconcile the existing reservation")
     sha, number = latest()
-    work = desk.Desk(state, save, None, cases)
+    work = desk.Desk(state, save, None, cases, now=desk.clock)
     work.expire()
-    if mode == "screen":
-        if not state.get("pilot"):
-            if work.reserve(statement, "pilot"):
-                raise DraftError("Pilot does not fit current budget or period")
     if mode != "read":
         work._observe(statement)
     address = folder / "pilot"
     certificate = (address / "receipt.b64").read_text().strip()
-    ticket = handoff.authorize(state, cases, mode, statement, sha, number, desk.clock(), certificate)
+    # Validate the local signing and receipt material before committing any
+    # new reservations. Persist the budget observation even on refusal.
+    candidate = deepcopy(state)
+    if mode == "screen" and not candidate.get("pilot"):
+        if desk.Desk(candidate, lambda: None, None, cases, now=desk.clock).reserve(statement, "pilot"):
+            raise DraftError("Pilot does not fit current budget or period")
+    ticket = handoff.authorize(candidate, cases, mode, statement, sha, number, desk.clock(), certificate)
     envelope = handoff.sign(address, ticket)
     handoff.check_signature(envelope, handoff.pin())
-    save()  # All future spenders stop here until we receive this exact reply.
     encoded = base64.b64encode(packed(envelope).encode()).decode()
+    state.update(candidate)
+    save()  # All future spenders stop here until we receive this exact reply.
     github(f"actions/workflows/{WORKFLOW}/dispatches",
            {"ref": "main", "inputs": {"operation": "pilot", "order": encoded}})
     print(f"Booked workflow number {number}. Use receive to check it.")
