@@ -207,3 +207,40 @@ class BridgeTests(unittest.TestCase):
                     bridge.accept(self.state, self.execution(ticket), NOW)
                 self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
                 self.assertNotIn("handle", self.state["jobs"][self.key])
+
+    def test_private_reference_only_allows_the_previously_accepted_get(self):
+        self.pending()
+        t = self.book("district-read")
+        client = Mock()
+        client._send.return_value = self.body | {
+            "id": RID, "object": "response", "background": True, "store": False,
+            "metadata": {"ledger": self.key}}
+        self.assertNotIn(RID, provider.packed(t))
+        private = bridge.execute(t, bridge.validate(t), client, lambda: NOW, reference=RID)
+        client._send.assert_called_once_with("/responses/" + RID)
+        bridge.accept(self.state, private, NOW)
+        self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
+        self.assertNotIn(RID, provider.packed(bridge.status(self.state, NOW)))
+
+    def test_private_reference_cannot_pay_or_read_another_response(self):
+        client = Mock()
+        paid = self.book()
+        with self.assertRaises(costs.DraftError):
+            bridge.execute(paid, bridge.validate(paid), client, lambda: NOW, reference=RID)
+        self.state = journal.fresh()
+        self.pending()
+        t = self.book("district-read")
+        for ref in ("resp_other", "secret", "resp_path/other"):
+            with self.assertRaises(costs.DraftError):
+                bridge.execute(t, bridge.validate(t), client, lambda: NOW, reference=ref)
+        client._send.assert_not_called()
+
+    def test_direct_get_failure_still_does_not_burn_the_reservation(self):
+        self.pending()
+        t = self.book("district-read")
+        client = Mock()
+        client._send.side_effect = provider.RequestError(404)
+        private = bridge.execute(t, bridge.validate(t), client, lambda: NOW, reference=RID)
+        bridge.accept(self.state, private, NOW)
+        self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("district"))
+        self.assertEqual(self.book("district-read")["parents"], [HANDLE])

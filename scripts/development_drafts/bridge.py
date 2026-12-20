@@ -90,8 +90,12 @@ def validate(ticket):
     raise DraftError("The reviewed public material changed")
 
 
-def execute(ticket, selected, client, clock, pause=sleep):
+def execute(ticket, selected, client, clock, pause=sleep, *, reference=""):
     """Do not wait on the 8h clock, repeat a POST, or print partial orders."""
+    if reference:
+        if (ticket["mode"] != "district-read" or selected != validate(ticket)
+                or digest(identifier(reference, window.locator.RESPONSE)) != selected["response"]):
+            raise DraftError("Reference does not match the accepted response")
     started = clock()
     timer = monotonic()
     reply = {"order": digest(ticket), "started": started.isoformat(), "rows": {}}
@@ -107,7 +111,8 @@ def execute(ticket, selected, client, clock, pause=sleep):
                 body = client.decide(selected[key], key)
                 row = {"state": "complete", "body": handoff.minimal(body)}
             elif step == "get":
-                row = window.retrieve(client, selected, key)
+                row = (window.poll(client, key, reference) if reference
+                       else window.retrieve(client, selected, key))
             else:
                 row = window.submit(client, selected, key)
                 # If still pending, try the original ID briefly while we have it.

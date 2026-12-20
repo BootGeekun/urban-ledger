@@ -53,6 +53,13 @@ class DraftAccessTest(unittest.TestCase):
                       "github.triggering_actor == github.actor", "github.actor_id == github.repository_owner_id",
                       "id-token: write", "persist-credentials: false", "vars.DEVELOPMENT_DRAFTS_PAUSED"):
             self.assertIn(check, workflow)
-        for danger in ("secrets.", "pull_request", "contents: write", "actions: write", "schedule:",
+        # The sole non-login value may be used only by the GET-only recovery step.
+        read = workflow.split("- name: Recover one previously accepted response", 1)[1].split("- name:", 1)[0]
+        self.assertIn("if: inputs.operation == 'receipt'", read)
+        self.assertIn("DRAFT_RECEIPT_REFERENCE: ${{ secrets.DRAFT_RECEIPT_REFERENCE }}", read)
+        self.assertEqual(workflow.count("secrets."), 1)
+        self.assertNotIn("secrets", workflow.replace(read, ""))
+        self.assertNotIn("secrets[", read)
+        for danger in ("pull_request", "contents: write", "actions: write", "schedule:",
                        "OPENAI_ISSUE_", "OPENAI_REPAIR_", "OPENAI_API_KEY"):
             self.assertNotIn(danger, workflow)

@@ -82,7 +82,9 @@ def download(run_id, archive_file=None):
         return archive.read(info)
 
 
-def issue(folder, state, save, cases, mode, statement, *, order=None, allow_rewrite=False):
+def issue(folder, state, save, cases, mode, statement, *, order=None, allow_rewrite=False, recover=False):
+    if recover and mode != "district-read":
+        raise DraftError("Only a signed read can recover a private response")
     if state.get("handoff"):
         raise DraftError("Use receive to reconcile the existing reservation")
     sha, number = latest()
@@ -112,7 +114,7 @@ def issue(folder, state, save, cases, mode, statement, *, order=None, allow_rewr
     state.update(candidate)
     save()  # All future spenders stop here until we receive this exact reply.
     github(f"actions/workflows/{WORKFLOW}/dispatches",
-           {"ref": "main", "inputs": {"operation": "pilot", "order": encoded}})
+           {"ref": "main", "inputs": {"operation": "receipt" if recover else "pilot", "order": encoded}})
     print(f"Booked workflow number {number}. Use receive to check it.")
 
 
@@ -169,11 +171,14 @@ def receive(folder, state, save, cases, archive_file=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("enroll", "screen", "submit", "read", "receive", "standard", "district-status", "district-local-read", *handoff.DISTRICT))
+    parser.add_argument("--recover", action="store_true", help="GET one matching receipt using its private reference")
     parser.add_argument("--order", help="One current district reading from district queue")
     parser.add_argument("--allow-rewrite", action="store_true")
     parser.add_argument("--statement", type=Path)
     parser.add_argument("--archive", type=Path, help="Original GitHub artifact ZIP for receive")
     args = parser.parse_args()
+    if args.recover and args.mode != "district-read":
+        parser.error("Only district-read takes --recover")
     if args.archive and args.mode != "receive":
         parser.error("Only receive takes an artifact ZIP")
     if bool(args.statement) != (args.mode in ("screen", "submit", "standard", "district-8h", "revision-trial")):
@@ -207,7 +212,7 @@ def main():
                 journal.private_location(args.statement, journal.ROOT)
                 statement = parse_json(args.statement.read_bytes())
             issue(folder, state, save, cases, args.mode, statement, order=args.order,
-                  allow_rewrite=args.allow_rewrite)
+                  allow_rewrite=args.allow_rewrite, recover=args.recover)
 
 
 if __name__ == "__main__":
