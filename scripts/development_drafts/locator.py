@@ -14,6 +14,10 @@ RESPONSE = r"resp_[A-Za-z0-9_-]{1,176}"
 LIFETIME = 86400
 
 
+class ListingError(RequestError):
+    """The expected file could not be identified before downloading content."""
+
+
 def _send(client, endpoint, **kwargs):
     try:
         return client._send(endpoint, **kwargs)
@@ -65,14 +69,20 @@ def save(client, trace: str, response_id: str) -> str:
     return digest(file_id)
 
 
-def retrieve(client, trace: str, file_digest: str, response_digest: str) -> str:
-    """GET only. Never read a file chosen by filename alone or fall back to another ID."""
-    filename = _filename(trace)
-    identifier(file_digest, HEX)
-    identifier(response_digest, HEX)
+def _locate(client, filename, file_digest):
+    default_order = "/files?purpose=user_data&limit=100"
+    query = default_order + "&order=desc"
     suffix = ""
     for _ in range(5):
-        page = _send(client, "/files?purpose=user_data&limit=100&order=desc" + suffix)
+        try:
+            page = _send(client, query + suffix)
+        except RequestError as exc:
+            # Descending order is the default. Only the first page may try
+            # omitting the explicit order once. Never drop a cursor or purpose.
+            if exc.status != 400 or suffix:
+                raise
+            query = default_order
+            page = _send(client, query)
         if (not isinstance(page, dict) or page.get("object") != "list"
                 or not isinstance(page.get("data"), list) or len(page["data"]) > 100
                 or type(page.get("has_more")) is not bool or not all(isinstance(f, dict) for f in page["data"])):
@@ -82,17 +92,28 @@ def retrieve(client, trace: str, file_digest: str, response_digest: str) -> str:
             raise DraftError("Duplicate locator record")
         if matches:
             record = matches[0]
-            file_id = _check(record, filename)
-            raw = _send(client, "/files/" + file_id + "/content", raw=True)
-            if not isinstance(raw, bytes) or len(raw) != record["bytes"]:
-                raise DraftError("Unexpected locator size")
-            response_id = parse_json(raw).get("response_id")
-            if raw != _payload(trace, response_id) or digest(response_id) != response_digest:
-                raise DraftError("Locator does not match the order")
-            return response_id
+            return _check(record, filename), record["bytes"]
         if not page["has_more"]:
             break
         if not page["data"] or page.get("last_id") != page["data"][-1]["id"]:
             raise DraftError("Invalid locator cursor")
         suffix = "&after=" + identifier(page["last_id"], FILE)
     raise DraftError("Private locator unavailable")
+
+
+def retrieve(client, trace: str, file_digest: str, response_digest: str) -> str:
+    """GET only. Never read a file chosen by filename alone or fall back to another ID."""
+    filename = _filename(trace)
+    identifier(file_digest, HEX)
+    identifier(response_digest, HEX)
+    try:
+        file_id, size = _locate(client, filename, file_digest)
+    except DraftError as exc:
+        raise ListingError(getattr(exc, "status", None)) from None
+    raw = _send(client, "/files/" + file_id + "/content", raw=True)
+    if not isinstance(raw, bytes) or len(raw) != size:
+        raise DraftError("Unexpected locator size")
+    response_id = parse_json(raw).get("response_id")
+    if raw != _payload(trace, response_id) or digest(response_id) != response_digest:
+        raise DraftError("Locator does not match the order")
+    return response_id

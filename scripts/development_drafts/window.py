@@ -116,8 +116,10 @@ def retrieve(client, handle, trace: str) -> dict:
         rid = identifier(locator.retrieve(client, trace, handle["file"], handle["response"]), locator.RESPONSE)
         if digest(rid) != handle["response"]:
             raise DraftError("Unverified response identifier")
+    except locator.ListingError as exc:
+        return _uncertain("locator-list", exc, handle=handle)
     except Exception as exc:
-        return _uncertain("locator-read", exc, handle=handle)
+        return _uncertain("locator-content", exc, handle=handle)
     result = poll(client, trace, rid)
     if result["state"] in ("pending", "uncertain"):
         result["handle"] = handle

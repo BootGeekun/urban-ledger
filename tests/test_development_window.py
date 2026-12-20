@@ -159,3 +159,23 @@ class WindowTest(unittest.TestCase):
                              {"state": "uncertain", "reason": "retrieve", "http": 401,
                               "response_id": RID, "handle": HANDLE})
             self.client._send.assert_called_once_with(GET)
+
+    def test_locator_stage_is_fixed_and_content_400_never_retries_or_falls_back(self):
+        self.enterContext(patch.object(locator, "time", return_value=1800000000))
+        file = {"id": FID, "object": "file", "filename": f"ledger-response-{TRACE}.json",
+                "purpose": "user_data", "bytes": 100, "created_at": 1800000000, "expires_at": 1800086400}
+        listing = {"object": "list", "data": [file], "has_more": False}
+        first = call("/files?purpose=user_data&limit=100&order=desc")
+        second = call("/files?purpose=user_data&limit=100")
+        read = call(f"/files/{FID}/content", raw=True)
+        for replies, reason, calls in (
+            ([provider.RequestError(400)] * 2, "locator-list", [first, second]),
+            ([listing, provider.RequestError(400)], "locator-content", [first, read]),
+            ([provider.RequestError(400), listing, provider.RequestError(400)], "locator-content",
+             [first, second, read]),
+        ):
+            self.client._send.side_effect = replies
+            result = window.retrieve(self.client, HANDLE, TRACE)
+            self.assertEqual(result, {"state": "uncertain", "reason": reason, "http": 400, "handle": HANDLE})
+            self.assertEqual(self.client._send.call_args_list, calls)
+            self.client.reset_mock()

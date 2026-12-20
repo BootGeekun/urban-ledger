@@ -37,7 +37,8 @@ class BridgeTests(unittest.TestCase):
     def pending(self):
         ticket = self.book()
         with patch.object(window, "submit", return_value={"state": "pending", "response_id": RID,
-                                                         "handle": HANDLE}):
+                                                         "handle": HANDLE}), patch.object(
+                window, "poll", return_value={"state": "pending", "response_id": RID}):
             receipt = self.execution(ticket)
         bridge.accept(self.state, receipt, NOW)
         self.assertTrue(monthly.blocked(self.state))
@@ -157,3 +158,52 @@ class BridgeTests(unittest.TestCase):
         with self.assertRaises(costs.DraftError):
             bridge.accept(self.state, r, NOW)
         self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("decide") * 6)
+
+    def test_same_job_retrieves_same_response_before_using_a_locator(self):
+        ticket = self.book()
+        pending = {"state": "pending", "response_id": RID, "handle": HANDLE}
+        client = Mock()
+        with patch.object(window, "submit", return_value=pending) as submit, patch.object(
+                window, "poll", return_value=self.done) as get:
+            bridge.accept(self.state, self.execution(ticket, client), NOW)
+        submit.assert_called_once()
+        get.assert_called_once_with(client, self.key, RID)
+        self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
+        self.assertFalse(monthly.blocked(self.state))
+        self.assertNotIn("handle", self.state["jobs"][self.key])
+
+    def test_transient_get_failure_does_not_lose_original_ticket(self):
+        ticket = self.book()
+        pending = {"state": "pending", "response_id": RID, "handle": HANDLE}
+        with patch.object(window, "submit", return_value=pending), patch.object(
+                window, "poll", return_value={"state": "uncertain", "http": 500}):
+            bridge.accept(self.state, self.execution(ticket), NOW)
+        self.assertEqual(self.book("district-read")["parents"], [HANDLE])
+
+    def test_content_requests_accept_the_original_media_type(self):
+        client = provider.OpenAI("mock")
+        client._opener = Mock()
+        reply = client._opener.open.return_value.__enter__ = Mock()
+        client._opener.open.return_value.__exit__ = Mock()
+        reply.return_value.read.return_value = b'{}'
+        self.assertEqual(client.content("file-test"), b'{}')
+        req = client._opener.open.call_args.args[0]
+        self.assertEqual(req.get_method(), "GET")
+        self.assertEqual(req.get_header("Accept"), "*/*")
+
+    def test_initial_short_poll_keeps_locator_until_usage_is_settled(self):
+        for unpriced in (self.done | {"body": self.body | {"usage": {}}},
+                         {"state": "failed", "reason": "failed", "response_id": RID}):
+            with self.subTest(state=unpriced["state"]):
+                self.state = journal.fresh()
+                pending = {"state": "pending", "response_id": RID, "handle": HANDLE}
+                with patch.object(window, "submit", return_value=pending), patch.object(
+                        window, "poll", return_value=unpriced):
+                    bridge.accept(self.state, self.execution(self.book()), NOW)
+                self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("district"))
+                ticket = self.book("district-read")
+                self.assertEqual(ticket["parents"], [HANDLE])
+                with patch.object(window, "retrieve", return_value=self.done):
+                    bridge.accept(self.state, self.execution(ticket), NOW)
+                self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
+                self.assertNotIn("handle", self.state["jobs"][self.key])

@@ -22,6 +22,7 @@ NOW = 1_800_000_000
 RECORD = {"id": FILE_ID, "object": "file", "filename": f"ledger-response-{TRACE}.json",
           "purpose": "user_data", "created_at": NOW, "expires_at": NOW + 86400, "bytes": len(CONTENT)}
 LIST = "/files?purpose=user_data&limit=100&order=desc"
+DEFAULT_ORDER = "/files?purpose=user_data&limit=100"
 GET = f"/files/{FILE_ID}/content"
 
 
@@ -59,6 +60,31 @@ class LocatorTest(unittest.TestCase):
         self.assertEqual(locator.retrieve(self.client, *self.args), RESPONSE_ID)
         self.assertEqual(self.client._send.call_args_list,
                          [call(LIST), call(LIST + "&after=file-another"), call(GET, raw=True)])
+
+    def test_first_listing_400_can_omit_order_once_and_keeps_the_same_file_commitment(self):
+        other = RECORD | {"id": "file-unrelated"}
+        self.client._send.side_effect = [
+            provider.RequestError(400), page(other, more=True), page(RECORD), CONTENT]
+        self.assertEqual(locator.retrieve(self.client, *self.args), RESPONSE_ID)
+        self.assertEqual(self.client._send.call_args_list, [
+            call(LIST), call(DEFAULT_ORDER), call(DEFAULT_ORDER + "&after=file-unrelated"), call(GET, raw=True)])
+
+    def test_no_second_fallback_on_400_and_no_retry_on_other_errors_or_later_pages(self):
+        other = RECORD | {"id": "file-unrelated"}
+        for errors, queries, status in (
+            ([provider.RequestError(400)] * 2, [LIST, DEFAULT_ORDER], 400),
+            ([provider.RequestError(403)], [LIST], 403),
+            ([provider.RequestError(503)], [LIST], 503),
+            ([page(other, more=True), provider.RequestError(400)], [LIST, LIST + "&after=file-unrelated"], 400),
+            ([provider.RequestError(400), page(other)], [LIST, DEFAULT_ORDER], None),
+            ([provider.RequestError(400), page(RECORD | {"purpose": "batch"})], [LIST, DEFAULT_ORDER], None),
+        ):
+            self.client._send.side_effect = errors
+            with self.assertRaises(locator.ListingError) as caught:
+                locator.retrieve(self.client, *self.args)
+            self.assertEqual(caught.exception.status, status)
+            self.assertEqual(self.client._send.call_args_list, [call(q) for q in queries])
+            self.client.reset_mock()
 
     def test_validate_every_argument_before_network(self):
         for value in ("a" * 63, "A" * 64, "a" * 64 + "\n", "a" * 65, None, 1):
