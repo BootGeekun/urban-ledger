@@ -46,9 +46,18 @@ def compare(state, case):
     return revision.prepare(prior["snapshot"], case, candidate(prior))
 
 
-def row(state, case):
+def _matching_job(state, case, plan):
     job = state["jobs"].get(key(case))
+    # A name-only correction can change the input digest. Keep its billing
+    # record at the old key and bind the new review to that specific draft.
+    if not job and plan["status"] == "sources-only":
+        return previous(state, case["id"])
+    return job
+
+
+def row(state, case):
     plan = compare(state, case)
+    job = _matching_job(state, case, plan)
     item = {k: v for k, v in plan.items() if k != "payload"}
     item.update(case=case["id"], name=case["name"], reviewBy=case["reviewBy"])
     if job:
@@ -57,7 +66,7 @@ def row(state, case):
             if job.get("checkedSources") == digest(case):
                 item.update(status="sources-checked", factCheck=False)
             elif plan["status"] == "sources-only":
-                item["checkSources"] = digest([key(case), case, "checked"])
+                item["checkSources"] = digest([key(case), case, job["evidence"], "checked"])
             else:
                 item["factCheck"] = True
         return item
@@ -90,7 +99,7 @@ def check_sources(state, cases, order, now):
         raise DraftError("Wait for the private receipt or check the evidence")
     for case in cases.values():
         if row(state, case).get("checkSources") == order:
-            job = state["jobs"][key(case)]
+            job = _matching_job(state, case, compare(state, case))
             job.update(checkedSources=digest(case), checkedAt=now.isoformat())
             return
     raise DraftError("No matching source-only review")
@@ -100,7 +109,7 @@ def review(state, cases):
     """A historical response may be billable even when it is no longer current."""
     results = []
     for case in cases.values():
-        job = state["jobs"].get(key(case))
+        job = _matching_job(state, case, compare(state, case))
         article = candidate(job)
         if not article or (job["snapshot"] != case and job.get("checkedSources") != digest(case)):
             continue

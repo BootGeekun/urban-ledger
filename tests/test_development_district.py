@@ -217,3 +217,20 @@ class DistrictTests(unittest.TestCase):
         self.assertNotIn("decisionOrder", self.row())
         with self.assertRaises(costs.DraftError):
             district.approve_comparison(self.state, self.cases, STATEMENT, NOW, earlier)
+
+    def test_display_name_correction_remains_reviewable_across_claim_keys(self):
+        self.complete()
+        prior = deepcopy(self.cases["1"])
+        cases = self.cases
+        cases["1"].update(name="駅北口の広場", evidence_id=provider.digest("display-name-only"))
+        order = self.row()["checkSources"]
+        self.assertNotIn("order", self.row())
+        self.assertEqual(len(district.review(self.state, cases)["drafts"]), 1)
+        district.check_sources(self.state, cases, order, NOW)
+        self.assertEqual(self.row()["status"], "sources-checked")
+        self.assertEqual(len(district.review(self.state, cases)["drafts"]), 2)
+        self.assertEqual(len(self.state["jobs"]), 2)
+        self.assertEqual(self.state["jobs"][district.key(prior)]["snapshot"], prior)
+        cases["1"].update(areaCode="22222")
+        self.assertNotIn("checkSources", self.row())
+        self.assertEqual(len(district.review(self.state, cases)["drafts"]), 1)
