@@ -110,10 +110,13 @@ def execute(ticket, selected, client, clock, pause=sleep):
                 row = window.retrieve(client, selected, key)
             else:
                 row = window.submit(client, selected, key)
-                # No file scope? Give this same response a brief chance before
-                # returning its ID privately. Never retry an inference or upload.
-                if row.get("reason") == "locator-save":
-                    for delay in (3, 10, 20):
+                # If still pending, try the original ID briefly while we have it.
+                # A successful upload alone does not guarantee a later download.
+                # Preserve the locator for any non-terminal outcome.
+                if row["state"] == "pending" or row.get("reason") == "locator-save":
+                    for delay in (5, 12, 25):
+                        if clock() >= end or monotonic() - timer >= 420:
+                            break
                         pause(delay)
                         last = window.poll(client, key, row["response_id"])
                         if last["state"] != "pending":

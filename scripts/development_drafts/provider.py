@@ -77,7 +77,7 @@ class OpenAI:
         return cls(os.environ.get("OPENAI_API_KEY"))
 
     def _send(self, endpoint, *, body=None, request_id=None, content_type="application/json", raw=False):
-        headers = {"Authorization": "Bearer " + self._key, "Accept": "application/octet-stream" if raw else "application/json"}
+        headers = {"Authorization": "Bearer " + self._key, "Accept": "*/*" if raw else "application/json"}
         if request_id is not None:
             headers["X-Client-Request-Id"] = identifier(request_id, r"[a-f0-9]{64}")
         if body is not None:
