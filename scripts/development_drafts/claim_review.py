@@ -52,4 +52,5 @@ def reader_sections(case, article):
     return {"copy": {f: article[f] for f in PUBLIC},
             "planNotes": {k: case["facts"][k] for k in ("scale", "building", "schedule") if k in case["facts"]},
             "areaNotes": {k: lines[k] for k in lines if k in cited or k == "registry"},
+            "trendNotes": {k: v for k, v in case.get("trendNotes", {}).items() if k in cited and k in lines},
             "citations": {f: list(article["citations"][f]) for f in PUBLIC}}

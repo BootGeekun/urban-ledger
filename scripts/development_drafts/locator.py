@@ -49,6 +49,19 @@ def _check(record, filename):
     return identifier(record.get("id"), FILE)
 
 
+def probe(client):
+    """Round-trip a one-day synthetic marker before paying for background work.
+
+    Listing permission does not establish that file content is downloadable.
+    No response is requested and neither the order nor the case is attached.
+    """
+    trace = digest(["read-probe", uuid4().hex])
+    marker = "resp_probe_" + uuid4().hex
+    commitment = save(client, trace, marker)
+    if retrieve(client, trace, commitment, digest(marker)) != marker:
+        raise DraftError("Cannot verify the return channel")
+
+
 def save(client, trace: str, response_id: str) -> str:
     """Store only the request trace and response ID. Return the file ID commitment."""
     filename = _filename(trace)

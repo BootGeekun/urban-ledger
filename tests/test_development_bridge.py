@@ -1,4 +1,5 @@
 """No real service, secrets, Actions, journal, or source downloads."""
+from copy import deepcopy
 from datetime import timedelta
 from pathlib import Path
 import sys
@@ -32,7 +33,8 @@ class BridgeTests(unittest.TestCase):
                            None if mode == "district-read" else STATEMENT, SHA, 18, NOW, "certificate")
 
     def execution(self, ticket, client=None, clock=lambda: NOW):
-        return bridge.execute(ticket, bridge.validate(ticket), client or Mock(), clock, pause=Mock())
+        with patch.object(window.locator, "probe"):
+            return bridge.execute(ticket, bridge.validate(ticket), client or Mock(), clock, pause=Mock())
 
     def pending(self):
         ticket = self.book()
@@ -43,6 +45,79 @@ class BridgeTests(unittest.TestCase):
         bridge.accept(self.state, receipt, NOW)
         self.assertTrue(monthly.blocked(self.state))
         self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("district"))
+
+    def test_unreadable_handoff_stops_before_inference_and_allows_separate_batch_approval(self):
+        ticket = self.book()
+        client = Mock()
+        client._send.side_effect = provider.RequestError(400)
+        receipt = bridge.execute(ticket, bridge.validate(ticket), client, lambda: NOW)
+        self.assertEqual(receipt.get("stopped"), "preflight")
+        self.assertEqual(receipt.get("http"), 400)
+        self.assertEqual(receipt["attempted"], 0)
+        self.assertEqual([call.args[0] for call in client._send.call_args_list], ["/files"])
+        bridge.accept(self.state, receipt, NOW)
+        self.assertEqual(journal.held(self.state, NOW), (0, 0, False))
+        self.assertFalse(monthly.blocked(self.state))
+        self.assertEqual(bridge.status(self.state, NOW)["lastPreflight"]["http"], 400)
+        self.assertNotIn(self.key, self.state["jobs"])
+        self.assertEqual(district.row(self.state, self.cases["1"])["order"], self.order)
+        district.prepare(self.state, self.cases, STATEMENT, NOW, [self.order])
+
+    def test_preflight_must_finish_inside_order_window(self):
+        ticket = self.book()
+        clock = Mock(side_effect=[NOW, NOW, NOW + timedelta(minutes=30)])
+        with patch.object(window.locator, "probe") as proof, patch.object(window, "submit") as submit:
+            receipt = bridge.execute(ticket, bridge.validate(ticket), Mock(), clock)
+        self.assertEqual(receipt["stopped"], "expired")
+        self.assertEqual(receipt["attempted"], 0)
+        proof.assert_called_once()
+        submit.assert_not_called()
+        bridge.accept(self.state, receipt, NOW + timedelta(minutes=30))
+        self.assertEqual(district.row(self.state, self.cases["1"])["order"], self.order)
+        self.assertEqual(bridge.status(self.state, NOW)["lastPreflight"]["reason"], "expired")
+
+    def test_slow_preflight_stops_in_time_to_deliver_a_receipt(self):
+        ticket = self.book()
+        with patch.object(window.locator, "probe"), patch.object(window, "submit") as submit, patch.object(
+                bridge, "monotonic", side_effect=[1, 80, 81]):
+            receipt = bridge.execute(ticket, bridge.validate(ticket), Mock(), lambda: NOW)
+        self.assertEqual(receipt["attempted"], 0)
+        self.assertEqual(receipt["stopped"], "preflight-timeout")
+        submit.assert_not_called()
+        bridge.accept(self.state, receipt, NOW + timedelta(seconds=81))
+        self.assertEqual(journal.held(self.state, NOW), (0, 0, False))
+
+    def test_only_explicit_zero_attempts_can_cancel_a_preflight(self):
+        ticket = self.book()
+        client = Mock()
+        client._send.side_effect = provider.RequestError(400)
+        receipt = bridge.execute(ticket, bridge.validate(ticket), client, lambda: NOW)
+        for change in ({"attempted": 1}, {"attempted": False}, {"rows": {self.key: self.done}}):
+            with self.assertRaises(costs.DraftError):
+                bridge.accept(deepcopy(self.state), receipt | change, NOW)
+        self.assertTrue(monthly.blocked(self.state))
+        self.assertGreater(journal.held(self.state, NOW)[1], 0)
+
+    def test_failed_preflight_cannot_release_a_previously_sent_read(self):
+        self.pending()
+        ticket = self.book("district-read")
+        with patch.object(window, "retrieve", return_value=self.done), patch.object(
+                window.locator, "probe", side_effect=AssertionError):
+            receipt = bridge.execute(ticket, bridge.validate(ticket), Mock(), lambda: NOW)
+        with self.assertRaises(costs.DraftError):
+            bridge.accept(self.state, receipt | {"stopped": "preflight", "attempted": 0, "rows": {}}, NOW)
+        self.assertTrue(monthly.blocked(self.state))
+        self.assertGreater(journal.held(self.state, NOW)[1], 0)
+
+    def test_remote_duration_is_independent_of_polling_and_receipt_delays(self):
+        self.pending()
+        ticket = self.book("district-read")
+        with patch.object(window, "retrieve", return_value=self.done | {"completionSeconds": 63}):
+            receipt = self.execution(ticket)
+        bridge.accept(self.state, receipt, NOW + timedelta(hours=1))
+        stats = bridge.status(self.state, NOW + timedelta(hours=1))["district"][0]
+        self.assertEqual(stats["completionSeconds"], 63)
+        self.assertNotEqual(stats["ms"], 63000)
 
     def test_one_frozen_order_no_plaintext_no_repost_and_get_only(self):
         self.pending()

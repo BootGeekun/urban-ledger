@@ -164,6 +164,8 @@ def receive(folder, state, save, cases, archive_file=None):
             raise DraftError("Unknown cost or missing receipt. Do not repeat the request")
     else:
         print(json.dumps(report.summary(state, cases, desk.clock()), ensure_ascii=False, indent=2))
+    if receipt.get("stopped") in ("preflight", "preflight-timeout"):
+        raise DraftError("Cannot confirm file retrieval. No generation attempted. Check the Batch option separately")
     if receipt.get("stopped"):
         raise DraftError("Partial receipt recorded. Check balances before continuing")
 

@@ -101,6 +101,22 @@ def execute(ticket, selected, client, clock, pause=sleep, *, reference=""):
     timer = monotonic()
     reply = {"order": digest(ticket), "started": started.isoformat(), "rows": {}}
     end = journal.stamp(ticket["expires"])
+    if ticket["mode"] == "district-8h":
+        if clock() >= end:
+            return {**reply, "stopped": "expired", "attempted": 0, "elapsedMs": 0}
+        try:
+            window.locator.probe(client)
+            # Leave most of the 10-minute job for a slow POST, its initial
+            # GET, the locator and the encrypted receipt, even if the probe worked.
+            if monotonic() - timer >= 60:
+                return {**reply, "stopped": "preflight-timeout", "attempted": 0,
+                        "elapsedMs": round((monotonic() - timer) * 1000)}
+        except DraftError as exc:
+            reply.update(stopped="preflight", attempted=0, elapsedMs=round((monotonic() - timer) * 1000))
+            status = getattr(exc, "status", None)
+            if type(status) is int and 100 <= status <= 599:
+                reply["http"] = status
+            return reply
     for index, (key, step, _) in enumerate(ticket["requests"]):
         if clock() >= end:
             reply["stopped"] = "expired"
@@ -170,6 +186,9 @@ def _record_window(job, row, state, now):
             job.pop("stop")
         batches.settle(state, job, "district", row["body"], None, now, batch=False, eight=True)
         if "debit" in part:
+            duration = row.get("completionSeconds")
+            if row["state"] == "complete" and type(duration) in (int, float) and 0 <= duration < 253402300800:
+                part["completionSeconds"] = duration
             job.pop("handle", None)
             job.pop("issue", None)
         else:
@@ -204,6 +223,24 @@ def accept(state, receipt, now):
             or list(requests)[:len(rows)] != [k for k in requests if k in rows]
             or attempted - len(rows) not in (0, 1)):
         raise DraftError("Missing or inconsistent send record")
+    reason = receipt.get("stopped")
+    if reason in ("preflight", "preflight-timeout") or (reason == "expired" and ticket["mode"] == "district-8h"):
+        if (ticket["mode"] != "district-8h" or len(requests) != 1 or rows or attempted
+                or ("http" in receipt and (type(receipt["http"]) is not int or not 100 <= receipt["http"] <= 599))):
+            raise DraftError("Cannot certify a preflight-only receipt")
+        key, step = next(iter(requests.items()))
+        job = state["jobs"][key]
+        part = job["parts"]["district"]
+        if (step != "district" or job["channel"] != "8h" or part["state"] != "sending"
+                or "responseId" in job or "handle" in job or "debit" in part or "checks" in job):
+            raise DraftError("A previous reservation is never a preflight")
+        # The signed run made no inference attempt. Keep the failure visible
+        # without consuming the article's cross-channel deduplication key.
+        state["lastPreflight"] = {"at": when.isoformat(), "reason": reason, "http": receipt.get("http"),
+                                  "run": ticket["number"], "case": job["case"]}
+        del state["jobs"][key]
+        del state["handoff"]
+        return
     for index, (key, step) in enumerate(requests.items()):
         job = state["jobs"][key]
         if key not in rows:
@@ -247,6 +284,8 @@ def local_read(state, client, clock):
 def status(state, now):
     """Manual study report only. No locator, IDs, source text or original draft."""
     data = {**journal.snapshot(state, now), "comparison": [], "district": [], "unconfirmed": False}
+    if "lastPreflight" in state:
+        data["lastPreflight"] = state["lastPreflight"]
     for job in state["jobs"].values():
         comparison = job.get("channel") == "comparison-study"
         if not comparison and job.get("channel") != "8h":
@@ -260,6 +299,7 @@ def status(state, now):
                                        "protocol": job.get("protocol", "baseline")})
         else:
             data["district"].append({**row, "remoteRead": bool(job.get("handle")),
-                                     "checks": job.get("checks", 0)})
+                                     "checks": job.get("checks", 0),
+                                     "completionSeconds": part.get("completionSeconds")})
         data["unconfirmed"] |= part["state"] in {"unknown", "sending"}
     return data

@@ -70,7 +70,13 @@ def _result(reply, trace, rid):
     if reply.get("service_tier") != "default" or type(reply.get("usage")) is not dict:
         return _uncertain("usage", response_id=rid)
     from .handoff import minimal
-    return {"state": "complete", "response_id": rid, "body": minimal(reply)}
+    row = {"state": "complete", "response_id": rid, "body": minimal(reply)}
+    # The time of polling (or receipt import) cannot tell us when generation ended.
+    created, completed = reply.get("created_at"), reply.get("completed_at")
+    if (type(created) in (int, float) and type(completed) in (int, float)
+            and 0 < created <= completed < 253402300800):
+        row["completionSeconds"] = round(completed - created, 3)
+    return row
 
 
 def poll(client, trace, rid):

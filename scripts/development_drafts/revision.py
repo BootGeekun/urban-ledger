@@ -111,7 +111,8 @@ def prepare(previous, current, article):
         plan["affectedFields"] = [k for k in FIELDS if (changed | removed).intersection(refs[k])]
     plan["citedChanges"] = sorted(cited & (changed | removed))
     if not (changed or added or removed):
-        if plan["sourcesChanged"] or any(previous.get(k) != current.get(k) for k in ("name", "area", "reviewBy", "lines")):
+        presentation = ("name", "area", "reviewBy", "lines", "trendNotes")
+        if plan["sourcesChanged"] or any(previous.get(k) != current.get(k) for k in presentation):
             return {**plan, "status": "sources-only"}
         return {**plan, "status": "unchanged", "factCheck": False}
 

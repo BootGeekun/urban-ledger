@@ -168,6 +168,7 @@ class DistrictTests(unittest.TestCase):
             with patch.object(outlook.context_lines, "format_lines", return_value={"registry": "", "activity": ""}):
                 return outlook.snapshot(base, ref, pop, station, None)
         before = joined()
+        self.assertNotIn("trendNotes", before)
         pop["sources"] = {"release": "national change"}
         self.assertEqual(before["evidence_id"], joined()["evidence_id"])
         # Immutable historical articles are copied into the ledger before subsequent calls.
@@ -234,6 +235,23 @@ class DistrictTests(unittest.TestCase):
         cases["1"].update(areaCode="22222")
         self.assertNotIn("checkSources", self.row())
         self.assertEqual(len(district.review(self.state, cases)["drafts"]), 1)
+
+    def test_derived_comparisons_do_not_charge_again_or_expand_the_claims(self):
+        self.complete()
+        old = deepcopy(self.cases["1"])
+        c = self.cases["1"]
+        c["trendNotes"] = {"daytime": "複数年の昼間比較", "activity": "別の推移"}
+        supplied = provider.parse_json(outlook.request(c)["body"]["input"])["facts"]
+        self.assertIn(c["lines"]["daytime"], supplied["daytime"])
+        self.assertIn(c["trendNotes"]["daytime"], supplied["daytime"])
+        self.assertEqual(district.key(c), district.key(old))
+        info = self.row()
+        self.assertEqual(info["status"], "sources-only")
+        self.assertFalse({"decisionOrder", "order"}.intersection(info))
+        district.check_sources(self.state, self.cases, info["checkSources"], NOW)
+        report = district.review(self.state, self.cases)["drafts"][0]
+        self.assertEqual(report["reader"]["trendNotes"], {"daytime": "複数年の昼間比較"})
+        self.assertEqual(self.row()["status"], "sources-checked")
 
     def test_comparing_prompt_editions_does_not_authorize_a_second_order(self):
         self.complete()
