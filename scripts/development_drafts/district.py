@@ -19,8 +19,8 @@ def key(case):
     return digest(["district", outlook.EDITION, case["id"], case["evidence_id"]])
 
 
-def decision_key(plan):
-    return digest(["revision", plan["payload"]])
+def decision_key(plan, subject):
+    return digest(["revision", subject, plan["payload"]])
 
 
 def candidate(job):
@@ -62,7 +62,7 @@ def row(state, case):
                 item["factCheck"] = True
         return item
     if plan["status"] == "compare":
-        k = decision_key(plan)
+        k = decision_key(plan, key(case))
         decision = state["jobs"].get(k)
         if not decision:
             item["decisionOrder"] = k
@@ -166,7 +166,7 @@ def prepare(state, cases, statement, now, orders, *, allow_rewrite=False, channe
 def approve_comparison(state, cases, statement, now, order):
     for case in cases.values():
         plan = compare(state, case)
-        if plan.get("payload") and decision_key(plan) == order:
+        if plan.get("payload") and order and row(state, case).get("decisionOrder") == order:
             _, end = guard(state, statement, now, "decide", 1, 1)
             record(state, order, case["id"], "decide", now, end,
                    evidence=case["evidence_id"], channel="private-comparison")

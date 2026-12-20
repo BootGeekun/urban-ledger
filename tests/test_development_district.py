@@ -203,3 +203,17 @@ class DistrictTests(unittest.TestCase):
         self.cases["1"]["evidence_id"] = "f" * 64
         self.assertNotIn("checkSources", self.row())
         self.assertEqual(len(district.review(self.state, self.cases)["drafts"]), 1)
+
+    def test_decision_is_bound_to_current_subject_and_expires_after_rewrite(self):
+        self.complete()
+        for cid, case in self.cases.items():
+            case["facts"]["use"] = "住宅"
+            case["evidence_id"] = provider.digest("new" + cid)
+        earlier = self.row()["decisionOrder"]
+        self.assertNotEqual(earlier, self.row(2)["decisionOrder"])
+        self.orders = [self.row()["order"]]
+        data, = self.prepare(allow_rewrite=True).values()
+        console.collect(self.state, [], NOW, data, response(data, ARTICLE | {"demand": "不十分"}))
+        self.assertNotIn("decisionOrder", self.row())
+        with self.assertRaises(costs.DraftError):
+            district.approve_comparison(self.state, self.cases, STATEMENT, NOW, earlier)
