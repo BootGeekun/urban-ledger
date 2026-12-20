@@ -247,3 +247,146 @@ class DistrictTests(unittest.TestCase):
             with self.assertRaises(costs.DraftError):
                 outlook.validate(example(), ARTICLE | {
                     "citations": ARTICLE["citations"] | {"outlook": outlook_refs}})
+
+    def test_private_reader_copy_omits_editorial_notes_and_check_only_references(self):
+        self.complete(ARTICLE | {"check": "近道になるかどうかの確認は、経路の長さと所要時間の調査を待ちます。",
+                                 "citations": ARTICLE["citations"] | {"check": ["activity"]}})
+        for row in district.review(self.state, self.cases)["drafts"]:
+            self.assertEqual(row["status"], "private-for-review")
+            self.assertFalse(row["findings"])
+            reader = row["reader"]
+            self.assertEqual(set(reader["copy"]), {"headline", "plan", "demand", "outlook"})
+            self.assertEqual(set(reader["citations"]), set(reader["copy"]))
+            self.assertNotIn("近道", provider.packed(reader))
+            self.assertNotIn("activity", reader["areaNotes"])
+            self.assertIn("schedule", reader["planNotes"])
+            self.assertIn("registry", reader["areaNotes"])
+
+    def test_unverified_shortcut_is_held_not_rewritten_or_discarded(self):
+        self.complete(ARTICLE | {"headline": "職場から市役所へ、駅前の公園が近道に"})
+        for row in district.review(self.state, self.cases)["drafts"]:
+            self.assertEqual(row["status"], "editorial-hold")
+            self.assertIn("近道", row["article"]["headline"])
+            self.assertIsNone(row["reader"])
+            self.assertEqual([(f["field"], f["kind"]) for f in row["findings"]], [("headline", "route")])
+        self.assertEqual(self.row()["status"], "unchanged")
+        self.assertEqual(journal.held(self.state, NOW)[1], 0)
+
+    def test_generic_shop_and_uncited_source_cannot_support_a_specific_business(self):
+        self.cases["1"]["facts"].update(use="店舗の計画。", scope="【国土交通省 p.1】駅前に日用品店")
+        self.cases["2"]["facts"]["use"] = "日用品店・食料品店を置く。"
+        self.orders = [self.row(i)["order"] for i in (1, 2)]
+        self.complete(ARTICLE | {"demand": "広場に面して日用品店ができると、買い物をまとめて済ませられそうです。"})
+        records = {v["case"]["id"]: v for v in district.review(self.state, self.cases)["drafts"]}
+        self.assertEqual(records["1"]["findings"][0]["kind"], "retail")
+        self.assertIsNone(records["1"]["reader"])
+        self.assertFalse(records["2"]["findings"])
+        self.assertTrue(records["2"]["reader"])
+
+    def test_non_retail_names_and_vague_comparison_year(self):
+        self.complete(ARTICLE | {"headline": "スーパーアリーナに近い公園の休憩場所",
+                                 "outlook": "区の人口と世帯は増え、区全体の昼間人口は以前の水準を上回ります。"})
+        for row in district.review(self.state, self.cases)["drafts"]:
+            self.assertEqual([f["kind"] for f in row["findings"]], ["baseline"])
+
+    def test_editor_choice_replaces_only_the_comparison_basis(self):
+        self.complete()
+        original_book = deepcopy(self.state["jobs"])
+        proposal = district.review(self.state, self.cases)["drafts"][0]["basisTemplate"]
+        proposal["article"]["headline"] = "公園で昼休みに過ごせる場所が増えるか"
+        district.select_basis(self.state, self.cases, proposal, NOW)
+        self.assertEqual(self.state["jobs"], original_book)
+        self.assertEqual(self.row()["basis"], "selected")
+        self.assertEqual(self.row(2)["basis"], "trial")
+        self.assertNotIn("decisionOrder", self.row())
+        with self.assertRaises(costs.DraftError):
+            district.select_basis(self.state, self.cases, proposal, NOW)
+        self.cases["1"]["facts"]["use"] = "雨天用の広場"
+        self.cases["1"]["evidence_id"] = provider.digest("after")
+        plan = district.compare(self.state, self.cases["1"])
+        text = provider.packed(plan["payload"])
+        self.assertIn(proposal["article"]["headline"], text)
+        self.assertNotIn(ARTICLE["headline"], text)
+        self.assertIn("decisionOrder", self.row())
+        self.orders = [self.row()["order"]]
+        data, = self.prepare(allow_rewrite=True).values()
+        console.collect(self.state, [], NOW + timedelta(minutes=1), data, response(data, ARTICLE))
+        self.assertEqual(self.row()["basis"], "selected")
+        self.assertEqual(self.row()["record"], "complete")
+        self.assertNotIn("decisionOrder", self.row())
+        self.assertIn(proposal["article"]["headline"], provider.packed(
+            district.compare(self.state, self.cases["1"])["payload"]))
+
+    def test_checked_metadata_and_expiry_do_not_authorize_stale_selection(self):
+        self.complete()
+        proposal = district.review(self.state, self.cases)["drafts"][0]["basisTemplate"]
+        for bad in (proposal | {"case": "2"}, proposal | {"version": "other"},
+                    proposal | {"article": {**proposal["article"], "headline": "公園からの近道ができる"}},
+                    proposal | {"note": "not sent"}):
+            with self.assertRaises(costs.DraftError):
+                district.select_basis(self.state, self.cases, bad, NOW)
+        with self.assertRaises(costs.DraftError):
+            district.select_basis(self.state, self.cases, proposal, NOW + timedelta(days=1800))
+        self.cases["1"]["reviewBy"] = "2030-03-01"
+        with self.assertRaises(costs.DraftError):
+            district.select_basis(self.state, self.cases, proposal, NOW)
+        self.assertNotIn("districtBasis", self.state)
+
+    def test_held_draft_cannot_order_a_comparison_behind_the_editors_back(self):
+        self.complete(ARTICLE | {"headline": "公園に近道ができるか"})
+        self.cases["1"]["facts"]["use"] = "別施設"
+        self.cases["1"]["evidence_id"] = provider.digest("after")
+        self.assertEqual(self.row()["status"], "review-prior")
+        self.assertNotIn("decisionOrder", self.row())
+        self.assertIn("order", self.row())
+
+    def test_new_name_based_on_a_selected_article_can_be_checked_locally(self):
+        self.complete()
+        city = self.cases["1"]
+        raw = district.review(self.state, self.cases)["drafts"][0]["basisTemplate"]
+        district.select_basis(self.state, self.cases, raw, NOW)
+        for name in ("訂正先", "再訂正先"):
+            city.update(name=name, evidence_id=provider.digest(name))
+            self.assertNotIn("order", self.row())
+            district.check_sources(self.state, self.cases, self.row()["checkSources"], NOW)
+            self.assertEqual(self.row()["status"], "sources-checked")
+            current = district.review(self.state, self.cases)["drafts"][0]["basisTemplate"]
+            district.select_basis(self.state, self.cases, current, NOW)
+            self.assertNotIn("order", self.row())
+
+            self.assertEqual(self.row()["record"], "complete")
+            self.assertEqual(len(district.review(self.state, {"1": city})["drafts"]), 1)
+
+    def test_recheck_metadata_uses_paid_version_even_when_editor_keeps_earlier_basis(self):
+        self.complete()
+        city = self.cases["1"]
+        chosen = district.review(self.state, self.cases)["drafts"][0]["basisTemplate"]
+        chosen["article"]["headline"] = "今ある休憩場所を補う駅前広場"
+        district.select_basis(self.state, self.cases, chosen, NOW)
+        city.update(reviewBy="2030-03-01")
+        district.check_sources(self.state, self.cases, self.row()["checkSources"], NOW)
+        checked = district.review(self.state, self.cases)["drafts"][0]
+        self.assertTrue(checked["basisIsSelected"])
+        self.assertEqual(checked["basisTemplate"]["article"], chosen["article"])
+        city["facts"]["use"] = "劇場"
+        city["evidence_id"] = provider.digest("new")
+        self.orders = [self.row()["order"]]
+        data, = self.prepare(allow_rewrite=True).values()
+        console.collect(self.state, [], NOW, data, response(data, ARTICLE))
+        paid = journal.held(self.state, NOW)
+        for metadata in ({"reviewBy": "2030-04-01"}, {"name": "新名称", "evidence_id": provider.digest("new-name")}):
+            city.update(**metadata)
+            row = self.row()
+            self.assertEqual(row["recordReview"], "sources-only")
+            self.assertEqual(row["status"], "compare")
+            self.assertNotIn("order", row)
+            self.assertNotIn("decisionOrder", row)
+            district.check_sources(self.state, self.cases, row["checkSources"], NOW)
+            record = district.review(self.state, self.cases)["drafts"][0]
+            self.assertFalse(record["basisIsSelected"])
+            self.assertEqual(record["basisTemplate"]["article"]["headline"], ARTICLE["headline"])
+            self.assertEqual(self.row()["recordReview"], "sources-checked")
+            self.assertEqual(self.row()["status"], "compare")
+            self.assertTrue(self.row()["factCheck"])
+            self.assertEqual(district.compare(self.state, city)["basis"], "selected")
+            self.assertEqual(journal.held(self.state, NOW), paid)
