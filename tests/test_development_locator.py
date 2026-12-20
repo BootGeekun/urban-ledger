@@ -37,6 +37,34 @@ class LocatorTest(unittest.TestCase):
         self.client = Mock()
         self.args = TRACE, provider.digest(FILE_ID), provider.digest(RESPONSE_ID)
 
+    def test_round_trip_with_synthetic_file_proves_download_not_only_listing(self):
+        def exchange(endpoint, **kwargs):
+            if endpoint == "/files":
+                marker = b'Content-Type: application/json\r\n\r\n'
+                raw = kwargs['body'].split(marker)[1].split(b'\r\n')[0]
+                content = provider.parse_json(raw)
+                self.assertIn("probe", content["response_id"])
+                self.assertEqual(set(content), {"trace", "response_id"})
+                self.assertNotIn(RESPONSE_ID.encode(), raw)
+                self.raw = raw
+                self.record = RECORD | {"filename": f'ledger-response-{content["trace"]}.json', "bytes": len(raw)}
+                return self.record
+            if endpoint == LIST:
+                return page(self.record)
+            if endpoint == GET:
+                if self.refused:
+                    raise provider.RequestError(400)
+                return self.raw
+            raise AssertionError(endpoint)
+
+        self.client._send.side_effect = exchange
+        self.refused = False
+        locator.probe(self.client)
+        self.assertEqual([c.args[0] for c in self.client._send.call_args_list], ["/files", LIST, GET])
+        self.refused = True
+        with self.assertRaises(provider.RequestError):
+            locator.probe(self.client)
+
     def test_single_file_has_only_the_binding_and_expires_after_one_day(self):
         self.client._send.return_value = RECORD
         self.assertEqual(locator.save(self.client, TRACE, RESPONSE_ID), provider.digest(FILE_ID))

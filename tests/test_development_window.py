@@ -37,6 +37,16 @@ class WindowTest(unittest.TestCase):
         self.client._send.side_effect = responses
         return window.submit(self.client, self.line, TRACE)
 
+    def test_measure_completion_only_from_two_consistent_provider_times(self):
+        self.assertEqual(self.submit(COMPLETE | {"created_at": 1000, "completed_at": 1004})["completionSeconds"], 4)
+        result = self.submit(COMPLETE | {"created_at": 1000.75, "completed_at": 1004.25})
+        self.assertEqual(result["completionSeconds"], 3.5)
+        for created, completed in ((True, 200), (3, 2), (None, 10), (1234, "1250"), (0, 6)):
+            row = self.submit(COMPLETE | {"created_at": created, "completed_at": completed})
+            self.assertNotIn("completionSeconds", row)
+            self.assertEqual(row["state"], "complete")
+        self.assertNotIn("completionSeconds", self.submit(COMPLETE))
+
     def test_one_post_keeps_private_input_and_returns_only_clean_final_response(self):
         result = self.submit(COMPLETE)
         self.client._send.assert_called_once_with("/responses", request_id=TRACE, body={
