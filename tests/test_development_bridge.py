@@ -1,0 +1,159 @@
+"""No real service, secrets, Actions, journal, or source downloads."""
+from datetime import timedelta
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "scripts"), str(Path(__file__).parent)]
+
+from development_drafts import bridge, costs, district, handoff, journal, monthly, outlook, provider, window
+from test_development_district import example, response, ARTICLE
+from test_development_drafts import NOW, STATEMENT, Stub
+from test_development_window import RID, HANDLE
+
+SHA = "a" * 40
+
+
+class BridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.cases = {"1": example()}
+        self.enterContext(patch.object(outlook, "load", return_value=self.cases))
+        self.state = journal.fresh()
+        self.key = district.key(self.cases["1"])
+        self.order = district.row(self.state, self.cases["1"])["order"]
+        line = outlook.request(self.cases["1"])
+        self.body = provider.parse_json(response(provider.packed(line), ARTICLE))["response"]["body"]
+        self.body.update(service_tier="default")
+        self.done = {"state": "complete", "response_id": RID, "body": self.body}
+
+    def book(self, mode="district-8h"):
+        return bridge.book(self.state, mode, self.order if mode == "district-8h" else None,
+                           None if mode == "district-read" else STATEMENT, SHA, 18, NOW, "certificate")
+
+    def execution(self, ticket, client=None, clock=lambda: NOW):
+        return bridge.execute(ticket, bridge.validate(ticket), client or Mock(), clock, pause=Mock())
+
+    def pending(self):
+        ticket = self.book()
+        with patch.object(window, "submit", return_value={"state": "pending", "response_id": RID,
+                                                         "handle": HANDLE}):
+            receipt = self.execution(ticket)
+        bridge.accept(self.state, receipt, NOW)
+        self.assertTrue(monthly.blocked(self.state))
+        self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("district"))
+
+    def test_one_frozen_order_no_plaintext_no_repost_and_get_only(self):
+        self.pending()
+        with self.assertRaises(costs.DraftError):
+            self.book()
+        t = self.book("district-read")
+        self.assertNotIn(RID, provider.packed(t))
+        self.assertNotIn(ARTICLE["headline"], provider.packed(t))
+        with patch.object(window, "submit") as create, patch.object(window, "retrieve", return_value=self.done):
+            receipt = self.execution(t)
+            create.assert_not_called()
+        self.cases.clear()
+        bridge.accept(self.state, receipt, NOW)
+        self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
+        self.assertFalse(district.review(self.state, self.cases)["drafts"])
+        self.assertNotIn(RID, provider.packed(bridge.status(self.state, NOW)))
+        self.assertFalse(monthly.blocked(self.state))
+
+    def test_unconfirmed_locator_retains_id_and_uses_only_a_get(self):
+        t = self.book()
+        result = {"state": "uncertain", "reason": "locator-save", "http": 403, "response_id": RID}
+        with patch.object(window, "submit", return_value=result) as post, patch.object(
+                window, "poll", return_value={"state": "pending", "response_id": RID}) as get:
+            bridge.accept(self.state, self.execution(t), NOW)
+            self.assertEqual(get.call_count, 3)
+            post.assert_called_once()
+        self.assertTrue(bridge.status(self.state, NOW)["unconfirmed"])
+        with self.assertRaises(costs.DraftError):
+            self.book("district-read")
+        with patch.object(window, "poll", return_value=self.done) as read:
+            bridge.local_read(self.state, Mock(), lambda: NOW)
+            self.assertEqual(read.call_count, 1)
+        self.assertFalse(monthly.blocked(self.state))
+
+    def test_response_id_must_match_without_secrets_in_new_receipt(self):
+        self.pending()
+        t = self.book("district-read")
+        with patch.object(window, "retrieve", return_value=self.done | {"response_id": "resp_other"}):
+            with self.assertRaises(costs.DraftError):
+                bridge.accept(self.state, self.execution(t), NOW)
+        self.assertEqual(journal.held(self.state, NOW)[0], 0)
+
+    def test_bad_usage_keeps_handle_for_another_read(self):
+        self.pending()
+        bad = self.done | {"body": self.body | {"usage": {}}}
+        with patch.object(window, "retrieve", return_value=bad):
+            bridge.accept(self.state, self.execution(self.book("district-read")), NOW)
+        self.assertTrue(bridge.status(self.state, NOW)["unconfirmed"])
+        with patch.object(window, "retrieve", return_value=self.done):
+            bridge.accept(self.state, self.execution(self.book("district-read")), NOW)
+        self.assertFalse(monthly.blocked(self.state))
+        self.assertEqual(len(district.review(self.state, self.cases)["drafts"]), 1)
+
+    def test_terminal_incomplete_can_cost_tokens_but_cannot_supply_a_draft(self):
+        incomplete = self.done | {"state": "failed", "body": self.body | {"status": "incomplete"}}
+        with patch.object(window, "submit", return_value=incomplete):
+            bridge.accept(self.state, self.execution(self.book()), NOW)
+        self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
+        self.assertFalse(district.review(self.state, self.cases)["drafts"])
+
+    def test_expired_before_inference_is_not_an_unknown_charge(self):
+        client = Mock()
+        receipt = self.execution(self.book(), client, clock=lambda: NOW + timedelta(minutes=16))
+        client._send.assert_not_called()
+        bridge.accept(self.state, receipt, NOW + timedelta(minutes=16))
+        self.assertEqual(journal.held(self.state, NOW), (0, 0, False))
+
+    def test_no_mix_and_match_between_authorized_packets(self):
+        ticket = self.book()
+        for field, value in (("evidence", "a" * 64), ("mode", "revision-trial"), ("parents", [HANDLE])):
+            with self.assertRaises(costs.DraftError):
+                bridge.validate(ticket | {field: value})
+        for change in ({"number": 17}, {"sha": "b" * 40}):
+            with self.assertRaises(costs.DraftError):
+                handoff.owner_order(ticket | change, SHA, 18, NOW)
+        with self.assertRaises(costs.DraftError):
+            bridge.accept(self.state, {"order": "invalid"}, NOW)
+        self.cases["1"]["name"] = "別の町"
+        with self.assertRaises(costs.DraftError):
+            bridge.validate(ticket)
+
+    def test_six_fixture_study_once_and_no_invalid_discount(self):
+        ticket = self.book("revision-trial")
+        client = Stub()
+        r = self.execution(ticket, client)
+        self.assertEqual(len(client.traces), 6)
+        bridge.accept(self.state, r, NOW)
+        self.assertEqual(len(bridge.status(self.state, NOW)["comparison"]), 6)
+        self.assertEqual(journal.held(self.state, NOW), (600000, 0, False))
+        with self.assertRaises(costs.DraftError):
+            self.book("revision-trial")
+        with self.assertRaises(costs.DraftError):
+            costs.metered("district", self.body, batch=True, eight=True)
+        with self.assertRaises(costs.DraftError):
+            costs.metered("decide", self.body, batch=False, eight=True)
+
+    def test_unknown_request_not_free_but_unattempted_tail_is_not_charged(self):
+        client = Mock()
+        client.decide.side_effect = provider.RequestError(503)
+        r = self.execution(self.book("revision-trial"), client)
+        bridge.accept(self.state, r, NOW)
+        client.decide.assert_called_once()
+        self.assertEqual(journal.held(self.state, NOW), (0, costs.reserve("decide"), False))
+        self.assertTrue(bridge.status(self.state, NOW)["unconfirmed"])
+        self.assertTrue(monthly.blocked(self.state))
+        with self.assertRaises(costs.DraftError):
+            self.book()
+
+    def test_truncated_export_cannot_release_attempted_charges(self):
+        r = self.execution(self.book("revision-trial"), Stub())
+        r["rows"].pop(next(iter(r["rows"])))
+        r["stopped"] = "expired"
+        with self.assertRaises(costs.DraftError):
+            bridge.accept(self.state, r, NOW)
+        self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("decide") * 6)

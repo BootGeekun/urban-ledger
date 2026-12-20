@@ -43,6 +43,11 @@ jobs:
             scripts
             data/reference/development-drafts
             data/published/resident-registry
+            data/published/station-passengers
+            data/published/station-directory
+            data/published/land-station-context
+            data/published/migration-by-age
+            data/published/census-daytime
             data/published/project-history/mlit-urban-certifications
             data/published/project-history-index/mlit-urban-certifications
       - name: Check identity and read access without inference

@@ -82,13 +82,14 @@ def download(run_id, archive_file=None):
         return archive.read(info)
 
 
-def issue(folder, state, save, cases, mode, statement):
+def issue(folder, state, save, cases, mode, statement, *, order=None, allow_rewrite=False):
     if state.get("handoff"):
         raise DraftError("Use receive to reconcile the existing reservation")
     sha, number = latest()
     work = desk.Desk(state, save, None, cases, now=desk.clock)
-    work.expire()
-    if mode != "read":
+    if mode not in handoff.DISTRICT:
+        work.expire()
+    if mode not in handoff.READ_ONLY:
         work._observe(statement)
     address = folder / "pilot"
     certificate = (address / "receipt.b64").read_text().strip()
@@ -98,7 +99,13 @@ def issue(folder, state, save, cases, mode, statement):
     if mode == "screen" and not candidate.get("pilot"):
         if desk.Desk(candidate, lambda: None, None, cases, now=desk.clock).reserve(statement, "pilot"):
             raise DraftError("Pilot does not fit current budget or period")
-    ticket = handoff.authorize(candidate, cases, mode, statement, sha, number, desk.clock(), certificate)
+    if mode in handoff.DISTRICT:
+        from . import bridge
+        ticket = bridge.book(candidate, mode, order, statement, sha, number, desk.clock(), certificate,
+                             allow_rewrite=allow_rewrite)
+        bridge.validate(ticket)
+    else:
+        ticket = handoff.authorize(candidate, cases, mode, statement, sha, number, desk.clock(), certificate)
     envelope = handoff.sign(address, ticket)
     handoff.check_signature(envelope, handoff.pin())
     encoded = base64.b64encode(packed(envelope).encode()).decode()
@@ -118,7 +125,7 @@ def receive(folder, state, save, cases, archive_file=None):
         print("Workflow is pending")
         return
     if run["conclusion"] != "success":
-        if ticket["mode"] == "read":
+        if ticket["mode"] in handoff.READ_ONLY:
             del state["handoff"]
             save()
             raise DraftError("Read-only hand-off failed. A fresh read is safe")
@@ -130,13 +137,17 @@ def receive(folder, state, save, cases, archive_file=None):
         # Apply a multi-group receipt atomically. In particular a malformed
         # second group must not commit the first on a retryable read failure.
         candidate = deepcopy(state)
-        handoff.accept(candidate, cases, receipt, desk.clock())
+        if ticket["mode"] in handoff.DISTRICT:
+            from . import bridge
+            bridge.accept(candidate, receipt, desk.clock())
+        else:
+            handoff.accept(candidate, cases, receipt, desk.clock())
         path = address / f"{run['id']}-{sha256(blob).hexdigest()}.der"
         if not path.exists():
             with path.open("xb") as stream:
                 stream.write(blob)
     except Exception:
-        if ticket["mode"] == "read":
+        if ticket["mode"] in handoff.READ_ONLY:
             del state["handoff"]
             save()
             raise DraftError("Read receipt unavailable. A fresh read is safe") from None
@@ -144,26 +155,48 @@ def receive(folder, state, save, cases, archive_file=None):
     state.clear()
     state.update(candidate)
     save()
-    print(json.dumps(report.summary(state, cases, desk.clock()), ensure_ascii=False, indent=2))
+    if ticket["mode"] in handoff.DISTRICT:
+        summary = bridge.status(state, desk.clock())
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        if summary["unconfirmed"]:
+            raise DraftError("Unknown cost or missing receipt. Do not repeat the request")
+    else:
+        print(json.dumps(report.summary(state, cases, desk.clock()), ensure_ascii=False, indent=2))
     if receipt.get("stopped"):
         raise DraftError("Partial receipt recorded. Check balances before continuing")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("enroll", "screen", "submit", "read", "receive", "standard"))
+    parser.add_argument("mode", choices=("enroll", "screen", "submit", "read", "receive", "standard", "district-status", "district-local-read", *handoff.DISTRICT))
+    parser.add_argument("--order", help="One current district reading from district queue")
+    parser.add_argument("--allow-rewrite", action="store_true")
     parser.add_argument("--statement", type=Path)
     parser.add_argument("--archive", type=Path, help="Original GitHub artifact ZIP for receive")
     args = parser.parse_args()
     if args.archive and args.mode != "receive":
         parser.error("Only receive takes an artifact ZIP")
-    if bool(args.statement) != (args.mode in ("screen", "submit", "standard")):
-        parser.error("Only screen, submit and standard require --statement")
+    if bool(args.statement) != (args.mode in ("screen", "submit", "standard", "district-8h", "revision-trial")):
+        parser.error("Only new spending requires --statement")
+    if bool(args.order) != (args.mode == "district-8h") or (args.allow_rewrite and args.mode != "district-8h"):
+        parser.error("Use --order for one district-8h request only")
     os.umask(0o077)
     folder = journal.private_dir()
-    cases = evidence.load_cases(journal.ROOT)
+    if args.mode == "district-status":
+        from . import bridge
+        with journal.open_book(folder) as (state, _):
+            print(packed(bridge.status(state, desk.clock())))
+        return
     with journal.open_book(folder, write=True) as (state, save), single_writer(folder):
-        if args.mode == "enroll":
+        receiving = args.mode == "receive" and state.get("handoff", {}).get("mode") in handoff.DISTRICT
+        cases = ([] if args.mode in handoff.DISTRICT or receiving or args.mode == "district-local-read"
+                 else evidence.load_cases(journal.ROOT))
+        if args.mode == "district-local-read":
+            from . import bridge, provider
+            bridge.local_read(state, provider.OpenAI.local(), desk.clock)
+            save()
+            print(packed(bridge.status(state, desk.clock())))
+        elif args.mode == "enroll":
             certificate = handoff.recipient(folder / "pilot")
             print(sha256(base64.b64decode(certificate)).hexdigest())
         elif args.mode == "receive":
@@ -173,7 +206,8 @@ def main():
             if args.statement:
                 journal.private_location(args.statement, journal.ROOT)
                 statement = parse_json(args.statement.read_bytes())
-            issue(folder, state, save, cases, args.mode, statement)
+            issue(folder, state, save, cases, args.mode, statement, order=args.order,
+                  allow_rewrite=args.allow_rewrite)
 
 
 if __name__ == "__main__":

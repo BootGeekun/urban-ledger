@@ -1,6 +1,6 @@
 # 開発計画の読み解きと利用額の管理
 
-街模様の読者が、どの場所を選ぶか、いつ切り替えるかを決める材料を試す。原典を確認した案件から非公開の原稿を作る。下書きは公開用の JSON、PR 本文、Actions のサマリーに載せない。
+初めて地域を調べる人向けの[地域解説](#街の需要を読む非公開の試作)と、具体的な行動を検討する人向けの旧試作は別の評価対象とする。原典を確認した案件から非公開の原稿を作る。下書きは公開用の JSON、PR 本文、Actions のサマリーに載せない。
 
 ## どこで判断するか
 
@@ -31,7 +31,7 @@
 
 月末の追加確認は最後の7日間、月末とクレジット更新まで共に56時間以上あるときに限る。優先案件の未予約予定額と、深掘り3件分の6.113280ドルの大きい方を温存する。最低7.485440ドルの空きが必要。予定が未確認、他の未精算あり、4日以上の滞留がある場合は追加しない。通常と深掘りは3段階の引き渡しを考え、新規着手に84時間を残す。初回試験は選別結果の受領と最初の発注に合わせて85時間を確保する。期限をまたぐ新規の発注は次期に送る。
 
-利用量はAPIの入出力トークン数とキャッシュ内訳から計算する。推論分は出力に含む。試験の単価は [料金表](https://developers.openai.com/api/docs/pricing) と [Decisions](https://developers.openai.com/api/docs/guides/decisions) に基づく。実行前は割引前かつ高いキャッシュ書き込み単価で予約する。[Batch](https://developers.openai.com/api/docs/guides/batch) の照合後のみ標準単価の半額を適用する。税・特典・組織固有の条件は含まない。請求確定額はプロバイダーで確認する。
+利用量はAPIの入出力トークン数とキャッシュ内訳から計算する。推論分は出力に含む。試験の単価は [料金表](https://developers.openai.com/api/docs/pricing) と [Decisions](https://developers.openai.com/api/docs/guides/decisions) に基づく。実行前は割引前かつ高いキャッシュ書き込み単価で予約する。[Batch](https://developers.openai.com/api/docs/guides/batch) の照合後のみ標準単価の半額を適用する。8時間枠は別の割引で、組み合わせない。税・特典・組織固有の条件は含まない。請求確定額はプロバイダーで確認する。
 
 ## 手元の準備
 
@@ -189,7 +189,7 @@ GitHub 側は `DEVELOPMENT_DRAFTS_PAUSED=true` で新しい実行を停止する
   統計の母集団や時点は揃っていない。区の増減を事業地の変化と扱わない。
   Sol には本文と各段落の根拠を一度に依頼する。数値の再入力を避け、解釈に必要な系列を選ばせる。
   本文の構造と引用キーの検査に通っても、出典の裏付けや因果が確認されたわけではない。
-- 採用前の編集では、工期と供用の区別、既存の不足、主な利用者、場所・時間帯、代替説明、反証できる観測を点検する。
+- 採用前の編集では、工期と供用の区別、既存の不足、主な利用者、場所・時間帯、代替説明、反証できる観測を点検する。観測手順の check は内部用であり、読者向け本文は plan、demand、outlook で構成する。
   公開ファイルの生成・PR・デプロイとは独立しており、API の応答をそのまま配信しない。
 
 初期化済みの従来の非公開台帳を共用する。以下のコマンドはリポジトリ直下で実行する。
@@ -225,3 +225,48 @@ python3 -B -m development_drafts.district review --out "$PRIVATE_NEW_FILE"
 確認期限・出典・表示形式だけが変わり本文の根拠が同一なら、`queue` に `checkSources` が出る。
 担当者が新しい資料と数表を照合後、`python3 -B -m development_drafts.district confirm-sources --checked "$CHECK_SOURCES"`
 でその版に限り同じ原稿を確認用に取り出せる。元の入力や課金記録は変えず、再送もしない。
+
+### 8時間枠とBatchの使い分け
+
+| 処理 | 依頼の単位と期限 | 費用と実行方法 |
+| --- | --- | --- |
+| Python | 地域と原典、期間、前稿、差分、予約、数値表示の確認 | 取得済み資料だけで判定できるものはモデルに送らない |
+| Decisions | 前稿の見立てを変える可能性がある変更だけ。初稿・単なる全国版の更新は除外 | 4問を一度に照会。複数回答の矛盾を検知したら保留。通常の判定料金 |
+| [Background 8h](https://developers.openai.com/api/docs/guides/background) | 1件ごとに Responses に送信。受理後8時間以内の最初の応答が目標 | 対応する標準処理のモデル料金の60%。割引時間枠は公開ベータ。短期認証での検証用 |
+| [Batch 24h](https://developers.openai.com/api/docs/guides/batch) | 独立した依頼を同一モデルの JSONL にまとめる。完了したら早くても回収。24時間で未完了分は失効し得る | 対象料金の50%。承認済みの公式画面で送信。完了行だけにも課金される |
+
+待機時間は使用料の計算単位ではない。両方の割引枠には共通の投入量制限がある。
+後工程が前の結果を使う場合、依頼ごとに別の時間枠がかかる。初稿の一括処理にはBatch、
+手作業を挟みたくない単発の更新には8時間枠を検討する。どちらも監督者による予約が必要。
+同じ資料・同じ版を別経路で重ねて買わない。プロンプトの版変更では旧稿を比較不能として残し、
+`prior-edition` の発注には `--allow-rewrite` も指定する。
+
+### Actionsの役割と回収
+
+既存の所有者用 `development-drafts.yml` を使う。既定ブランチが更新された場合は新しい main をローカルに用意する。
+`district-8h` と `revision-trial` は有料の明示発注。後者は固定の架空6件を1回だけ評価し、判定の期待値は送らない。
+最新の非公開稿を送る経路は上の `compare-private` に限り、公開ワークフローには渡さない。
+通常のデータ収集や閲覧による有料呼び出しはない。公開用ファイルの生成も行わない。
+
+```sh
+export PYTHONPATH=scripts
+python3 -B -m development_drafts.pilot district-8h --order "$ORDER" --statement "$STATEMENT"
+# Actionsの完了後、その実行の受領票を回収
+python3 -B -m development_drafts.pilot receive
+python3 -B -m development_drafts.pilot district-status
+# remoteRead が true のときのみ、同じ応答をGETで照会
+python3 -B -m development_drafts.pilot district-read
+# そのActionsが完了したら再び受領票を回収
+python3 -B -m development_drafts.pilot receive
+```
+
+- 実行ごとに所有者・main・コミット・実行番号・期限を照合。短期認証は毎回取得し、ランナーを待機させない。
+  提出直後も処理中なら、OpenAI の同じプロジェクト内に応答IDと照合値だけのファイルを最長1日保存する。
+  公開の入力にはファイルと応答の照合値だけを渡し、照合が取れた1件だけ読む。
+  `store:false` でもバックグラウンド処理のために一時保存が生じる。結果や受領票が1日残る保証はない。早めに回収する。
+- 照合用ファイルを書けない場合のみ短い再照会を行う。照合不能時に自動で別経路へ送らない。
+  既存のローカル読取権限を持つ担当者は、受領した元IDを使う `pilot district-local-read` でもGETだけ実行可能。
+  不明な費用は予約を保持し、読取専用の `district-status` で確認する。明示的に未試行の後続依頼だけ予約を戻す。
+  失敗応答でも照合可能な利用明細があれば精算し、記事には使わない。
+- 判定の対照試験では `python3 -B -m development_drafts.pilot revision-trial --statement "$STATEMENT"` の後に
+  同じ `receive` と `district-status` で結果を確認する。試験の一致率を実運用の精度とみなさない。
