@@ -39,6 +39,7 @@ class Desk:
             raise DraftError("Duplicate projects")
 
     def _observe(self, statement):
+        journal.require_settled_districts(self.state)
         if self.state.get("handoff"):
             raise DraftError("Reconcile the earlier remote operation first")
         window = journal.observe(self.state, statement, self.now())
@@ -61,7 +62,8 @@ class Desk:
         metadata = remote.get("metadata")
         trace = metadata.get("ledger") if type(metadata) is dict else None
         group = self.state["groups"].get(trace) if type(trace) is str else None
-        if (not group or group["state"] != "sending" or remote.get("id") != batch_id):
+        if (not group or group.get("channel") == "actions-batch"
+                or group["state"] != "sending" or remote.get("id") != batch_id):
             raise DraftError("No matching unconfirmed submission")
         batches.bind(group, remote)
         group["state"] = "sent"
@@ -72,7 +74,7 @@ class Desk:
             raise DraftError("Reconcile the earlier remote operation first")
         problems = []
         for group in self.state["groups"].values():
-            if group["state"] == "sent":
+            if group["state"] == "sent" and group.get("channel") != "actions-batch":
                 try:
                     batches.reconcile(self.state, group, self.cases, self.client, self.now())
                     self.save()

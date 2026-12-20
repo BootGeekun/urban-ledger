@@ -1,4 +1,4 @@
-"""Signed orders for one 8h job, GET-only recovery, or a fixed comparison study.
+"""Signed district Batch, 8h, GET-only recovery and comparison study orders.
 
 No public workflow input contains text, a provider identifier, or a credential.
 The operator's book, not a runner's disk, owns the reservation across runs.
@@ -7,6 +7,7 @@ from datetime import timedelta
 from time import monotonic, sleep
 
 from . import batches, costs, district, handoff, journal, outlook, revision, revision_examples, revision_transfer, window
+from . import district_batch
 from .costs import DraftError
 from .provider import digest, identifier
 
@@ -29,11 +30,18 @@ def _waiting(state):
 def book(state, mode, order, statement, sha, number, now, cert, *, allow_rewrite=False):
     """Mutate only a trial copy. Pilot signs, verifies and saves it before dispatch."""
     if (state.get("handoff") or mode not in handoff.DISTRICT
-            or (mode != "district-8h" and (order or allow_rewrite))):
+            or (mode not in {"district-8h", district_batch.SUBMIT} and (order or allow_rewrite))):
         raise DraftError("Invalid or overlapping supervised wave")
     until = now + timedelta(minutes=15)
     parents = []
-    if mode == "district-8h":
+    if mode == district_batch.SUBMIT:
+        requests, deadline = district_batch.book(state, order, statement, now, allow_rewrite)
+        until = min(until, deadline)
+    elif mode == district_batch.READ:
+        if statement is not None:
+            raise DraftError("A Batch read cannot purchase a response")
+        requests, parents = [], [district_batch.pending(state)]
+    elif mode == "district-8h":
         cases = outlook.load(journal.ROOT)
         (key, step, line), deadline = district.prepare(
             state, cases, statement, now, [order], allow_rewrite=allow_rewrite, channel="8h")
@@ -66,8 +74,10 @@ def validate(ticket):
     """Recreate all content from this checked-out main. No free-form paid inputs."""
     mode, requests = ticket["mode"], ticket["requests"]
     if mode not in handoff.DISTRICT or ticket["evidence"] != digest(requests) or (
-            mode != "district-read" and ticket["parents"]):
+            mode not in handoff.READ_ONLY and ticket["parents"]):
         raise DraftError("Unexpected district operation")
+    if mode in {district_batch.SUBMIT, district_batch.READ}:
+        return district_batch.validate(ticket)
     if mode in {"revision-trial", "revision-transfer"}:
         studies = _examples(mode)
         expected = [[k, "decide", digest(plan["payload"])] for k, (_, plan, _) in studies.items()]
@@ -97,6 +107,8 @@ def execute(ticket, selected, client, clock, pause=sleep, *, reference=""):
         if (ticket["mode"] != "district-read" or selected != validate(ticket)
                 or digest(identifier(reference, window.locator.RESPONSE)) != selected["response"]):
             raise DraftError("Reference does not match the accepted response")
+    if ticket["mode"] in {district_batch.SUBMIT, district_batch.READ}:
+        return district_batch.execute(ticket, selected, client, clock)
     started = clock()
     timer = monotonic()
     reply = {"order": digest(ticket), "started": started.isoformat(), "rows": {}}
@@ -206,6 +218,9 @@ def accept(state, receipt, now):
     ticket = state["handoff"]
     if receipt.get("order") != digest(ticket):
         raise DraftError("Wrong district receipt")
+    if ticket["mode"] in {district_batch.SUBMIT, district_batch.READ}:
+        district_batch.accept(state, receipt, now)
+        return
     when = journal.stamp(receipt["started"])
     expiry = journal.stamp(ticket["expires"])
     expired_unused = (receipt.get("stopped") == "expired" and receipt.get("attempted") == 0
@@ -224,6 +239,10 @@ def accept(state, receipt, now):
             or attempted - len(rows) not in (0, 1)):
         raise DraftError("Missing or inconsistent send record")
     reason = receipt.get("stopped")
+    if (reason not in {None, "expired", "preflight", "preflight-timeout", "check-request"}
+            or reason == "check-request" and not attempted
+            or reason == "expired" and attempted != len(rows)):
+        raise DraftError("Unrecognized stop or missing attempt")
     if reason in ("preflight", "preflight-timeout") or (reason == "expired" and ticket["mode"] == "district-8h"):
         if (ticket["mode"] != "district-8h" or len(requests) != 1 or rows or attempted
                 or ("http" in receipt and (type(receipt["http"]) is not int or not 100 <= receipt["http"] <= 599))):
@@ -284,6 +303,9 @@ def local_read(state, client, clock):
 def status(state, now):
     """Manual study report only. No locator, IDs, source text or original draft."""
     data = {**journal.snapshot(state, now), "comparison": [], "district": [], "unconfirmed": False}
+    data["pendingHandoff"] = state.get("handoff", {}).get("mode")
+    data["batch"] = district_batch.status(state)
+    data["unconfirmed"] = any(not item["reconciled"] and item["state"] != "sent" for item in data["batch"])
     if "lastPreflight" in state:
         data["lastPreflight"] = state["lastPreflight"]
     for job in state["jobs"].values():

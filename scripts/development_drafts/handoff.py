@@ -17,8 +17,9 @@ from .costs import DraftError, STEPS, TRACKS
 from .provider import digest, identifier, packed, parse_json
 
 
-DISTRICT = {"district-8h": 25 * 3600, "district-read": 0, "revision-trial": 1200, "revision-transfer": 1200}
-READ_ONLY = {"district-read", "read"}
+DISTRICT = {"district-batch": 28 * 3600, "district-batch-read": 0,
+            "district-8h": 25 * 3600, "district-read": 0, "revision-trial": 1200, "revision-transfer": 1200}
+READ_ONLY = {"district-read", "district-batch-read", "read"}
 
 
 def _openssl(*args, data=b""):
@@ -105,6 +106,13 @@ def _ready(job, step):
         job["parts"][p]["state"] == "complete" for p in prereqs)
 
 
+def parent_claim(group):
+    """Only commitments, never a provider ID or an article, enter workflow inputs."""
+    return {"trace": digest(group["trace"]), "ident": digest([group.get("id"), group["input"]]),
+            "recover": group["state"] == "sending",
+            "members": {digest(cid): pair for cid, pair in group["members"].items()}}
+
+
 def describe(state, cases, mode):
     # Settling old charges must still work after withdrawal of a source.
     evidence, selected = ("", {}) if mode == "read" else seed(cases)
@@ -144,9 +152,7 @@ def describe(state, cases, mode):
     parents = []
     for trace in sorted(needed):
         g = state["groups"][trace]
-        parents.append({"trace": digest(trace), "ident": digest([g.get("id"), g["input"]]),
-                        "recover": g["state"] == "sending",
-                        "members": {digest(cid): pair for cid, pair in g["members"].items()}})
+        parents.append(parent_claim(g))
     # Commit the exact operations locally. A withdrawal after dispatch must
     # not prevent matching paid jobs or force resubmission of old text.
     booked = {digest([r for _, _, r in entries]): {r["custom_id"]: [k, s] for k, s, r in entries}
@@ -157,6 +163,8 @@ def describe(state, cases, mode):
 def authorize(state, cases, mode, statement, sha, number, now, certificate):
     if state.get("handoff"):
         raise DraftError("Reconcile the earlier remote operation first")
+    if mode != "read":
+        journal.require_settled_districts(state)
     if mode in {"submit", "standard"}:
         planner.renew_unused(state, cases, statement, now)
     plan, booked = describe(state, cases, mode)
@@ -212,10 +220,10 @@ def _parents(ticket, selected, client):
         members = parent["members"]
         trace = identifier(parent["trace"], r"[a-f0-9]{64}")
         known = identifier(parent["ident"], r"[a-f0-9]{64}")
-        if not 1 <= len(members) <= 4 or trace in results:
+        if not 1 <= len(members) <= (8 if ticket["mode"] == "district-batch-read" else 4) or trace in results:
             raise DraftError("Unexpected parent or group size")
         recover = parent.get("recover", False)
-        if recover and ticket["mode"] != "read":
+        if recover and ticket["mode"] not in READ_ONLY:
             raise DraftError("Recovery is read-only")
         remote = client.find(trace, known, recover=recover)
         if recover and remote is None:
@@ -231,7 +239,7 @@ def _parents(ticket, selected, client):
         if remote["status"] in TERMINAL:
             data = batches.lines(client, remote, members, key_of=digest)
         for cid, body in data.items():
-            if ticket["mode"] == "read":
+            if ticket["mode"] in READ_ONLY:
                 continue
             key, step = members[digest(cid)]
             case, track = selected[key]
@@ -281,7 +289,7 @@ def build(requests, selected, previous):
 
 def run_remote(ticket, cases, client, clock):
     """Called inside the owner-only workflow after checking the GitHub run number."""
-    from . import batches, costs
+    from . import costs
     selected = public_order(ticket, cases)
     parents, previous = _parents(ticket, selected, client)
     result = {"order": digest(ticket), "decisions": {}, "groups": {}, "started": clock().isoformat()}
@@ -311,7 +319,13 @@ def run_remote(ticket, cases, client, clock):
             if key not in result["decisions"]:
                 result["uncertain"] = key
             return result
-    for entries in grouped.values():
+    return submit_groups(ticket, grouped.values(), result, client, clock)
+
+
+def submit_groups(ticket, groups, result, client, clock):
+    from . import batches
+    result["attempted"] = 0
+    for entries in groups:
         rows = [r for _, _, r in entries]
         trace = digest(rows)
         try:
@@ -323,6 +337,7 @@ def run_remote(ticket, cases, client, clock):
         if clock() >= journal.stamp(ticket["expires"]):
             result["stopped"] = "expired"
             return result
+        result["attempted"] += 1
         try:
             response = client.submit(input_id, trace)
             batches.bind({"trace": trace, "input": input_id}, response)
@@ -334,6 +349,13 @@ def run_remote(ticket, cases, client, clock):
     return result
 
 
+def _booked_step(job, step, mode):
+    if mode == "district-batch":
+        return (step == "district" and job.get("channel") == "actions-batch"
+                and job["parts"][step]["state"] == "sending" and "debit" not in job["parts"][step])
+    return _ready(job, step)
+
+
 def accept(state, cases, receipt, now):
     """Local side. Recheck everything before the caller commits the new revision."""
     from . import batches
@@ -342,13 +364,16 @@ def accept(state, cases, receipt, now):
     if not ticket or receipt.get("order") != digest(ticket):
         raise DraftError("Missing or wrong receipt")
     at = journal.stamp(receipt["started"])
-    if not journal.stamp(ticket["expires"]) - timedelta(minutes=25) <= at <= min(
-            now + timedelta(minutes=2), journal.stamp(ticket["expires"])):
+    expires = journal.stamp(ticket["expires"])
+    unused = (ticket["mode"] == "district-batch" and receipt.get("stopped") == "expired"
+              and receipt.get("attempted") == 0 and receipt.get("groups") == {})
+    if (not expires - timedelta(minutes=25) <= at <= now + timedelta(minutes=2)
+            or (at > expires and not unused)):
         raise DraftError("Check remote start time")
     lookup = {c["id"]: c for c in cases}
     jobs = state["jobs"]
     mode = ticket["mode"]
-    if mode == "read":
+    if mode in {"read", "district-batch-read"}:
         if set(receipt["parents"]) != {p["trace"] for p in ticket["parents"]}:
             raise DraftError("Missing parent from receipt")
         for trace, result in receipt["parents"].items():
@@ -392,7 +417,7 @@ def accept(state, cases, receipt, now):
         seen = sorted(pair for members in booked.values() for pair in members.values())
         unknown = receipt.get("uncertain")
         if (expected != seen or not receipt["groups"].keys() <= booked.keys()
-                or any(not _ready(jobs[k], s) for k, s in seen)
+                or any(not _booked_step(jobs[k], s, mode) for k, s in seen)
                 or (unknown and unknown not in booked.keys() - receipt["groups"].keys())):
             raise DraftError("Receipt differs from the booked operations")
         if not receipt.get("stopped") and len(receipt["groups"]) != len(booked):
@@ -401,6 +426,8 @@ def accept(state, cases, receipt, now):
             if trace in state["groups"]:
                 raise DraftError("Repeated Batch")
             group = {"members": members, "trace": trace, "sent": at.isoformat()}
+            if mode == "district-batch":
+                group["channel"] = "actions-batch"
             remote = receipt["groups"].get(trace)
             if remote:
                 group.update(input=identifier(remote["input_file_id"], FILE), state="sent",
