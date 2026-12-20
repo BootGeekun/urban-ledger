@@ -49,6 +49,36 @@ class SpendReport(unittest.TestCase):
             self.assertNotIn(marker, json.dumps(result))
         self.assertEqual(self.state, saved)
 
+    def test_legacy_handoff_is_unsettled_until_receipt_only_for_sent_steps(self):
+        parts = self.state["jobs"]["SECRET-KEY"]["parts"]
+        parts["write"] = {"state": "ready", "reserve": 3_000_000}
+        # A legacy handoff can have been dispatched even though its local
+        # state stays ready until receipt. The later verify step is untouched.
+        for mode in ("screen", "submit", "standard"):
+            with self.subTest(mode=mode):
+                self.state["handoff"] = {"mode": mode, "requests": [["SECRET-KEY", "write", "hash"]]}
+                r = spend.summary(self.state, NOW)
+                self.assertEqual(r["heldUsd"], "0.113400000")
+                self.assertEqual(r["unsentUsd"], "0.008000000")
+                self.assertEqual(r["unsettledUsd"], "0.105400000")
+                self.assertTrue(r["needsReconciliation"])
+                self.assertNotIn("SECRET", json.dumps(r))
+        self.state["handoff"] = {"mode": "read", "requests": []}
+        self.assertEqual(spend.summary(self.state, NOW)["unsentUsd"], "0.011000000")
+
+    def test_same_month_decrease_cannot_inflate_gap_to_target(self):
+        self.state["statement"] = {"as_of": NOW.isoformat(), "project": 2_000_000_000}
+        later = NOW + timedelta(minutes=2)
+        snap = {"as_of": later.isoformat(), "project_usd": "1.97"}
+        result = spend.summary(self.state, later, snap)
+        self.assertTrue(result["project"]["needsReview"])
+        self.assertIsNone(result["project"]["gapToTargetUsd"])
+        self.assertEqual(result["project"]["displayedUsd"], "1.970000000")
+        snap["as_of"] = JANUARY.isoformat()
+        result = spend.summary(self.state, JANUARY, snap)
+        self.assertFalse(result["project"]["needsReview"])
+        self.assertEqual(result["project"]["gapToTargetUsd"], "18.030000000")
+
     def test_previous_month_holds_not_usage_and_unsent_cancellation(self):
         job = self.state["jobs"]["SECRET-KEY"]
         job["parts"]["prepare"] = {"state": "unused", "debit": 0, "billed": JANUARY.isoformat()}
@@ -58,7 +88,7 @@ class SpendReport(unittest.TestCase):
         self.assertEqual(result["countedUsageRows"], 0)
         self.assertEqual(result["heldUsd"], "0.110400000")
         self.assertTrue(result["delayed"])
-        self.assertEqual(result["byTransport"]["other"]["estimatedUsd"], "0.000005000")
+        self.assertEqual(result["byTransport"]["unclassified"]["estimatedUsd"], "0.000005000")
 
     def test_snapshot_never_added_to_local_or_mistaken_for_permission(self):
         observation = {"as_of": NOW.isoformat(), "project_usd": "3.42"}

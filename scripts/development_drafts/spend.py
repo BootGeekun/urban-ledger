@@ -22,13 +22,16 @@ def _observation(previous, snapshot, now):
     if (at.year, at.month) != (now.year, now.month):
         return None
     total = costs.amount(snapshot["project_usd"])
+    decreased = False
     if previous:
         saved = journal.stamp(previous["as_of"])
         if saved > at or (saved == at and previous["project"] != total):
             raise costs.DraftError("Stale or conflicting project snapshot")
+        decreased = (saved.year, saved.month) == (at.year, at.month) and total < previous["project"]
     return {"source": source, "asOf": at.isoformat(), "fresh": now - at <= timedelta(hours=24),
+            "needsReview": decreased,
             "displayedUsd": costs.dollars(total), "overTarget": total > costs.TARGET,
-            "gapToTargetUsd": costs.dollars(max(0, costs.TARGET - total))}
+            "gapToTargetUsd": None if decreased else costs.dollars(max(0, costs.TARGET - total))}
 
 
 def summary(state, now, snapshot=None):
@@ -43,11 +46,14 @@ def summary(state, now, snapshot=None):
     result = journal.snapshot(state, now)
     groups = {}
     unused = unsettled = count = 0
-    for job in state["jobs"].values():
-        for part in job["parts"].values():
+    # Some orders leave a step ready until the runner's receipt arrives.
+    # Once handed off, we cannot assume that the paid call has not happened.
+    handed_off = {(key, step) for key, step, _ in state.get("handoff", {}).get("requests", [])}
+    for key, job in state["jobs"].items():
+        for step, part in job["parts"].items():
             if "debit" not in part:
                 costs.nonnegative(part["reserve"])
-                if part["state"] == "ready":
+                if part["state"] == "ready" and (key, step) not in handed_off:
                     unused += part["reserve"]
                 else:
                     unsettled += part["reserve"]
@@ -60,7 +66,7 @@ def summary(state, now, snapshot=None):
                 continue
             name = part.get("transport")
             if name not in {"batch", "8h", "decisions", "standard"}:
-                name = "other"
+                name = "unclassified"
             row = groups.setdefault(name, {"usageRows": 0, "inputTokens": 0, "cachedInputTokens": 0,
                                            "outputTokens": 0, "total": 0})
             costs.nonnegative(part["debit"])
