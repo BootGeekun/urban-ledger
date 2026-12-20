@@ -6,14 +6,15 @@ The operator's book, not a runner's disk, owns the reservation across runs.
 from datetime import timedelta
 from time import monotonic, sleep
 
-from . import batches, costs, district, handoff, journal, outlook, revision, revision_examples, window
+from . import batches, costs, district, handoff, journal, outlook, revision, revision_examples, revision_transfer, window
 from .costs import DraftError
 from .provider import digest, identifier
 
 
-def _examples():
+def _examples(mode):
+    module = {"revision-trial": revision_examples, "revision-transfer": revision_transfer}[mode]
     return {district.decision_key(plan, "study-" + name): (name, plan, expected)
-            for name, (plan, expected) in revision_examples.examples().items()}
+            for name, (plan, expected) in module.examples().items()}
 
 
 def _waiting(state):
@@ -45,14 +46,14 @@ def book(state, mode, order, statement, sha, number, now, cert, *, allow_rewrite
         parents = [window.check_handle(job["handle"])]
         requests = [[key, "get", digest(parents)]]
     else:
-        studies = _examples()
+        studies = _examples(mode)
         deadline, end = district.guard(state, statement, now, "decide", len(studies), 1)
         until = min(until, deadline)
         requests = []
         for key, (name, plan, expected) in studies.items():
             fingerprint = digest(plan["payload"])
             district.record(state, key, "test-" + name, "decide", now, end, evidence=fingerprint,
-                            channel="comparison-study", expected=expected)
+                            channel="comparison-study", expected=expected, study=mode, protocol=revision.PROTOCOL)
             requests.append([key, "decide", fingerprint])
     ticket = {"sha": sha, "number": number, "mode": mode, "requests": requests, "parents": parents,
               "recipient": cert, "expires": until.isoformat(), "evidence": digest(requests)}
@@ -67,8 +68,8 @@ def validate(ticket):
     if mode not in handoff.DISTRICT or ticket["evidence"] != digest(requests) or (
             mode != "district-read" and ticket["parents"]):
         raise DraftError("Unexpected district operation")
-    if mode == "revision-trial":
-        studies = _examples()
+    if mode in {"revision-trial", "revision-transfer"}:
+        studies = _examples(mode)
         expected = [[k, "decide", digest(plan["payload"])] for k, (_, plan, _) in studies.items()]
         if requests != expected or not 1 <= len(requests) <= 8:
             raise DraftError("Unmatched comparison fixture")
@@ -254,7 +255,9 @@ def status(state, now):
         row = {"case": job["case"], "state": part["state"], "ms": part.get("elapsedMs"),
                "usage": part.get("usage"), "issue": job.get("issue"), "reason": job.get("stop")}
         if comparison:
-            data["comparison"].append({**row, "expected": job["expected"], "actual": part.get("result")})
+            data["comparison"].append({**row, "expected": job["expected"], "actual": part.get("result"),
+                                       "study": job.get("study", "revision-trial"),
+                                       "protocol": job.get("protocol", "baseline")})
         else:
             data["district"].append({**row, "remoteRead": bool(job.get("handle")),
                                      "checks": job.get("checks", 0)})

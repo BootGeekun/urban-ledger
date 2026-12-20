@@ -17,7 +17,7 @@ from .costs import DraftError, STEPS, TRACKS
 from .provider import digest, identifier, packed, parse_json
 
 
-DISTRICT = {"district-8h": 25 * 3600, "district-read": 0, "revision-trial": 1200}
+DISTRICT = {"district-8h": 25 * 3600, "district-read": 0, "revision-trial": 1200, "revision-transfer": 1200}
 READ_ONLY = {"district-read", "read"}
 
 

@@ -181,7 +181,7 @@ def main():
         parser.error("Only district-read takes --recover")
     if args.archive and args.mode != "receive":
         parser.error("Only receive takes an artifact ZIP")
-    if bool(args.statement) != (args.mode in ("screen", "submit", "standard", "district-8h", "revision-trial")):
+    if bool(args.statement) != (args.mode in ("screen", "submit", "standard", "district-8h", "revision-trial", "revision-transfer")):
         parser.error("Only new spending requires --statement")
     if bool(args.order) != (args.mode == "district-8h") or (args.allow_rewrite and args.mode != "district-8h"):
         parser.error("Use --order for one district-8h request only")

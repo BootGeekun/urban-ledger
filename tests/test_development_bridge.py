@@ -244,3 +244,18 @@ class BridgeTests(unittest.TestCase):
         bridge.accept(self.state, private, NOW)
         self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("district"))
         self.assertEqual(self.book("district-read")["parents"], [HANDLE])
+
+    def test_held_out_comparisons_cannot_be_swapped_for_training_examples(self):
+        ticket = self.book("revision-transfer")
+        self.assertEqual(len(ticket["requests"]), 6)
+        with self.assertRaises(costs.DraftError):
+            bridge.validate(ticket | {"mode": "revision-trial"})
+        bridge.accept(self.state, self.execution(ticket, Stub()), NOW)
+        comparisons = bridge.status(self.state, NOW)["comparison"]
+        self.assertEqual({x["study"] for x in comparisons}, {"revision-transfer"})
+        self.assertEqual({x["protocol"] for x in comparisons}, {"delta-v2"})
+        first = self.book("revision-trial")
+        self.assertTrue({t[0] for t in first["requests"]}.isdisjoint(t[0] for t in ticket["requests"]))
+        bridge.accept(self.state, self.execution(first, Stub()), NOW)
+        with self.assertRaises(costs.DraftError):
+            self.book("revision-transfer")
