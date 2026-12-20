@@ -86,7 +86,9 @@ def snapshot(case, ref, population, signal, daytime):
     lines = context_lines.format_lines(population, signal, daytime)
     if not {"registry", "activity"} <= lines.keys():
         return None
+    trends = {k: v for k, v in context_lines.format_trends(signal, daytime).items() if k in lines}
     return {**identity, "sources": sources, "evidence_id": digest(identity),
+            **({"trendNotes": trends} if trends else {}),
             "reviewBy": ref["reviewBy"], "signalKind": signal["kind"], "lines": lines}
 
 
@@ -139,7 +141,8 @@ INSTRUCTIONS = (
     "地区特有の見立てと根拠がそろえばcandidate。根拠が足りなければholdとし、"
     "編集メモを含む全欄を空文字、引用を空配列にする。同じ用途の既存ビルや既存の人通りがある場合、"
     "施設が一つ増えるだけでなく、地区で過ごす時間や用事がどう変わりそうかに踏み込む。"
-    "どの街にも当てはまる結びを避ける。"
+    "複数年の変化があれば、水準と増減の速さを区別する。増加幅が縮んでも減少とは書かない。"
+    "開発前からの動きが、計画のどの用途を支え得るのかを、地域に即して説明する。"
 )
 HINTS = {
     "headline": ("地名と主な開発内容を含む六〜四十字の見出し。脇役の設備だけを取り上げない。"),
@@ -169,13 +172,16 @@ def request(case):
         **{field: {"type": "string", "description": hint} for field, hint in HINTS.items()},
         "citations": _object(dict.fromkeys(FIELDS, references)),
     })
+    # Keep the comparison with its original reference. A fact may describe
+    # a high level even though the recent change is negative, and vice versa.
+    notes = {k: line + case.get("trendNotes", {}).get(k, "") for k, line in case["lines"].items()}
     body = {
         "model": costs.SOL, "tools": [], "store": False,
         "max_output_tokens": OUTPUT_BOUND, "reasoning": {"effort": "low"},
         "prompt_cache_options": {"mode": "explicit"},
         "instructions": INSTRUCTIONS,
         "input": packed({"name": case["name"], "area": case["area"],
-                         "facts": {**case["facts"], **case["lines"]}}),
+                         "facts": {**case["facts"], **notes}}),
         "text": {"format": {"type": "json_schema", "strict": True, "name": "area_demand",
                             "schema": schema}},
     }

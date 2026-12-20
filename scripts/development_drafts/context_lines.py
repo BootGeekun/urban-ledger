@@ -117,3 +117,60 @@ def format_lines(population, signal, daytime) -> dict[str, str]:
         if line and len(line) <= MAX_LINE:
             lines[key] = line
     return lines
+
+
+def _rate(before, after):
+    """Percentage change for positive counts. Round half up to one decimal."""
+    if before == after:
+        return "増減なし"
+    # Tenths of a percent, using only integers to keep rounding reproducible.
+    tenths = (abs(after - before) * 2000 + before) // (2 * before)
+    direction = "増" if after > before else "減"
+    if not tenths:
+        return "0.1%未満の" + direction
+    return f"{tenths // 10}.{tenths % 10}%{direction}"
+
+
+def _history(table):
+    years, rows = table["periods"], table["series"]
+    kind = table["kind"]
+    count, gap = (2, 5) if kind == "daytime" else (3, 1)
+    recent = years[-count:]
+    if len(recent) < count or any(int(b) - int(a) != gap for a, b in zip(recent, recent[1:])):
+        return
+    values = {r["label"].split("（")[0]: r["values"][-count:] for r in rows}
+    if any(type(n) is not int for window in values.values() for n in window):
+        return
+    if kind == "station_passengers":
+        first, before, last = rows[0]["values"][-3:]
+        if min(first, before, last) <= 0:
+            return
+        trend = (f"1日平均乗降の前年度比は、{recent[1]}年度は{_rate(first, before)}、"
+                 f"{recent[2]}年度は{_rate(before, last)}でした。")
+        if "2019" in years[:-2]:
+            base = rows[0]["values"][years.index("2019")]
+            if type(base) is int and base > 0:
+                trend += f"{recent[2]}年度は2019年度比で{_rate(base, last)}です。"
+        return trend
+    if kind == "domestic_migration":
+        counts = "、".join(f"{y}年は{_migration(n)}" for y, n in zip(recent, values["20代"], strict=True))
+        return f"{table['area']}全体で、20代の国内移動は{counts}でした。"
+    if kind == "daytime" and min(min(nums) for nums in values.values()) >= 0:
+        day0, day = values["昼間人口"]
+        night0, night = values["常住人口"]
+        comparison = (f"昼間人口が常住人口を{abs(day - night):,}人{'上回' if day > night else '下回'}りました"
+                      if day != night else "昼間人口と常住人口の差は0人です")
+        return (f"国勢調査の{recent[0]}年から{recent[1]}年にかけて、昼間人口は{_delta(day - day0, '人')}、"
+                f"常住人口は{_delta(night - night0, '人')}でした。{recent[1]}年は{comparison}。")
+
+
+def format_trends(signal, daytime=None):
+    """Optional comparisons accompany a validated, dated note for that exact source."""
+    checked = format_lines(None, signal, daytime)
+    notes = {}
+    for key, table in (("activity", signal), ("daytime", daytime)):
+        if key in checked:
+            note = _history(table)
+            if note and len(note) <= MAX_LINE:
+                notes[key] = note
+    return notes

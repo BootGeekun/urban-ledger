@@ -6,7 +6,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from development_drafts.context_lines import format_lines
+from development_drafts.context_lines import format_lines, format_trends
 from development_drafts.demography import inspect_area
 from development_drafts.near_demand import inspect_signal
 
@@ -74,6 +74,49 @@ class ContextLineTests(unittest.TestCase):
         line = format_lines(None, station([None, 2, 3]), None)["activity"]
         self.assertNotIn("2019", line)
         self.assertIn("増え", line)
+
+    def test_rates_compare_consecutive_years_not_the_increase_in_passenger_numbers(self):
+        data = station([71205, 53151, 58868, 59492], ["2019", "2022", "2023", "2024"])
+        saved = deepcopy(data)
+        result = format_trends(data)["activity"]
+        self.assertEqual(data, saved)
+        for part in ("2023年度は10.8%増", "2024年度は1.1%増", "前年度比", "2019年度比で16.4%減"):
+            self.assertIn(part, result)
+        for values in ([0, 200, 300], [True, 200, 300], [100, None, 300], [100, 200, 0]):
+            self.assertEqual(format_trends(station(values, ["2020", "2021", "2022"])), {})
+        self.assertEqual(format_trends(station([5, 10, 20])), {})  # missing intervening years
+        tiny = format_trends(station([5000, 5001, 5001], ["2021", "2022", "2023"]))["activity"]
+        self.assertIn("0.1%未満の増", tiny)
+        self.assertIn("2023年度は増減なし", tiny)
+        self.assertNotIn("0.0%増", tiny)
+
+    def test_migration_keeps_the_sign_of_each_year_and_uses_the_named_series(self):
+        data = table("domestic_migration", ["2023", "2024", "2025"], ("20代", [-348, -648, -747]),
+                     ("全年齢", [1269, 609, 504]))
+        result = format_trends(data)["activity"]
+        self.assertIn("20代", result)
+        for year, count in ((2023, 348), (2024, 648), (2025, 747)):
+            self.assertIn(f"{year}年は{count}人の転出超過", result)
+        data["series"][0]["values"] = [30, 0, -20]
+        result = format_trends(data)["activity"]
+        self.assertIn("30人の転入超過", result)
+        self.assertIn("差し引き0人", result)
+        data["series"][1]["values"][0] = None
+        self.assertEqual(format_trends(data), {})
+
+    def test_census_separates_current_day_night_gap_and_change_over_five_years(self):
+        census = table("daytime", ["2015", "2020"], ("常住人口", [300, 360]), ("昼間人口", [500, 400]))
+        trend = format_trends(census)["activity"]
+        for part in ("昼間人口は100人減", "常住人口は60人増", "40人", "上回"):
+            self.assertIn(part, trend)
+        self.assertEqual(format_trends(station([2, 3, 4]), dict(census, areaCode="40133")), {})
+        for values in ([None, 400], [-5, 400], [100, None]):
+            census["series"][1]["values"] = values
+            self.assertEqual(format_trends(census), {})
+        census["series"][1]["values"] = [600, 360]
+        self.assertIn("差は0人", format_trends(census)["activity"])
+        census["periods"] = ["2010", "2020"]
+        self.assertEqual(format_trends(census), {})
 
     def test_latest_migration_levels_are_not_annual_changes(self):
         data = table("domestic_migration", ["2024", "2025"],
