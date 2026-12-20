@@ -190,3 +190,20 @@ class BridgeTests(unittest.TestCase):
         req = client._opener.open.call_args.args[0]
         self.assertEqual(req.get_method(), "GET")
         self.assertEqual(req.get_header("Accept"), "*/*")
+
+    def test_initial_short_poll_keeps_locator_until_usage_is_settled(self):
+        for unpriced in (self.done | {"body": self.body | {"usage": {}}},
+                         {"state": "failed", "reason": "failed", "response_id": RID}):
+            with self.subTest(state=unpriced["state"]):
+                self.state = journal.fresh()
+                pending = {"state": "pending", "response_id": RID, "handle": HANDLE}
+                with patch.object(window, "submit", return_value=pending), patch.object(
+                        window, "poll", return_value=unpriced):
+                    bridge.accept(self.state, self.execution(self.book()), NOW)
+                self.assertEqual(journal.held(self.state, NOW)[1], costs.reserve("district"))
+                ticket = self.book("district-read")
+                self.assertEqual(ticket["parents"], [HANDLE])
+                with patch.object(window, "retrieve", return_value=self.done):
+                    bridge.accept(self.state, self.execution(ticket), NOW)
+                self.assertEqual(journal.held(self.state, NOW), (4200000, 0, False))
+                self.assertNotIn("handle", self.state["jobs"][self.key])

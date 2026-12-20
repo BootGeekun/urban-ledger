@@ -121,7 +121,9 @@ def execute(ticket, selected, client, clock, pause=sleep):
                         last = window.poll(client, key, row["response_id"])
                         if last["state"] != "pending":
                             if last["state"] != "uncertain":
-                                row = last
+                                # A terminal status need not include verifiable usage.
+                                # Only the local settlement may release this handle.
+                                row = last | ({"handle": row["handle"]} if "handle" in row else {})
                             break
             reply["rows"][key] = {**row, "elapsedMs": round((monotonic() - before) * 1000)}
             if step == "decide":
