@@ -70,6 +70,11 @@ def _prepare(state, cases, statement, now, compare_holds, article):
                 raise costs.DraftError("Check reserved input and price")
             row = editorial.request(case, track, step, prev, edition=edition)
             grouped[row["body"]["model"]].append((key, step, row))
+    return book_files(state, grouped, now, deadline)
+
+
+def book_files(state, grouped, now, deadline):
+    """Register exact files on the caller's trial state before any delivery."""
     if not grouped:
         raise costs.DraftError("No unsent review work")
     files = {}
@@ -154,6 +159,15 @@ def _read(path):
     return data
 
 
+def deliver(folder, files, state):
+    for key, data in files.items():
+        record = state["operator"][key]
+        path = folder / f"input-{key}.jsonl"
+        with path.open("xb") as stream:
+            stream.write(data)
+        print(path.name, record["model"], len(record["members"]), record["reserveUsd"], record["submitBy"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -194,12 +208,7 @@ def main():
             files = prepare(state, cases, statement, desk.clock(), compare_holds=args.compare_holds,
                             article=args.article)
             save()  # A lost file is not permission to release or recreate the order.
-            for key, data in files.items():
-                record = state["operator"][key]
-                path = folder / f"input-{key}.jsonl"
-                with path.open("xb") as stream:
-                    stream.write(data)
-                print(path.name, record["model"], len(record["members"]), record["reserveUsd"], record["submitBy"])
+            deliver(folder, files, state)
         elif args.action == "resolve":
             closure.reconcile(state, provider.parse_json(_read(args.confirmation)), _read(args.evidence), now)
             save()

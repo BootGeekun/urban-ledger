@@ -60,7 +60,8 @@ def overview(state, cases, now, statement=None):
              cid for cid, (k, s) in group["members"].items() if "debit" not in jobs[k]["parts"][s])}
         for sha, group in state.get("operator", {}).items() if not report.reconciled(state, group)]
     result["priorEvidenceToCheck"] = sorted({j["case"] for j in jobs.values()
-                                             if not desk._current(j, live)}, key=int)
+                                             if j["track"] not in {"district", "revision"}
+                                             and not desk._current(j, live)}, key=int)
     result["cases"] = []
     in_progress = {k for k, j in jobs.items() if any("debit" not in p for p in j["parts"].values())}
     comparisons = {jobs[k]["priorHold"]: jobs[k] for k in state.get("comparison", ())}

@@ -1,0 +1,212 @@
+"""Private district readings. No autonomous scheduling, publishing or resubmission."""
+import argparse
+from contextlib import nullcontext
+from copy import deepcopy
+from datetime import timedelta
+import os
+from pathlib import Path
+import sys
+
+from . import batches, console, costs, desk, journal, monthly, outlook, provider, revision
+from .__main__ import single_writer
+from .costs import DraftError
+from .provider import digest, packed
+
+
+def key(case):
+    # The transport is intentionally absent. A request awaiting an 8h receipt
+    # must block the same article in a Dashboard file, including next month.
+    return digest(["district", outlook.EDITION, case["id"], case["evidence_id"]])
+
+
+def decision_key(plan):
+    return digest(["revision", plan["payload"]])
+
+
+def candidate(job):
+    if job and not job.get("stop") and job["edition"] == outlook.EDITION:
+        part = job["parts"]["district"]
+        if part["state"] == "complete" and "debit" in part:
+            article = part["result"]
+            if article.get("verdict") == "candidate":
+                return article
+    return None
+
+
+def previous(state, cid):
+    jobs = (j for j in state["jobs"].values() if j["track"] == "district"
+            and j["case"] == cid and candidate(j))
+    return max(jobs, key=lambda j: journal.stamp(j["start"]), default=None)
+
+
+def compare(state, case):
+    prior = previous(state, case["id"])
+    if not prior:
+        return {"status": "first-district-reading", "factCheck": True, "payload": None}
+    return revision.prepare(prior["snapshot"], case, candidate(prior))
+
+
+def row(state, case):
+    job = state["jobs"].get(key(case))
+    plan = compare(state, case)
+    item = {k: v for k, v in plan.items() if k != "payload"}
+    item.update(case=case["id"], name=case["name"], reviewBy=case["reviewBy"])
+    if job:
+        item["record"] = job.get("stop") or job["parts"]["district"]["state"]
+        return item
+    if plan["status"] == "compare":
+        k = decision_key(plan)
+        decision = state["jobs"].get(k)
+        if not decision:
+            item["decisionOrder"] = k
+        else:
+            part = decision["parts"]["decide"]
+            item["triage"] = part.get("result", {}).get("priority", "review")
+    if plan["status"] in {"first-district-reading", "compare", "too-large"}:
+        # Approval binds the actual prompt as well as the underlying geography.
+        item["order"] = digest([key(case), outlook.request(case)])
+    return item
+
+
+def queue(state, cases, now):
+    rows = [row(state, case) for case in cases.values()]
+    missing = sorted({j["case"] for j in state["jobs"].values()
+                      if j["track"] == "district" and j["case"] not in cases})
+    return {**journal.snapshot(state, now), "dryRun": True, "blocked": monthly.blocked(state),
+            "reservePerReadingUsd": costs.dollars(costs.reserve("district")),
+            "unavailable": missing, "cases": rows}
+
+
+def review(state, cases):
+    """A historical response may be billable even when it is no longer current."""
+    results = []
+    for case in cases.values():
+        job = state["jobs"].get(key(case))
+        article = candidate(job)
+        if not article or job["snapshot"] != case:
+            continue
+        checked = outlook.validate(case, {k: v for k, v in article.items() if k != "evidence"})
+        if checked != article:
+            raise DraftError("Check the private district record")
+        results.append({"status": "private-for-review", "case": case, "article": article})
+    return {"edition": outlook.EDITION, "drafts": results}
+
+
+def guard(state, statement, now, step, n, hours):
+    if (monthly.blocked(state) or not 1 <= n <= 8
+            or any(p["state"] == "ready" for j in state["jobs"].values() for p in j["parts"].values())):
+        raise DraftError("Reconcile prior work or check order count")
+    space = journal.observe(state, statement, now)
+    if (space["defer"] or space["over"] or space["available"] < n * costs.reserve(step)):
+        raise DraftError("Not enough confirmed room")
+    deadline = min(now + timedelta(minutes=20), journal.stamp(statement["as_of"]) + timedelta(days=1))
+    if deadline <= now or deadline + timedelta(hours=hours) >= space["end"]:
+        raise DraftError("Refresh the statement or wait for the next period")
+    return deadline, space["end"]
+
+
+def record(state, k, cid, step, start, end, **fields):
+    if k in state["jobs"]:
+        raise DraftError("Do not repeat an existing request")
+    part = {"state": "sending", "sent": start.isoformat(), "reserve": costs.reserve(step)}
+    state["jobs"][k] = {"case": cid, "track": "revision" if step == "decide" else "district",
+                        "edition": outlook.EDITION, "start": start.isoformat(), "expires": end.isoformat(),
+                        "parts": {step: part}, **fields}
+
+
+def prepare(state, cases, statement, now, orders, *, allow_rewrite=False, channel="batch"):
+    """The caller checkpoints the entire wave before releasing any input."""
+    if (not isinstance(orders, list) or not all(type(x) is str for x in orders)
+            or len(orders) != len(set(orders)) or channel not in {"batch", "8h"}
+            or (channel == "8h" and len(orders) != 1)):
+        raise DraftError("Select each reading exactly once")
+    trial = deepcopy(state)
+    hours = 28 if channel == "batch" else 12
+    deadline, end = guard(trial, statement, now, "district", len(orders), hours)
+    choices = {i["order"]: i for i in queue(state, cases, now)["cases"] if "order" in i}
+    entries = []
+    for order in orders:
+        entry = choices.get(order)
+        if not entry or (entry["status"] != "first-district-reading" and not allow_rewrite):
+            raise DraftError("Review current evidence and approve any rewrite explicitly")
+        case = cases[entry["case"]]
+        if deadline.astimezone(outlook.evidence.JAPAN).date().isoformat() >= case["reviewBy"]:
+            raise DraftError("Review the dated evidence before booking")
+        k = key(case)
+        record(trial, k, case["id"], "district", now, end, evidence=case["evidence_id"],
+               snapshot=deepcopy(case), channel=channel)
+        entries.append((k, "district", outlook.request(case)))
+    if channel == "batch":
+        result = console.book_files(trial, {costs.SOL: entries}, now, deadline)
+    else:
+        result = entries[0], deadline
+    state.update(trial)
+    return result
+
+
+def approve_comparison(state, cases, statement, now, order):
+    for case in cases.values():
+        plan = compare(state, case)
+        if plan.get("payload") and decision_key(plan) == order:
+            _, end = guard(state, statement, now, "decide", 1, 1)
+            record(state, order, case["id"], "decide", now, end,
+                   evidence=case["evidence_id"], channel="private-comparison")
+            return plan
+    raise DraftError("No comparable private draft for this order")
+
+
+def local_compare(state, save, cases, statement, order, client):
+    plan = approve_comparison(state, cases, statement, desk.clock(), order)
+    save()
+    job = state["jobs"][order]
+    try:
+        body = client.decide(plan["payload"], order)
+    except DraftError:
+        batches.quarantine(job, "decide", "unconfirmed", desk.clock())
+    else:
+        batches.settle(state, job, "decide", body, None, desk.clock(), batch=False)
+    save()
+    return job["parts"]["decide"].get("result", {}).get("priority", "review")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("queue")
+    sub.add_parser("review").add_argument("--out", type=Path, required=True)
+    batch = sub.add_parser("batch")
+    batch.add_argument("--order", required=True, action="append")
+    batch.add_argument("--allow-rewrite", action="store_true")
+    local = sub.add_parser("compare-private")
+    local.add_argument("--decision-order", required=True)
+    for command in (batch, local):
+        command.add_argument("--statement", type=Path, required=True)
+    args = parser.parse_args()
+    os.umask(0o077)
+    folder = journal.private_dir()
+    if args.action in {"queue", "review"}:
+        cases = outlook.load(journal.ROOT)
+        exists = (folder / "usage.sqlite3").exists()
+        with (journal.open_book(folder) if exists else nullcontext((journal.fresh(), None))) as (state, _):
+            if args.action == "queue":
+                print(packed(queue(state, cases, desk.clock())))
+            else:
+                journal.private_location(args.out, journal.ROOT)
+                with args.out.open("x", encoding="utf-8") as f:
+                    f.write(packed(review(state, cases)) + "\n")
+        return
+    statement = provider.parse_json(console._read(args.statement))
+    with journal.open_book(folder, write=True) as (state, save), single_writer(folder):
+        cases = outlook.load(journal.ROOT)
+        if args.action == "compare-private":
+            print(local_compare(state, save, cases, statement, args.decision_order, provider.OpenAI.local()))
+        else:
+            files = prepare(state, cases, statement, desk.clock(), args.order, allow_rewrite=args.allow_rewrite)
+            save()
+            console.deliver(folder, files, state)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (DraftError, OSError, ValueError, KeyError, TypeError):
+        sys.exit("Check the private ledger and evidence. Do not repeat unresolved submissions.")
