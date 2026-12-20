@@ -132,6 +132,14 @@ def budget(state, statement, now):
     }
 
 
+def require_settled_districts(state):
+    """A pending district charge must also stop the older multi-stage senders."""
+    for job in state["jobs"].values():
+        if job.get("track") in {"district", "revision"} and any(
+                "debit" not in p for p in job["parts"].values()):
+            raise DraftError("Reconcile outstanding district costs before further spending")
+
+
 def admission(state, statement, now, track):
     now = utc(now)
     window = budget(state, statement, now)

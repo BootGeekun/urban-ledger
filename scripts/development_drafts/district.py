@@ -201,11 +201,11 @@ def record(state, k, cid, step, start, end, **fields):
 def prepare(state, cases, statement, now, orders, *, allow_rewrite=False, channel="batch"):
     """The caller checkpoints the entire wave before releasing any input."""
     if (not isinstance(orders, list) or not all(type(x) is str for x in orders)
-            or len(orders) != len(set(orders)) or channel not in {"batch", "8h"}
+            or len(orders) != len(set(orders)) or channel not in {"batch", "actions-batch", "8h"}
             or (channel == "8h" and len(orders) != 1)):
         raise DraftError("Select each reading exactly once")
     trial = deepcopy(state)
-    hours = 28 if channel == "batch" else 12
+    hours = 12 if channel == "8h" else 28
     deadline, end = guard(trial, statement, now, "district", len(orders), hours)
     choices = {i["order"]: i for i in queue(state, cases, now)["cases"] if "order" in i}
     entries = []
@@ -222,6 +222,8 @@ def prepare(state, cases, statement, now, orders, *, allow_rewrite=False, channe
         entries.append((k, "district", outlook.request(case)))
     if channel == "batch":
         result = console.book_files(trial, {costs.SOL: entries}, now, deadline)
+    elif channel == "actions-batch":
+        result = entries, deadline
     else:
         result = entries[0], deadline
     state.update(trial)

@@ -274,7 +274,7 @@ python3 -B -m development_drafts.district review --out "$PRIVATE_NEW_FILE"
 | Python | 地域と原典、期間、前稿、差分、予約、数値表示の確認 | 取得済み資料だけで判定できるものはモデルに送らない |
 | Decisions | 前稿の見立てを変える可能性がある変更だけ。初稿・単なる全国版の更新は除外 | 4問を一度に照会。複数回答の矛盾を検知したら保留。通常の判定料金 |
 | [Background 8h](https://developers.openai.com/api/docs/guides/background) | 1件ごとに Responses に送信。受理後8時間以内の最初の応答が目標 | 対応する標準処理のモデル料金の60%。割引時間枠は公開ベータ。短期認証での検証用 |
-| [Batch 24h](https://developers.openai.com/api/docs/guides/batch) | 独立した依頼を同一モデルの JSONL にまとめる。完了したら早くても回収。24時間で未完了分は失効し得る | 対象料金の50%。承認済みの公式画面で送信。失効しても完了した行は課金対象 |
+| [Batch 24h](https://developers.openai.com/api/docs/guides/batch) | 独立した依頼を同一モデルの JSONL にまとめる。完了したら早くても回収。24時間で未完了分は失効し得る | 対象料金の50%。権限を確認できた短期認証または承認済みの公式画面で送信。失効しても完了した行は課金対象 |
 
 待機時間は使用料の計算単位ではない。両方の割引枠には共通の投入量制限がある。
 後工程が前の結果を使う場合、依頼ごとに別の時間枠がかかる。初稿の一括処理にはBatch、
@@ -282,10 +282,40 @@ python3 -B -m development_drafts.district review --out "$PRIVATE_NEW_FILE"
 同じ資料・同じ版を別経路で重ねて買わない。プロンプトの版変更では旧稿を比較不能として残し、
 `prior-edition` の発注には `--allow-rewrite` も指定する。
 
+### 地域の初稿を短期認証で一括送信する場合
+
+既存の所有者専用の `development-drafts.yml` と非公開台帳を使う。ワークフローの新設、外部サービスの追加、常設キーの登録は不要。
+最初に `connect` を実行する。Batch と Files 両方を確認し、401 や 403 なら送信に進まない。
+[短期認証のマッピング](https://developers.openai.com/api/docs/guides/workload-identity-federation)と
+[サービスアカウント側の権限](https://developers.openai.com/api/docs/guides/rbac#batch-permission-implications)を別々に確認する。
+`api.batch.write` には読取のほかモデルの利用権とファイル操作権も伴う。読み取り成功だけでは投入・出力取得の成功を証明できない。
+初回は1件で提出と回収を確かめる。下記は利用可能な場合の所有者操作。通常の収集・閲覧では起動しない。
+
+```sh
+export PYTHONPATH=scripts
+python3 -B -m development_drafts.district queue
+# 現行版の order を選んで、予算明細と一緒に一度だけ発注
+python3 -B -m development_drafts.pilot district-batch --order "$ORDER" --statement "$STATEMENT"
+# 提出用のActionsが終わったら暗号化された受付記録を照合
+python3 -B -m development_drafts.pilot receive
+python3 -B -m development_drafts.pilot district-status
+# batch に readable=true がある場合だけ別の実行で元の依頼を照会
+python3 -B -m development_drafts.pilot district-batch-read
+# 照会用のActionsが終わったら結果を照合
+python3 -B -m development_drafts.pilot receive
+```
+
+- 同じ Sol の独立した1〜8件を1つの入力ファイルにまとめる。複数件は `--order` を繰り返す。既存稿の再執筆は `--allow-rewrite` が必要。手動のファイル発行、8時間枠と注文を共有し、別経路から同じ版を重ねて買わない。
+- 台帳で割引前の上限を確保し、予算期間の残りが送信期限から28時間未満の場合は開始しない。公開ワークフローに渡すのは署名した照合情報と受領用の公開証明書。執筆入力は固定した main の原典・統計から再構成し、原稿、API側のID、予算明細は公開入力や実行ログに含めない。
+- `pendingHandoff` が残る間は最初の受領票を探す。受領用のZIPは実行ごとに1日以内に取り込む。転送が制限される端末では最初から [別の接続でZIPを取得](#結果の-zip-を別の接続で受け取る) して `receive --archive` を使う。受領票を失っても再発注しない。
+- 提出前のファイル転送停止が照合できた場合だけ予約を戻す。作成リクエストの応答が不明な場合、暗号化された受領票に残った入力と照合値で元の受付を探す。検索が途中、候補が複数または0件なら保留。別のIDを手動で選ばない。
+- 受理後はランナーを終了し、処理中なら照会と受領だけを繰り返す。`state=closed` は処理の終了、`reconciled=true` は各行の使用量まで精算できたことを示す。結果は順序に頼らず各行の識別子で合わせる。一部失敗や期限切れでも確認できた行は精算し、不明な行には予約を残す。
+- 台帳内に未精算の地域解説があれば別の有料発注を止める。結果取得の404、APIからの応答待ち、Actionsの終了、月替わりはいずれも無料だった証拠にならない。生成した原稿は非公開の編集候補に留める。
+
 ### Actionsの役割と回収
 
 既存の所有者用 `development-drafts.yml` を使う。既定ブランチが更新された場合は新しい main をローカルに用意する。
-`district-8h`、`revision-trial`、`revision-transfer` はそれぞれ有料の明示発注。
+`district-batch`、`district-8h`、`revision-trial`、`revision-transfer` はそれぞれ有料の明示発注。
 後の2つは別々の固定の架空6件を同じ入力につき1回だけ評価し、判定の期待値は送らない。
 最新の非公開稿を送る経路は上の `compare-private` に限り、公開ワークフローには渡さない。
 通常のデータ収集や閲覧による有料呼び出しはない。公開用ファイルの生成も行わない。

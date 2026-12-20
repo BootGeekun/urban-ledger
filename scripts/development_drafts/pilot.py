@@ -174,7 +174,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("enroll", "screen", "submit", "read", "receive", "standard", "district-status", "district-local-read", *handoff.DISTRICT))
     parser.add_argument("--recover", action="store_true", help="GET one matching receipt using its private reference")
-    parser.add_argument("--order", help="One current district reading from district queue")
+    parser.add_argument("--order", action="append", help="One district order, repeat up to eight for Batch")
     parser.add_argument("--allow-rewrite", action="store_true")
     parser.add_argument("--statement", type=Path)
     parser.add_argument("--archive", type=Path, help="Original GitHub artifact ZIP for receive")
@@ -183,10 +183,15 @@ def main():
         parser.error("Only district-read takes --recover")
     if args.archive and args.mode != "receive":
         parser.error("Only receive takes an artifact ZIP")
-    if bool(args.statement) != (args.mode in ("screen", "submit", "standard", "district-8h", "revision-trial", "revision-transfer")):
+    if bool(args.statement) != (args.mode in ("screen", "submit", "standard", "district-8h", "district-batch", "revision-trial", "revision-transfer")):
         parser.error("Only new spending requires --statement")
-    if bool(args.order) != (args.mode == "district-8h") or (args.allow_rewrite and args.mode != "district-8h"):
-        parser.error("Use --order for one district-8h request only")
+    if args.mode in {"district-8h", "district-batch"}:
+        if not args.order or len(args.order) > (1 if args.mode == "district-8h" else 8):
+            parser.error("Use one --order for 8h or one to eight for Batch")
+        if args.mode == "district-8h":
+            args.order = args.order[0]
+    elif args.order or args.allow_rewrite:
+        parser.error("Only new district orders can use --order or --allow-rewrite")
     os.umask(0o077)
     folder = journal.private_dir()
     if args.mode == "district-status":
