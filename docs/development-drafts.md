@@ -33,6 +33,27 @@
 
 利用量はAPIの入出力トークン数とキャッシュ内訳から計算する。推論分は出力に含む。試験の単価は [料金表](https://developers.openai.com/api/docs/pricing) と [Decisions](https://developers.openai.com/api/docs/guides/decisions) に基づく。実行前は割引前かつ高いキャッシュ書き込み単価で予約する。[Batch](https://developers.openai.com/api/docs/guides/batch) の照合後のみ標準単価の半額を適用する。8時間枠は別の割引で、組み合わせない。税・特典・組織固有の条件は含まない。請求確定額はプロバイダーで確認する。
 
+### 今月いくら使ったかを確認する
+
+初期化済みの非公開台帳がある端末で実行する。どちらも読み取り専用で、API への接続、発注、予約解除、予算の更新はしない。
+
+```sh
+export PYTHONPATH=scripts
+python3 -B -m development_drafts.spend
+python3 -B -m development_drafts.spend --snapshot "$HOME/private/project-spend.json"
+```
+
+| 表示 | 読み方 |
+| --- | --- |
+| `project` | UTC の今月に確認したプロジェクト全体の表示額。省略時は台帳に保存した最後の観測値。観測がなければ `null`。観測後24時間を超えると `fresh` が偽になる。同月内の累計が保存値より下がれば `needsReview` が真になり、差額は表示しない。 |
+| `estimatedUsd` と `byTransport` | 今月この台帳で精算した推定額と経路別内訳。`usageRows` は利用量が確認できた明細の数で、記事数やファイル数とは異なる。キャッシュ読み取り分は入力数に含まれる。`unclassified` は台帳内で経路を特定できない分。予算表の台帳外支出 `other_usd` と分ける。 |
+| `heldUsd` | 先月以前を含む予約額。`unsentUsd` は未送信分、`unsettledUsd` は送信の有無や料金が未確認の分。Actions への引き渡し後は、受領前の注文に記載された工程だけを未精算に含め、後続の未送信工程と区別する。 |
+| `needsReconciliation` | 発注の引き渡し、回収、保留などのため月次処理が止まる状態。偽でも新規発注の可否は専用の予算判定で決める。 |
+
+任意の入力は非公開のリポジトリ外ファイルに `{"as_of":"2026-01-15T03:00:00Z","project_usd":"3.42"}` のように記録する。月と観測時刻は実際に表示を確認したものに置き換える。プロジェクト全体には台帳で計上した使用分が含まれ得るため、二つを加算しない。`gapToTargetUsd` は月の目安までの単純な差で、これから使える金額を表さない。
+
+Actions のジョブ実行時間には、終了後にサービス側で続く生成は含まれない。応答ごとの利用量は受領後の台帳から集計できる。プロジェクト全体の[費用 API](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/costs)は管理用の接続が必要になる。公開ワークフローに管理キーを置いたり集計額を出力したりしない。
+
 ## 手元の準備
 
 信頼できる単一の Linux ホストで Python 3.12、OpenSSL 3、GitHub CLI を使う。公開用ディレクトリを避けて `~/.local/state/urban-ledger/development-drafts/` の台帳と受領用ファイルを保護する。新しい端末で残高を作り直さない。
