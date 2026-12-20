@@ -46,6 +46,7 @@ RATES = {
     LUNA: (100, 10, 125, 0, 0),  # Decisions only
 }
 STEPS = {
+    "district": Step(SOL, 16384, 2048),
     "decide": Step(LUNA, 8192, 0),
     "prepare": Step(SOL, 49152, 3072),
     "challenge": Step(ASTRA, 49152, 3072),

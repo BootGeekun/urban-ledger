@@ -27,6 +27,29 @@ def settle(state, job, step, body, case, now, *, batch=True):
         state["suspended"] = True
         quarantine(job, step, "overrun", now)
         return
+    if job.get("track") == "revision" and step == "decide":
+        from . import revision
+        try:
+            scores = revision.scores(body)
+            priority = revision.priority(scores)
+        except DraftError:
+            quarantine(job, step, "validation", now)
+            return
+        part.update(state="complete", result={"scores": scores, "priority": priority, "factCheck": True})
+        return
+    if step == "district":
+        from . import outlook
+        # Keep the original basis and cost even if today's sources were withdrawn.
+        # The district queue separately checks whether a reading still applies.
+        try:
+            reading = outlook.read(job["snapshot"], body)
+        except DraftError:
+            quarantine(job, step, "validation", now)
+            return
+        part.update(state="complete", result=reading)
+        if reading["verdict"] == "hold":
+            journal.stop(job, "editorial-hold", now)
+        return
     if not case or case["evidence_id"] != job["evidence"] or job["edition"] not in editorial.EDITIONS:
         quarantine(job, step, "withdrawn", now)
         return

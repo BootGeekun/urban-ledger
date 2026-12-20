@@ -1,0 +1,67 @@
+{
+  "176": {
+    "areaCode": "40133",
+    "ministrySha256": "97b0bb44c457f7ceaa696f4e10bfe91ec32bb3f6a514f6f54e77d7d087acdcf8",
+    "reviewBy": "2027-01-31",
+    "page": 2,
+    "grossFloorM2": "35,561.47",
+    "floors": 15,
+    "supplement": {
+      "sha256": "3a6239d16526d0b6dfee0eff686d05d40a150e5520e56022b5d882c80c2ed39c",
+      "office": "事業者共同発表",
+      "facts": {
+        "floor_uses": "【事業者共同発表 p.2】電気ビル西館は3〜14階をオフィスとし、2階にもバルコニー付きのオフィスを設ける計画。",
+        "existing_uses": "【事業者共同発表 p.2】事業者は、周辺の電気ビル各館にホールや会議施設、クリニック、飲食店があると説明している。"
+      }
+    },
+    "indicator": {
+      "kind": "station_passengers",
+      "stationCode": "009044",
+      "station": "渡辺通",
+      "operator": "福岡市",
+      "line": "3号線(七隈線)"
+    }
+  },
+  "179": {
+    "areaCode": "13102",
+    "ministrySha256": "2507401fd22a78b1593ffb3e19d4e1e5ad802fdd9d7f527b4511b90bde713c2f",
+    "reviewBy": "2027-01-31",
+    "page": 3,
+    "grossFloorM2": "56,245.90",
+    "floors": 20,
+    "supplement": {
+      "sha256": "15059ceb7d9951d8b9248c4da4a9e52cba1aa29aee5d7e846c3113817e1f664b",
+      "office": "中央区事業計画書",
+      "facts": {
+        "floor_uses": "【中央区事業計画書 p.6】計画では5〜19階は事務所、地下1階と地上3、4階は店舗等。1階にも店舗等を置く。",
+        "plazas": "【中央区事業計画書 p.3、p.7】計画書は気軽に休める広場の少なさを指摘。新大橋通り沿いに築地駅の新改札につながる駅前広場（約800㎡）、平成通り沿いに交流広場（約1,200㎡）を計画。"
+      }
+    },
+    "indicator": {
+      "kind": "station_passengers",
+      "stationCode": "003860",
+      "station": "築地",
+      "operator": "東京地下鉄",
+      "line": "2号線日比谷線"
+    }
+  },
+  "180": {
+    "areaCode": "04101",
+    "ministrySha256": "ad0f2a395e2ee3181cdd1c0ace9b823801ac41da8dbc53c5861d3d52e8effec8",
+    "reviewBy": "2027-01-31",
+    "page": 2,
+    "grossFloorM2": "16,357.70",
+    "floors": 13,
+    "supplement": {
+      "sha256": "e52df454c8c8f68dccd6f67081843efcbc5f4c7ca057e8cda920cab5607038e8",
+      "office": "仙台市都市計画審議会議事録",
+      "facts": {
+        "floor_uses": "【仙台市都市計画審議会議事録 p.1、p.5】2024年の審議で、市は周辺に市役所本庁舎や勾当台公園駅があり、建物の中高層部にはオフィスを計画していると説明した。",
+        "terrace": "【仙台市都市計画審議会議事録 p.1、p.6】2024年の審議では、大階段と2階テラスを普段は憩いの場、イベント時は観覧の場とする案が示された。"
+      }
+    },
+    "indicator": {
+      "kind": "domestic_migration"
+    }
+  }
+}

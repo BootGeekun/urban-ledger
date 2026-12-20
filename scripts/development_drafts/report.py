@@ -53,7 +53,10 @@ def summary(state, cases, now, *, private=False):
     result["tasks"] = []
     for job in state["jobs"].values():
         case = lookup.get(job["case"])
-        status = outcome(job, case)
+        # Never attach a personal-action prompt to a separate district reading.
+        # Only the private district review can verify its local statistics.
+        status = ("district-record" if job["track"] in {"district", "revision"}
+                  else outcome(job, case))
         parts = job["parts"]
         task = {"case": job["case"], "track": job["track"], "status": status, "edition": job["edition"],
                 "estimatedUsd": dollars(sum(p.get("debit", 0) for p in parts.values())),
@@ -66,13 +69,15 @@ def summary(state, cases, now, *, private=False):
                 usage = dict(detail["usage"])
                 usage["estimatedUsd"] = dollars(usage.pop("estimated"))
                 detail["usage"] = usage
-            if private and status != "withdrawn" and part.get("result"):
+            if private and status not in {"withdrawn", "district-record"} and part.get("result"):
                 detail["result"] = part["result"]
             task["steps"][step] = detail
-        if private and status != "withdrawn":
+        if private and status not in {"withdrawn", "district-record"}:
             task["sourceEvidence"] = case
             if "write" in parts:
                 task["editorialChecks"] = editorial.review_notes(case, parts["write"].get("result"))
+        if status == "district-record":
+            task["status"] = job.get("stop") or status
         result["tasks"].append(task)
     return result
 
