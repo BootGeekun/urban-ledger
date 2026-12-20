@@ -17,6 +17,10 @@ from .costs import DraftError, STEPS, TRACKS
 from .provider import digest, identifier, packed, parse_json
 
 
+DISTRICT = {"district-8h": 25 * 3600, "district-read": 0, "revision-trial": 1200}
+READ_ONLY = {"district-read", "read"}
+
+
 def _openssl(*args, data=b""):
     result = subprocess.run(["openssl", *args], input=data, capture_output=True, timeout=15)
     if result.returncode:
@@ -47,7 +51,7 @@ def check_signature(envelope, pin):
     if sha256(cert).hexdigest() != pin or len(cert) > 1024:
         raise DraftError("Different booking desk")
     # Avoid starting an order whose receipt key cannot last through its waves.
-    seconds = {"screen": 85 * 3600, "standard": 1200, "submit": 84 * 3600, "read": 0}
+    seconds = {"screen": 85 * 3600, "standard": 1200, "submit": 84 * 3600, "read": 0, **DISTRICT}
     public = _openssl("x509", "-inform", "DER", "-pubkey", "-noout", "-checkend",
                       str(seconds[ticket["mode"]]), data=cert)
     with TemporaryDirectory() as tmp:
@@ -85,7 +89,7 @@ def owner_order(ticket, sha, number, now):
             or not re.fullmatch("[0-9a-f]{40}", sha) or ticket["sha"] != sha
             or type(number) is not int or type(ticket["number"]) is not int or not 1 <= number == ticket["number"]
             or not now < journal.stamp(ticket["expires"]) <= now + timedelta(minutes=20)
-            or ticket["mode"] not in ("screen", "submit", "read", "standard")):
+            or ticket["mode"] not in ("screen", "submit", "read", "standard", *DISTRICT)):
         raise DraftError("Workflow revision, attempt, time or order mismatch")
 
 

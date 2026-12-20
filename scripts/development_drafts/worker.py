@@ -22,12 +22,19 @@ def run():
     envelope = parse_json(base64.b64decode(event["inputs"]["order"], validate=True))
     ticket = handoff.check_signature(envelope, handoff.pin())
     handoff.owner_order(ticket, os.environ["GITHUB_SHA"], int(os.environ["GITHUB_RUN_NUMBER"]), desk.clock())
-    cases = evidence.load_cases(journal.ROOT)
-    handoff.public_order(ticket, cases)
+    if ticket["mode"] in handoff.DISTRICT:
+        from . import bridge
+        selected = bridge.validate(ticket)
+    else:
+        cases = evidence.load_cases(journal.ROOT)
+        handoff.public_order(ticket, cases)
     # Validate delivery before allowing a paid operation.
     handoff.seal(ticket["recipient"], {"ok": True})
     client = OpenAI(get_draft_access_token())
-    receipt = handoff.run_remote(ticket, cases, client, desk.clock)
+    if ticket["mode"] in handoff.DISTRICT:
+        receipt = bridge.execute(ticket, selected, client, desk.clock)
+    else:
+        receipt = handoff.run_remote(ticket, cases, client, desk.clock)
     blob = handoff.seal(ticket["recipient"], receipt)
     with (Path(os.environ["RUNNER_TEMP"]) / "receipt.der").open("xb") as stream:
         stream.write(blob)

@@ -42,7 +42,10 @@ def previous(state, cid):
 def compare(state, case):
     prior = previous(state, case["id"])
     if not prior:
-        return {"status": "first-district-reading", "factCheck": True, "payload": None}
+        older = any(j["track"] == "district" and j["case"] == case["id"]
+                    and j["edition"] != outlook.EDITION for j in state["jobs"].values())
+        return {"status": "prior-edition" if older else "first-district-reading",
+                "factCheck": True, "payload": None}
     return revision.prepare(prior["snapshot"], case, candidate(prior))
 
 
@@ -78,7 +81,7 @@ def row(state, case):
         else:
             part = decision["parts"]["decide"]
             item["triage"] = part.get("result", {}).get("priority", "review")
-    if plan["status"] in {"first-district-reading", "compare", "too-large"}:
+    if plan["status"] in {"first-district-reading", "prior-edition", "compare", "too-large"}:
         # Approval binds the actual prompt as well as the underlying geography.
         item["order"] = digest([key(case), outlook.request(case)])
     return item

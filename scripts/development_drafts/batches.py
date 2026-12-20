@@ -10,17 +10,17 @@ def quarantine(job, step, reason, now):
     journal.stop(job, reason, now)
 
 
-def settle(state, job, step, body, case, now, *, batch=True):
+def settle(state, job, step, body, case, now, *, batch=True, eight=False):
     part = job["parts"][step]
     if "debit" in part:
         raise DraftError("Result already accounted")
     try:
-        usage = metered(step, body, batch=batch)
+        usage = metered(step, body, batch=batch, eight=eight)
     except DraftError:
         quarantine(job, step, "usage", now)
         return
     part.update(usage=usage, debit=usage["estimated"], billed=now.isoformat(),
-                transport="decisions" if step == "decide" else ("batch" if batch else "standard"))
+                transport="decisions" if step == "decide" else ("batch" if batch else ("8h" if eight else "standard")))
     if "inputLimit" in part and usage["input"] > part["inputLimit"]:
         usage["overrun"] = True
     if usage["overrun"] or part["debit"] > part["reserve"]:

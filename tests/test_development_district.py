@@ -15,10 +15,10 @@ ARTICLE = {
     "verdict": "candidate", "headline": "駅前の公園、改札の先にも休める場が増えるか",
     "plan": "駅前の市役所側に事務所を建て、そのあと公園へ抜ける道を整える計画です。",
     "demand": "新しい職場が使われ始めれば、働く人が昼休みに外へ出て過ごす場所が必要になります。",
-    "outlook": "昼間人口が常住人口を上回る区です。公園が既存の職場の休憩先にもなりそうです。",
+    "outlook": "世帯が増え、昼間人口が常住人口を上回る区です。公園が既存の職場の休憩先にもなりそうです。",
     "check": "駅前だけでなく公園を含めた全体の滞在も伸びるかで、休む場所が移っただけかを見分けます。",
     "citations": {"headline": ["scope"], "plan": ["scope", "schedule", "floor_uses"],
-                  "demand": ["use", "route"], "outlook": ["daytime"], "check": ["route"]},
+                  "demand": ["use", "route"], "outlook": ["registry", "daytime"], "check": ["route"]},
 }
 
 
@@ -234,3 +234,16 @@ class DistrictTests(unittest.TestCase):
         cases["1"].update(areaCode="22222")
         self.assertNotIn("checkSources", self.row())
         self.assertEqual(len(district.review(self.state, cases)["drafts"]), 1)
+
+    def test_comparing_prompt_editions_does_not_authorize_a_second_order(self):
+        self.complete()
+        with patch.object(outlook, "EDITION", "district-revised"):
+            self.assertEqual(self.row()["status"], "prior-edition")
+            with self.assertRaises(costs.DraftError):
+                district.prepare(self.state, self.cases, STATEMENT, NOW, [self.row()["order"]])
+
+    def test_residential_population_and_use_need_support_in_the_same_paragraph(self):
+        for outlook_refs in (["daytime"], ["registry"]):
+            with self.assertRaises(costs.DraftError):
+                outlook.validate(example(), ARTICLE | {
+                    "citations": ARTICLE["citations"] | {"outlook": outlook_refs}})

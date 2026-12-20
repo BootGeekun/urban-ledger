@@ -91,12 +91,14 @@ def budget_room(*, other, local, pending, project_total=None):
     return max(0, headroom)
 
 
-def metered(step, body, *, batch=True):
+def metered(step, body, *, batch=True, eight=False):
     """Return normalized usage and an estimate. Never release unknown costs as zero.
 
     Batch discounts require a verified parent. Neither Decisions nor the separate
     synchronous comparison receive that discount. Reasoning is included in output.
     """
+    if eight and (batch or step != "district" or not isinstance(body, dict) or body.get("service_tier") != "default"):
+        raise DraftError("Cannot stack discounts or infer an unverified processing tier")
     item = STEPS[step]
     if not isinstance(body, dict) or body.get("model") != item.model:
         raise DraftError("Check returned model against tariff")
@@ -135,6 +137,8 @@ def metered(step, body, *, batch=True):
     normal, hit, w30, w12, generated = RATES[item.model]
     gross = (n - read - written) * normal + read * hit + short * w30 + long * w12 + m * generated
     total = gross if step == "decide" or not batch else (gross + 1) // 2
+    if eight:
+        total = (gross * 3 + 4) // 5  # 40% off, rounded up to the nearest nanodollar.
     return {
         "input": n, "output": m, "read": read, "write30m": short, "write12h": long,
         "reasoning": reasoning, "estimated": total,
