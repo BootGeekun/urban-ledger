@@ -10,7 +10,9 @@ from .provider import digest, packed, parse_json
 # unchanged sources. New tasks use the current instructions, never mix old and new steps.
 EDITION = "development-reading-v1"
 CONDITIONAL = "development-conditional-v2"
-EDITIONS = {EDITION, CONDITIONAL}
+MONTHLY = "development-operator-v3"
+CONDITIONAL_EDITIONS = {CONDITIONAL, MONTHLY}
+EDITIONS = {EDITION, *CONDITIONAL_EDITIONS}
 QUESTIONS = {
     "resident": "通勤や日常の買い物で使える道、施設、時間帯の選び方が変わり得る具体的な事実があるか。",
     "operator": "出店場所、契約開始、客を見込む時間帯の判断が変わり得る具体的な事実があるか。",
@@ -61,6 +63,14 @@ CONDITIONAL_RULES = (
 PROPOSE = (
     "公表事実を結び、問いの本人が確かめられる条件で選択が変わる案ならcandidate。"
     "結果が未確定でも条件にできる。事実の裏付けや実行可能な比較が欠ける案はhold。"
+)
+MONTHLY_RULES = (
+    "資料で確認できない日を『未定』『未確定』と断定しない。『この工程表では確認できない』のように範囲を示す。"
+    "地名・計画の時期を裏付ける出典も明示する。本文で同じ結論を繰り返さない。"
+    "前後比較を阻む開業時期や工事の重なりがあれば、比較が成立する条件と、揃わない時の別の観察方法を示す。"
+    "人数だけで利用目的を断定しない。店なら入店組数や提供待ちなど、読者が自分の判断を試せる指標まで進む。"
+    "経路の比較では同じ曜日・時間帯に両経路を調べる。現経路にも危険があれば別の経路も検討する。"
+    "子どもを伴う調査を避ける注意を、無関係な業務の文章に混ぜない。"
 )
 DRAFT_FIELDS = ("headline", "reading", "alternative", "check", "if_true", "if_false")
 OUTPUT_HINTS = {
@@ -123,7 +133,7 @@ def _schema(case, step, edition=EDITION):
         "verdict": {"type": "string", "enum": ["pass" if reviewing else "candidate", "hold"]},
         "evidence": {"type": "array", "items": {"type": "string", "enum": sorted(case["facts"])}},
     }
-    fields = DRAFT_FIELDS + (("reason",) if edition == CONDITIONAL else ())
+    fields = DRAFT_FIELDS + (("reason",) if edition in CONDITIONAL_EDITIONS else ())
     for field in (("reason",) if reviewing else fields):
         properties[field] = {"type": "string", "description": OUTPUT_HINTS[field]}
     return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
@@ -151,8 +161,10 @@ def request(case, track, step, prior, *, edition=EDITION):
             raise DraftError("Unverified previous step")
     limits = STEPS[step]
     instructions = GUIDE + DIRECTIONS[step]
-    if edition == CONDITIONAL:
+    if edition in CONDITIONAL_EDITIONS:
         instructions += CONDITIONAL_RULES + ("" if step in REVIEW else PROPOSE)
+        if edition == MONTHLY:
+            instructions += MONTHLY_RULES
         if step in REVIEW:
             # Don't supply the writer's internal decision or justification. A
             # condition missing from the published text is missing for readers.
@@ -188,13 +200,13 @@ def valid(case, step, result, *, edition=EDITION):
     texts = [result[k] for k in fields]
     if not all(type(t) is str and len(t) <= 500 and not re.search(r"[<>\x00-\x1f]|https?://", t, re.I) for t in texts):
         return False
-    if edition == CONDITIONAL and not result["reason"].strip():
+    if edition in CONDITIONAL_EDITIONS and not result["reason"].strip():
         return False
     if result["verdict"] == "hold":
         return True
     if len(evidence) < 2 or not all(t.strip() for t in texts):
         return False
-    if edition == CONDITIONAL:
+    if edition in CONDITIONAL_EDITIONS:
         from .evidence import CITATION
         if len({m[1] for k in evidence if (m := CITATION.fullmatch(case["facts"][k]))}) < 2:
             return False
@@ -205,6 +217,21 @@ def valid(case, step, result, *, edition=EDITION):
     # This lexical check is additional to, not a replacement for, claim-level review.
     facts = " ".join(case["facts"][key].split("】", 1)[-1] for key in evidence)
     return _numbers(" ".join(texts)) <= _numbers(facts)
+
+
+def review_notes(case, result):
+    """Extra editorial prompts. Do not rewrite or reclassify paid responses."""
+    if not result or result.get("verdict") != "candidate":
+        return []
+    text = "".join(result[field] for field in DRAFT_FIELDS)
+    notes = []
+    if re.search("未確定|未定|決まっていない|決定されていない", text):
+        notes.append("原典が未決定と明記したか、参照資料から確認できないだけかを区別する。")
+    if "scope" in case["facts"] and "scope" not in result["evidence"]:
+        notes.append("本文の地名・区域と、範囲を示す資料の引用を確認する。")
+    if "前後" in text:
+        notes.append("前後で観察の条件を揃えられるか、揃わない場合にも判断できるかを確認する。")
+    return notes
 
 
 def reading(case, step, reply, *, edition=EDITION):

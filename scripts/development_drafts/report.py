@@ -27,20 +27,28 @@ def outcome(job, case):
     return "private-review"
 
 
+def reconciled(state, group):
+    return group["state"] == "closed" and all(
+        "debit" in state["jobs"][key]["parts"][step] for key, step in group["members"].values())
+
+
 def summary(state, cases, now, *, private=False):
     lookup = {c["id"]: c for c in cases}
     result = journal.snapshot(state, now)
     result["pendingHandoff"] = state.get("handoff", {}).get("mode")
     if private:
         result["sourceReviewComparison"] = planner.compare(state, cases)
+        result["sourceReviewComparisons"] = planner.comparisons(state, cases)
     result["batches"] = [
         {"status": g.get("providerStatus", g["state"]), "requests": len(g["members"]),
-         "elapsedSeconds": g.get("elapsedSeconds"), "reconciled": g["state"] == "closed"}
+         "elapsedSeconds": g.get("elapsedSeconds"), "reconciled": reconciled(state, g)}
         for g in state["groups"].values()]
     for group in state.get("operator", {}).values():
         result["batches"].append({
             "channel": "dashboard", "status": group["state"], "requests": len(group["members"]),
-            "submitBy": group.get("submitBy"), "reconciled": group["state"] == "closed",
+            "submitBy": group.get("submitBy"), "outputReceived": bool(group.get("out")),
+            "resolution": group.get("resolution"),
+            "reconciled": reconciled(state, group),
         })
     result["tasks"] = []
     for job in state["jobs"].values():
@@ -63,6 +71,8 @@ def summary(state, cases, now, *, private=False):
             task["steps"][step] = detail
         if private and status != "withdrawn":
             task["sourceEvidence"] = case
+            if "write" in parts:
+                task["editorialChecks"] = editorial.review_notes(case, parts["write"].get("result"))
         result["tasks"].append(task)
     return result
 

@@ -50,7 +50,8 @@ class Desk:
     def reserve(self, statement, mode, **options):
         self._observe(statement)
         pairs = planner.select(self.state, list(self.cases.values()), mode=mode, **options)
-        deferred = planner.book(self.state, pairs, statement, self.now(), pilot=mode == "pilot")
+        deferred = planner.book(self.state, pairs, statement, self.now(), pilot=mode == "pilot",
+                                seats=options.get("seats", 2))
         self.save()
         return deferred
 
@@ -127,8 +128,8 @@ class Desk:
             raise DraftError("An earlier request must be reconciled before spending")
         grouped = defaultdict(list)
         for k, job in jobs.items():
-            if job["edition"] == editorial.CONDITIONAL:
-                continue  # The comparison must stay on the operator-confirmed channel.
+            if job["edition"] in {editorial.CONDITIONAL, editorial.MONTHLY}:
+                continue  # Do not move owner-supervised work to an API sender.
             if not any(p["state"] == "ready" for p in job["parts"].values()):
                 continue
             if not _current(job, self.cases):
