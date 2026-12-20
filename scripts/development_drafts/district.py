@@ -53,6 +53,13 @@ def row(state, case):
     item.update(case=case["id"], name=case["name"], reviewBy=case["reviewBy"])
     if job:
         item["record"] = job.get("stop") or job["parts"]["district"]["state"]
+        if candidate(job) and job["snapshot"] != case:
+            if job.get("checkedSources") == digest(case):
+                item.update(status="sources-checked", factCheck=False)
+            elif plan["status"] == "sources-only":
+                item["checkSources"] = digest([key(case), case, "checked"])
+            else:
+                item["factCheck"] = True
         return item
     if plan["status"] == "compare":
         k = decision_key(plan)
@@ -77,13 +84,25 @@ def queue(state, cases, now):
             "unavailable": missing, "cases": rows}
 
 
+def check_sources(state, cases, order, now):
+    """Record a human source recheck. Never amend the paid input or the prose."""
+    if state.get("handoff") or not order:
+        raise DraftError("Wait for the private receipt or check the evidence")
+    for case in cases.values():
+        if row(state, case).get("checkSources") == order:
+            job = state["jobs"][key(case)]
+            job.update(checkedSources=digest(case), checkedAt=now.isoformat())
+            return
+    raise DraftError("No matching source-only review")
+
+
 def review(state, cases):
     """A historical response may be billable even when it is no longer current."""
     results = []
     for case in cases.values():
         job = state["jobs"].get(key(case))
         article = candidate(job)
-        if not article or job["snapshot"] != case:
+        if not article or (job["snapshot"] != case and job.get("checkedSources") != digest(case)):
             continue
         checked = outlook.validate(case, {k: v for k, v in article.items() if k != "evidence"})
         if checked != article:
@@ -172,6 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("queue")
+    sub.add_parser("confirm-sources").add_argument("--checked", required=True)
     sub.add_parser("review").add_argument("--out", type=Path, required=True)
     batch = sub.add_parser("batch")
     batch.add_argument("--order", required=True, action="append")
@@ -193,6 +213,11 @@ def main():
                 journal.private_location(args.out, journal.ROOT)
                 with args.out.open("x", encoding="utf-8") as f:
                     f.write(packed(review(state, cases)) + "\n")
+        return
+    if args.action == "confirm-sources":
+        with journal.open_book(folder, write=True) as (state, save), single_writer(folder):
+            check_sources(state, outlook.load(journal.ROOT), args.checked, desk.clock())
+            save()
         return
     statement = provider.parse_json(console._read(args.statement))
     with journal.open_book(folder, write=True) as (state, save), single_writer(folder):

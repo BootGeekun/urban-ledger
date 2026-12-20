@@ -67,7 +67,7 @@ def snapshot(case, ref, population, signal, daytime):
     facts = {**case["facts"], "scale": _scale(ref), "registry": population["text"]}
     extra = ref["supplement"]
     publisher = extra["office"]
-    if (publisher == evidence.MINISTRY or not extra["facts"]
+    if (publisher == evidence.MINISTRY or "floor_uses" not in extra["facts"]
             or case["sources"].get(publisher, {}).get("sha256") != extra["sha256"]):
         return None
     for k, text in extra["facts"].items():
@@ -191,7 +191,7 @@ def validate(case, raw):
             raise DraftError("Invalid text or citation")
         cited.update(keys)
         if raw["verdict"] != "hold" and (not text.strip() or not keys
-                or re.search(r"\d|[一二三四五六七八九十百千万〇零]+(?:年|月|万人|人増|人減|％|世帯)",
+                or re.search(r"\d|[一二三四五六七八九十百千万億〇零]+(?:人(?!ひとり)|年|月|%|世帯|階|店舗?|棟|戸|件|倍|平方メートル|坪|割|円|席|室)",
                              unicodedata.normalize("NFKC", text))):
             raise DraftError("Use the dated figures in the source panel")
     if raw["verdict"] == "hold":

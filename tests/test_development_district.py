@@ -103,6 +103,8 @@ class DistrictTests(unittest.TestCase):
     def test_rejects_headlines_as_analysis_and_invented_numbers(self):
         for content in ({"plan": "来年開業。"}, {"demand": "地価は必ず上がります。" + ARTICLE["demand"]},
                         {"outlook": "人口は１２，４１８人減。" + ARTICLE["outlook"]},
+                        {"plan": "毎日九千人の勤務者が利用する地上四十階の事務所ビルが新たに完成します。"},
+                        {"demand": "十店舗が新規出店し、毎日二千人以上が広場を利用すると見込まれます。"},
                         {"citations": ARTICLE["citations"] | {"demand": ["unknown"]}}):
             with self.assertRaises(costs.DraftError):
                 outlook.validate(example(), ARTICLE | content)
@@ -176,5 +178,28 @@ class DistrictTests(unittest.TestCase):
         with self.assertRaises(costs.DraftError):
             joined()
         station.update(area)
+        ref["supplement"]["facts"] = {"tenant": "【市 p.4】店舗"}
+        self.assertIsNone(joined())
+        ref["supplement"]["facts"] = {"floor_uses": "【市 p.3】店舗"}
         base["sources"]["市"]["sha256"] = "c"
         self.assertIsNone(joined())
+
+    def test_renewal_is_a_local_review_not_an_invisible_or_paid_rewrite(self):
+        self.complete()
+        paid = journal.held(self.state, NOW)
+        self.cases["1"]["reviewBy"] = "2030-03-01"
+        order = self.row()["checkSources"]
+        self.assertTrue(self.row()["factCheck"])
+        self.assertNotIn("order", self.row())
+        self.assertEqual(len(district.review(self.state, self.cases)["drafts"]), 1)
+        self.cases["1"]["lines"]["registry"] = "表記を変更"
+        with self.assertRaises(costs.DraftError):
+            district.check_sources(self.state, self.cases, order, NOW)
+        district.check_sources(self.state, self.cases, self.row()["checkSources"], NOW)
+        self.assertEqual(self.row()["status"], "sources-checked")
+        self.assertEqual(len(district.review(self.state, self.cases)["drafts"]), 2)
+        self.assertEqual(journal.held(self.state, NOW), paid)
+        self.cases["1"]["facts"]["use"] = "住宅"
+        self.cases["1"]["evidence_id"] = "f" * 64
+        self.assertNotIn("checkSources", self.row())
+        self.assertEqual(len(district.review(self.state, self.cases)["drafts"]), 1)
