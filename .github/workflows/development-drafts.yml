@@ -6,13 +6,13 @@ on:
     inputs:
       operation:
         type: choice
-        options: [connect, pilot]
-        description: "connect は読取だけ。pilot は予約台帳から開始"
+        options: [connect, pilot, receipt]
+        description: "connect は接続確認。pilot と receipt は非公開台帳から開始"
         default: connect
         required: true
       order:
         type: string
-        description: "pilot 専用の一回分の依頼。API キーや原稿は入力しない"
+        description: "署名済みの一回分の依頼。API キーや原稿は入力しない"
         default: ""
 
 permissions: {}
@@ -61,8 +61,16 @@ jobs:
         if: inputs.operation == 'pilot'
         env: *identity
         run: PYTHONPATH=scripts python3 -B -m development_drafts.worker
+      - name: Recover one previously accepted response by GET only
+        if: inputs.operation == 'receipt'
+        env:
+          OPENAI_WIF_AUDIENCE: ${{ vars.OPENAI_WIF_AUDIENCE }}
+          OPENAI_IDENTITY_PROVIDER_ID: ${{ vars.OPENAI_IDENTITY_PROVIDER_ID }}
+          OPENAI_DEVELOPMENT_DRAFTS_SERVICE_ACCOUNT_ID: ${{ vars.OPENAI_DEVELOPMENT_DRAFTS_SERVICE_ACCOUNT_ID }}
+          DRAFT_RECEIPT_REFERENCE: ${{ secrets.DRAFT_RECEIPT_REFERENCE }}
+        run: PYTHONPATH=scripts python3 -B -m development_drafts.worker
       - name: Return only an encrypted receipt
-        if: inputs.operation == 'pilot'
+        if: inputs.operation == 'pilot' || inputs.operation == 'receipt'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: private-receipt
