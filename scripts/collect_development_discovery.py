@@ -17,6 +17,8 @@ from lxml.etree import ParserError
 
 from discovery_fetch import official_fetch
 from project_collection_schedule import CHECK_INTERVAL
+from project_period_holds import detail_hold
+from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_observation_report import observation_heading, report_observation, safe_observation_error
 from source_update_errors import record_retry_hint
 
@@ -62,24 +64,33 @@ class ObservationCoverage:
     pdf_not_modified: int = 0
     listed_projects: int | None = None
     changes: tuple[str, int, int, int, int] | None = None
+    held_details: int = 0
+    new_holds: int = 0
+    released: int = 0
+    explicit: int = 0
+    unconfirmed: int = 0
+
+    @property
+    def partial(self):
+        return bool(self.details.failed or self.pdfs.failed or self.explicit or self.unconfirmed)
 
     def summary(self, source, failed):
         result = "successful"
         if failed:
             result = "failed"
-        elif self.details.failed or self.pdfs.failed:
+        elif self.partial:
             result = "partial"
         lines = [
             observation_heading(source),
             "",
             f"Result **{result}**",
             "",
-            "| Check | Targeted | Selected | Succeeded | Failed | Unselected |",
-            "|---|---:|---:|---:|---:|---:|",
-            self.register.table_row("Required register"),
-            self.details.table_row("Project details"),
-            self.pdfs.table_row("Linked PDFs"),
-            self.originals.table_row("Required archive originals"),
+            "| Check | Targeted | Selected | Succeeded | Failed | Unselected | Held |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+            self.register.table_row("Required register") + " 0 |",
+            self.details.table_row("Project details") + f" {self.held_details} |",
+            self.pdfs.table_row("Linked PDFs") + " 0 |",
+            self.originals.table_row("Required archive originals") + " 0 |",
             "",
         ]
         if self.listed_projects is not None:
@@ -87,6 +98,13 @@ class ObservationCoverage:
         if self.details.targeted is not None:
             lines.append(f"Detail facts new or changed **{self.details.changed}** and unchanged "
                          f"**{self.details.succeeded - self.details.changed}**.")
+        if self.explicit or self.unconfirmed or self.released:
+            lines.extend([
+                f"Project details held this check **{self.held_details}**, new or changed holds **{self.new_holds}**, "
+                f"released **{self.released}**.",
+                f"Outstanding reversed ranges: both years explicit **{self.explicit}**, "
+                f"source unconfirmed **{self.unconfirmed}**.",
+            ])
         if self.pdfs.targeted is not None:
             lines.append(f"PDF content new or changed **{self.pdfs.changed}** and unchanged "
                          f"**{self.pdfs.succeeded - self.pdfs.changed}**, including HTTP 304 "
@@ -220,7 +238,10 @@ def osaka_originals(source, urls, get, folder, counts=None):
 
 
 def collect_register(source, previous, observed, get):
-    rows = PARSER[source].collect(source, get)
+    rows = list(PARSER[source].collect(source, get))
+    # A register with a bad identity/date cannot establish which notices disappeared.
+    if reversed_periods({"source": source, "projects": rows}):
+        raise ValueError(PERIOD_ERROR)
     prior = {row["id"]: row for row in previous.get("projects", [])}
     current = {}
     archive_urls = set()
@@ -236,6 +257,8 @@ def collect_register(source, previous, observed, get):
         row["listed"] = True
         if "detail" in old:
             row["detail"] = old["detail"]
+        if "periodHold" in old:
+            row["periodHold"] = old["periodHold"]
         if not row.get("trackUrl") and (last_url := old.get("trackUrl") or old.get("finalDetailUrl")):
             row["finalDetailUrl"] = last_url
             urgent_details.append(key)
@@ -275,18 +298,38 @@ def build(source, previous, observed, get, folder, warn, coverage=None):
         row = current[k]
         url = row.get("trackUrl") or row["finalDetailUrl"]
         try:
-            detail = module.extract_detail(source, url, get(url))
+            body = get(url)
+            detail = module.extract_detail(source, url, body)
+            hold = detail_hold(source, row, detail, body)
         except OPTIONAL_ERRORS as error:
             coverage.details.failed += 1
             warn(f"{source} project detail — {safe_observation_error(error)}")
             continue
+        if hold:
+            coverage.held_details += 1
+            if hold != row.get("periodHold"):
+                coverage.new_holds += 1
+                warn(f"{source} project detail — reversed inspection period held for review")
+            row["periodHold"] = hold
+            continue
+        released = row.pop("periodHold", None) is not None
+        coverage.released += released
         coverage.details.succeeded += 1
         last_detail = row.get("detail", {})
         changed = last_detail.get("facts") != detail
         coverage.details.changed += changed
-        if changed or last_detail.get("url") != url:
+        if changed or released or last_detail.get("url") != url:
             row["detail"] = {"url": url, "facts": detail, "factsObservedAt": observed}
         row.pop("finalDetailUrl", None)
+
+    for row in current.values():
+        if not row["listed"]:
+            continue
+        for item in row.get("periodHold", {}).get("ranges", []):
+            if item["evidence"] == "explicit":
+                coverage.explicit += 1
+            else:
+                coverage.unconfirmed += 1
 
     # Track the binary even when an issuing authority reuses the URL for a revised PDF.
     documents = dict(previous.get("pdfFingerprints", {}))
@@ -337,6 +380,8 @@ def collect(source, history, originals, now, get, coverage=None):
         previous = json.loads(content) if latest else {}
         if latest and (previous.get("source") != source or latest.stem != previous["observedAt"].replace(":", "-")):
             raise ValueError("previous snapshot does not match the source or timestamp")
+        if latest and reversed_periods(previous):
+            raise ValueError("Recheck the pending observation against the accepted history before collecting")
         observed = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         state = build(source, previous, observed, get, originals,
                       lambda message: print(f"Warning — {message}", file=sys.stderr), coverage)
@@ -388,7 +433,7 @@ def main():
         record_retry_hint(error)
         report_observation(coverage.summary(args.source, failed=True))
         parser.exit(1, f"{args.source}: {safe_observation_error(error)}\n")
-    if args.record_coverage and path and not (coverage.details.failed or coverage.pdfs.failed):
+    if args.record_coverage and path and not coverage.partial:
         immutable_write(marker, f"{args.source}\n".encode())
     report_observation(coverage.summary(args.source, failed=False))
     print(path or f"{args.source}: no changed observations")
