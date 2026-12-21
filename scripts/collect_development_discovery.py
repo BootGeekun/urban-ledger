@@ -19,7 +19,7 @@ from discovery_fetch import official_fetch
 from project_collection_schedule import CHECK_INTERVAL
 from project_period_evidence import apply_citations, check_citations, reference_matches
 from project_period_holds import detail_hold
-from project_period_partial import partial_detail
+from project_period_partial import matches_detail, partial_detail
 from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_observation_report import observation_heading, report_observation, safe_observation_error
 from source_update_errors import record_retry_hint
@@ -320,18 +320,24 @@ def build(source, previous, observed, get, folder, warn, coverage=None):
             detail = module.extract_detail(source, url, body)
             detail, citations = apply_citations(source, row, detail, body, url, observed, confirm)
             hold = detail_hold(source, row, detail, body)
+            previous_period = "periodHold" in row or "periodEvidence" in row
+            identity_matches = not (hold or previous_period) or matches_detail(source, row, detail, body)
+            if previous_period and not identity_matches:
+                raise ValueError("Unconfirmed project detail identity")
         except OPTIONAL_ERRORS as error:
             coverage.details.failed += 1
             warn(f"{source} project detail — {safe_observation_error(error)}")
             continue
         prior_citations = row.pop("periodEvidence", [])
+        confirmed = {proof["record"] for proof in citations}
         if hold:
             coverage.held_details += 1
             if hold != row.get("periodHold"):
                 coverage.new_holds += 1
                 warn(f"{source} project detail — reversed inspection period held for review")
             row["periodHold"] = hold
-            independent = partial_detail(source, row, detail, body, url, observed)
+            independent = (partial_detail(source, row, detail, body, url, observed, citations)
+                           if identity_matches else None)
             if independent is not None:
                 row["detail"] = independent
                 coverage.independent_updates += 1
@@ -352,7 +358,7 @@ def build(source, previous, observed, get, folder, warn, coverage=None):
             row.pop("finalDetailUrl", None)
         if citations:
             row["periodEvidence"] = citations
-            coverage.corroborated += len(citations)
+            coverage.corroborated += sum(proof["record"] in confirmed for proof in citations)
 
     for row in current.values():
         if not row["listed"]:

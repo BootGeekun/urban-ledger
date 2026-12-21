@@ -64,7 +64,7 @@ def receipt(record):
             or not any(record["procedure"] in part for part in [*field[:-1], record["title"]] if part)):
         raise ValueError("Evidence lacks an independent document for the project and procedure")
     labels = ("縦覧", "閲覧") if field[-1] == "viewingPeriod" else (field[-1].removesuffix("期間"),)
-    if not all(any(label in text for label in labels) for text in (primary["text"], reference["period"])):
+    if not any(label in primary["text"] and label in reference["period"] for label in labels):
         raise ValueError("Official evidence refers to another type of period")
     start, end = pair(primary["text"])
     first, last = pair(reference["period"])
@@ -118,8 +118,10 @@ def primary_matches(record, body):
                 return False
             clauses.append((key, line))
     else:
-        from discovery_nagoya import period_context
+        from discovery_nagoya import matches_project, period_context
 
+        if not matches_project(record["source"], body, record["project"], record["title"]):
+            return False
         clauses = period_context(record["source"], record["primary"]["url"], body)
     lines = [compact(line) for key, line in clauses if list(key) == record["field"]]
     return lines == [compact(record["primary"]["text"])]
@@ -186,7 +188,7 @@ def apply_citations(source, row, facts, body, url, observed, confirm):
                 continue
             target["startDate"], target["endDate"] = proof["accepted"]
             target["viewingPeriod"] = record["reference"]["period"]
-        proofs.append(proof.copy())
+        proofs.append(deepcopy(proof))
     return result, sorted(proofs, key=lambda p: p["field"])
 
 

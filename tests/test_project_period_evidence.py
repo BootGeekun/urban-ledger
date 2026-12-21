@@ -176,7 +176,7 @@ class EvidenceTests(unittest.TestCase):
         ]:
             row = {"id": "x", "title": "計画", "trackUrl": "https://www.city.nagoya.jp/details.html"}
             with self.subTest(source=source), patch.object(discovery.PARSER[source], "extract_detail", return_value=record):
-                result, counts, _ = collect(source, row, b"<p>test</p>")
+                result, counts, _ = collect(source, row, '<div id="content"><div id="voice"><h1>計画</h1></div></div>'.encode())
                 self.assertEqual(facts(result), kept)
                 self.assertTrue(counts.partial)
                 self.assertNotIn(dropped, json.dumps(facts(result), ensure_ascii=False))
@@ -285,6 +285,17 @@ class EvidenceTests(unittest.TestCase):
                 self.assertIn("2026-02-06", str(facts(result)))
                 self.assertNotIn("2025-02-06", str(facts(result)))
                 self.assertIn("periodEvidence", project(result))
+                mismatched = page.replace(f"<h1>{title}</h1>".encode(), "<h1>別の道路</h1>".encode())
+                held = collect(source, row, mismatched, reference=doc)[0]
+                self.assertIn("periodHold", project(held))
+                self.assertNotIn("periodEvidence", project(held))
+                self.assertNotIn("detail", project(held))
+                changed_title = deepcopy(entry)
+                changed_title["primary"]["sha256"] = sha256(mismatched).hexdigest()
+                with self.assertRaises(ValueError):
+                    evidence.check_originals(changed_title, mismatched, doc)
+                corrected = mismatched.replace("令和7年".encode(), "令和8年".encode())
+                self.assertIn("periodHold", project(collect(source, row, corrected, held, T2)[0]))
                 if source == "nagoya-planning-notices":
                     self.assertEqual(facts(result)["location"], "港区")
                     self.assertNotIn("令和7年", facts(result)["viewingPeriod"])
@@ -327,3 +338,73 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("periodHold", project(held))
         self.assertNotIn("periodEvidence", project(held))
         self.assertTrue(counts.partial)
+
+    def test_another_period_in_same_procedure_cannot_discard_a_corroborated_deadline(self):
+        extra = "<p>公表期間 2026年3月1日～2025年4月1日</p>"
+        current, counts, _ = aichi(BAD, reference=self.reference, tail=extra)
+        validate(current, T1)
+        self.assertEqual(counts.held_details, 1)
+        self.assertEqual(counts.corroborated, 1)
+        events = facts(current)["procedures"][0]["events"]
+        self.assertEqual([item["dates"] for item in events],
+                         [["2026-01-06", "2026-02-06"], ["2026-02-20"]])
+        repeat = aichi(BAD, current, T2, reference=self.reference, tail=extra)[0]
+        self.assertEqual(repeat, current)
+        validate(repeat, T2, current)
+        tampered = deepcopy(current)
+        facts(tampered)["procedures"][0]["events"][-1]["dates"] = ["2026-02-21"]
+        with self.assertRaises(ValueError):
+            validate(tampered, T1)
+        restored = aichi(BAD, current, T3, reference=self.reference, tail=extra.replace("2025", "2026"))[0]
+        self.assertNotIn("periodHold", project(restored))
+        validate(restored, T3, current)
+
+    def test_a_retained_citation_is_not_counted_as_a_new_confirmation(self):
+        other = "<h2>別の手続</h2><p>公表期間 2026年3月1日～2025年4月1日</p>"
+        partial, first, _ = aichi(BAD, reference=self.reference, tail=other)
+        self.assertEqual(first.corroborated, 1)
+        # The other procedure disappears so this detail cannot be refreshed.
+        kept, later, _ = aichi(GOOD, partial, T2)
+        self.assertEqual(later.corroborated, 0)
+        self.assertEqual(project(kept), project(partial))
+        validate(kept, T2, partial)
+
+    def test_disappeared_or_incomplete_viewing_period_cannot_reuse_a_held_location(self):
+        source = "nagoya-planning-notices"
+        row = {"id": "p", "title": "道路計画", "trackUrl": "https://www.city.nagoya.jp/details.html"}
+
+        def page(period, location):
+            viewing = f"<h2>閲覧期間</h2><p>{period}</p>" if period else ""
+            return (f'<div id="content"><div id="voice"><h1>道路計画</h1>{viewing}'
+                    f'<h2>計画提案の対象となった土地の区域</h2><p>{location}</p></div></div>').encode()
+
+        original = collect(source, row, page("2026年1月6日から2026年2月6日", "港区"))[0]
+        held = collect(source, row, page("2026年1月6日から2025年2月6日", "港区"), original, T2)[0]
+        self.assertIn("periodHold", project(held))
+        for period in ("", "未定", "2026年1月6日"):
+            with self.subTest(period=period):
+                missing = collect(source, row, page(period, "中区"), held, T3)[0]
+                self.assertEqual(project(missing), project(held))
+                validate(missing, T3, held)
+        refreshed = collect(source, row, page("2026年1月6日から2025年2月6日", "中区"), held, T3)[0]
+        self.assertEqual(facts(refreshed)["location"], "中区")
+        self.assertEqual(facts(refreshed)["endDate"], "2026-02-06")
+        validate(refreshed, T3, held)
+
+    def test_corrected_range_from_another_project_cannot_release_a_hold(self):
+        accepted = aichi(GOOD)[0]
+        held = aichi(BAD, accepted, T2, reference=b"missing reference")[0]
+        page = self.page.replace(TITLE.encode(), "別の道路".encode()).replace(BAD.encode(), GOOD.encode())
+        row = {"id": KEY, "title": TITLE, "trackUrl": ROOT + KEY + ".html"}
+        mismatched, counts, _ = collect(SOURCE, row, page, held, T3)
+        self.assertTrue(counts.partial)
+        self.assertEqual(project(mismatched), project(held))
+        validate(mismatched, T3, held)
+
+    def test_number_and_title_of_nagoya_eia_detail_must_both_match(self):
+        from discovery_nagoya import matches_project
+
+        body = '<div id="content"><div id="voice"><h1>０１２．道路の手続の状況</h1></div></div>'.encode()
+        self.assertTrue(matches_project("nagoya-eia", body, "12", "道路"))
+        self.assertFalse(matches_project("nagoya-eia", body, "13", "道路"))
+        self.assertFalse(matches_project("nagoya-eia", body, "12", "道路延伸"))

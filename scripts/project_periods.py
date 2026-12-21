@@ -63,7 +63,7 @@ def detail_items(source, project_id, facts):
         for event in facts.get("events", []):
             if event["event"] in NAGOYA_PERIODS:
                 yield (project_id, event.get("stage"), event.get("document"), event["event"]), event
-    elif source == "nagoya-planning-notices":
+    elif source == "nagoya-planning-notices" and ("startDate" in facts or "endDate" in facts):
         yield (project_id, "detail", "viewingPeriod"), facts
 
 

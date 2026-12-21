@@ -7,6 +7,7 @@ from datetime import date
 from urllib.parse import urljoin, urlsplit
 
 from lxml import html
+from lxml.etree import ParserError
 
 
 _CITY = "https://www.city.nagoya.jp"
@@ -337,6 +338,24 @@ def _planning_detail(url, content, clauses=None):
     if not facts:
         raise ValueError(f"Expected Nagoya planning notice details on {url}")
     return facts
+
+
+def matches_project(source, body, project, title):
+    """Match the detail h1 to the listing, including a numbered EIA heading when present."""
+    try:
+        content = _body(body)
+    except (ValueError, ParserError):
+        return False
+    heading = _normalize(_text(content.xpath("./h1")[0]))
+    title = _normalize(title)
+    if source == _EIA:
+        numbered = _NUMBERED_PROJECT.fullmatch(heading)
+        if numbered:
+            if numbered[1].lstrip("0") != project:
+                return False
+            heading = numbered[2]
+        return heading in (title, title + "の手続の状況")
+    return heading == title
 
 
 def period_context(source, url, body):
