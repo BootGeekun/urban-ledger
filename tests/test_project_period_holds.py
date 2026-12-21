@@ -198,3 +198,35 @@ class Periods(unittest.TestCase):
                 discovery.collect(data["source"], history, None, datetime.fromisoformat(SECOND),
                                   lambda _: self.fail("must not reuse the pending observation"))
             self.assertEqual((history / data["source"] / name).read_bytes(), content)
+
+    def test_another_reversal_cannot_replace_the_first_hold(self):
+        first = self.build({}, FIRST, {"x": BAD})[0]
+        second_line = BAD.replace("2025年", "2024年")
+        second = self.build(first, SECOND, {"x": second_line})[0]
+        # A changed end can otherwise form a chain leading to an unrelated good pair.
+        unrelated = self.build(second, THIRD, {"x": second_line.replace("2026年", "2023年")})[0]
+        self.assertEqual(unrelated, second)
+        self.assertEqual(len(second["projects"][0]["periodHold"]["ranges"]), 2)
+        restored = self.build(second, THIRD, {"x": GOOD})[0]
+        self.assertNotIn("periodHold", restored["projects"][0])
+
+    def test_release_needs_one_complete_page_and_partial_deletion_fails_verification(self):
+        other = "公表期間 2026年3月1日～2025年3月15日"
+        first = self.build({}, FIRST, {"x": BAD + " " + other})[0]
+        previous = verify_discovery({**first, "observedAt": FIRST}, datetime.fromisoformat(FIRST),
+                                    datetime.fromisoformat(FIRST), {})
+        self.assertEqual(len(previous["x"]["periodHold"]["ranges"]), 2)
+        forged = deepcopy(first)
+        forged["projects"][0]["periodHold"]["ranges"].pop()
+        with self.assertRaisesRegex(ValueError, "recovery evidence"):
+            verify_discovery({**forged, "observedAt": SECOND}, datetime.fromisoformat(SECOND),
+                             datetime.fromisoformat(FIRST), previous)
+        # If one range is still withheld, the old detail cannot prove any partial release.
+        partial = self.build(first, SECOND, {"x": GOOD + " " + other})[0]
+        self.assertEqual(partial, first)
+        one = other.replace("2025年", "2026年")
+        self.assertEqual(self.build(partial, THIRD, {"x": one})[0], first)
+        restored = self.build(partial, THIRD, {"x": GOOD + " " + one})[0]
+        self.assertNotIn("periodHold", restored["projects"][0])
+        verify_discovery({**restored, "observedAt": THIRD}, datetime.fromisoformat(THIRD),
+                         datetime.fromisoformat(FIRST), previous)

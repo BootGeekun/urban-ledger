@@ -51,19 +51,22 @@ def detail_hold(source, row, facts, body):
     text = None
     for key, start, end in detail_periods(source, row["id"], facts):
         field = field_id(source, key)
-        anchors.update(((field, "start", start), (field, "end", end)))
-        if start > end:
-            if text is None:
-                text = visible_text(body)
-            evidence = "explicit" if explicit_range(text, key[-1], start, end) else "unconfirmed"
-            conflicts[field, start, end] = dict(field=field, start=start, end=end, evidence=evidence)
-    for item in row.get("periodHold", {}).get("ranges", []):
-        # A procedure may have several viewings. A different one cannot clear this hold.
-        if not any((item["field"], side, item[side]) in anchors for side in ("start", "end")):
-            conflicts[item["field"], item["start"], item["end"]] = item
-    if conflicts:
-        return {"rule": RULE, "ranges": [conflicts[k] for k in sorted(conflicts)]}
-    return None
+        if start <= end:
+            anchors.update(((field, "start", start), (field, "end", end)))
+            continue
+        if text is None:
+            text = visible_text(body)
+        evidence = "explicit" if explicit_range(text, key[-1], start, end) else "unconfirmed"
+        conflicts[field, start, end] = dict(field=field, start=start, end=end, evidence=evidence)
+    prior = row.get("periodHold", {}).get("ranges", [])
+    # Only a fully rechecked page will be stored as evidence. Never release a subset
+    # or use another reversed range as an intermediate step to an unrelated period.
+    if not conflicts and all(any((item["field"], side, item[side]) in anchors
+                                 for side in ("start", "end")) for item in prior):
+        return None
+    for item in prior:
+        conflicts.setdefault((item["field"], item["start"], item["end"]), item)
+    return {"rule": RULE, "ranges": [conflicts[k] for k in sorted(conflicts)]}
 
 
 def check_hold(source, row, previous, observed):
@@ -86,8 +89,11 @@ def check_hold(source, row, previous, observed):
                 or not isinstance(item["field"], str) or not re.fullmatch("[0-9a-f]{64}", item["field"])
                 or item["evidence"] not in ("explicit", "unconfirmed")):
             raise ValueError("Invalid inspection period evidence")
-        period = ReversedPeriod(item["start"], item["end"])
-        key = item["field"], period
+        ReversedPeriod(item["start"], item["end"])
+        key = item["field"], item["start"], item["end"]
         if key in seen:
             raise ValueError("Duplicate inspection period evidence")
         seen.add(key)
+    for prior in previous.get("periodHold", {}).get("ranges", []):
+        if (prior["field"], prior["start"], prior["end"]) not in seen:
+            raise ValueError("Missing inspection period recovery evidence")
