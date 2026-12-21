@@ -81,6 +81,8 @@ def linked_evidence(projects, hosts):
 def check_discovery(source, before, after, publisher_host):
     require(type(after["schemaVersion"]) is int and after["schemaVersion"] == 1, "Project schema changed")
     require(not reversed_periods(after), PERIOD_ERROR)
+    require(not any("periodHold" in row and row["listed"] for row in after["projects"]),
+            "Project details held for review")
     unchanged = DISCOVERY_FIELDS - {"observedAt", "pdfFingerprints"}
     require(canonical({key: before[key] for key in unchanged}) == canonical({key: after[key] for key in unchanged}),
             "Project facts or archive changed")
