@@ -234,6 +234,59 @@ class ReservationTests(unittest.TestCase):
                 self.assertEqual(self.posts, [f"10/{delay}m"])
                 self.assertEqual(sleep.call_count, 2)
 
+    def test_receipt_can_precede_a_delayed_title_but_never_grants_ownership(self):
+        for delay in (0, 193):
+            with self.subTest(delay=delay), patch.object(scheduler.time, "sleep"):
+                self.runs.clear()
+                self.posts.clear()
+                os.environ["GITHUB_RUN_ID"] = "10"
+                key = f"10/{delay}m"
+                pending = run(11, scheduler.WORKFLOW_NAME, "queued")
+                with patch.object(scheduler, "run_history", return_value=[pending]):
+                    scheduler.dispatch(delay)
+                    self.assertIn("受付", scheduler.note.call_args.args[0])
+                    self.enter_run(11, key)
+                    for command in (("admit", "advance") if delay else ("admit", "confirm", "advance")):
+                        with self.assertRaisesRegex(RuntimeError, "title"):
+                            scheduler.main(command)
+                    self.assertEqual(self.outputs, {})
+                # Only after run-name appears can the child admit itself.
+                scheduler.main("admit")
+                self.assertIn("timer" if delay else "collect", self.outputs)
+                self.assertEqual(self.posts, [key])
+
+    def test_receipt_must_uniquely_match_the_new_queued_first_attempt(self):
+        pending = run(11, scheduler.WORKFLOW_NAME, "queued")
+        for rows in (
+                [run(12, "", "queued")],
+                [pending, run(12, "", "queued")],
+                [pending, run(12, "Scheduler 99/73m", "queued")],
+                [pending, run(9, "Scheduler 10/73m", "completed")],
+                [dict(pending, run_attempt=2)],
+                [dict(pending, status="waiting")],
+                [dict(pending, status="in_progress")],
+                [dict(pending, status="completed")],
+                [dict(pending, actor={"login": "operator"})],
+                [dict(pending, display_title="Scheduler 12/0m")],
+                []):
+            with self.subTest(rows=rows), patch.object(scheduler.time, "sleep"), \
+                    patch.object(scheduler, "run_history", return_value=rows):
+                self.runs.clear()
+                self.posts.clear()
+                with self.assertRaises(RuntimeError):
+                    scheduler.dispatch(0)
+                self.assertEqual(self.posts, ["10/0m"])
+
+    def test_invalid_receipt_does_not_grant_even_provisional_success(self):
+        for value in (None, True, 0, "11"):
+            with self.subTest(value=value):
+                self.api.reset_mock()
+                self.api.side_effect = [{"workflow_run_id": value, "html_url": "https://example.org/11"}]
+                with self.assertRaisesRegex(ValueError, "receipt"):
+                    scheduler.dispatch(0)
+                self.assertEqual(self.api.call_count, 1)
+                self.assertEqual(self.outputs, {})
+
     def test_recovery_waits_for_an_unnamed_bot_run_before_declaring_chain_missing(self):
         pending = run(11, "Check public data sources", "queued")
         with patch.object(scheduler, "run_history", side_effect=[[pending], [run(11, "Scheduler 10/0m")]]), \
