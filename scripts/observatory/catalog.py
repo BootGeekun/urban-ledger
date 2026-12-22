@@ -44,6 +44,13 @@ UR = "https://www.ur-net.go.jp/"
 METRO = "https://www.tokyometro-newline.jp/"
 PRESS_NOTE = "発表の候補。事業数・着工実績・完成日の確定情報には含めない。"
 
+# An annotation in an immutable predecessor is part of its digest. Never
+# accept its wording in a new snapshot, even from the same publication.
+ARCHIVED_SCOPES = MappingProxyType({
+    ("yokohama-childcare", "21734215d9acb62fc62a9ed92c15e8773cbacc65f1fd9c096900973a9494ed0b"):
+        "横浜市・18区。両方の人数が分かる園で集計。申込者は園間で重複する。",
+})
+
 ESTAT = "https://www.e-stat.go.jp/stat-search/"
 BULLETINS = "https://www.stat.go.jp/data/"
 PLANNING = MLIT + "toshi/tosiko/"
@@ -309,7 +316,7 @@ FEEDS = MappingProxyType(
                 "https://www.city.yokohama.lg.jp/kosodate-kyoiku/hoiku-yoji/shisetsu/riyou/info/nyusho-jokyo.files/",
             ),
             MONTHLY,
-            "横浜市・18区。両方の人数が分かる園で集計。申込者は園間で重複する。",
+            "横浜市・18区。空きの集計は空き人数を公表した園が対象。「空きなし・待ちあり」は空きと待ちの両方を公表した園で集計。申込者は園間で重複する。",
             True,
             license="CC BY 4.0",
         ),
