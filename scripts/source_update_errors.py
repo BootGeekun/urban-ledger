@@ -51,8 +51,8 @@ class RetrySource(ValueError):
 TRANSPORT_ERRORS = (URLError, TimeoutError, ConnectionError, IncompleteRead)
 
 
-def declared_length(headers, limit):
-    """Accept a single, bounded byte count or a response with no declared size."""
+def content_length_header(headers):
+    """Reject ambiguous framing before a reader applies its own byte limits."""
     value = headers.get("Content-Length")
     transfer = headers.get("Transfer-Encoding")
     if transfer is not None:
@@ -62,10 +62,17 @@ def declared_length(headers, limit):
                 or (isinstance(headers, Message) and len(headers.get_all("Transfer-Encoding")) != 1)):
             raise ValueError("Unsupported or ambiguous transfer encoding")
         return None
+    if value is not None and isinstance(headers, Message) and len(headers.get_all("Content-Length")) != 1:
+        raise ValueError("Invalid or ambiguous Content-Length")
+    return value
+
+
+def declared_length(headers, limit):
+    """Accept a single, bounded byte count or a response with no declared size."""
+    value = content_length_header(headers)
     if value is None:
         return None
-    if ((isinstance(headers, Message) and len(headers.get_all("Content-Length")) != 1)
-            or not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,10}", value.strip(" \t"))):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,10}", value.strip(" \t")):
         raise ValueError("Invalid or ambiguous Content-Length")
     size = int(value)
     if not 0 < size <= limit:

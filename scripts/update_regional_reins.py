@@ -23,7 +23,9 @@ from publish_regional_reins import (
 from publish_retail_rent import json_bytes
 from regional_reins_pdf import EAST_INDEX, WEST_INDEX, east_latest, west_links
 from reins_listing import NoRedirect
-from source_update_errors import LocalUpdateError, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
+from source_update_errors import (
+    LocalUpdateError, RetrySource, TRANSPORT_ERRORS, content_length_header, fail, source_transport, validate_source,
+)
 
 ISSUER = "https://secure.globalsign.com/cacert/gsgccr46dvtlsca2025.crt"
 ISSUER_HASH = "b59410f367b986e98e53a9789a6580553a74be515211d9f6ecb6e8a11e83aeaa"
@@ -57,7 +59,7 @@ def request(url, *, etag="", limit=MAX_BODY, context=None):
             return None
         raise
     with response:
-        length = response.headers.get("Content-Length")
+        length = content_length_header(response.headers)
         if (response.status != 200 or response.geturl() != url
                 or response.headers.get("Content-Encoding", "identity").lower() != "identity"
                 or (length is not None and (not length.isdecimal() or not 0 < int(length) <= limit))):
