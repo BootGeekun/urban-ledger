@@ -84,7 +84,7 @@ class Reports(unittest.TestCase):
         for name in REGIONAL_REINS:
             source = SOURCES[name]
             self.assertTrue(source.scheduled)
-            self.assertEqual(source.interval_hours, 157 if name == publish.ANNUAL else 13)
+            self.assertEqual(source.interval_hours, 720 if name == publish.ANNUAL else 157)
             self.assertIn("機構", publish.metadata(name)["credit"])
         self.assertEqual(publish.metadata(publish.EAST_ID)["sourceUrl"], pdf.EAST + "/")
         self.assertIn("3か月", publish.metadata(publish.EAST_ID)["editing"])

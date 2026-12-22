@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13112",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "feabe339e221f2be12f9036c2f67ef11e996df840b16cbcffde26a7d708431ea",
+      "title": "復職月と進級のタイミング",
+      "body": "保育の定員には、前のクラスから進級する子の分も含まれます。復職月が決まっていれば、その月から新たに通える枠が関わります。",
+      "next": "選考中の転出などで空きが出る場合もあり、公表時の募集人数だけで通える園を候補から外すと選択肢が狭まります。",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan",
+        "childcare_plan_check"
+      ]
+    }
+  }
+}

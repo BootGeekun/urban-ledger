@@ -19,6 +19,8 @@ from discovery_osaka import PLANNING
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import MAX_PDF_BYTES, ORIGINALS, PUBLISHED, SNAPSHOT, validate_inspection
 from project_history_index import verify_indexes
+from project_period_evidence import check_citations, registry
+from project_period_holds import check_hold
 from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_sources import PROJECT_SOURCES, verify_collector_urls
 
@@ -118,13 +120,17 @@ def verify_discovery(data, observed, baseline, previous):
         require(text(key) and key == key.strip() and key not in current, "invalid or duplicate project ID")
         require(text(row["title"]) and isinstance(row["listed"], bool), f"invalid project {key}")
         first = observation_time(row["firstObservedAt"])
-        require(first == previous.get(key, observed), f"invalid first observation for project {key}")
+        prior = previous.get(key, {})
+        check_hold(data["source"], row, prior, data["observedAt"])
+        check_citations(data["source"], row, data["observedAt"], prior)
+        expected = observation_time(prior["firstObservedAt"]) if prior else observed
+        require(first == expected, f"invalid first observation for project {key}")
         if "detail" in row:
             detail = row["detail"]
             require(first <= observation_time(detail["factsObservedAt"]) <= observed
                     and isinstance(detail["facts"], dict) and detail["facts"], f"invalid detail for project {key}")
             https(detail["url"])
-        current[key] = first
+        current[key] = row
     require(previous.keys() <= current.keys(), "discovery projects disappeared from history")
     for url, proof in data["pdfFingerprints"].items():
         https(url)
@@ -199,6 +205,7 @@ def verify_base(root, base, snapshots, latest_identity):
 
 def verify(root=ROOT, base=None):
     verify_collector_urls(SOURCES)
+    registry()  # Check registered publications even before their first use.
     history = root / PUBLISHED
     require(not history.is_symlink() and {path.name for path in history.iterdir()} == SOURCES.keys(),
             "project history source directories differ from the collector roster")

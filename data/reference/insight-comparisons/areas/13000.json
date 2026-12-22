@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13000",
+  "readings": {
+    "buy": {
+      "method": "ai-assisted",
+      "inputDigest": "3c9c0e918859278d033e9887df781c2fd727177b14e0cca61e316fa9d3b01825",
+      "title": "築年帯を固定すると予算は届くか",
+      "body": "近隣の取引例で築浅の住戸が目立つと、地域の成約単価が手持ち予算より遠く見えることがあります。",
+      "next": "同じ広さと築年帯に絞っても予算を超えるなら、駅からの距離と築年のどちらを緩めるかで候補が変わります。",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
+    },
+    "sell": {
+      "method": "ai-assisted",
+      "inputDigest": "6187c2f2bc622ac0cabcbde6f3ad1ecd1d8c7b75f595f7383a25b8117e6d4d44",
+      "title": "引き渡し期限から逆算する",
+      "body": "買い替えで引き渡し日を動かせない場合は、強気の売出価格で待つ期間にも費用がかかります。",
+      "next": "空室中の管理費と借入費用を月ごとに足すと、希望額を待つ費用と早めに条件を見直す負担を比べられます。",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
+    }
+  }
+}

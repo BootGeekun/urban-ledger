@@ -1,0 +1,1 @@
+{"areas":{"15000":[{"area":"15000","congestion":0.56,"dailyAverageVehicles":5442,"dayKmh":33.6,"key":"ordinary-roads","peakKmh":31.8,"period":"2021"}],"15100":[{"area":"15100","congestion":0.77,"dailyAverageVehicles":12498,"dayKmh":32.2,"key":"ordinary-roads","peakKmh":26.8,"period":"2021"}]},"prefix":"15","schema":1,"source":"road-traffic-survey"}
