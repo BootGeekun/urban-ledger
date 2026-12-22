@@ -134,6 +134,27 @@ def run_history(now):
     return rows
 
 
+class PendingTitle(RuntimeError):
+    """Only the dispatching parent can use its POST receipt during a queue delay."""
+
+    def __init__(self, rows, pending):
+        super().__init__("Scheduler run title is still pending. No immediate resend.")
+        self.rows = rows
+        self.pending = pending
+
+    def matches_receipt(self, rid, issuer):
+        if len(self.pending) != 1:
+            return False
+        child = self.pending[0]
+        if (child["id"] != rid or child["status"] not in ("requested", "pending", "queued")
+                or child["run_attempt"] != 1):
+            return False
+        # No competing successor or earlier dispatch by this very parent.
+        return all(row["run_number"] < child["run_number"]
+                   and not (row["display_title"] or "").startswith(f"Scheduler {issuer}/")
+                   for row in self.rows if row["actor"]["login"] == "github-actions[bot]" and row["id"] != rid)
+
+
 def owner(expected_id=None, *, completed_clock=False):
     attempts = 10
     for attempt in range(attempts):
@@ -141,28 +162,37 @@ def owner(expected_id=None, *, completed_clock=False):
         rows = run_history(now)
         # GitHub may list a new dispatch under the static workflow name before
         # evaluating run-name. Recovery must not mistake it for an empty queue.
-        pending_title = any(
-            row["actor"]["login"] == "github-actions[bot]" and row["status"] in LIVE_STATES
-            and row["display_title"] in (None, "", WORKFLOW_NAME) for row in rows
-        )
+        pending_title = [
+            row for row in rows if row["actor"]["login"] == "github-actions[bot]"
+            and row["status"] in LIVE_STATES and row["display_title"] in (None, "", WORKFLOW_NAME)
+        ]
         if not pending_title and (expected_id is None or any(row["id"] == expected_id for row in rows)):
             return latest_reservation(rows, now, completed_clock_id=expected_id if completed_clock else None)
         if attempt + 1 < attempts:
             time.sleep(2)
     if pending_title:
-        raise RuntimeError("Scheduler run title is still pending. No immediate resend.")
+        raise PendingTitle(rows, pending_title)
     raise RuntimeError(f"Scheduler run {expected_id} is missing from history")
 
 
 def dispatch(minutes):
     """Do not resend an ambiguous POST. The next watchdog can reconcile it."""
-    key = f"{os.environ['GITHUB_RUN_ID']}/{minutes}m"
+    issuer = os.environ["GITHUB_RUN_ID"]
+    key = f"{issuer}/{minutes}m"
     payload = {"ref": os.environ["DEFAULT_BRANCH"],
                "inputs": {"source": "all", "scheduled": True, "reservation": key}}
     result = api(f"{RUNS}/dispatches", payload)
     rid = result["workflow_run_id"]
-    note(f"[次回の実行 {rid}]({result['html_url']}) を予約しました。待機 {minutes} 分。")
-    active = owner(rid)
+    if type(rid) is not int or rid < 1:
+        raise ValueError("Invalid dispatch receipt. No immediate resend.")
+    note(f"[次回の実行 {rid}]({result['html_url']}) の受付を確認しました。待機 {minutes} 分。")
+    try:
+        active = owner(rid)
+    except PendingTitle as exc:
+        if not exc.matches_receipt(rid, issuer):
+            raise
+        note(f"実行 {rid} は受付済みで起動待ちです。予約名は子の開始時に照合します。")
+        return
     if not active or active["id"] != rid or active["display_title"] != f"Scheduler {key}":
         raise RuntimeError("Cannot confirm reservation. No immediate resend.")
 

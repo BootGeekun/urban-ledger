@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "fukuoka-jr-kaizuka",
+  "observations": [
+    {
+      "observedAt": "2026-12-17T21:58:30Z",
+      "sha256": "cf7131f3d5f78db878d6337775266e3b7b2039bd46e96f6e0e901259b5c7ad44"
+    }
+  ]
+}

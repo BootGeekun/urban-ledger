@@ -1,0 +1,1 @@
+{"areas":{"33000":[{"area":"33000","congestion":0.62,"dailyAverageVehicles":5590,"dayKmh":34.1,"key":"ordinary-roads","peakKmh":30.7,"period":"2021"}],"33100":[{"area":"33100","congestion":0.78,"dailyAverageVehicles":12017,"dayKmh":29.3,"key":"ordinary-roads","peakKmh":22.5,"period":"2021"}]},"prefix":"33","schema":1,"source":"road-traffic-survey"}

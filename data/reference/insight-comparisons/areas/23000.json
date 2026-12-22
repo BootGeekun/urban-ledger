@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "23000",
+  "readings": {
+    "buy": {
+      "method": "ai-assisted",
+      "inputDigest": "265cd830946b7e762d187c30aff1d386c7556f4a13ec0e0081c109af15be3f2a",
+      "title": "予算は中央値に届けばよいか",
+      "body": "広さと築年をそろえても成約単価の幅が広い地域では、同じ予算でも住戸の条件次第で選択肢が変わります。",
+      "next": "中央付近の価格帯の上端にも予算が届くなら、中央値ぎりぎりの場合よりも階数や向きにこだわる余地があります。",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
+    },
+    "sell": {
+      "method": "ai-assisted",
+      "inputDigest": "1ab19f00ac54d875088b9ada35b8ebee121c0a47c5139ceca3fd0ed65d7d566a",
+      "title": "売却の日程に余裕を持てるか",
+      "body": "登記と売買契約には時間差があります。登記の勢いをそのまま内覧の勢いと読むと、買い替えのつなぎ資金を少なく見積もりがちです。",
+      "next": "売却代金を購入に充てる場合は、引き渡しがずれた場合の借入費用も資金計画に含める余地があります。",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
+    }
+  }
+}

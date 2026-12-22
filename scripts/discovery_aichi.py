@@ -29,6 +29,7 @@ _TABLE_CAPTIONS = (
 _ERA_OFFSET = {"令和": 2018, "平成": 1988, "昭和": 1925}
 _FULL_DATE = re.compile(r"(?:(令和|平成|昭和)(元|[0-9０-９]+)年|([0-9０-９]{4})年)\s*([0-9０-９]{1,2})月\s*([0-9０-９]{1,2})日")
 _RELATIVE_DATE = re.compile(r"([0-9０-９]{1,2})月\s*([0-9０-９]{1,2})日")
+_DATE_TOKEN = re.compile(_FULL_DATE.pattern + "|" + _RELATIVE_DATE.pattern)
 _ZERO_WIDTH = str.maketrans("", "", "\u200b\u200c\u200d\ufeff")
 _EVENT_PATTERNS = (
     ("縦覧期間", re.compile(r"縦覧期間")),
@@ -51,54 +52,25 @@ def _text(element):
     return _norm(" ".join(element.itertext()))
 
 
-def _date(match):
-    era, era_year, western, month, day = match.groups()
-    year = int(western) if western else _ERA_OFFSET[era] + (1 if era_year == "元" else int(era_year))
-    return date(year, int(unicodedata.normalize("NFKC", month)),
-                int(unicodedata.normalize("NFKC", day))).isoformat()
+def _date_items(value):
+    """Read left to right. Only an explicit earlier year can anchor an abbreviated date."""
+    items = []
+    year = None
+    for match in _DATE_TOKEN.finditer(unicodedata.normalize("NFKC", value)):
+        era, era_year, western, month, day, short_month, short_day = match.groups()
+        if western:
+            year = int(western)
+        elif era:
+            year = _ERA_OFFSET[era] + (1 if era_year == "元" else int(era_year))
+        elif year is None:
+            continue
+        iso = date(year, int(month or short_month), int(day or short_day)).isoformat()
+        items.append((match.start(), match.end(), iso))
+    return items
 
 
 def _dates(value):
-    value = unicodedata.normalize("NFKC", value)
-    found = []
-    spans = []
-    last_year = None
-    for match in _FULL_DATE.finditer(value):
-        iso = _date(match)
-        found.append(iso)
-        spans.append(match.span())
-        last_year = int(iso[:4])
-    if last_year is not None:
-        for match in _RELATIVE_DATE.finditer(value):
-            if any(start <= match.start() < end for start, end in spans):
-                continue
-            try:
-                iso = date(last_year, int(match.group(1)), int(match.group(2))).isoformat()
-            except ValueError:
-                raise ValueError(f"事業日付を確認できません: {value}")
-            found.append(iso)
-    return list(dict.fromkeys(found))
-
-
-def _date_items(value):
-    """Date spans with an inherited year for the abbreviated end of Japanese date ranges."""
-    value = unicodedata.normalize("NFKC", value)
-    full = []
-    for match in _FULL_DATE.finditer(value):
-        iso = _date(match)
-        full.append((match.start(), match.end(), iso))
-    items = list(full)
-    year = int(full[0][2][:4]) if full else None
-    if year is not None:
-        for match in _RELATIVE_DATE.finditer(value):
-            if any(start <= match.start() < end for start, end, _ in full):
-                continue
-            try:
-                iso = date(year, int(match.group(1)), int(match.group(2))).isoformat()
-            except ValueError:
-                continue
-            items.append((match.start(), match.end(), iso))
-    return sorted(items)
+    return list(dict.fromkeys(iso for _, _, iso in _date_items(value)))
 
 
 def _events(text, document_links=()):
@@ -240,12 +212,45 @@ def _legacy_inspection_periods(main):
     for title, section in zip(sections[1::2], sections[2::2]):
         events = []
         for label, start, end in period.findall(section):
-            dates = _dates(start + "～" + end)
-            if len(dates) == 2 and dates[0] <= dates[1]:
+            # Keep the reported endpoints, including contradictions, for independent verification.
+            dates = [item[2] for item in _date_items(start + "～" + end)]
+            if len(dates) == 2:
                 events.append({"event": label, "dates": dates})
         if events:
             procedures.append({"title": title, "events": events})
     return procedures
+
+
+def _stage_contents(main):
+    """A new h2 ends the current section even inside (or outside) a CMS wrapper."""
+    stages = []
+    current = None
+    nodes = etree.iterwalk(main, events=("start",))
+    for _, node in nodes:
+        if node.tag == "h2":
+            title = _text(node)
+            current = None
+            if "手続" in title or title == "事業の廃止":
+                current = []
+                stages.append((title, current))
+            nodes.skip_subtree()
+        elif current is not None and node.tag in {"p", "div", "ul", "ol", "li"}:
+            if node.find(".//h2") is None and node.find(".//p") is None:
+                current.append(node)
+                nodes.skip_subtree()
+    return stages
+
+
+def period_context(body):
+    """Bind a period to its own procedural line; other events may inherit its year."""
+    main, = _page(body).xpath("//*[@id='main']")
+    for title, nodes in _stage_contents(main):
+        for node in nodes:
+            line = _text(node)
+            events = _events(line)
+            for event in events:
+                if event["event"] in {"縦覧期間", "公表期間"}:
+                    yield (title, event["event"]), line, events
 
 
 def extract_detail(source, url, body):
@@ -278,44 +283,32 @@ def extract_detail(source, url, body):
             summary[label] = value
         result["overview"] = summary
 
-    stage_headings = [heading for heading in main.xpath(".//h2")
-                      if "手続" in _text(heading) or _text(heading) == "事業の廃止"]
-    if not stage_headings:
+    stages = _stage_contents(main)
+    if not stages:
         procedures = _legacy_inspection_periods(main)
         if not procedures:
             raise ValueError("愛知県の環境影響評価手続の詳細がありません")
         return {**result, "procedures": procedures}
     procedures = []
     all_documents = {}
-    for heading in stage_headings:
-        stage_name = _text(heading)
+    for stage_name, candidates in stages:
         events = []
         documents = {}
-        for sibling in heading.itersiblings():
-            if sibling.tag == "h2":
-                break
-            paragraphs = sibling.xpath(".//p|self::p")
-            if paragraphs:
-                candidates = paragraphs
-            elif sibling.tag in {"ul", "ol", "li", "div"}:
-                candidates = [sibling]
-            else:
-                candidates = []
-            for candidate in candidates:
-                text = _text(candidate)
-                if text:
-                    events.extend(_events(text))
-                for anchor in candidate.xpath(".//a[@href]"):
-                    if not anchor.get("href", "").lower().split("?", 1)[0].endswith(".pdf"):
-                        continue
-                    document_url = _official_pdf(url, anchor.get("href"))
-                    if document_url is None:
-                        continue
-                    document_title = re.sub(r"\s*(?:\[PDFファイル.*?\]|[（(]PDFファイル.*?[）)])\s*$", "", _text(anchor))
-                    document_title = _FULL_DATE.sub("", unicodedata.normalize("NFKC", document_title)).strip(" ：:")
-                    document_title = document_title or stage_name
-                    documents[document_url] = {"title": document_title, "url": document_url}
-                    all_documents[document_url] = documents[document_url]
+        for candidate in candidates:
+            text = _text(candidate)
+            if text:
+                events.extend(_events(text))
+            for anchor in candidate.xpath(".//a[@href]"):
+                if not anchor.get("href", "").lower().split("?", 1)[0].endswith(".pdf"):
+                    continue
+                document_url = _official_pdf(url, anchor.get("href"))
+                if document_url is None:
+                    continue
+                document_title = re.sub(r"\s*(?:\[PDFファイル.*?\]|[（(]PDFファイル.*?[）)])\s*$", "", _text(anchor))
+                document_title = _FULL_DATE.sub("", unicodedata.normalize("NFKC", document_title)).strip(" ：:")
+                document_title = document_title or stage_name
+                documents[document_url] = {"title": document_title, "url": document_url}
+                all_documents[document_url] = documents[document_url]
         event_seen = set()
         unique_events = []
         for event in events:

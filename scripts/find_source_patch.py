@@ -8,23 +8,12 @@ import os
 import re
 import subprocess
 
-from source_registry import ANNUAL_PROPERTY, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
+from source_registry import SCHEDULED_SOURCE_IDS
 
 
+# Registration in the common dispatch is the only way to add a scheduled producer.
 PRODUCERS = {
-    **{source: {'.github/workflows/check-data-updates.yml'} for source in (*ANNUAL_PROPERTY, *REGIONAL_REINS, *REINS_REPORTS, *SALE_OFFERS)},
-    'reins-monthly': {'.github/workflows/check-data-updates.yml'},
-    'reins-activity': {'.github/workflows/check-data-updates.yml'},
-    'existing-home-sales-volume': {'.github/workflows/check-data-updates.yml'},
-    'condo-transactions': {'.github/workflows/check-data-updates.yml'},
-    'land-transaction-counts': {'.github/workflows/check-data-updates.yml'},
-    'housing-starts': {'.github/workflows/check-data-updates.yml'},
-    'land-prices': {'.github/workflows/check-data-updates.yml'},
-    'prefecture-land-price-survey': {'.github/workflows/check-data-updates.yml'},
-    'station-passengers': {'.github/workflows/check-data-updates.yml'},
-    'resident-registry': {'.github/workflows/check-data-updates.yml'},
-    'residential-condo-price-index': {'.github/workflows/check-data-updates.yml'},
-    'resident-ages': {'.github/workflows/check-data-updates.yml'},
+    **{source: {'.github/workflows/check-data-updates.yml'} for source in SCHEDULED_SOURCE_IDS},
     'census-small-areas': {'.github/workflows/check-census-small-areas.yml'},
     'retail-rent': {
         '.github/workflows/check-data-updates.yml',

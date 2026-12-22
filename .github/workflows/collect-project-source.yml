@@ -16,6 +16,9 @@ on:
         type: boolean
 
 permissions: {}
+env:
+  COLLECTION_CLOCKS: v1
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
 concurrency:
   group: project-history-${{ inputs.source }}
   cancel-in-progress: false

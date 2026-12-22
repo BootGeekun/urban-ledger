@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "source": "hakozaki-block",
+  "url": "https://hakozaki-block.jp/news/",
+  "project": "九州大学箱崎キャンパス跡地の事業者発表と工事情報",
+  "publisher": "HAKOZAKI BLOCK",
+  "areaCodes": [
+    "40131"
+  ],
+  "baselineObservedAt": "2026-12-17T21:58:41Z",
+  "projects": [
+    {
+      "id": "business-plan",
+      "kind": "plan",
+      "documents": [
+        {
+          "url": "https://hakozaki-block.jp/assets/business-plan.pdf?20260512"
+        }
+      ],
+      "recordSha256": "08c36f4e981885a1f9a802eaf7f3c9fd941c833ca1d7a432d212558144724687",
+      "title": "箱崎・事業基本計画の概要",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true
+    },
+    {
+      "id": "news-48",
+      "trackUrl": "https://hakozaki-block.jp/news/48/",
+      "kind": "ceremony",
+      "announcedOn": "2026-05-20",
+      "recordSha256": "139d3a8396202f10a6ede58bba8e7b6d13d3a7e329930f5cf9941151a6c52031",
+      "title": "箱崎・工事に関する式典の案内",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true,
+      "detail": {
+        "url": "https://hakozaki-block.jp/news/48/",
+        "facts": {
+          "textSha256": "c57efa182139b86087ced1c9513f5a8430d9a10673d01605bfdff4a44ab6b5a8",
+          "publishedOn": "2026-05-20",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-17T21:58:41Z"
+      }
+    },
+    {
+      "id": "news-116",
+      "trackUrl": "https://hakozaki-block.jp/news/116/",
+      "kind": "name",
+      "announcedOn": "2026-10-22",
+      "recordSha256": "b33fda08bfcba46bbf4fcffbedcdfeafbbb815df66a7bccbc41de2a3ea11d1ab",
+      "title": "箱崎・名称に関する発表",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true,
+      "detail": {
+        "url": "https://hakozaki-block.jp/news/116/",
+        "facts": {
+          "textSha256": "8a2d3437c281b65fcd23453cc13245c3fa06dd28863ba88b3927384ebd82a8b8",
+          "publishedOn": "2026-10-22",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-17T21:58:41Z"
+      }
+    },
+    {
+      "id": "news-129",
+      "trackUrl": "https://hakozaki-block.jp/news/129/",
+      "kind": "construction",
+      "announcedOn": "2026-10-22",
+      "recordSha256": "816b5ac7d9fbe9354dd002fd02d3be6be6d48889baf05a077047e7c0c1b9181a",
+      "title": "箱崎・工事情報",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true,
+      "detail": {
+        "url": "https://hakozaki-block.jp/news/129/",
+        "facts": {
+          "textSha256": "269abf1f179ecbd9d1a468cb5ef1767c75677fec3e1ce47e00cb068b9c9630c0",
+          "publishedOn": "2026-10-22",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-17T21:58:41Z"
+      }
+    },
+    {
+      "id": "news-159",
+      "trackUrl": "https://hakozaki-block.jp/news/159/",
+      "kind": "trial",
+      "announcedOn": "2026-11-13",
+      "recordSha256": "d340a55e7cd63da2b16076ec3db52fd72c39a42bfa43e02f7e1c629daf848afc",
+      "title": "箱崎・実証実験の案内",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true,
+      "detail": {
+        "url": "https://hakozaki-block.jp/news/159/",
+        "facts": {
+          "textSha256": "054eae6c81a5d47bf473c690c78c0266963b039f9dcbc233700a31c8d8b5b798",
+          "publishedOn": "2026-11-13",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-17T21:58:41Z"
+      }
+    },
+    {
+      "id": "news-299",
+      "trackUrl": "https://hakozaki-block.jp/news/299/",
+      "kind": "certification",
+      "announcedOn": "2026-12-02",
+      "recordSha256": "a48fd7169942c754850b798ecd85e077c5e90d11c4cf367a6849d73eef4d27e2",
+      "title": "箱崎・事業認定に関する発表",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true,
+      "detail": {
+        "url": "https://hakozaki-block.jp/news/299/",
+        "facts": {
+          "textSha256": "d87a4d42c8882ffad2ca24dddfbfdcd10be1de8e39371e2a32c7dcea26f54e57",
+          "publishedOn": "2026-12-02",
+          "documents": []
+        },
+        "factsObservedAt": "2026-12-17T21:58:41Z"
+      }
+    },
+    {
+      "id": "pdf-0db181e27145ffce6aae4eba",
+      "documents": [
+        {
+          "url": "https://hakozaki-block.jp/manager/wp-content/uploads/2026/10/20260326_news-1.pdf"
+        }
+      ],
+      "kind": "operator",
+      "announcedOn": "2026-03-26",
+      "recordSha256": "b08def5d12a3130d2715306463008f29f1e3a579356a522d700b6770fd9c37ef",
+      "title": "箱崎・事業者に関する発表",
+      "firstObservedAt": "2026-12-17T21:58:41Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {
+    "https://hakozaki-block.jp/manager/wp-content/uploads/2026/10/20260326_news-1.pdf": {
+      "sha256": "1571b71dd96cc1a1001bddaf8b9ae5676cb4d810a004d87a9d273cabdb5b45e3",
+      "bytes": 1067232,
+      "etag": "\"1048e0-65e65cae7f00b\"",
+      "lastModified": "Thu, 22 Oct 2026 03:52:29 GMT"
+    },
+    "https://hakozaki-block.jp/assets/business-plan.pdf?20260512": {
+      "sha256": "c0af44eb931ade5b043fda18ef3d9c60190cfe37a4cd40c5277bf9738fa7e66d",
+      "bytes": 9013356,
+      "etag": "\"89886c-65e65af7d35e4\"",
+      "lastModified": "Thu, 22 Oct 2026 03:44:49 GMT"
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-17T21:58:41Z"
+}

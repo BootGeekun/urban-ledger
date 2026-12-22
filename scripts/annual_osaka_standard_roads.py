@@ -17,14 +17,6 @@ from source_update_errors import LocalUpdateError, ManualReview, PublicationPend
 ARCHIVE = Path("data/raw") / DATASET
 PUBLISHED = Path("data/published") / DATASET
 WARDS = sorted(WARD_CODES, key=WARD_CODES.__getitem__)
-AUDIT_GROUP_SIZE = 4
-AUDIT_GROUPS = 6
-
-
-def audit_names(day):
-    # The scheduled interval is less than seven days, so each weekly group can be checked.
-    start = ((day.toordinal() // 7) % AUDIT_GROUPS) * AUDIT_GROUP_SIZE
-    return [GUIDE, *WARDS[start:start + AUDIT_GROUP_SIZE]]
 
 
 def attachments(manifest):
@@ -48,7 +40,7 @@ def load_state(repo):
 
 
 def capture(directory, listing, day, data):
-    # Reuse exact bytes from the small audit when it identifies a replacement.
+    # Reuse exact bytes from the audit when it identifies a replacement.
     missing = [name for name in listing.urls if name not in data]
     data.update(read_pdfs(listing, missing))
     observed, observed_sha = fetch_listing()
@@ -95,7 +87,8 @@ def check(repo: Path, *, today=None):
         or any(listing.urls[name] != entry["url"] or not matches_display_size(listing, name, entry["bytes"])
                for name, entry in retained.items())
     )
-    data = {} if listing_changed else read_pdfs(listing, audit_names(day))
+    # A weekly rotation can miss wards indefinitely on a 30-day cadence.
+    data = {} if listing_changed else read_pdfs(listing, [GUIDE, *WARDS])
     if not listing_changed and not any(sha256(body).hexdigest() != retained[name]["sha256"]
                                        for name, body in data.items()):
         fiscal_year = day.year - (day.month < 4)

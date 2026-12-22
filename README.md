@@ -2,11 +2,15 @@
 
 「街模様」で街の変化を時系列で読むための公開データ集です。公表元の原本や出典付きの統計表の抜粋を `data/raw/`、全国の加工CSVを `data/derived/`、地域別に配信するJSONを `data/published/` に保存します。
 
+[子育て・学校と人口の変化](docs/family-services.md)では、保育・学童・学校・医療費助成の対象地域、基準日、未掲載や計画改定の扱いを説明します。
+
 [市区ごとの読み解きと月次更新](docs/regional-insights.md)では、人口・地価・家賃・住宅供給・成約などの公表値から、地域共通と4つの目的別の解説を作ります。[配信用の目録](data/published/regional-insights/current.json)で出典、採用版、集計条件を確認できます。[AIの下書き](docs/insight-drafts.md)と[開発計画の確認用レポート](docs/project-review.md)は手元にだけ保存します。
 
-鉄道事業の開業目標・進捗資料、大型店届出、都市圏の開発計画などの観測方法（9出典・16収集対象）は、[変更履歴](docs/project-history.md)と[開発計画の定期収集](docs/development-discovery.md)にまとめています。住宅市場の月次統計は[成約価格・登録・販売量・取引件数の読み方](docs/housing-market.md)を参照してください。
+鉄道事業の開業目標・進捗資料、大型店届出、都市圏の開発計画などの観測方法（登録13出典・20収集対象のうち、定期取得は9出典・16対象）は、[変更履歴](docs/project-history.md)と[開発計画の定期収集](docs/development-discovery.md)にまとめています。住宅市場の月次統計は[成約価格・登録・販売量・取引件数の読み方](docs/housing-market.md)を参照してください。
 
 [売出価格と売り物件の動向](docs/sale-market.md)では、市有物件の価格観測、近畿・中部の月別統計、[近畿の駅別成約年報](docs/sale-market.md#近畿の駅別成約年報)、手元の掲載履歴を分けて扱います。[4機構の地域別指標](docs/regional-reins.md)を定期収集します。各機構のPDF・Excel原本と個人の掲載履歴は公開リポジトリに含めません。
+
+[開発事業と所在地の照合](docs/project-links.md)では、同じ事業に関する複数の資料、工区・棟、関連する別事業を区別します。初回からAIで照合でき、判断の根拠を手元で検証できます。
 
 収集の仕組みは[定期起動から採用まで](docs/collection-pipeline.md)にまとめています。統計の出典別ジョブ、開発計画の収集対象別ジョブ、手動確認、レビュー待ちの調べ方、原本からの再検証を説明します。
 
@@ -442,7 +446,7 @@ python3 -B scripts/publish_prefecture_land_price_survey_history.py --output /tmp
 
 ### 都道府県地価調査の更新確認
 
-**Check public data sources** の手動選択 `prefecture-land-price-survey` と既存の定期実行で、国土数値情報の新着掲載と保持年の全国ZIPを確認します。従来の13時間間隔を使います。原本目録の `archiveEtag` は、ZIP本文とSHA-256を確認した取得時の強いETagです。通常は新着ページと条件付きHEADを照会し、ZIP本文の取得はETagが変わった年と新しく公表された年に限ります。数年分の公表が先行したときは、公式新着から確認できる次の1年を取り込み、採用後に次年を確認します。サイズと最終更新時刻は取得の検査と記録に使います。強いETagを確認できない場合や配布ページの仕様・利用条件が変わった場合は手動確認になります。同じETagを返す配布元の差し替えは定期照会では検出できません。[公式新着情報](https://nlftp.mlit.go.jp/ksj_news.html)
+**Check public data sources** の手動選択 `prefecture-land-price-survey` と既存の定期実行で、国土数値情報の新着掲載と保持年の全国ZIPを確認します。原則30日間隔で、公表期の9月中旬に限り最短13時間で確認します。原本目録の `archiveEtag` は、ZIP本文とSHA-256を確認した取得時の強いETagです。通常は新着ページと条件付きHEADを照会し、ZIP本文の取得はETagが変わった年と新しく公表された年に限ります。数年分の公表が先行したときは、公式新着から確認できる次の1年を取り込み、採用後に次年を確認します。サイズと最終更新時刻は取得の検査と記録に使います。強いETagを確認できない場合や配布ページの仕様・利用条件が変わった場合は手動確認になります。同じETagを返す配布元の差し替えは定期照会では検出できません。[公式新着情報](https://nlftp.mlit.go.jp/ksj_news.html)
 
 更新候補は審査用PRにまとめます。ZIPはSHA-256を含む新しい名前で保存し、採用済みの旧版も残します。最新年のGeoJSON集計と年次履歴のDBF集計が一致することを確認します。新しい年の取り込みには同年の住民基本台帳の採用版が必要です。過去年の訂正で掲載地域が変わった場合は手動確認になります。ETagが変わってZIPのSHA-256が同じ場合は原本目録のETagだけを審査します。
 
@@ -452,7 +456,7 @@ python3 -B scripts/publish_prefecture_land_price_survey_history.py --output /tmp
 
 ## 出典の更新判定・取り込み
 
-**Check public data sources** は次の確認期限に合わせ、6種類の Wait timer から待機時間を選びます。日本時間11:11・22:22の定刻起動は、予約が途切れたときに復旧します。統計など33対象のうち21対象は前回の成功から13時間以上、路線価・固定資産税関連の5対象、市有物件の2対象、近畿レインズの駅別年報、4機構の季報・年報等の4対象と開発計画などは157時間以上たったものを選びます。開発計画などは公表元のドメインごとにまとめ、[収集対象](docs/development-discovery.md)ごとに期限、再試行、PRを管理します。国勢調査の町丁・字別人口は別の週次起動です。[更新時期、再試行、手動補完](docs/update-timing.md#定期照会と再試行)
+**Check public data sources** は次の確認期限に合わせ、6種類の Wait timer から待機時間を選びます。日本時間11:11・22:22の定刻起動は、予約が途切れたときに復旧します。[出典別の確認頻度と地域分析](docs/continuous-area-research.md)に従い、通常は13時間・157時間・14日・30日・60日のいずれかで統計などを確認します。開発計画などは公表元のドメインごとにまとめ、[収集対象](docs/development-discovery.md)ごとに期限、再試行、PRを管理します。国勢調査の町丁・字別人口は別の週次起動です。[更新時期、再試行、手動補完](docs/update-timing.md#定期照会と再試行)
 
 **収集障害のIssue** は [Report collection incidents](.github/workflows/report-collection-incidents.yml) が管理します。統計の出典IDまたは開発計画の収集対象IDと、失敗した工程ごとに判定します。公開サイトの一時的な通信エラーやアクセス拒否は、間隔を空けて試し、**初回を含めて4回連続で失敗した時点**で起票します。形式・検証エラーやAPIキーの不備は初回から報告します。[待機時間と復旧の手順](docs/update-timing.md#取得失敗時の再試行)
 

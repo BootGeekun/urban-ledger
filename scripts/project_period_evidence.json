@@ -1,0 +1,27 @@
+{
+  "records": [
+    {
+      "source": "aichi-eia",
+      "project": "nagoya-mikawa-douro",
+      "title": "(仮称)名古屋三河道路(西知多道路~名豊道路区間)",
+      "field": ["環境影響評価方法書手続", "縦覧期間"],
+      "subject": "名古屋三河道路",
+      "procedure": "環境影響評価方法書",
+      "checkedAt": "2026-12-21T19:52:24Z",
+      "primary": {
+        "url": "https://www.pref.aichi.jp/site/assessment/nagoya-mikawa-douro.html",
+        "sha256": "b02114a6ad5a729fa36d90b146181eb68a3d5257fa9727329085e63510305b00",
+        "text": "縦覧期間 2026年1月6日～2025年2月6日（2月20日 住民意見の提出期限）"
+      },
+      "reference": {
+        "url": "https://www.pref.aichi.jp/soshiki/toshi/nagoyamikawa-houhousyo-juuran.html",
+        "sha256": "d67d20ba85a62541d4c50a6eb703d146115315441c8716a203c26db7278224fc",
+        "textSha256": "efb545f00a45d828fd97d871f6d3ecae7aede3cdbe26d51c6363092d5778cb69",
+        "title": "名古屋三河道路の都市計画の基本方針（案）及び環境影響評価方法書について",
+        "period": "縦覧（令和8年1月6日から令和8年2月6日まで）は終了しました。",
+        "deadline": "意見書の受付（令和8年1月6日から令和8年2月20日まで）は終了しました。"
+      }
+    }
+  ],
+  "retired": {}
+}
