@@ -6,6 +6,9 @@ from pathlib import Path
 import re
 from types import MappingProxyType
 
+from observatory.catalog import FEEDS
+from release_calendar import ANNUAL, LIVE, MONTHLY, QUARTERLY
+
 
 SCRIPTS = Path(__file__).resolve().parent
 XLS_REQUIREMENTS = "requirements-housing-rent.txt"
@@ -18,6 +21,12 @@ ANNUAL_PROPERTY = MappingProxyType({
     "appraisal-roads": "annual_appraisal_roads",
     "osaka-standard-roads": "annual_osaka_standard_roads",
     "nta-road-maps": "annual_nta_road_maps",
+})
+FAMILY_SOURCES = MappingProxyType({
+    "family-childcare": ("childcare", "childcare"),
+    "family-schools": ("school", "schools"),
+    "family-after-school": ("club", "afterSchool"),
+    "family-medical-aid": ("medical", "medicalAid"),
 })
 REGIONAL_REINS = ("reins-kinki", "reins-kinki-stations", "reins-chubu", "reins-west", "reins-east")
 REINS_REPORTS = (
@@ -52,7 +61,7 @@ class Source:
     observation: str | None = None
     offline: bool = False
     pass_source: bool = False
-    interval_hours: int = 13
+    interval_hours: int = MONTHLY
 
 
 def build_registry(entries):
@@ -78,18 +87,18 @@ def build_registry(entries):
 SOURCES = build_registry((
     Source("retail-rent", "check_retail_rent_update.py", "prepare_retail_rent_update.py",
            uses_plan=False, offline=True),
-    Source("land-prices", "check_land_prices_update.py", "prepare_land_prices_update.py"),
+    Source("land-prices", "check_land_prices_update.py", "prepare_land_prices_update.py", interval_hours=ANNUAL),
     Source("housing-starts", "check_housing_starts_update.py", "prepare_housing_starts_update.py",
-           requirements=XLS_REQUIREMENTS),
-    Source("station-passengers", "check_station_passengers_update.py", "prepare_station_passengers_update.py"),
+           requirements=XLS_REQUIREMENTS, interval_hours=ANNUAL),
+    Source("station-passengers", "check_station_passengers_update.py", "prepare_station_passengers_update.py", interval_hours=ANNUAL),
     Source("resident-registry", "check_resident_registry_update.py", "prepare_resident_registry_update.py",
-           requirements=XLS_REQUIREMENTS),
+           requirements=XLS_REQUIREMENTS, interval_hours=ANNUAL),
     Source("resident-ages", "check_resident_ages_update.py", "prepare_resident_ages_update.py",
-           requirements=XLS_REQUIREMENTS),
+           requirements=XLS_REQUIREMENTS, interval_hours=ANNUAL),
     Source("residential-condo-price-index", "update_residential_condo_price_index.py",
            "update_residential_condo_price_index.py", check_args=("--check",), observation=EXCEL_OBSERVATION),
     Source("prefecture-land-price-survey", "update_prefecture_land_price_survey.py",
-           "update_prefecture_land_price_survey.py", check_args=("--check",), requirements=XLS_REQUIREMENTS),
+           "update_prefecture_land_price_survey.py", check_args=("--check",), requirements=XLS_REQUIREMENTS, interval_hours=ANNUAL),
     Source("reins-monthly", "update_reins.py", "update_reins.py", check_args=("--check",), pass_source=True),
     Source("reins-activity", "update_reins.py", "update_reins.py", check_args=("--check",), pass_source=True),
     Source("existing-home-sales-volume", "update_existing_home_sales_volume.py",
@@ -99,16 +108,21 @@ SOURCES = build_registry((
     Source("land-transaction-counts", "update_land_transaction_counts.py",
            "update_land_transaction_counts.py", check_args=("--check",), requirements=XLS_REQUIREMENTS, offline=True),
     *(Source(name, "update_annual_property.py", "update_annual_property.py", check_args=("--check",),
-             offline=True, pass_source=True, interval_hours=157) for name in ANNUAL_PROPERTY),
+             offline=True, pass_source=True, interval_hours=ANNUAL) for name in ANNUAL_PROPERTY),
     *(Source(name, "update_sale_offers.py", "update_sale_offers.py", check_args=("--check",),
-             observation=SALE_OBSERVATION, offline=True, pass_source=True, interval_hours=157) for name in SALE_OFFERS),
+             observation=SALE_OBSERVATION, offline=True, pass_source=True, interval_hours=LIVE) for name in SALE_OFFERS),
     *(Source(name, "update_regional_reins.py", "update_regional_reins.py", check_args=("--check",),
-             offline=True, pass_source=True, interval_hours=157 if name == "reins-kinki-stations" else 13,
+             offline=True, pass_source=True, interval_hours=ANNUAL if name == "reins-kinki-stations" else MONTHLY,
              requirements=XLS_REQUIREMENTS if name == "reins-kinki-stations" else None) for name in REGIONAL_REINS),
     *(Source(name, "update_reins_reports.py", "update_reins_reports.py", check_args=("--check",),
-             offline=True, pass_source=True, interval_hours=157 if name.startswith("reins-periodic-") else 13,
+             offline=True, pass_source=True, interval_hours=QUARTERLY if name.startswith("reins-periodic-") else MONTHLY,
              requirements=XLS_REQUIREMENTS if name in ("reins-periodic-east", "reins-periodic-kinki") else None)
       for name in REINS_REPORTS),
+    *(Source(name, "update_family_source.py", "update_family_source.py", check_args=("--check",),
+             offline=True, pass_source=True, interval_hours=ANNUAL) for name in FAMILY_SOURCES),
+    *(Source(code, "update_observations.py", "update_observations.py", check_args=("--check",),
+             requirements=XLS_REQUIREMENTS if feed.uses_legacy_xls else None,
+             offline=True, pass_source=True, interval_hours=feed.hours) for code,feed in FEEDS.items()),
     Source("census-small-areas", "prepare_census_small_areas_update.py", "prepare_census_small_areas_update.py",
            check_args=("--check",), scheduled=False),
 ))

@@ -241,6 +241,18 @@ def _stage_contents(main):
     return stages
 
 
+def period_context(body):
+    """Bind a period to its own procedural line; other events may inherit its year."""
+    main, = _page(body).xpath("//*[@id='main']")
+    for title, nodes in _stage_contents(main):
+        for node in nodes:
+            line = _text(node)
+            events = _events(line)
+            for event in events:
+                if event["event"] in {"縦覧期間", "公表期間"}:
+                    yield (title, event["event"]), line, events
+
+
 def extract_detail(source, url, body):
     if source != AICHI_EIA:
         raise ValueError(f"未登録の出典です: {source}")

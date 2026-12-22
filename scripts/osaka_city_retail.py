@@ -113,6 +113,8 @@ def url_date(url):
 
 
 class Listing(HTMLParser):
+    attachment_label = "縦覧一覧(XLSX形式"
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.title = None
@@ -164,7 +166,7 @@ class Listing(HTMLParser):
             self.title = None
         if tag == "a" and self.link is not None:
             attrs, pieces = self.link
-            if normalized("".join(pieces)).startswith("縦覧一覧(XLSX形式"):
+            if normalized("".join(pieces)).startswith(self.attachment_label):
                 hrefs = [value for name, value in attrs if name == "href"]
                 if len(hrefs) != 1 or not hrefs[0]:
                     raise ValueError("Missing Osaka City retail workbook URL")

@@ -50,16 +50,25 @@ class OfficialRedirect(HTTPRedirectHandler):
 
 
 class OfficialFetch:
-    def __init__(self, source_url, extra_hosts):
+    def __init__(self, source_url, extra_hosts, *, scope=None):
         source = urlsplit(source_url)
         if not source.hostname or source.netloc != source.hostname:
             raise ValueError("source URL must use an official HTTPS hostname")
         self.hosts = frozenset((source.hostname, *extra_hosts))
+        self.scope = scope
         self._approved(source_url)
-        self.opener = build_opener(OfficialRedirect(self._approved))
+        self.opener = build_opener(OfficialRedirect(self._redirect))
         self._cache = OrderedDict()
 
+    def _redirect(self, url):
+        # A scoped document must not inherit the identity of its redirect target.
+        if self.scope is not None:
+            raise ValueError("Redirect requires review for this registered project")
+        return self._approved(url)
+
     def _approved(self, url):
+        if self.scope is not None and not self.scope(url):
+            raise ValueError("URL is outside the registered project")
         parts = urlsplit(url)
         if parts.scheme != "https" or parts.netloc not in self.hosts or parts.netloc != parts.hostname:
             raise ValueError("URL is outside the publisher's HTTPS hosts")

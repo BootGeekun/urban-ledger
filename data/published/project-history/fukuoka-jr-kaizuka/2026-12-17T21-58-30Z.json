@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "source": "fukuoka-jr-kaizuka",
+  "url": "https://www.city.fukuoka.lg.jp/",
+  "project": "JR貝塚駅についての市の発表",
+  "publisher": "福岡市",
+  "areaCodes": [
+    "40131"
+  ],
+  "baselineObservedAt": "2026-12-17T21:58:30Z",
+  "projects": [
+    {
+      "id": "naming-2025-04-25",
+      "kind": "naming",
+      "announcedOn": "2025-04-25",
+      "recordSha256": "e08f98765038d77d9239e9474f6d41a614011df6b25ba425100305f74d90c187",
+      "title": "JR貝塚駅・駅名の案内",
+      "firstObservedAt": "2026-12-17T21:58:30Z",
+      "listed": true
+    },
+    {
+      "id": "naming-2025-12-25",
+      "kind": "naming",
+      "announcedOn": "2025-12-25",
+      "recordSha256": "77c2f2ccac4b3e35fe6529f01a6b7680abe30ad8b25914ff9b74b9a2081f3e31",
+      "title": "JR貝塚駅・駅名の案内",
+      "firstObservedAt": "2026-12-17T21:58:30Z",
+      "listed": true
+    },
+    {
+      "id": "opening-2026-10-15",
+      "kind": "opening",
+      "announcedOn": "2026-10-15",
+      "recordSha256": "b83e53dd6d8b4420b6e48ef80b243ed78ea59373c5990d8b8162b7fe18d7e358",
+      "title": "JR貝塚駅・開業に関する案内",
+      "firstObservedAt": "2026-12-17T21:58:30Z",
+      "listed": true
+    },
+    {
+      "id": "opening-2026-12-11",
+      "kind": "opening",
+      "announcedOn": "2026-12-11",
+      "recordSha256": "a6ca3ab7bf3371b5c88ea31a71d1ab2571ad73c1371e977b11980003fb2a2382",
+      "plannedOpeningOn": "2027-03-13",
+      "title": "JR貝塚駅・開業に関する案内",
+      "firstObservedAt": "2026-12-17T21:58:30Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {},
+  "originals": [],
+  "observedAt": "2026-12-17T21:58:30Z"
+}
