@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 
+from collection_domains import PENDING_STATS
 from source_registry import SCRIPTS, SOURCES
 from source_update_errors import RETRY_HINT_ENV, fail
 
@@ -66,6 +67,8 @@ def write_plan(contents, output):
 
 
 def run_pipeline(args, source):
+    if source.id in PENDING_STATS and args.mode in ("check", "prepare"):
+        raise ValueError("Publisher awaits approval for Actions collection")
     if args.mode == "requirements":
         if source.requirements:
             print(source.requirements)

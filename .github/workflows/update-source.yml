@@ -20,6 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  COLLECTION_CLOCKS: v1
   SOURCE: ${{ inputs.source }}
   # Restore keys match by prefix. The monthly source must never restore the station clock.
   TIMING_SOURCE: ${{ inputs.source == 'reins-kinki' && 'reins-kinki-monthly' || inputs.source }}
@@ -73,6 +74,53 @@ jobs:
             /data/raw/resident-registry/listing-observation.json
             /data/raw/resident-ages/manifest.json
             /data/raw/resident-ages/listing-observation.json
+            /data/raw/family-childcare/manifest.json
+            /data/raw/family-schools/manifest.json
+            /data/raw/family-after-school/manifest.json
+            /data/raw/family-medical-aid/manifest.json
+            # Observation manifests
+            /data/raw/census-archive-watch/manifest.json
+            /data/raw/housing-archive-watch/manifest.json
+            /data/raw/business-archive-watch/manifest.json
+            /data/raw/housing-table-calendar/manifest.json
+            /data/raw/business-table-calendar/manifest.json
+            /data/raw/population-table-calendar/manifest.json
+            /data/raw/road-traffic-survey/manifest.json
+            /data/raw/police-injury-crashes/manifest.json
+            /data/raw/yokohama-nursery-cohort/manifest.json
+            /data/raw/projected-age-structure/manifest.json
+            /data/raw/address-format/manifest.json
+            /data/raw/census-prior-residence/manifest.json
+            /data/raw/migration-age-balance/manifest.json
+            /data/raw/rental-stock-structure/manifest.json
+            /data/raw/district-plan-inventory/manifest.json
+            /data/raw/redevelopment-inventory/manifest.json
+            /data/raw/meguro-childcare/manifest.json
+            /data/raw/osaka-nursery-tables/manifest.json
+            /data/raw/osaka-nursery-attachments/manifest.json
+            /data/raw/osaka-childcare-guides/manifest.json
+            /data/raw/sapporo-ward-population/manifest.json
+            /data/raw/saitama-town-population/manifest.json
+            /data/raw/kobe-arrivals/manifest.json
+            /data/raw/kyoto-moves/manifest.json
+            /data/raw/kawasaki-demography/manifest.json
+            /data/raw/yokohama-childcare/manifest.json
+            /data/raw/sakai-childcare/manifest.json
+            /data/raw/fukuoka-district-population/manifest.json
+            /data/raw/nagoya-childcare-capacity/manifest.json
+            /data/raw/osaka-police-directory/manifest.json
+            /data/raw/sakai-store-filings/manifest.json
+            /data/raw/osaka-city-store-trends/manifest.json
+            /data/raw/osaka-retail-filings/manifest.json
+            /data/raw/flat35-used-condo/manifest.json
+            /data/raw/household-outlook/manifest.json
+            /data/raw/migration-origins/manifest.json
+            /data/raw/tokyo-metro-progress/manifest.json
+            /data/raw/ur-project-news/manifest.json
+            /data/raw/mitsui-project-news/manifest.json
+            /data/raw/mec-project-news/manifest.json
+            /data/raw/tokyu-project-news/manifest.json
+            # Existing independent census collector
             /data/raw/census-small-areas/2025/manifest.json
             /data/raw/residential-condo-price-index/manifest.json
             /data/raw/reins-monthly/manifest.json
@@ -106,6 +154,11 @@ jobs:
             /data/raw/reins-periodic-west/manifest.json
             /data/raw/prefecture-land-price-survey/manifest.json
             /data/raw/prefecture-land-price-survey/history-manifest.json
+      - name: Recover a forced check's previous failures after cache eviction
+        if: github.event_name != 'schedule' && !inputs.due_only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/collection_checkpoint.py restore
       - name: Recheck the interval after acquiring the source lock
         id: interval
         env:
@@ -206,7 +259,7 @@ jobs:
               collect=true
               echo "$SOURCE: new source revision or changed inputs require preparation." >> "$GITHUB_STEP_SUMMARY"
             fi
-          elif ! jq -e .applicationEndedOn "$plan" >/dev/null; then
+          elif ! jq -e '.applicationEndedOn' "$plan" >/dev/null; then
             echo "$SOURCE: no new source revision detected." >> "$GITHUB_STEP_SUMMARY"
           fi
           printf 'collect=%s\nrevision=%s\nattempt=%s\n' "$collect" "$revision" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -297,10 +350,10 @@ jobs:
             python3 -m pip install --require-hashes --only-binary=:all: -r "$requirements"
           fi
       - name: Install the PDF reader for tabular data
-        if: inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
+        if: inputs.source == 'osaka-nursery-attachments' || inputs.source == 'family-medical-aid' || inputs.source == 'family-after-school' || inputs.source == 'reins-monthly' || inputs.source == 'reins-activity' || inputs.source == 'osaka-standard-roads' || inputs.source == 'reins-east' || inputs.source == 'reins-west' || inputs.source == 'reins-chubu' || startsWith(inputs.source, 'reins-detail-') || startsWith(inputs.source, 'reins-periodic-')
         run: *install-pdf-reader
-      - name: Install Japanese CMaps for the West REINS annual PDFs
-        if: inputs.source == 'reins-periodic-west'
+      - name: Install Japanese CMaps for official PDFs
+        if: inputs.source == 'reins-periodic-west' || inputs.source == 'osaka-nursery-attachments'
         run: |
           if [[ ! -r /usr/share/poppler/cMap/Adobe-Japan1/90msp-RKSJ-H ]]; then
             sudo apt-get update
@@ -315,6 +368,15 @@ jobs:
           path: ${{ runner.temp }}/source-check-time
           key: source-check-v1-${{ env.TIMING_SOURCE }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: source-check-v1-${{ env.TIMING_SOURCE }}-
+      - name: Require the current retry state for a direct preparation rerun
+        if: github.run_attempt != env.PREVIOUS_ATTEMPT
+        # Preparation has no Actions read token. A fresh check can recover
+        # the checkpoint without giving the downloader additional permissions.
+        run: |
+          test -s "$RUNNER_TEMP/source-check-time" || {
+            echo "::error::The preparation retry state is unavailable. Start a fresh source check."
+            exit 1
+          }
       - name: Prepare the source update
         id: prepare
         env:
@@ -408,6 +470,11 @@ jobs:
         if: env.PATCH_ID != '' && (github.run_attempt != '1' || needs.check.outputs.held_stage == 'review') && inputs.source == 'osaka-standard-roads'
         run: *install-pdf-reader
       - *restore-rerun
+      - name: Recover the retry state before rerunning a review
+        if: env.PATCH_ID != '' && github.run_attempt != env.PREVIOUS_ATTEMPT
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/collection_checkpoint.py restore
       - name: Confirm the source revision before rerunning an older review
         id: recheck
         if: env.PATCH_ID != '' && (github.run_attempt != '1' || needs.check.outputs.held_stage == 'review')
@@ -506,6 +573,7 @@ jobs:
           steps.retry.outputs.preserve != 'true' &&
           (needs.check.outputs.held_stage != 'prepare' || needs.prepare.result == 'success') &&
           (needs.check.outputs.held_stage != 'review' || steps.recheck.outcome == 'success') &&
+          steps.recheck.outputs.skip_submission != 'true' &&
           steps.recheck.outputs.application_ended != 'true' &&
           needs.prepare.outputs.application_ended != 'true' &&
           (steps.recheck.outputs.checked_at != '' || needs.check.outputs.checked_at != '')

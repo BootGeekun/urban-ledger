@@ -1,0 +1,1 @@
+{"areas":{"04000":[{"area":"04000","congestion":0.65,"dailyAverageVehicles":7863,"dayKmh":36.9,"key":"ordinary-roads","peakKmh":33.9,"period":"2021"}],"04100":[{"area":"04100","congestion":0.81,"dailyAverageVehicles":20458,"dayKmh":29.5,"key":"ordinary-roads","peakKmh":22.1,"period":"2021"}]},"prefix":"04","schema":1,"source":"road-traffic-survey"}
