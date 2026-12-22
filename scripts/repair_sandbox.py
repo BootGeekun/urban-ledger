@@ -60,8 +60,17 @@ def verify(changes):
         (folder / "scripts").mkdir()
         (folder / "tests").mkdir()
         if test.startswith("tests/test_collector_issue_"):
-            for script in (ROOT / "scripts").glob("*.py"):
-                shutil.copyfile(script, folder / "scripts" / script.name)
+            # Registered collectors import observatory via source_registry.
+            # Copy Python dependencies only. Repair targets remain separately allowlisted.
+            for relative in ("scripts", "scripts/observatory"):
+                source = ROOT / relative
+                if source.is_symlink() or not source.is_dir():
+                    raise ValueError("Invalid parser dependency directory")
+                (folder / relative).mkdir(exist_ok=True)
+                for script in source.glob("*.py"):
+                    if script.is_symlink() or not script.is_file():
+                        raise ValueError("Invalid parser dependency")
+                    shutil.copyfile(script, folder / relative / script.name)
         else:
             shutil.copyfile(ROOT / PARSER, folder / PARSER)
             for existing in (ROOT / "tests").glob("test_*aichi*.py"):

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "13121",
+  "readings": {
+    "move": {
+      "method": "ai-assisted",
+      "inputDigest": "01e0bbcc889172651ae2c545b1ad4e6cd606509eca2ed18ac4731c683fe513d5",
+      "title": "募集人数が動くときの選び方",
+      "body": "定員には在園児の分も含まれます。希望する年齢の募集人数も、選考中に空きが出ると変わる場合があります。",
+      "next": "きょうだいで同じ園を希望するなら、年齢別の募集人数と同時入園の条件を合わせて見ると、別々の園への送迎が必要になる場合も想定できます。",
+      "evidence": [
+        "child_population",
+        "childcare_totals",
+        "childcare_age_1",
+        "childcare_plan",
+        "childcare_plan_check"
+      ]
+    }
+  }
+}

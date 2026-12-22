@@ -1,6 +1,7 @@
-"""Private regional draft ledger. USD amounts are integer nanodollars."""
+"""Shared private draft and project link ledger. USD amounts are integer nanodollars."""
 from contextlib import closing, contextmanager
 from decimal import Decimal
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -16,14 +17,18 @@ CACHED_TOKEN = 100
 OUTPUT_TOKEN = 10_000
 CACHE_WRITE_30M = 2_500
 CACHE_WRITE_12H = 5_000
+SOL = "gpt-6.2-sol"
+ASTRA = "gpt-6.3-astra"
+# Standard short-context prices, including both cache-write durations.
+RATE = {SOL: 1, ASTRA: 4}
 
 
 def dollars(nanodollars):
     return f"{Decimal(nanodollars) / NANODOLLARS:.9f}"
 
 
-def token_cost(input_tokens, output_tokens, cached=0, write_30m=0, write_12h=0):
-    return (
+def token_cost(input_tokens, output_tokens, cached=0, write_30m=0, write_12h=0, *, model=SOL):
+    return RATE[model] * (
         (input_tokens - cached - write_30m - write_12h) * INPUT_TOKEN
         + cached * CACHED_TOKEN
         + write_30m * CACHE_WRITE_30M
@@ -32,9 +37,13 @@ def token_cost(input_tokens, output_tokens, cached=0, write_30m=0, write_12h=0):
     )
 
 
-def reserve_cost(input_tokens, output_tokens):
+def reservation(input_tokens, output_tokens, *, model):
     # Cover the most expensive standard short-context cache write in the reservation.
-    return input_tokens * CACHE_WRITE_12H + output_tokens * OUTPUT_TOKEN
+    return token_cost(input_tokens, output_tokens, write_12h=input_tokens, model=model)
+
+
+# Preserve the existing two-argument estimate for regional drafts.
+reserve_cost = partial(reservation, model=SOL)
 
 
 class BudgetError(ValueError):
@@ -104,8 +113,34 @@ def connect(path: Path, *, create=False):
         yield db
 
 
+def availability(db, month):
+    overrun = db.execute(
+        "SELECT COALESCE(MAX(spent), 0) FROM drafts WHERE status = 'overrun'"
+    ).fetchone()[0]
+    blocked = db.execute(
+        """SELECT 1 FROM drafts LEFT JOIN reconciliations USING (fingerprint)
+           WHERE status = 'overrun' AND reconciled_at IS NULL LIMIT 1"""
+        if _has_table(db, "reconciliations") else "SELECT 1 FROM drafts WHERE status = 'overrun' LIMIT 1"
+    ).fetchone()
+    committed = db.execute(
+        "SELECT COALESCE(SUM(COALESCE(spent, reserved)), 0) FROM drafts WHERE month = ?", (month,)
+    ).fetchone()[0]
+    return max(0, MONTHLY_LIMIT - committed), overrun, bool(blocked)
+
+
+def planning_snapshot(path, month):
+    """Match the reservation rules without creating a ledger, booking funds or reading prose."""
+    if not os.path.lexists(path):
+        return MONTHLY_LIMIT, 0, False, {}
+    with connect(path) as db:
+        db.execute("BEGIN")
+        records = dict(db.execute("SELECT fingerprint, status FROM drafts"))
+        return (*availability(db, month), records)
+
+
 def reserve(db, *, fingerprint, now, model, area_code, purpose, input_estimate, output_limit, retry_auth=False):
     """Commit the reservation before the request. Only confirmed authentication failures can be retried."""
+    reserve_cost = partial(reservation, model=model)
     month = now.strftime("%Y-%m")
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -115,19 +150,11 @@ def reserve(db, *, fingerprint, now, model, area_code, purpose, input_estimate, 
             return previous
         if retry_auth and not previous:
             raise BudgetError("--retry-auth requires a recorded authentication rejection")
-        if db.execute(
-            """SELECT 1 FROM drafts LEFT JOIN reconciliations USING (fingerprint)
-               WHERE status = 'overrun' AND reconciled_at IS NULL LIMIT 1"""
-        ).fetchone():
+        remaining, overrun_floor, blocked = availability(db, month)
+        if blocked:
             raise BudgetError("A response exceeded its token reserve. Reconcile it before sending another request")
-        overrun_floor = db.execute(
-            "SELECT COALESCE(MAX(spent), 0) FROM drafts WHERE status = 'overrun'"
-        ).fetchone()[0]
         amount = max(reserve_cost(input_estimate, output_limit), overrun_floor)
-        committed = db.execute(
-            "SELECT COALESCE(SUM(COALESCE(spent, reserved)), 0) FROM drafts WHERE month = ?", (month,)
-        ).fetchone()[0]
-        if committed + amount > MONTHLY_LIMIT:
+        if amount > remaining:
             raise BudgetError(f"Monthly regional draft budget exhausted for {month} (UTC)")
         if previous:
             # The authentication failure has already been kept in the historical table.

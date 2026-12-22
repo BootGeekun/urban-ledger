@@ -142,8 +142,8 @@ python3() {
 
     def test_monthly_and_station_timers_remain_independent_in_either_order(self):
         monthly, annual = "reins-kinki", "reins-kinki-stations"
-        for age_m, age_y, due in [(1, 2, set()), (2, 1, set()), (12, 156, set()),
-                                  (13, 156, {monthly}), (12, 157, {annual}), (13, 157, {monthly, annual})]:
+        for age_m, age_y, due in [(1, 2, set()), (2, 1, set()), (12, 156, set()), (156, 719, set()),
+                                  (157, 719, {monthly}), (156, 720, {annual}), (157, 720, {monthly, annual})]:
             for sources in ([monthly, annual], [annual, monthly]):
                 entries = [marker("reins-kinki-monthly", age_m), marker(annual, age_y)]
                 for rows in [entries, entries[::-1]]:
@@ -196,7 +196,7 @@ python3() {
                 return output.read_text().strip()
             self.assertEqual(run(interval), "due=true")
             for complete, age, due in [("false", 0, True), ("true", -1, True), ("true", 0, False),
-                                       ("true", 13 * 3600 - 1, False), ("true", 13 * 3600, True)]:
+                                       ("true", 13 * 3600, False), ("true", 157 * 3600 - 1, False), ("true", 157 * 3600, True)]:
                 checked = str(int(NOW.timestamp()) - age)
                 self.assertEqual(run(timing, COMPLETE=complete, CHECKED_AT=checked),
                                  "state=" + (checked if complete == "true" else "retry"))
@@ -205,11 +205,11 @@ python3() {
                 self.assertEqual(run(interval, DUE_ONLY="false"), "due=true")
 
             for source in (*ANNUAL_PROPERTY, *SALE_OFFERS):
-                for age in (13 * 3600, 157 * 3600 - 1, 157 * 3600):
+                for age in (13 * 3600 - 1, 13 * 3600, 157 * 3600 - 1, 157 * 3600, 720 * 3600 - 1, 720 * 3600):
                     with self.subTest(source=source, age=age):
                         checked = int(NOW.timestamp()) - age
                         state.write_text(f"{checked}\n")
-                        due = age >= 157 * 3600
+                        due = age >= (720 if source in ANNUAL_PROPERTY else 13) * 3600
                         self.assertEqual(run(interval, SOURCE=source), f"due={str(due).lower()}")
                         self.assertEqual(run(interval, SOURCE=source, DUE_ONLY="false"), "due=true")
                         pages = [{"actions_caches": [marker(source, 1, checked)]}]
@@ -237,7 +237,7 @@ class StatisticsScheduleTest(unittest.TestCase):
             self.assertTrue(schedule.locked_due(other, state, cutoff))
         self.assertEqual(schedule.due_sources([source, other], [], REF, before), [source, other])
         self.assertEqual(schedule.due_sources([source, other], [], REF, cutoff), [other])
-        checked = marker(source, state=int((cutoff - timedelta(hours=157)).timestamp()))
+        checked = marker(source, state=int((cutoff - timedelta(hours=13)).timestamp()))
         self.assertNotIn(source, schedule.deadlines([source], [{"actions_caches": [checked]}], REF, before))
         self.assertEqual(schedule.selected_sources(source, False), [source])
 
@@ -404,12 +404,13 @@ python3() {
             entries = [marker(nta, 3, f"denied-{int(NOW.timestamp()) - 10800}"), marker(nta, 1, "retry")]
             self.assertEqual(schedule.due_sources([nta], [{"actions_caches": entries}], REF, NOW), [nta])
 
-    def test_first_run_and_13_hour_boundary(self):
+    def test_first_run_and_monthly_and_annual_boundaries(self):
         self.assertEqual(self.due(), [RENT, LAND])
-        self.assertEqual(self.due(marker(RENT, 12), marker(LAND, 13)), [LAND])
+        self.assertEqual(self.due(marker(RENT, 12), marker(LAND, 13)), [])
+        self.assertEqual(self.due(marker(RENT, 156), marker(LAND, 720)), [LAND])
         self.assertEqual(self.due(marker(RENT), marker(LAND)), [])
         # A late PR upload uses the original check time, not the cache creation timestamp.
-        self.assertEqual(self.due(marker(RENT, 1, int(NOW.timestamp()) - 13 * 3600, stage="complete")), [RENT, LAND])
+        self.assertEqual(self.due(marker(RENT, 1, int(NOW.timestamp()) - 157 * 3600, stage="complete")), [RENT, LAND])
 
     def test_latest_state_across_pages_and_explicit_retry(self):
         old = marker(RENT, 3)
@@ -434,7 +435,8 @@ python3() {
         ):
             schedule.main()
             api.assert_called_once_with(REF, prefix=schedule.PREFIX, timeout=30)
-            self.assertEqual(json.loads(output.call_args.args[0]), list(SCHEDULED_SOURCE_IDS))
+            self.assertEqual(json.loads(output.call_args.args[0]),
+                             [key for key in SCHEDULED_SOURCE_IDS if key not in schedule.PENDING_STATS])
             self.assertIn("::warning::", output.call_args_list[0].args[0])
             sys.argv = ["schedule", "--source", LAND]
             schedule.main()

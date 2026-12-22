@@ -4,6 +4,8 @@
 
 ## 事業を確認する
 
+複数の公表一覧を横断する場合は、[開発事業と所在地の照合](project-links.md)で事業の重複、棟・工区と全体の関係、場所の記載を確認できる。照合の結果と事業の経過を示す記録・原資料の数は別に扱う。
+
 ```sh
 umask 077
 export PYTHONPATH=scripts
@@ -135,6 +137,8 @@ python3 -B -m insights.project_analysis --input "$work/cases.json" --selection "
 `review.json` は非公開の閲覧用。`fingerprints.json` は照合基準時点と案件別SHA-256を記録する。元データ、原稿、日時が変わったら再確認する。検証失敗時に新しい版は作られない。
 
 ## 前の版から確認し直す箇所を絞る
+
+定期的に追跡する記事は、最終の原稿組み立て時に `project_links.edition` を使い、資料のどの行を根拠にしたかを記録します。[開発資料の変更を地域レポートで確認する](project-link-refresh.md)の手順を使います。原典そのものや地域統計を含む照合は以下で行います。
 
 初回の `review-01` を残したまま、採用データや手元の原典を更新した後で実行する。ネットワークや生成APIへの通信は発生しない。
 

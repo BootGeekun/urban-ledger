@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "source": "nakano-north-experts",
+  "observations": [
+    {
+      "observedAt": "2026-12-17T21:58:15Z",
+      "sha256": "770510343a152a49281809ca7090e7d807f355e6e1880b8b4fb0cd28e9ed6b01"
+    }
+  ]
+}

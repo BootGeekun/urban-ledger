@@ -30,6 +30,9 @@ on:
         default: ""
 
 permissions: {}
+env:
+  COLLECTION_CLOCKS: v1
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
 
 jobs:
   plan:
@@ -68,7 +71,7 @@ jobs:
           elif [[ "$HISTORY_ONLY" == true ]]; then
             family=history
           fi
-          args=(--mode "$mode" --family "$family")
+          args=(--mode "$mode" --family "$family" --matrix)
           if [[ -n "$CANDIDATES" ]]; then args+=(--candidates "$CANDIDATES"); fi
           if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
           sources=$(python3 -B scripts/project_collection_schedule.py "${args[@]}" --summary "$GITHUB_STEP_SUMMARY")
@@ -82,6 +85,7 @@ jobs:
     if: needs.plan.outputs.sources != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         source: ${{ fromJSON(needs.plan.outputs.sources) }}
     permissions:

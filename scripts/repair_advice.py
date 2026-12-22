@@ -9,8 +9,19 @@ import os
 from pathlib import Path
 import re
 
+from observatory.catalog import FEEDS
 from repair_plan import modules
 from repair_proposal import MODEL, ROOT, suggestion
+
+
+def advice_modules(source):
+    """Add only the parser selected in reviewed code, never to Plan.read()."""
+    allowed = modules(source)
+    if source in FEEDS:
+        name = FEEDS[source].adapter.split(".")[0]
+        if re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            return allowed | {"observatory/" + name}
+    return allowed
 
 
 @dataclass(frozen=True)
@@ -24,8 +35,9 @@ class Fault:
 
     @classmethod
     def read(cls, source, text):
-        _, module, line, kind = text.split(":")
-        if module not in modules(source) or not line.isdecimal() or not re.fullmatch("[A-Za-z]{1,64}", kind):
+        tag, module, line, kind = text.split(":")
+        if (tag != "fault" or module not in advice_modules(source) or not re.fullmatch("[1-9][0-9]{0,6}", line)
+                or not re.fullmatch("[A-Za-z]{1,64}", kind)):
             raise ValueError("Unknown traceback location")
         return cls(module, int(line), kind)
 
