@@ -113,17 +113,14 @@ class StandardRoadCollectionTest(unittest.TestCase):
     def plan(self, repo=None):
         return annual.check(self.repo if repo is None else repo, today=self.day)
 
-    def test_unchanged_check_is_sparse_and_audits_every_pdf_in_six_weeks(self):
+    def test_unchanged_monthly_check_audits_every_pdf_once(self):
         self.assertIsNone(self.plan())
-        expected = {roads.SOURCE, *(self.urls[name] for name in annual.audit_names(self.day))}
-        self.assertEqual(set(self.requests), expected)
-        self.assertEqual(len(self.requests), 6)
-        audited = {name for week in range(6) for name in annual.audit_names(self.day + timedelta(weeks=week))}
-        self.assertEqual(audited, self.urls.keys())
+        self.assertEqual(set(self.requests), {roads.SOURCE, *self.urls.values()})
+        self.assertEqual(len(self.requests), 26)
         self.assertEqual(set((self.repo / annual.ARCHIVE).iterdir()), {self.repo / annual.ARCHIVE / roads.SEED})
 
     def test_same_url_same_size_replacement_keeps_the_original(self):
-        name = annual.audit_names(self.day)[1]
+        name = annual.WARDS[-1]
         url = self.urls[name]
         original = self.originals[url]
         self.assertIn(b"%\xb5\xb5\xb5\xb5", original[:20])

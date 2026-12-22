@@ -54,7 +54,7 @@ class Discovery(unittest.TestCase):
         self.assertEqual(sum(len(sources.slots(s)) for s in REINS_REPORTS), 90)
         for source in REINS_REPORTS:
             self.assertTrue(SOURCES[source].scheduled)
-            self.assertEqual(SOURCES[source].interval_hours, 13 if "-detail-" in source else 157)
+            self.assertEqual(SOURCES[source].interval_hours, 157 if "-detail-" in source else 336)
             current = publish.latest(source, publish.retained(publish.ROOT, source))
             for item in current.values():
                 doc = publish.checked_document(source, item)

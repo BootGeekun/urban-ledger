@@ -1,6 +1,11 @@
 name: Propose a verified collector repair
 on:
   workflow_call:
+    outputs:
+      candidate:
+        value: ${{ jobs.publish.outputs.candidate }}
+      proposal:
+        value: ${{ jobs.propose.outputs.proposal }}
     inputs:
       issue_number:
         type: string
@@ -24,7 +29,7 @@ jobs:
       github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
       vars.COLLECTOR_REPAIR == 'enabled' && vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 20
     permissions:
       actions: read
       contents: read
@@ -33,20 +38,18 @@ jobs:
       id-token: write
     outputs:
       proposal: ${{ steps.codex.outputs.proposal }}
+      reviewed: ${{ steps.review.outcome == 'success' && steps.review.outputs.reviewed || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
-          sparse-checkout: |
-            scripts
-            tests
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install the pinned parser
         run: >-
-          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt -r requirements-housing-rent.txt
       - name: Reproduce on main and request one tool-free candidate
         id: codex
         env:
@@ -55,6 +58,18 @@ jobs:
           OPENAI_IDENTITY_PROVIDER_ID: ${{ vars.OPENAI_IDENTITY_PROVIDER_ID }}
           OPENAI_REPAIR_SERVICE_ACCOUNT_ID: ${{ vars.OPENAI_REPAIR_SERVICE_ACCOUNT_ID }}
         run: python3 -B scripts/repair_collector.py propose
+
+      - name: Review the candidate in a separate tool-free request
+        id: review
+        if: steps.codex.outputs.proposal != '' && (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled')
+        continue-on-error: true
+        env:
+          PROPOSAL: ${{ steps.codex.outputs.proposal }}
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_WIF_AUDIENCE: ${{ vars.OPENAI_WIF_AUDIENCE }}
+          OPENAI_IDENTITY_PROVIDER_ID: ${{ vars.OPENAI_IDENTITY_PROVIDER_ID }}
+          OPENAI_REPAIR_SERVICE_ACCOUNT_ID: ${{ vars.OPENAI_REPAIR_SERVICE_ACCOUNT_ID }}
+        run: python3 -B scripts/repair_collector.py review
 
   verify:
     needs: propose
@@ -84,7 +99,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
-          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt -r requirements-housing-rent.txt
       - name: Require a failing regression, then a passing suite
         id: test
         env:
@@ -99,6 +114,8 @@ jobs:
       vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
     runs-on: ubuntu-24.04
     environment: collector-repair
+    outputs:
+      candidate: ${{ steps.submit.outputs.candidate }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -116,6 +133,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Load registered parser metadata
+        if: startsWith(inputs.evidence, 'collector:')
+        run: >-
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: writer
         with:
@@ -124,10 +145,13 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-metadata: read
-      - name: Submit the exact tested bytes for human review
+      - name: Submit the exact tested bytes
+        id: submit
         env:
           GH_TOKEN: ${{ github.token }}
           REPAIR_TOKEN: ${{ steps.writer.outputs.token }}
           PROPOSAL: ${{ needs.propose.outputs.proposal }}
+          AUTO_REPAIR: ${{ (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled') }}
+          REVIEWED_DIGEST: ${{ needs.propose.outputs.reviewed }}
           VERIFIED_DIGEST: ${{ needs.verify.outputs.digest }}
         run: python3 -B scripts/repair_collector.py publish

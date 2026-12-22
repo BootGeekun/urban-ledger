@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "source": "kr-nakanoshima",
+  "url": "https://www.kr-railway.co.jp/naniwa/nakanoshima/",
+  "project": "なにわ筋線の中之島駅部に関する工事案内",
+  "publisher": "関西高速鉄道",
+  "areaCodes": [
+    "27127"
+  ],
+  "baselineObservedAt": "2026-12-17T21:58:33Z",
+  "projects": [
+    {
+      "id": "pdf-0fee567614e037a6e14f9c09",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2025/10/%E3%81%AA%E3%81%AB%E3%82%8F%E7%AD%8B%E7%B7%9A%E4%B8%AD%E4%B9%8B%E5%B3%B6%E9%A7%85%E9%83%A8%E5%B7%A5%E4%BA%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B251009.pdf"
+        }
+      ],
+      "announcedOn": "2025-10-09",
+      "recordSha256": "6e968c778000ad5dd0f214c0bbb4c2beb14540cc0642bd4ec9e3433ba2b1346d",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-6a72aa3d8418938ac61cd229",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/230328.pdf"
+        }
+      ],
+      "announcedOn": "2023-03-28",
+      "recordSha256": "c6a2cd8751bd66b0a910484dcc0bf4cfcbb8781b893836d53ff9251ac6027aef",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-6e79ee368a174bbcc401797a",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/20211026.pdf"
+        }
+      ],
+      "announcedOn": "2021-10-26",
+      "recordSha256": "b6cb51bcbd80763efc6c89c14e6f2f879a7b7a4b76c9b81e93d6c6aab20f9cc6",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-531d4ee442b8c92aa37bf60c",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/220408.pdf"
+        }
+      ],
+      "announcedOn": "2022-04-08",
+      "recordSha256": "5aaf9c4ba09bc0b882a4b00c1f9a8f038599e089c7d118389463f312ba13784c",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-369853e5c0a54a44a0fada92",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/230425.pdf"
+        }
+      ],
+      "announcedOn": "2023-04-25",
+      "recordSha256": "51532f25552051de3a47c3a110eb6b3b4db5e45c8c3b9867e3282f0c4625562e",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-a81d7103db920de3fb098164",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/20220318.pdf"
+        }
+      ],
+      "announcedOn": "2022-03-18",
+      "recordSha256": "cd01e4de01eaa14e89e46b9ee800f4ba4bb4a77fdd9c2c0963821cb263f4d383",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-b813c662c3ca5f262d1adcab",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/231212.pdf"
+        }
+      ],
+      "announcedOn": "2023-12-12",
+      "recordSha256": "89e50392fe043cbdffc56b27bdb4d38bfd250b958bc832f750e75068f7d49c73",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-ddcd8d5b9cf68ab08d8501e6",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/240318.pdf"
+        }
+      ],
+      "announcedOn": "2024-03-18",
+      "recordSha256": "83cf051aec584dcc94aed1c7bf61104ee2091955d26f325993ef97a2a95ae958",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-e783966b1a9159e0c1de9ad2",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/240910.pdf"
+        }
+      ],
+      "announcedOn": "2024-09-10",
+      "recordSha256": "2d3aac50306b0708d906d3a95135aed003abef611b0cd342e135844450fd87c3",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    },
+    {
+      "id": "pdf-f1470b38f55ae558ecff04ff",
+      "documents": [
+        {
+          "url": "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/20220106.pdf"
+        }
+      ],
+      "announcedOn": "2022-01-06",
+      "recordSha256": "1d43290a8453a2ac5a28f3a7d829f15a936ea3249fe4ae1e745b9b0cd19fe5c8",
+      "title": "中之島駅部の工事案内",
+      "firstObservedAt": "2026-12-17T21:58:33Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2025/10/%E3%81%AA%E3%81%AB%E3%82%8F%E7%AD%8B%E7%B7%9A%E4%B8%AD%E4%B9%8B%E5%B3%B6%E9%A7%85%E9%83%A8%E5%B7%A5%E4%BA%8B%E3%81%AE%E3%81%8A%E7%9F%A5%E3%82%89%E3%81%9B251009.pdf": {
+      "sha256": "457159c319fc9622c8201d2c3969cb2ac0a46463f97a22225266a1bcfc797c7c",
+      "bytes": 906679,
+      "etag": "\"dd5b7-640b13673880e\"",
+      "lastModified": "Thu, 09 Oct 2025 03:15:27 GMT"
+    },
+    "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/240910.pdf": {
+      "sha256": "af6d8b4a8672c21711aeaf3c0cb661b1591da97ee0bd90ca3cee7362fb6d4c44",
+      "bytes": 2252997,
+      "etag": "\"2260c5-629fe4c6e6840\"",
+      "lastModified": "Tue, 24 Dec 2024 06:34:01 GMT"
+    },
+    "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/240318.pdf": {
+      "sha256": "34fd00a883fef90d8a69d79928ad69f77d09f2701be5198694aa852852ad13ac",
+      "bytes": 1316890,
+      "etag": "\"14181a-629fe4b1eb6c0\"",
+      "lastModified": "Tue, 24 Dec 2024 06:33:39 GMT"
+    },
+    "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/231212.pdf": {
+      "sha256": "61d333ce1ca75190a73d17cec9cfe8a5bc6ea207f704c9cb495b9e55b4c1dc81",
+      "bytes": 771412,
+      "etag": "\"bc554-629fe48bc5cc0\"",
+      "lastModified": "Tue, 24 Dec 2024 06:32:59 GMT"
+    },
+    "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/230425.pdf": {
+      "sha256": "1982fcdffc885b9a2535c8de14fd4fe65dba903c1f9d7e524ebab04297ca99e6",
+      "bytes": 546669,
+      "etag": "\"8576d-629fe473ee480\"",
+      "lastModified": "Tue, 24 Dec 2024 06:32:34 GMT"
+    },
+    "https://www.kr-railway.co.jp/wordpress/wp-content/uploads/2024/12/230328.pdf": {
+      "sha256": "c8e47c42156c6ef075749a7e2147ef6fc198f0d3e17acb4df08252fd47db7a6d",
+      "bytes": 700011,
+      "etag": "\"aae6b-629fe45a2e7c0\"",
+      "lastModified": "Tue, 24 Dec 2024 06:32:07 GMT"
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-17T21:58:33Z"
+}

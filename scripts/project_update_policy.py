@@ -10,6 +10,7 @@ from discovery_fetch import MAX_PDF_BYTES, PDF_HEADER, validators
 from osaka_city_retail import SOURCE_ID as OSAKA_CITY_RETAIL
 from osaka_retail_notices import FISCAL_YEAR, OPINIONS, SOURCE_ID as RETAIL
 from project_history_review import PUBLISHED, SNAPSHOT, accepted_files, append_only_changes
+from project_period_evidence import check_citations, registry
 from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_sources import COLLECTOR_DOMAINS
 from source_update_pr import UpdateError, git
@@ -78,12 +79,48 @@ def linked_evidence(projects, hosts):
     return links
 
 
+def evidence_only(source, before, after):
+    """Attest only a previously held, unchanged fact now backed by a reviewed citation."""
+    if len(before["projects"]) != len(after["projects"]):
+        return False
+    changed = False
+    for old, new in zip(before["projects"], after["projects"], strict=True):
+        if canonical(old) == canonical(new):
+            continue
+        if ("periodHold" not in old or "periodEvidence" in old or "periodEvidence" not in new
+                or "detail" not in old or "detail" not in new or not new.get("listed")
+                or new.get("trackUrl") != new["detail"]["url"]):
+            return False
+        check_citations(source, new, after["observedAt"])
+        _, retired = registry()
+        if any(p["record"] in retired for p in new["periodEvidence"]):
+            return False
+        waiting = {(r["field"], r["start"], r["end"]) for r in old["periodHold"]["ranges"]}
+        if waiting != {(p["field"], *p["reported"]) for p in new["periodEvidence"]}:
+            return False
+        expected = {key: value for key, value in old.items() if key != "periodHold"}
+        expected["detail"] = {**old["detail"], "factsObservedAt": after["observedAt"]}
+        expected["detail"].pop("partialObservedAt", None)
+        expected["periodEvidence"] = new["periodEvidence"]
+        if canonical(expected) != canonical(new):
+            return False
+        changed = True
+    return changed
+
+
 def check_discovery(source, before, after, publisher_host):
     require(type(after["schemaVersion"]) is int and after["schemaVersion"] == 1, "Project schema changed")
     require(not reversed_periods(after), PERIOD_ERROR)
-    unchanged = DISCOVERY_FIELDS - {"observedAt", "pdfFingerprints"}
+    require(not any("periodHold" in row and row["listed"] for row in after["projects"]),
+            "Project details held for review")
+    unchanged = DISCOVERY_FIELDS - {"observedAt", "pdfFingerprints", "projects"}
     require(canonical({key: before[key] for key in unchanged}) == canonical({key: after[key] for key in unchanged}),
             "Project facts or archive changed")
+    if canonical(before["projects"]) != canonical(after["projects"]):
+        require(evidence_only(source, before, after)
+                and canonical(before["pdfFingerprints"]) == canonical(after["pdfFingerprints"]),
+                "Project facts or archive changed")
+        return True
     previous, current = before["pdfFingerprints"], after["pdfFingerprints"]
     require(isinstance(current, dict) and previous.keys() <= current.keys(), "Prior project evidence was removed")
     require(previous != current, "Project observation has no evidence changes")

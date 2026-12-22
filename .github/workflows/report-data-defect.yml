@@ -1,7 +1,7 @@
 name: Report verified data defects
 on:
   workflow_run:
-    workflows: ["Verify public data"]
+    workflows: ["Verify public data", "Analyze collection issues"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -16,6 +16,9 @@ on:
 
 permissions: {}
 
+env:
+  AUTO_REPAIR: ${{ (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled') }}
+
 jobs:
   inspect:
     if: >-
@@ -26,15 +29,22 @@ jobs:
        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' &&
         github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
-        github.event.workflow_run.head_branch == 'automation/project-history-aichi-eia'))
+        startsWith(github.event.workflow_run.head_branch, 'automation/')) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.path == '.github/workflows/analyze-issues.yml' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        startsWith(github.event.workflow_run.display_title, 'Issue analysis / incident / ') &&
+        vars.COLLECTOR_REPAIR == 'enabled' && vars.DATA_DEFECT_REPORTING_PAUSED != 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: read
       contents: read
       pull-requests: read
+      issues: read
     outputs:
       evidence: ${{ steps.check.outputs.evidence }}
+      collector: ${{ steps.check.outputs.collector }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +53,7 @@ jobs:
           persist-credentials: false
       - id: check
         env:
+          DIAGNOSIS: ${{ github.event.workflow_run.path == '.github/workflows/analyze-issues.yml' }}
           GH_TOKEN: ${{ github.token }}
           GIT_CONFIG_COUNT: '1'
           GIT_CONFIG_KEY_0: credential.https://github.com.helper
@@ -58,7 +69,7 @@ jobs:
       (github.event_name == 'workflow_run' || inputs.record) &&
       vars.DATA_DEFECT_REPORTING_PAUSED != 'true'
     concurrency:
-      group: verified-data-defect-writer
+      group: verified-data-defect-writer-${{ needs.inspect.outputs.collector }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -100,3 +111,162 @@ jobs:
     with:
       issue_number: ${{ needs.record.outputs.created }}
       evidence: ${{ needs.inspect.outputs.evidence }}
+
+  check-repair:
+    needs: [inspect, record, repair]
+    if: >-
+      github.event_name == 'workflow_run' && github.run_attempt == '1' &&
+      needs.repair.outputs.candidate != '' && vars.COLLECTOR_REPAIR == 'enabled' &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true' &&
+      (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: read
+    outputs:
+      checked: ${{ steps.finish.outputs.checked }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Prepare official source verification
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt -r requirements-housing-rent.txt
+      - id: finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.record.outputs.created }}
+          EVIDENCE: ${{ needs.inspect.outputs.evidence }}
+          CANDIDATE: ${{ needs.repair.outputs.candidate }}
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          PROPOSAL: ${{ needs.repair.outputs.proposal }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+        run: python3 -B scripts/repair_followup.py assess
+
+  merge-repair:
+    needs: [inspect, record, repair, check-repair]
+    if: >-
+      github.event_name == 'workflow_run' && github.run_attempt == '1' &&
+      needs.repair.outputs.candidate != '' && vars.COLLECTOR_REPAIR == 'enabled' &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true' &&
+      (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled') &&
+      needs.check-repair.outputs.checked != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+      issues: read
+    outputs:
+      merged: ${{ steps.finish.outputs.merged }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.record.outputs.created }}
+          EVIDENCE: ${{ needs.inspect.outputs.evidence }}
+          CANDIDATE: ${{ needs.repair.outputs.candidate }}
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          CHECKED_RUN: ${{ needs.check-repair.outputs.checked }}
+        run: python3 -B scripts/repair_followup.py merge
+
+  confirm-repair:
+    needs: [inspect, record, repair, merge-repair]
+    if: >-
+      github.event_name == 'workflow_run' && github.run_attempt == '1' &&
+      needs.repair.outputs.candidate != '' && vars.COLLECTOR_REPAIR == 'enabled' &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true' &&
+      (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled') &&
+      needs.merge-repair.outputs.merged != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 17
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: read
+    outputs:
+      recovered: ${{ steps.finish.outputs.recovered }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Prepare official source verification
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          python3 -m pip install --require-hashes --only-binary=:all: -r requirements-development-discovery.txt -r requirements-housing-rent.txt
+      - id: finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.record.outputs.created }}
+          EVIDENCE: ${{ needs.inspect.outputs.evidence }}
+          CANDIDATE: ${{ needs.repair.outputs.candidate }}
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          PROPOSAL: ${{ needs.repair.outputs.proposal }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.https://github.com.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
+          MERGED_SHA: ${{ needs.merge-repair.outputs.merged }}
+        run: python3 -B scripts/repair_followup.py recheck
+
+  resolve-defect:
+    needs: [inspect, record, repair, merge-repair, confirm-repair]
+    if: >-
+      github.event_name == 'workflow_run' && github.run_attempt == '1' &&
+      needs.repair.outputs.candidate != '' && vars.COLLECTOR_REPAIR == 'enabled' &&
+      vars.DATA_DEFECT_REPORTING_PAUSED != 'true' &&
+      (vars.COLLECTOR_REPAIR_AUTO_MERGE == '' || vars.COLLECTOR_REPAIR_AUTO_MERGE == 'enabled') &&
+      needs.confirm-repair.outputs.recovered != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.record.outputs.created }}
+          EVIDENCE: ${{ needs.inspect.outputs.evidence }}
+          CANDIDATE: ${{ needs.repair.outputs.candidate }}
+          DATA_PUBLISHER_APP_ID: ${{ vars.DATA_PUBLISHER_APP_ID }}
+          DATA_PUBLISHER_BOT_ID: ${{ vars.DATA_PUBLISHER_BOT_ID }}
+          MERGED_SHA: ${{ needs.merge-repair.outputs.merged }}
+          RECOVERED: ${{ needs.confirm-repair.outputs.recovered }}
+        run: python3 -B scripts/repair_followup.py close

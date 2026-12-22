@@ -30,6 +30,9 @@ on:
         default: ""
 
 permissions: {}
+env:
+  COLLECTION_CLOCKS: v1
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
 
 jobs:
   plan:
@@ -44,6 +47,7 @@ jobs:
       sources: ${{ steps.sources.outputs.sources }}
       mode: ${{ steps.sources.outputs.mode }}
       history: ${{ steps.sources.outputs.history }}
+      discovery: ${{ steps.sources.outputs.discovery }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -68,11 +72,13 @@ jobs:
           elif [[ "$HISTORY_ONLY" == true ]]; then
             family=history
           fi
-          args=(--mode "$mode" --family "$family")
+          args=(--mode "$mode" --family "$family" --matrix)
           if [[ -n "$CANDIDATES" ]]; then args+=(--candidates "$CANDIDATES"); fi
           if [[ -n "$SOURCE" ]]; then args+=(--source "$SOURCE"); fi
           sources=$(python3 -B scripts/project_collection_schedule.py "${args[@]}" --summary "$GITHUB_STEP_SUMMARY")
           history=$(python3 -B scripts/project_collection_schedule.py --mode force --family history)
+          discovery=$(python3 -B scripts/project_collection_schedule.py --mode force --family discovery)
+          echo "discovery=$discovery" >> "$GITHUB_OUTPUT"
           echo "history=$history" >> "$GITHUB_OUTPUT"
           echo "sources=$sources" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
@@ -82,6 +88,7 @@ jobs:
     if: needs.plan.outputs.sources != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         source: ${{ fromJSON(needs.plan.outputs.sources) }}
     permissions:
@@ -98,7 +105,12 @@ jobs:
       history: ${{ contains(fromJSON(needs.plan.outputs.history), matrix.source) }}
 
   aichi-access:
-    if: github.event_name == 'workflow_dispatch' && !inputs.history_only && !inputs.due_only && (inputs.source == '' || inputs.source == 'aichi-eia') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: plan
+    if: >-
+      github.event_name == 'workflow_dispatch' && !inputs.history_only && !inputs.due_only &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      contains(fromJSON(needs.plan.outputs.sources), 'aichi-eia') &&
+      contains(fromJSON(needs.plan.outputs.discovery), 'nagoya-eia')
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions: {}
