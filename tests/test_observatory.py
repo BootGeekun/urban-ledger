@@ -220,6 +220,24 @@ class Archive(unittest.TestCase):
 
 
 class Contracts(unittest.TestCase):
+    def test_correction_of_coverage_text_cannot_change_an_archive_or_be_reused(self):
+        code = "yokohama-childcare"
+        original = "21734215d9acb62fc62a9ed92c15e8773cbacc65f1fd9c096900973a9494ed0b"
+        raw, public = editions.roots(code)
+        old = json.loads((ROOT / raw / "objects" / (original + ".json")).read_bytes())
+        latest = json.loads((ROOT / public / "current.json").read_bytes())
+        self.assertNotEqual(latest["scope"], old["scope"])
+        self.assertIn("空き人数を公表", latest["scope"])
+        self.assertIn("両方", latest["scope"])
+        editions.validate(code, latest)
+        editions.validate(code, old, archived_revision=original)
+        for revision in (None, "f" * 64):
+            with self.assertRaisesRegex(ValueError, "meaning"):
+                editions.validate(code, old, archived_revision=revision)
+        for key, value in (("scope", latest["scope"]), ("license", "unknown"), ("rows", [])):
+            with self.assertRaises(ValueError):
+                editions.validate(code, {**old, key: value}, archived_revision=original)
+
     def test_registered_retained_admissions(self):
         for code, feed in FEEDS.items():
             with self.subTest(code=code):

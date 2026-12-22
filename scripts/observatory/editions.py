@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from .catalog import FEEDS
+from .catalog import ARCHIVED_SCOPES, FEEDS
 from .views import parts
 from .contracts import check_fact, check_coverage
 from .government import workbook_listing
@@ -38,7 +38,7 @@ def period(value):
     return date.fromisoformat((value + "-01-01")[:10])
 
 
-def validate(code, payload):
+def validate(code, payload, *, archived_revision=None):
     feed = FEEDS[code]
     require(
         set(payload)
@@ -47,7 +47,7 @@ def validate(code, payload):
         and payload["schema"] == 1
         and payload["title"] == feed.title
         and payload["index"] == feed.index
-        and payload["scope"] == feed.scope
+        and payload["scope"] == ARCHIVED_SCOPES.get((code, archived_revision), feed.scope)
         and payload["license"] == feed.license
         and payload["kind"] == feed.kind,
         "Wrong observation source, meaning or terms",
@@ -299,7 +299,7 @@ def verify(root, code):
         else:
             content = active
         payload = json.loads(content)
-        validate(code, payload)
+        validate(code, payload, archived_revision=current if current != state["current"] else None)
         require(
             content == raw_json(payload)
             and digest(payload) == entry["factsSha256"]
