@@ -17,7 +17,9 @@ from lxml.etree import ParserError
 
 from discovery_fetch import official_fetch
 from project_collection_schedule import CHECK_INTERVAL
+from project_period_evidence import apply_citations, check_citations, reference_matches
 from project_period_holds import detail_hold
+from project_period_partial import matches_detail, partial_detail
 from project_periods import REASON as PERIOD_ERROR, reversed_periods
 from project_observation_report import observation_heading, report_observation, safe_observation_error
 from source_update_errors import record_retry_hint
@@ -66,6 +68,8 @@ class ObservationCoverage:
     changes: tuple[str, int, int, int, int] | None = None
     held_details: int = 0
     new_holds: int = 0
+    independent_updates: int = 0
+    corroborated: int = 0
     released: int = 0
     explicit: int = 0
     unconfirmed: int = 0
@@ -105,6 +109,10 @@ class ObservationCoverage:
                 f"Outstanding reversed ranges: both years explicit **{self.explicit}**, "
                 f"source unconfirmed **{self.unconfirmed}**.",
             ])
+        if self.corroborated:
+            lines.append(f"Periods confirmed by a separate publication **{self.corroborated}**.")
+        if self.independent_updates:
+            lines.append(f"Independent updates on held pages **{self.independent_updates}**.")
         if self.pdfs.targeted is not None:
             lines.append(f"PDF content new or changed **{self.pdfs.changed}** and unchanged "
                          f"**{self.pdfs.succeeded - self.pdfs.changed}**, including HTTP 304 "
@@ -257,8 +265,9 @@ def collect_register(source, previous, observed, get):
         row["listed"] = True
         if "detail" in old:
             row["detail"] = old["detail"]
-        if "periodHold" in old:
-            row["periodHold"] = old["periodHold"]
+        for key_name in ("periodHold", "periodEvidence"):
+            if key_name in old:
+                row[key_name] = old[key_name]
         if not row.get("trackUrl") and (last_url := old.get("trackUrl") or old.get("finalDetailUrl")):
             row["finalDetailUrl"] = last_url
             urgent_details.append(key)
@@ -294,33 +303,62 @@ def build(source, previous, observed, get, folder, warn, coverage=None):
     selected_details = selection(keys, sorted(urgent_details, key=natural_id, reverse=True), slot, DETAIL_LIMIT)
     coverage.details.targeted = len(keys)
     coverage.details.selected = len(selected_details)
+
+    def confirm(record):
+        # Only reviewed URLs are retrieved, through the same bounded publisher client.
+        try:
+            return reference_matches(record, get(record["reference"]["url"]))
+        except OPTIONAL_ERRORS as error:
+            warn(f"{source} corroborating document — {safe_observation_error(error)}")
+            return False
+
     for k in selected_details:
         row = current[k]
         url = row.get("trackUrl") or row["finalDetailUrl"]
         try:
             body = get(url)
             detail = module.extract_detail(source, url, body)
+            detail, citations = apply_citations(source, row, detail, body, url, observed, confirm)
             hold = detail_hold(source, row, detail, body)
+            previous_period = "periodHold" in row or "periodEvidence" in row
+            identity_matches = not (hold or previous_period) or matches_detail(source, row, detail, body)
+            if previous_period and not identity_matches:
+                raise ValueError("Unconfirmed project detail identity")
         except OPTIONAL_ERRORS as error:
             coverage.details.failed += 1
             warn(f"{source} project detail — {safe_observation_error(error)}")
             continue
+        prior_citations = row.pop("periodEvidence", [])
+        confirmed = {proof["record"] for proof in citations}
         if hold:
             coverage.held_details += 1
             if hold != row.get("periodHold"):
                 coverage.new_holds += 1
                 warn(f"{source} project detail — reversed inspection period held for review")
             row["periodHold"] = hold
-            continue
-        released = row.pop("periodHold", None) is not None
-        coverage.released += released
-        coverage.details.succeeded += 1
-        last_detail = row.get("detail", {})
-        changed = last_detail.get("facts") != detail
-        coverage.details.changed += changed
-        if changed or released or last_detail.get("url") != url:
-            row["detail"] = {"url": url, "facts": detail, "factsObservedAt": observed}
-        row.pop("finalDetailUrl", None)
+            independent = (partial_detail(source, row, detail, body, url, observed, citations)
+                           if identity_matches else None)
+            if independent is not None:
+                row["detail"] = independent
+                coverage.independent_updates += 1
+            else:
+                # The stored facts did not change. Only keep their original provenance.
+                citations = prior_citations
+            withheld = {r["field"] for r in hold["ranges"]}
+            citations = [c for c in citations if c["field"] not in withheld]
+        else:
+            released = row.pop("periodHold", None) is not None
+            coverage.released += released
+            coverage.details.succeeded += 1
+            last_detail = row.get("detail", {})
+            changed = last_detail.get("facts") != detail
+            coverage.details.changed += changed
+            if changed or released or prior_citations != citations or last_detail.get("url") != url:
+                row["detail"] = {"url": url, "facts": detail, "factsObservedAt": observed}
+            row.pop("finalDetailUrl", None)
+        if citations:
+            row["periodEvidence"] = citations
+            coverage.corroborated += sum(proof["record"] in confirmed for proof in citations)
 
     for row in current.values():
         if not row["listed"]:
@@ -382,9 +420,15 @@ def collect(source, history, originals, now, get, coverage=None):
             raise ValueError("previous snapshot does not match the source or timestamp")
         if latest and reversed_periods(previous):
             raise ValueError("Recheck the pending observation against the accepted history before collecting")
+        for row in previous.get("projects", []):
+            if "periodEvidence" in row:
+                check_citations(source, row, previous["observedAt"])
         observed = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         state = build(source, previous, observed, get, originals,
                       lambda message: print(f"Warning — {message}", file=sys.stderr), coverage)
+        by_id = {r["id"]: r for r in previous.get("projects", [])}
+        for row in state["projects"]:
+            check_citations(source, row, observed, by_id.get(row["id"], {}))
         if latest:
             last_stamp = previous.pop("observedAt")
             if previous == state:

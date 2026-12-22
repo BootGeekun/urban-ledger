@@ -15,6 +15,7 @@ from time import sleep
 import discovery_yokohama
 import osaka_city_retail
 from project_history_index import PUBLISHED, SNAPSHOT, index_bytes, index_path
+from project_period_evidence import check_citations
 from project_periods import PERIOD_SOURCES, REASON as PERIOD_ERROR, reversed_periods
 from source_update_pr import BOT_NAME, SHA, UpdateError, git, report, review_commit, run, sha
 
@@ -46,7 +47,9 @@ COLLECTOR_CODE = (
 PROJECT_COLLECTOR = "scripts/collect_project_history.py"
 DISCOVERY_COLLECTOR = "scripts/collect_development_discovery.py"
 DISCOVERY_CODE = (*COLLECTOR_CODE, DISCOVERY_COLLECTOR, "scripts/project_collection_schedule.py",
-                  "scripts/project_period_holds.py", ":(glob)scripts/discovery_*.py",
+                  "scripts/project_period_holds.py", "scripts/project_period_partial.py",
+                  "scripts/project_period_evidence.py", "scripts/project_period_evidence.json",
+                  ":(glob)scripts/discovery_*.py",
                   "requirements-development-discovery.txt")
 SOURCE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
@@ -65,6 +68,9 @@ def validate_inspection(source, content, name):
             raise ValueError("Unexpected inspection source")
         if reversed_periods(data):
             raise ValueError(PERIOD_ERROR)
+        for row in data.get("projects", []):
+            if "periodEvidence" in row:
+                check_citations(source, row, data["observedAt"])
 
 
 def source_settings(source):

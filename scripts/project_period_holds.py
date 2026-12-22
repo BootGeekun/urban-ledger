@@ -1,17 +1,11 @@
-"""Quarantine a detail page as a unit, including dates inferred from its text."""
+"""Keep ambiguous dates out of facts while observing independent fields."""
 
 from datetime import date
-from hashlib import sha256
-import json
 import re
 import unicodedata
 
-from project_periods import DETAIL_SOURCES, RULE, ReversedPeriod, detail_periods
-
-
-def field_id(source, key):
-    # Identify the procedure without putting publisher text in diagnostics.
-    return sha256(json.dumps([source, *key], ensure_ascii=False).encode()).hexdigest()
+from project_periods import DETAIL_SOURCES, RULE, ReversedPeriod, detail_periods, field_id
+from project_period_partial import check_partial
 
 
 def printed_date(value):
@@ -70,8 +64,10 @@ def detail_hold(source, row, facts, body):
 
 
 def check_hold(source, row, previous, observed):
-    """Quarantine metadata cannot legitimize a change to the last checked facts."""
+    """A held field must match its previous confirmed value, including dependent dates."""
     if "periodHold" not in row:
+        if "partialObservedAt" in row.get("detail", {}):
+            raise ValueError("Partial observation without a hold")
         if "periodHold" in previous:
             detail = row.get("detail", {})
             if (detail.get("factsObservedAt") != observed or
@@ -80,8 +76,7 @@ def check_hold(source, row, previous, observed):
         return
     hold = row["periodHold"]
     if (source not in DETAIL_SOURCES or not isinstance(hold, dict) or set(hold) != {"rule", "ranges"}
-            or hold["rule"] != RULE or not isinstance(hold["ranges"], list) or not hold["ranges"]
-            or row.get("detail") != previous.get("detail")):
+            or hold["rule"] != RULE or not isinstance(hold["ranges"], list) or not hold["ranges"]):
         raise ValueError("Invalid inspection period hold or changed detail")
     seen = set()
     for item in hold["ranges"]:
@@ -97,3 +92,5 @@ def check_hold(source, row, previous, observed):
     for prior in previous.get("periodHold", {}).get("ranges", []):
         if (prior["field"], prior["start"], prior["end"]) not in seen:
             raise ValueError("Missing inspection period recovery evidence")
+    if row.get("detail") != previous.get("detail"):
+        check_partial(source, row, previous, observed)

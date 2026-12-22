@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 from datetime import date
+from hashlib import sha256
+import json
 
 
 # The automatic repair probe is specific to this parser. Collection checks are not.
@@ -45,27 +47,37 @@ def paired_dates(obj, first, last, *, open_end=False):
         yield start, endpoint(obj[last])
 
 
-def detail_periods(source, project_id, facts):
-    """The key identifies the same procedural field across observations."""
+def field_id(source, key):
+    """Stable identity of a field, independent of the order of projects and events."""
+    return sha256(json.dumps([source, *key], ensure_ascii=False).encode()).hexdigest()
+
+
+def detail_items(source, project_id, facts):
+    """Expose the actual field and its full key to both validation and reconciliation."""
     if source == SOURCE:
         for stage in facts.get("procedures", []):
             for event in stage["events"]:
-                if event["event"] not in ("縦覧期間", "公表期間"):
-                    continue
-                dates = event["dates"]
-                if type(dates) is not list or len(dates) != 2:
-                    raise ValueError("Expected two inspection endpoints")
-                key = (project_id, stage.get("title"), event["event"])
-                yield key, endpoint(dates[0]), endpoint(dates[1])
+                if event["event"] in ("縦覧期間", "公表期間"):
+                    yield (project_id, stage.get("title"), event["event"]), event
     elif source == "nagoya-eia":
         for event in facts.get("events", []):
             if event["event"] in NAGOYA_PERIODS:
-                key = (project_id, event.get("stage"), event.get("document"), event["event"])
-                for start, end in paired_dates(event, "date", "endDate", open_end=True):
-                    yield key, start, end
-    elif source == "nagoya-planning-notices":
-        for start, end in paired_dates(facts, "startDate", "endDate", open_end=True):
-            yield (project_id, "detail", "viewingPeriod"), start, end
+                yield (project_id, event.get("stage"), event.get("document"), event["event"]), event
+    elif source == "nagoya-planning-notices" and ("startDate" in facts or "endDate" in facts):
+        yield (project_id, "detail", "viewingPeriod"), facts
+
+
+def detail_periods(source, project_id, facts):
+    for key, field in detail_items(source, project_id, facts):
+        if source == SOURCE:
+            dates = field["dates"]
+            if type(dates) is not list or len(dates) != 2:
+                raise ValueError("Expected two inspection endpoints")
+            yield key, endpoint(dates[0]), endpoint(dates[1])
+        else:
+            start_key = "date" if source == "nagoya-eia" else "startDate"
+            for start, end in paired_dates(field, start_key, "endDate", open_end=True):
+                yield key, start, end
 
 
 def periods(data):
