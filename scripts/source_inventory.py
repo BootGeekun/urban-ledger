@@ -174,6 +174,45 @@ def inventory(root=ROOT, today=None):
         )
 
 
+def publication_routes(root=ROOT):
+    """List permitted update paths. Some writers may only correct existing records."""
+    from observatory.adoptions import LINKS
+    from source_update_pr import SOURCE_PATHS
+    from verify_public_data import MONTHLY_OUTPUTS, PROJECT_REPORTS
+
+    # Multiple collectors can rebuild the same derived data, e.g. station land prices.
+    writers = {}
+    for source, paths in SOURCE_PATHS.items():
+        for path in paths:
+            if path.startswith("data/published/"):
+                writers.setdefault(path.split("/")[2], set()).add(source)
+    pending = PENDING_STATS | PENDING_PROJECTS
+    for folder in sorted((root / "data/published").iterdir()):
+        if not folder.is_dir():
+            continue
+        name = folder.name
+        if name in writers:
+            route, ids = "source", writers[name]
+        elif name in LINKS:
+            route, ids = "retained", {LINKS[name]}
+        elif name in ("project-history", "project-history-index"):
+            route, ids = "history", set(COLLECTOR_DOMAINS)
+        elif name in MONTHLY_OUTPUTS:
+            route, ids = "monthly", set()
+        elif name == PROJECT_REPORTS:
+            route, ids = "editorial", set()
+        elif name == "urban-district-plans-comparison":
+            # The monitor covers the latest year. The comparison also uses the retained prior year.
+            route, ids = "comparison", {LINKS["urban-district-plans"]}
+        else:
+            raise ValueError(f"Missing publication route for {name}")
+        row = dict(dataset=name, route=route, recurring=sorted(ids - pending), pending=sorted(ids & pending))
+        if route == "monthly":
+            # Include the input names from this edition. They do not directly write the monthly report.
+            row["inputs"] = sorted(load(folder, "current.json")["sourceVersions"])
+        yield row
+
+
 def signals(root=ROOT):
     """One row per document. A link dropping off a website is not a project cancellation."""
     from observatory.announcements import compare, history
@@ -208,6 +247,25 @@ def candidate_summary(rows):
     )
 
 
+def adoption_summary(rows):
+    from observatory.retained import TENURE
+
+    counts = []
+    for label, metadata in (("原本", False), ("掲載版", True)):
+        group = [r for r in rows if (r["dataset"] == TENURE) == metadata]
+        matched = sum(r["matched"] for r in group)
+        expected = sum(r["expected"] for r in group)
+        counts.append(f"{label} {matched}/{expected}件が一致")
+    lines = [f"採用済み{len(rows)}系列と直近の保存記録の照合　" + "、".join(counts) + "。"]
+    for row in rows:
+        if row["state"] != "matches":
+            lines.append(
+                f"- 要確認　`{row['dataset']}`（`{row['source']}`）"
+                f"　内容変更 {row['revised']} 件、対応なし {row['unmatched']} 件"
+            )
+    return "\n".join(lines)
+
+
 def sheet(value):
     value = str(value)
     if value.lstrip().startswith(("=", "+", "-", "@")) or any(c in value for c in "\n\r\t"):
@@ -221,16 +279,27 @@ def main():
     mode.add_argument("--csv", action="store_true")
     mode.add_argument("--candidates", action="store_true")
     mode.add_argument("--candidate-summary", action="store_true")
+    mode.add_argument("--adoption-summary", action="store_true", help="Report retained-file differences in CI")
+    mode.add_argument(
+        "--outputs", action="store_true",
+        help="List permitted publication paths, including correction-only writers. Does not attest collection.",
+    )
     mode.add_argument(
         "--adoptions",
         action="store_true",
         help="Compare the last adopted files and the latest retained observations",
     )
     args = command.parse_args()
-    if args.adoptions:
+    if args.outputs:
+        print(json.dumps(list(publication_routes()), ensure_ascii=False, indent=2))
+        return
+    if args.adoptions or args.adoption_summary:
         from observatory.adoptions import reconcile
 
         rows = list(reconcile(ROOT))
+        if args.adoption_summary:
+            print(adoption_summary(rows))
+            return
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         if any(row["state"] != "matches" for row in rows):
             raise SystemExit(2)

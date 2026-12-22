@@ -15,15 +15,17 @@ HOUSING = "housing-archive-watch"
 BUSINESS = "business-archive-watch"
 TENURE = "census-rental-tenure"
 # Keep table IDs in reviewed code. Inputs may not choose a method, new URL or file kind.
+HOUSING_TABLES = {
+    "000040210078": ("housing-rent", "2023", "130"),
+    "000040209842": ("housing-stock", "2023", "1-2"),
+    "000040210035": ("construction-period-rent", "2023", "107-2"),
+}
 BOOKS = {
     CENSUS: {
         "000040506423": ("census-boundary-totals", "2025"),
         "000032214141": ("census-daytime", "2020"),
     },
-    HOUSING: {
-        "000040210078": ("housing-rent", "2023"),
-        "000040209842": ("housing-stock", "2023"),
-    },
+    HOUSING: {key: (dataset, year) for key, (dataset, year, _) in HOUSING_TABLES.items()},
     BUSINESS: {
         "000040067800": ("economic-census", "2021"),
         "000040067884": ("economic-census", "2021"),

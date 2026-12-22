@@ -8,10 +8,14 @@ python3 -B scripts/source_inventory.py --csv
 python3 -B scripts/source_inventory.py --candidates
 python3 -B scripts/source_inventory.py --candidate-summary
 python3 -B scripts/source_inventory.py --adoptions
+python3 -B scripts/source_inventory.py --adoption-summary
+python3 -B scripts/source_inventory.py --outputs
 python3 -B scripts/update_observations.py --offline --source migration-age-balance
 ```
 
 一覧は、統計の登録対象・別起動の町丁字別国勢調査・開発計画の収集対象を1行ずつ表示します。配布物用の別ホスト、他サイトからの転載、閲覧時のAPIと利用許諾待ちの資料は別の収集対象に数えません。主要ドメインへの集約は一覧表示と定期収集時の負荷分散に使います。収集時は登録したHTTPSのホストとパスを個別に照合します。BODIKを使う自治体の区別は収集IDと掲載者を使います。
+
+`--adoption-summary` は採用した原本と保存済みの最新記録を照合し、一致した件数と要確認の系列をCIの概要に表示します。訂正を知らせるPRも検証できるよう、内容の違いだけではCIを失敗させません。原表の検証、採用条件、`--adoptions` の終了コードは変わりません。
 
 ## 登録と定期取得の範囲
 
@@ -58,16 +62,27 @@ python3 -B scripts/update_observations.py --offline --source migration-age-balan
 
 ## 採用表があとから訂正された場合
 
-新しい調査の公表を探す処理と、すでに採用した表が差し替えられていないか照合する処理を分けます。初回に別途取り込んだ資料も、対応する確認先を [10系列の対応表](../scripts/observatory/adoptions.py)に登録しています。
+新しい調査の公表を探す処理と、すでに採用した表が差し替えられていないか照合する処理を分けます。初回に別途取り込んだ資料も、対応する確認先を [11系列の対応表](../scripts/observatory/adoptions.py)に登録しています。
 
 | 対象 | 照合内容 |
 | --- | --- |
 | 国勢調査 | 人口集計、昼間人口のExcel。町丁別の借家統計は、47都道府県分の表ID、ファイルID、公開更新日、版の一致 |
 | 経済センサス | 事業所と従業者の3表 |
-| 住宅・土地統計調査 | 家賃と住宅数の2表 |
+| 住宅・土地統計調査 | 2023年の家賃、住宅数、建築時期別の畳当たり家賃の3表（130、1-2、107-2） |
 | 移動年報、将来推計、地区計画、市街地再開発 | 地域資料を集計する際に取得した原本と、既存の採用版の照合 |
 
 `--adoptions` は、台帳上の直近の照合結果と各系列の最新採用年を比較します。照合を要する場合は終了コード2になります。別URLになったファイルと同じURLで内容が変わったファイルを区別します。古い年の全原本や、47都道府県分のCSV本文を毎回再取得する仕組みではありません。公表期に更新と訂正を検知しても、過去の採用表の数値は変更せず、対象範囲や単位を確認してから取り込みます。
+
+`--outputs` は `data/published` の各ディレクトリから更新経路を逆引きします。定期取得の登録済みIDは `recurring`、承認待ちのIDは `pending` です。実行日時や取得の成否はActionsで確認します。新しい配布先に経路がないときは一覧の作成とテストが失敗します。
+
+| 経路 | 変更できる範囲 |
+| --- | --- |
+| `source` | 収集PRに変更を許可した配布先。例えば地価公示の収集から[路線価と公示地価の比較](appraisal-roads.md)に反映できるのは既存年の価格訂正だけです。新しい年度の追加には別の収集が必要です。 |
+| `retained` | 採用原表と直近の記録の照合。訂正の採用には人の確認が必要です。 |
+| `history` | 開発計画の観測履歴と索引。 |
+| `monthly` | 別の月次ワークフローで再計算する分析。`inputs` は配布中の版で使った資料です。学校など、中間データを経て分析だけに使う入力も含みます。原表が更新されても次の再計算まで旧版を使うことがあります。 |
+| `comparison` | 採用済みの前年度と照合対象の最新年度を比較する地区計画。 |
+| `editorial` | [人が内容と公開範囲を確認する開発計画レポート](project-analysis.md)。初回の公開時から表示します。 |
 
 ## 正常更新とレビューを分ける
 

@@ -35,6 +35,45 @@ class KnownFiles(unittest.TestCase):
             inventory(adopted_data, "census-boundary-totals")[0], adopted_data["boundaryAsOf"]
         )
 
+    def test_latest_construction_rent_is_checked_even_when_manifest_order_changes(self):
+        code = "construction-period-rent"
+        self.assertEqual(LINKS[code], checks.HOUSING)
+        data = adopted(ROOT, code)
+        data["archives"].reverse()
+        period, expected = inventory(data, code)
+        newest = max(data["archives"], key=lambda entry: entry["year"])
+        self.assertEqual(period, str(newest["year"]))
+        self.assertIn(code, {item[0] for item in checks.BOOKS[checks.HOUSING].values()})
+        url = newest["archiveSource"]
+        self.assertEqual(expected, {url: (newest["archiveSha256"], newest["archiveBytes"])})
+        self.assertEqual(compare(expected, {url: ("f" * 64, 5)})["revised"], 1)
+        self.assertEqual(compare(expected, {})["unmatched"], 1)
+        newest.update(statInfId="999999999999", archiveSource=checks.workbook_url("999999999999"))
+        replacement = inventory(data, code)[1]
+        self.assertEqual(compare(replacement, expected)["unmatched"], 1)
+
+    def test_wrong_or_duplicate_adopted_housing_table_rejected(self):
+        for key, (code, year, table) in checks.HOUSING_TABLES.items():
+            for problem in ("duplicate", "wrong-id", "swapped-table", "wrong-year", "wrong-number"):
+                latest = dict(year=int(year), tableNumber=table, statInfId=key,
+                              archiveSource=checks.workbook_url(key), archiveSha256="a" * 64, archiveBytes=42)
+                rows = [latest]
+                data = {"archives": rows}
+                if problem == "duplicate":
+                    extra = dict(latest, statInfId="000000000001", archiveSource=checks.workbook_url("000000000001"))
+                    rows.append(extra)
+                if problem == "wrong-id":
+                    latest["statInfId"] = "000000000001"
+                if problem == "swapped-table":
+                    other = next(k for k, (name, _) in checks.BOOKS[checks.HOUSING].items() if name != code)
+                    latest.update(statInfId=other, archiveSource=checks.workbook_url(other))
+                if problem == "wrong-year":
+                    latest["year"] += 1
+                if problem == "wrong-number":
+                    latest["tableNumber"] = table + "-wrong"
+                with self.subTest(code=code, problem=problem), self.assertRaises(ValueError):
+                    inventory(data, code)
+
     def test_different_file_and_changed_url_are_distinct(self):
         before = {"a": ("x", 2), "b": ("y", 3), "c": ("z", 8)}
         self.assertEqual(compare(before, dict(before, other=("x", 2)))["state"], "matches")
