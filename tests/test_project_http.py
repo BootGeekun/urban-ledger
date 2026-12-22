@@ -1,7 +1,7 @@
 """Exercise the actual HTTP parsers with in-memory messages and no sockets."""
 
 from contextlib import redirect_stderr, redirect_stdout
-from http.client import HTTPResponse
+from http.client import HTTPResponse, IncompleteRead
 from io import BytesIO, StringIO
 import json
 import os
@@ -105,6 +105,25 @@ class ProjectHttpTest(unittest.TestCase):
                     with self.assertRaises(ValueError) as caught:
                         read(url)
                     self.assertIsNone(retry_hint(caught.exception))
+
+    def test_only_single_recognized_chunked_encoding_reaches_the_parser(self):
+        raw = b"4\r\ndata\r\n0\r\n\r\n"
+        for encoding in ("chunked ", "gzip", "gzip, chunked", "chunked\r\nTransfer-Encoding: chunked"):
+            with self.subTest(encoding=encoding):
+                self.http.return_value = message(URL, raw, f"Transfer-Encoding: {encoding}\r\n")
+                with self.assertRaises(ValueError) as caught:
+                    history.fetch_page(URL)
+                self.assertIsNone(retry_hint(caught.exception))
+        self.http.return_value = message(URL, raw, "Transfer-Encoding: Chunked\r\n")
+        self.assertEqual(history.fetch_page(URL), b"data")
+
+    def test_incomplete_chunk_is_a_transport_error_in_all_three_readers(self):
+        for read, url in ((history.fetch_page, URL), (retail.fetch, retail.SOURCE_URL), (official_fetch(URL), URL)):
+            with self.subTest(url=url):
+                self.http.return_value = message(url, b"7\r\ndata", "Transfer-Encoding: chunked\r\n")
+                with self.assertRaises((ValueError, IncompleteRead)) as caught:
+                    read(url)
+                self.assertEqual(retry_hint(caught.exception)["kind"], "transient")
 
     def test_fixed_project_pages_reject_redirects_before_contacting_the_destination(self):
         for source in history.SOURCES.values():
