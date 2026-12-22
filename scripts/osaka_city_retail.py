@@ -13,6 +13,7 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile
 import zlib
 
 from inspection_fields import has_contact_details, load_inspection
+from source_update_errors import declared_length, verify_received_size
 
 
 SOURCE_ID = "osaka-city-retail-inspections"
@@ -67,7 +68,7 @@ PACKAGE_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise ValueError("Osaka City retail file moved; review the source")
+        raise ValueError("Registered source moved; review the destination")
 
 
 def fetch(url):
@@ -82,12 +83,9 @@ def fetch(url):
         if (result.status != 200 or result.geturl() != url or result.headers.get_content_type() != content_type
                 or result.headers.get("Content-Encoding", "identity").lower() != "identity"):
             raise ValueError("Unexpected Osaka City response")
-        declared = result.headers.get("Content-Length")
-        if declared is not None and not 0 < int(declared) <= limit:
-            raise ValueError("Invalid Osaka City response length")
+        declared = declared_length(result.headers, limit)
         body = result.read(limit + 1)
-        if not 0 < len(body) <= limit or (declared is not None and len(body) != int(declared)):
-            raise ValueError("Unexpected Osaka City response length")
+        verify_received_size(len(body), declared, limit)
         return body
 
 
@@ -113,6 +111,8 @@ def url_date(url):
 
 
 class Listing(HTMLParser):
+    attachment_label = "縦覧一覧(XLSX形式"
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.title = None
@@ -164,7 +164,7 @@ class Listing(HTMLParser):
             self.title = None
         if tag == "a" and self.link is not None:
             attrs, pieces = self.link
-            if normalized("".join(pieces)).startswith("縦覧一覧(XLSX形式"):
+            if normalized("".join(pieces)).startswith(self.attachment_label):
                 hrefs = [value for name, value in attrs if name == "href"]
                 if len(hrefs) != 1 or not hrefs[0]:
                     raise ValueError("Missing Osaka City retail workbook URL")

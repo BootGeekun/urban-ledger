@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "source": "nakano-north-experts",
+  "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.html",
+  "project": "中野駅新北口の拠点施設に関する有識者会議",
+  "publisher": "中野区",
+  "areaCodes": [
+    "13114"
+  ],
+  "baselineObservedAt": "2026-12-17T21:58:15Z",
+  "projects": [
+    {
+      "id": "meeting-1",
+      "meeting": 1,
+      "meetingOn": "2026-09-18",
+      "documents": [
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_1.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_2.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_3.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_4-1.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_4-2.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_5.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_6.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/giji_1.pdf"
+        }
+      ],
+      "recordSha256": "089698430f3ed1782d191e71f295807cc3c917b679dd4aedc27ea70831cdae8e",
+      "title": "新北口の有識者会議 第1回",
+      "firstObservedAt": "2026-12-17T21:58:15Z",
+      "listed": true
+    },
+    {
+      "id": "meeting-2",
+      "meeting": 2,
+      "meetingOn": "2026-11-13",
+      "documents": [
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/2_1.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/2_2.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/2_3.pdf"
+        },
+        {
+          "url": "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/giji_2.pdf"
+        }
+      ],
+      "recordSha256": "a508d8aa3c928aad3647b165f24244da2ffb4960c8b01be1b0e2fb66207b40f9",
+      "title": "新北口の有識者会議 第2回",
+      "firstObservedAt": "2026-12-17T21:58:15Z",
+      "listed": true
+    }
+  ],
+  "pdfFingerprints": {
+    "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/2_1.pdf": {
+      "sha256": "7a0c8b67e939de9282a186531595bb7f11f420f60a2fd29356c2e94cf2e674c8",
+      "bytes": 252159,
+      "lastModified": "Thu, 03 Dec 2026 00:44:33 GMT"
+    },
+    "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/2_2.pdf": {
+      "sha256": "7e3f0ffb71d19bb06c626f432872b719de3ebcee941b7f57c175dafc462889cd",
+      "bytes": 3737294,
+      "lastModified": "Thu, 03 Dec 2026 00:21:50 GMT"
+    },
+    "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/2_3.pdf": {
+      "sha256": "92df91ce9cb6c405ab4172e95d28bbeb0b1220865dbfb5098cc90d4432855ae9",
+      "bytes": 3596185,
+      "lastModified": "Thu, 03 Dec 2026 00:22:14 GMT"
+    },
+    "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/giji_2.pdf": {
+      "sha256": "831500f4be4fc81bbc380faab0e389f664ba0e6a1777524ab1d6a386945abc93",
+      "bytes": 349465,
+      "lastModified": "Thu, 03 Dec 2026 00:21:22 GMT"
+    },
+    "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_1.pdf": {
+      "sha256": "dacdafd6e4c248d82e47ba46355562f517e49826114efd5fb51b362ca5231b53",
+      "bytes": 220481,
+      "lastModified": "Thu, 03 Dec 2026 00:18:02 GMT"
+    },
+    "https://www.city.tokyo-nakano.lg.jp/kusei/kousou/seido/toshikeikaku/kuyakusyo-sunplaza/yushiki.files/1_2.pdf": {
+      "sha256": "dda64a41aba8634486d0c7f3a4914a981aa1adc4b7ea7a3006418836a6b7aaf4",
+      "bytes": 159109,
+      "lastModified": "Thu, 03 Dec 2026 00:18:39 GMT"
+    }
+  },
+  "originals": [],
+  "observedAt": "2026-12-17T21:58:15Z"
+}

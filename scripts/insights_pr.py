@@ -1,6 +1,7 @@
 """Prepare and submit a reproducible regional insights diff for review."""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -8,12 +9,15 @@ import re
 from tempfile import TemporaryDirectory
 
 from insights import basis
+from insights.inputs import check_manifest, digest
 from source_update_pr import Review, SHA, UpdateError, git, report, review_commit, sha
 
 
 PUBLICATION = "data/published/regional-insights"
 CATALOG = f"{PUBLICATION}/current.json".encode()
 AREA = re.compile(rb"data/published/regional-insights/areas/[0-9]{5}\.json")
+SUPPLEMENTS = ("family-services", "insight-comparisons")
+SUPPLEMENT = re.compile(rb"data/published/(family-services|insight-comparisons)/(current\.json|areas/([0-9]{5})\.json)")
 VERSION = re.compile(r"[0-9a-f]{64}")
 SUMMARY_COUNTS = ("total", "changed", "removed", "withdrawn", "withheld",
                   "payloadBytes", "catalogBytes", "planRevisionDistricts")
@@ -56,7 +60,7 @@ def prepare_tree(base):
     untracked = git("ls-files", "--others", "--exclude-standard", "-z")
     paths = sorted(set(split_paths(tracked) + split_paths(untracked)))
     for path in paths:
-        if path != CATALOG and not AREA.fullmatch(path):
+        if path != CATALOG and not AREA.fullmatch(path) and not SUPPLEMENT.fullmatch(path):
             raise UpdateError(f"Unexpected file in the generated insights diff: {path!r}")
     if not paths:
         return sha(git("rev-parse", f"{base}^{{tree}}"))
@@ -70,6 +74,58 @@ def prepare_tree(base):
         return sha(git("write-tree", env=env))
 
 
+def supplement_versions():
+    versions = {}
+    for name in SUPPLEMENTS:
+        doc = json.loads(Path(f"data/published/{name}/current.json").read_bytes())
+        check_manifest(name, doc)
+        versions[name] = doc["version"]
+    return versions
+
+
+def publication_version(summary):
+    if not summary.get("supplements"):
+        return summary["version"]
+    return digest({"regional-insights": summary["version"], **summary["supplements"]})
+
+
+def verify_supplements(base, tree, updates, expected):
+    if set(expected) != set(SUPPLEMENTS):
+        raise UpdateError("Missing edition of a monthly supplement")
+    for name, changes in updates.items():
+        prefix = f"data/published/{name}/"
+        current = json.loads(git("show", f"{tree}:{prefix}current.json"))
+        check_manifest(name, current)
+        if current["version"] != expected[name] or current.get("schemaVersion") != 1:
+            raise UpdateError("Unexpected monthly supplement edition")
+        if not changes:
+            continue
+        if "current.json" not in changes or changes["current.json"] is None:
+            raise UpdateError("A supplement must include its current catalog")
+        old = json.loads(git("show", f"{base}:{prefix}current.json"))["sha256"]
+        hashes = current["sha256"]
+        changed_codes = {k for k in old.keys() | hashes.keys() if old.get(k) != hashes.get(k)}
+        if set(changes) != {"current.json", *changed_codes}:
+            raise UpdateError("Changed area list does not match the supplement inventory")
+        # Read the changed blobs from the verified tree, not the caller's working files.
+        codes = sorted(k for k in changed_codes if k in hashes)
+        if any((changes[k] is None) != (k not in hashes) for k in changed_codes):
+            raise UpdateError("The supplement removed a referenced area")
+        if codes:
+            objects = b"".join(changes[k] + b"\n" for k in codes)
+            results = git("cat-file", "--batch", input=objects)
+            offset = 0
+            for code in codes:
+                end = results.index(b"\n", offset)
+                oid, kind, size = results[offset:end].split()
+                offset = end + 1
+                payload = results[offset:offset + int(size)]
+                offset += int(size) + 1
+                if (oid != changes[code] or kind != b"blob" or sha256(payload).hexdigest() != hashes[code]
+                        or json.loads(payload)["areaCode"] != code):
+                    raise UpdateError("A supplemental area does not match its catalog")
+
+
 def verify_tree(base, tree, summary):
     if not SHA.fullmatch(tree) or git("cat-file", "-t", tree) != b"tree\n":
         raise UpdateError("Expected a verified insights tree SHA")
@@ -77,11 +133,18 @@ def verify_tree(base, tree, summary):
     entries = iter(split_paths(raw))
     changed = removed = 0
     catalog_changed = False
+    updates = {name: {} for name in SUPPLEMENTS}
     for info, path in zip(entries, entries, strict=True):
-        old_mode, new_mode, *_ = info.removeprefix(b":").split()
+        old_mode, new_mode, _, oid, _ = info.removeprefix(b":").split()
         if {old_mode, new_mode} - {b"000000", b"100644"}:
             raise UpdateError(f"Unexpected file mode in the insights diff: {path!r}")
-        if path == CATALOG and new_mode == b"100644":
+        if extra := SUPPLEMENT.fullmatch(path):
+            if "supplements" not in summary:
+                raise UpdateError("Unverified supplement in the insights tree")
+            name, _, code = extra.groups()
+            updates[name.decode()][code.decode() if code else "current.json"] = (
+                None if new_mode == b"000000" else oid)
+        elif path == CATALOG and new_mode == b"100644":
             catalog_changed = True
         elif AREA.fullmatch(path):
             if new_mode == b"000000":
@@ -92,7 +155,9 @@ def verify_tree(base, tree, summary):
             raise UpdateError(f"Unexpected file in the insights tree: {path!r}")
     if (changed, removed) != (summary["changed"], summary["removed"]):
         raise UpdateError("The summary does not match the changed and removed area files")
-    if raw and not catalog_changed:
+    if "supplements" in summary:
+        verify_supplements(base, tree, updates, summary["supplements"])
+    if (changed or removed) and not catalog_changed:
         raise UpdateError("An insights update must include its current catalog")
     catalog = json.loads(git("show", f"{tree}:{CATALOG.decode()}"))
     if not isinstance(catalog, dict) or catalog.get("version") != summary["version"]:
@@ -107,7 +172,9 @@ def details(summary, base):
     plan_areas = summary["evidenceCounts"].get("plan_revisions", 0)
     plan_districts = summary["planRevisionDistricts"]
     citations = basis.markdown(summary["citationCoverage"]) + "\n\n" if "citationCoverage" in summary else ""
-    return (f"点検 {summary['total']} 地域、更新 {summary['changed']} 地域、"
+    supplements = ("同じ採用版から子育て・学校の地域別データと複数資料を用いた解説も再生成しました。"
+                   "件数と容量は既存の地域解説分です。\n\n" if summary.get("supplements") else "")
+    return (supplements + f"点検 {summary['total']} 地域、更新 {summary['changed']} 地域、"
             f"削除 {summary['removed']} 地域、撤回 {summary['withdrawn']} 地域、"
             f"保留 {summary['withheld']} 地域。\n\n"
             f"解説を掲載した地域は、{coverage}。\n\n"
@@ -152,7 +219,8 @@ class InsightsReview(Review):
                         self.repository, tip)
 
         def publication_id(revision):
-            return git("ls-tree", "-d", "--object-only", revision, "--", PUBLICATION)
+            return git("ls-tree", "-d", "--object-only", revision, "--", PUBLICATION,
+                       *(f"data/published/{name}" for name in SUPPLEMENTS))
 
         # Require the same original publication and the same generated bytes.
         # The full old diff must independently pass the current path policy.
@@ -211,6 +279,7 @@ def main():
     try:
         validate_base(args.base)
         summary = read_summary(args.summary)
+        summary["supplements"] = supplement_versions()
         if args.command == "prepare":
             tree = prepare_tree(args.base)
             changed = verify_tree(args.base, tree, summary)
@@ -225,7 +294,7 @@ def main():
         else:
             if not args.expected_tree or not verify_tree(args.base, args.expected_tree, summary):
                 raise UpdateError("There is no verified insights diff to publish")
-            InsightsReview(summary["version"]).submit(args.base, args.expected_tree, summary)
+            InsightsReview(publication_version(summary)).submit(args.base, args.expected_tree, summary)
     except (KeyError, OSError, UpdateError, ValueError) as error:
         parser.exit(1, f"Regional insights review failed: {error}\n")
 

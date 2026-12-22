@@ -71,7 +71,7 @@ def publication(number, source, head, count):
         require(lines, "Missing publication record")
         if remaining:
             require(len(lines) >= 2 and lines[-2] == f"Routine-Refresh: {parents[0]} {base}",
-                    "Unexpected changes after publication")
+                    "初回提出後に自動再検証以外の更新があります。最新の差分とCIを人が確認してください")
         if source in COLLECTOR_DOMAINS:
             require(lines[-1] == f"Project-Collection: {source} complete", "Observation incomplete or not attested")
         else:
@@ -130,14 +130,14 @@ def verified_candidate(event):
     return verified_publication(run, repo, base)
 
 
-def verified_publication(run, repo, base):
-    """Shared read-only checks. Manual reports cannot produce a merge binding."""
-    require(run["event"] == "pull_request" and run["status"] == "completed" and run["conclusion"] == "success"
+def publisher_context(run, repo):
+    """Authenticate the source of a PR, independently of its CI outcome. Never authorizes merging."""
+    require(run["event"] == "pull_request" and run["status"] == "completed"
             and run["path"] == ".github/workflows/verify-public-data.yml"
             and run["workflow_id"] == api("actions/workflows/verify-public-data.yml")["id"]
             and run["head_repository"]["full_name"] == repo and run["run_attempt"] == 1
             and SHA.fullmatch(run["head_sha"]),
-            "No matching successful first verification")
+            "No matching first verification")
     bot = os.environ.get("DATA_PUBLISHER_BOT_ID", "")
     require(bot.isdecimal() and bot != "41898282" and os.environ.get("DATA_PUBLISHER_APP_ID", "").isdecimal(),
             "Publisher identity not configured")
@@ -164,6 +164,13 @@ def verified_publication(run, repo, base):
                                         "comments", "review_comments"))
             and not api(f"pulls/{number}/reviews?per_page=1"), "PR has human review activity or a hold")
     candidate = publication(number, BRANCHES[branch], head, pr["commits"])
+    return pr, target, candidate
+
+
+def verified_publication(run, repo, base):
+    """Shared read-only checks. Manual reports cannot produce a merge binding."""
+    require(run["conclusion"] == "success", "No matching successful first verification")
+    pr, target, candidate = publisher_context(run, repo)
     live = api("git/ref/heads/main")["object"]["sha"]
     # GitHub can keep the old PR base SHA even after reporting "behind".
     # Use the live ref to request another check, never to waive a merge check.
@@ -177,7 +184,7 @@ def verified_publication(run, repo, base):
     return candidate
 
 
-def assess(candidate, refresh_to=None):
+def fetch_publication(candidate, refresh_to=None):
     """Read candidate blobs, never check out or execute the proposed branch."""
     depth = 64 if candidate.previous or refresh_to else 2
     git("fetch", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", f"--depth={depth}", "origin",
@@ -187,8 +194,6 @@ def assess(candidate, refresh_to=None):
             and sha(git("rev-parse", "HEAD")) == os.environ["GITHUB_SHA"], "Checkout or PR changed")
     if refresh_to:
         require(sha(git("rev-parse", "refs/admission/main")) == refresh_to, "main changed during refresh")
-    else:
-        require(candidate.base == os.environ["GITHUB_SHA"], "Unexpected base")
     base, head = candidate.base, candidate.head
     for previous_base, previous_head in candidate.previous:
         try:
@@ -196,6 +201,12 @@ def assess(candidate, refresh_to=None):
         except UnsafeRefresh as error:
             raise Hold("自動再検証の履歴または差分が一致しません") from error
         base, head = previous_base, previous_head
+
+
+def assess(candidate, refresh_to=None):
+    if not refresh_to:
+        require(candidate.base == os.environ["GITHUB_SHA"], "Unexpected base")
+    fetch_publication(candidate, refresh_to)
     check_data(candidate.source, candidate.base, candidate.head)
 
 

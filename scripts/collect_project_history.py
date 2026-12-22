@@ -12,12 +12,12 @@ import re
 import tempfile
 import unicodedata
 from urllib.parse import urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener
 
 import osaka_city_retail
 import osaka_retail_notices
 from project_observation_report import observation_heading, report_observation, safe_observation_error
-from source_update_errors import record_retry_hint
+from source_update_errors import declared_length, record_retry_hint, verify_received_size
 
 
 SOURCES = {
@@ -150,12 +150,13 @@ def fetch_page(url):
         return osaka_city_retail.fetch(url)
     request = Request(url, headers={"User-Agent": "urban-ledger/1.0 (+https://github.com/BootGeekun/urban-ledger)",
                                     "Accept": "text/html", "Accept-Encoding": "identity"})
-    with urlopen(request, timeout=25) as response:
-        if response.status != 200 or response.geturl() != url or response.headers.get_content_type() != "text/html":
+    with build_opener(osaka_city_retail.NoRedirect()).open(request, timeout=25) as response:
+        if (response.status != 200 or response.geturl() != url or response.headers.get_content_type() != "text/html"
+                or response.headers.get("Content-Encoding", "identity").lower() != "identity"):
             raise ValueError("公式HTMLの応答を確認してください")
+        declared = declared_length(response.headers, MAX_BYTES)
         body = response.read(MAX_BYTES + 1)
-        if not 0 < len(body) <= MAX_BYTES:
-            raise ValueError("公式HTMLの容量が想定範囲を超えています")
+        verify_received_size(len(body), declared, MAX_BYTES)
         return body
 
 

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "areaCode": "01000",
+  "readings": {
+    "buy": {
+      "method": "ai-assisted",
+      "inputDigest": "9b45d99c1a775548f3c9ed6949b0964768d0804ba377dfa2cac61b960130b65d",
+      "title": "購入を待つ費用も含める",
+      "body": "成約報告が前年の水準に近い時期には、次の物件を待つ間に支払う家賃も候補を比べる材料になります。",
+      "next": "待つ間の家賃と、同じ期間に持ち家で払う利息や管理費、税や修繕費の差を比べると、待つ費用の目安になります。",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
+    },
+    "sell": {
+      "method": "ai-assisted",
+      "inputDigest": "02de93ad459ce3287ddce1175d6b6518fc9a49940fad99452d3c7909ed0cac08",
+      "title": "売出時期で変わる競合",
+      "body": "取引が前年の水準に近くても、同じ広さの売り出しが重なると買い手は条件を比べやすくなります。",
+      "next": "近隣で競合が続く場合は、引き渡し日を合わせられることも価格以外の交渉材料です。",
+      "evidence": [
+        "condo_price_index",
+        "condo_sales_volume",
+        "condo_contract_count",
+        "condo_price_trend",
+        "condo_volume_trend",
+        "condo_contract_trend"
+      ]
+    }
+  }
+}
