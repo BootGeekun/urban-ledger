@@ -4,9 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
 
+from collection_domains import pending
 from data_admission import require
 from discovery_fetch import official_fetch
 from project_periods import SOURCE, periods, reversed_periods
+from project_sources import COLLECTOR_DOMAINS
 from repair_proposal import PARSER
 from repair_sandbox import sandbox
 from report_data_defect import observations, trusted_run
@@ -84,6 +86,8 @@ def source_case(prior, current, evidence):
 def confirm(evidence, changes):
     import discovery_aichi as parser
 
+    require(SOURCE in COLLECTOR_DOMAINS and SOURCE not in pending(COLLECTOR_DOMAINS),
+            "この資料は定期取得の承認待ちです")
     run_id, candidate = trusted_run()
     require((run_id, candidate.number, candidate.head) == (evidence.run, evidence.pr, evidence.head),
             "元の観測が更新されました")

@@ -280,6 +280,7 @@ def main():
     mode.add_argument("--candidates", action="store_true")
     mode.add_argument("--candidate-summary", action="store_true")
     mode.add_argument("--adoption-summary", action="store_true", help="Report retained-file differences in CI")
+    mode.add_argument("--shared-reports", action="store_true", help="Compare editions of shared REINS originals")
     mode.add_argument(
         "--outputs", action="store_true",
         help="List permitted publication paths, including correction-only writers. Does not attest collection.",
@@ -293,12 +294,24 @@ def main():
     if args.outputs:
         print(json.dumps(list(publication_routes()), ensure_ascii=False, indent=2))
         return
+    if args.shared_reports:
+        import shared_reins_reports as shared_reports
+
+        rows = shared_reports.reconcile(ROOT)
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+        if any(row["state"] != "matches" for row in rows):
+            raise SystemExit(2)
+        return
     if args.adoptions or args.adoption_summary:
         from observatory.adoptions import reconcile
 
         rows = list(reconcile(ROOT))
         if args.adoption_summary:
+            import shared_reins_reports as shared_reports
+
             print(adoption_summary(rows))
+            print()
+            print(shared_reports.summary(shared_reports.reconcile(ROOT)))
             return
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         if any(row["state"] != "matches" for row in rows):

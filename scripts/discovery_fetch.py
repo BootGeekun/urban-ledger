@@ -9,6 +9,8 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from source_update_errors import declared_length, verify_received_size
+
 
 MIB = 1024 * 1024
 MAX_BYTES = 20 * MIB
@@ -86,20 +88,12 @@ class OfficialFetch:
     def _length(response, limit):
         if response.status != 200:
             raise ValueError(f"unexpected HTTP {response.status}")
-        length = response.headers.get("Content-Length")
-        if length is None:
-            return None
-        length = int(length)
-        if not 0 < length <= limit:
-            raise ValueError(f"empty response or exceeds {limit // MIB} MiB")
-        return length
-
-    @staticmethod
-    def _validate_size(size, declared, limit):
-        if not 0 < size <= limit:
-            raise ValueError(f"empty response or exceeds {limit // MIB} MiB")
-        if declared is not None and size != declared:
-            raise ValueError("truncated response or incorrect Content-Length")
+        if response.headers.get("Content-Encoding", "identity").lower() != "identity":
+            raise ValueError("unexpected content encoding")
+        try:
+            return declared_length(response.headers, limit)
+        except ValueError as error:
+            raise ValueError(f"invalid Content-Length (limit {limit // MIB} MiB)") from error
 
     def __call__(self, url):
         """Return at most 20 MiB of HTML or of an original archive."""
@@ -113,7 +107,7 @@ class OfficialFetch:
                 body = response.read(MAX_BYTES + 1)
             except IncompleteRead as error:
                 raise ValueError("truncated response") from error
-            self._validate_size(len(body), declared, MAX_BYTES)
+            verify_received_size(len(body), declared, MAX_BYTES)
             metadata = response_validators(response)
         self._cache[approved] = (body, metadata)
         if len(self._cache) > CACHE_ENTRIES:
@@ -173,7 +167,7 @@ class OfficialFetch:
                     digest.update(chunk)
             except IncompleteRead as error:
                 raise ValueError("truncated PDF response") from error
-            self._validate_size(size, declared, MAX_PDF_BYTES)
+            verify_received_size(size, declared, MAX_PDF_BYTES)
         if header != PDF_HEADER:
             raise ValueError("official link no longer serves a PDF")
         return {"sha256": digest.hexdigest(), "bytes": size, **metadata}, False
