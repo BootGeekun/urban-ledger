@@ -84,6 +84,8 @@ python3 -B scripts/update_observations.py --offline --source migration-age-balan
 | `comparison` | 採用済みの前年度と照合対象の最新年度を比較する地区計画。 |
 | `editorial` | [人が内容と公開範囲を確認する開発計画レポート](project-analysis.md)。初回の公開時から表示します。 |
 
+同じREINSの原本から別々に作る集計は、[URLと対象期をそろえて原本の版を照合](regional-reins.md#複数の集計が同じ原本を使う場合)します。CIの概要では上の採用済み系列とは別に件数を表示します。
+
 ## 正常更新とレビューを分ける
 
 [共通の取得処理](../scripts/observatory/inputs.py)では一意な見出しを照合する表で列順の変化を吸収できます。登録済みの一覧から該当する添付資料を特定し、識別子、単位、時点、地域、合計を[資料ごとの条件](../scripts/observatory/contracts.py)で検証します。曖昧な見出し、回帰、許可範囲外のURL、集計方法の変更は止めます。元資料の誤記を推測で直しません。従来の[自動修復](auto-repair.md)の採用範囲も広げません。
