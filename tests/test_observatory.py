@@ -27,7 +27,39 @@ from source_registry import SOURCES
 from source_update_pr import UpdateError, git, validate_paths
 from statistics_update_policy import check_statistics
 from update_observations import prepare
-from source_update_errors import RetrySource
+from source_update_errors import ManualReview, RetrySource, retry_hint, validate_source
+
+
+class DownloadIntegrity(unittest.TestCase):
+    url = "https://example.test/public/report.xlsx"
+
+    def read(self, length, payload):
+        with patch("observatory.inputs.build_opener") as opener, validate_source():
+            response = opener.return_value.open.return_value.__enter__.return_value
+            response.status = 200
+            response.url = self.url
+            response.headers = {} if length is None else {"Content-Length": length}
+            response.read.return_value = payload
+            return Reader([self.url])(self.url, 8)
+
+    def test_short_bounded_read_records_a_transport_retry_without_holding_the_release(self):
+        for payload in (b"", b"abc"):
+            with self.subTest(count=len(payload)):
+                with self.assertRaises(RetrySource) as failure:
+                    self.read("8", payload)
+                self.assertEqual(failure.exception.exit_status, 75)
+                self.assertEqual(retry_hint(failure.exception),
+                                 {"kind": "transient", "not_before": 0, "http_status": 0})
+
+    def test_untrusted_lengths_and_excess_data_are_not_transient(self):
+        for length, body in (("9", b"abcd"), ("-1", b"x"), ("+3", b"abc"), ("", b"x"),
+                             ("2", b"abc"), ("0", b""), (None, b""), (None, b"123456789")):
+            with self.subTest(length=length, count=len(body)):
+                with self.assertRaises(ManualReview) as bad:
+                    self.read(length, body)
+                self.assertIsNone(retry_hint(bad.exception))
+        for length in (None, "8", "0008"):
+            self.assertEqual(self.read(length, b"12345678"), b"12345678")
 
 
 def retained(source):

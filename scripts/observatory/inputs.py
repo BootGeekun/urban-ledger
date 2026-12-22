@@ -4,6 +4,7 @@ import csv
 from datetime import date
 from hashlib import sha256
 from html.parser import HTMLParser
+from http.client import IncompleteRead
 from io import BytesIO, StringIO
 import json
 import math
@@ -197,9 +198,17 @@ def download(url, limit):
             and response.headers.get("Content-Encoding", "identity") == "identity",
             "Incomplete official response",
         )
+        length = response.headers.get("Content-Length")
+        if length is not None:
+            require(re.fullmatch(r"[0-9]{1,10}", length) and 0 < int(length) <= limit,
+                    "Invalid or oversized public file length")
         data = response.read(limit + 1)
-        if response.headers.get("Content-Length"):
-            require(len(data) == int(response.headers["Content-Length"]), "Incomplete public file")
+        if length is not None:
+            # read(n) can stop at EOF without raising. Preserve the transport
+            # retry hint so a dropped connection cannot quarantine this edition.
+            if len(data) < int(length):
+                raise IncompleteRead(data, int(length) - len(data))
+            require(len(data) == int(length), "Unexpected public file size")
         return data
 
 
