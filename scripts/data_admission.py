@@ -71,7 +71,7 @@ def publication(number, source, head, count):
         require(lines, "Missing publication record")
         if remaining:
             require(len(lines) >= 2 and lines[-2] == f"Routine-Refresh: {parents[0]} {base}",
-                    "Unexpected changes after publication")
+                    "初回提出後に自動再検証以外の更新があります。最新の差分とCIを人が確認してください")
         if source in COLLECTOR_DOMAINS:
             require(lines[-1] == f"Project-Collection: {source} complete", "Observation incomplete or not attested")
         else:
