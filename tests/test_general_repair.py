@@ -1,6 +1,8 @@
 """Exercise registered statistics and both project families, with no network or paid calls."""
 
+from contextlib import redirect_stdout
 from dataclasses import replace
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -26,7 +28,9 @@ import repair_collector as repair
 from repair_plan import Plan, modules, approved
 import repair_replay as replay
 import report_data_defect as report
+from source_registry import EXCEL_OBSERVATION, SALE_OFFERS
 import update_residential_condo_price_index
+import update_sale_offers as offers
 from test_issue_analysis_evidence import FakeGitHub, responses, ISSUE, JOB, incident
 
 BASE = "e" * 40
@@ -105,6 +109,33 @@ class Admission(unittest.TestCase):
                                      retry="denied:2026-12-13T15:32:03Z" if reason == "http-403"
                                      else "retry:2026-12-13T15:32:03Z"))
             self.assertIsNone(cases.from_diagnosis())
+
+
+class ReplayInputs(unittest.TestCase):
+    def check_command(self, source, folder):
+        with patch.object(replay.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)) as run:
+            replay.collect(replace(CASE, source=source), folder)
+        run.assert_called_once()
+        return run.call_args.args[0]
+
+    def test_municipal_replay_uses_only_the_accepted_history(self):
+        with TemporaryDirectory() as tmp:
+            for source in SALE_OFFERS:
+                with self.subTest(source=source):
+                    cmd = self.check_command(source, Path(tmp))
+                    self.assertNotIn("--observation", cmd)
+                    argv = cmd[cmd.index("update_sale_offers.py"):]
+                    with patch.object(sys, "argv", argv), patch.object(offers, "observe", return_value=None) as observe, \
+                            redirect_stdout(StringIO()) as out:
+                        offers.main()
+                    self.assertEqual(observe.call_args.args, (source, offers.retained(ROOT, source)))
+                    self.assertEqual(replay.read_plan(out.getvalue())["pending"], [])
+
+    def test_excel_replay_may_write_a_fresh_observation(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            cmd = self.check_command("residential-condo-price-index", folder)
+            self.assertEqual(cmd[-2:], ["--observation", str(folder / EXCEL_OBSERVATION)])
 
 
 class Regression(unittest.TestCase):
