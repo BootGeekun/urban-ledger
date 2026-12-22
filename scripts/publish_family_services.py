@@ -23,6 +23,7 @@ CITY_SURVEYS = ("childcare", "medicalAid", "afterSchool")
 METHODS = {
     "geography": "保育、学童、医療費助成は市区町村単位。政令市の区は市全体の値を別に表示します。",
     "childcare": "申込者には利用中の子どもを含みます。計画の申込者数は各年度版が見込んだ人数です。"
+                 "当年4月の実績が1人以上で、計画の全期間（複数年）・全年齢が0人の項目がある場合、その版の比較を保留します。"
                  "未申込の家庭を含む地域全体の需要や将来の待機児童数は分かりません。",
     "schools": "5月1日の学校所在地別在籍数。政令市の市計は現行の全区がそろう年だけ合算。義務教育学校は小中学校と別集計です。",
     "demography": "住民数は各年1月1日。国内転入超過は暦年の転入数から転出数を引いた値で、出生・死亡と海外移動を含みません。",
@@ -150,6 +151,37 @@ def normalized(root, name):
     return table, meta["normalizedSha256"]
 
 
+def childcare_comparisons(care):
+    """Keep every reported zero. A full run of zeros is not evidence that demand or provision ends."""
+    from family_childcare import PLAN_AGES
+
+    revision = care["revision"]
+    end = revision["year"]
+    notes = {}
+    for actual in care["annual"]:
+        edition = actual["year"]
+        forecast = [p for p in care["plans"] if p["edition"] == edition]
+        if len(forecast) < 2 or sorted(p["year"] for p in forecast) != list(range(edition + 1, end + 1)):
+            continue
+        for key, name in (("applicants", "申込者数"), ("capacity", "利用定員")):
+            # Require all bands, the totals, and an observed baseline for this same measure.
+            if type(actual[key]) is not int or actual[key] < 1 or not all(
+                    p[key] == 0 and all(p["byAge"][band][key] == 0 for band in PLAN_AGES)
+                    for p in forecast):
+                continue
+            notes.setdefault(edition, []).append(
+                f"{edition}年度版の{name}は{edition}年4月の実績が{actual[key]:,}人で、"
+                f"{edition + 1}〜{end}年の計画欄は全ての年齢区分で0人です")
+    if not notes:
+        return care
+    plans = [{**p, "reasons": p["reasons"] + notes.get(p["edition"], [])} for p in care["plans"]]
+    extra = [reason for key in ("fromEdition", "toEdition") for reason in notes.get(revision[key], [])]
+    if extra:
+        revision = {**revision, "applicantsChange": None, "capacityChange": None,
+                    "reasons": revision["reasons"] + extra}
+    return {**care, "plans": plans, "revision": revision}
+
+
 def childcare_totals(series, years):
     """Sum children, not municipal percentages. Never treat an absent age or town as zero."""
     from family_childcare_sources import PROVISIONAL
@@ -255,7 +287,7 @@ def build(root=ROOT):
             if set(values) != {field}:
                 raise ValueError(f"Unexpected survey field in {name}")
             check_series(code, kind, values[field], periods)
-            geo[code].update(values)
+            geo[code][field] = childcare_comparisons(values[field]) if kind == "childcare" else values[field]
     attach_local_childcare(root, geo)
     if len(set(s["id"] for s in sources)) != len(sources):
         raise ValueError("Duplicate family source id")

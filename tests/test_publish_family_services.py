@@ -30,6 +30,64 @@ def school(year, value):
     }
 
 
+class PlanCoverageTest(unittest.TestCase):
+    def series(self, field="applicants", edition=2026):
+        annual = [{"year": y, "applicants": 20, "capacity": 30} for y in (2025, 2026)]
+        plans = []
+        for y in (2025, 2026):
+            for target in range(y + 1, 2030):
+                values = {"applicants": 7, "capacity": 8}
+                if y == edition:
+                    values[field] = 0
+                plans.append({"edition": y, "year": target, "reasons": [],
+                              "byAge": {k: dict(values) for k in ("0", "1-2", "3+")},
+                              **{k: 3 * n for k, n in values.items()}})
+        before, after = (p for p in plans if p["year"] == 2029)
+        revision = {"year": 2029, "fromEdition": 2025, "toEdition": 2026, "reasons": [],
+                    **{k + "Change": after[k] - before[k] for k in ("applicants", "capacity")}}
+        return {"annual": annual, "plans": plans, "revision": revision}
+
+    def test_all_age_bands_zero_throughout_one_edition_preserves_values(self):
+        for field, edition, label in (("applicants", 2026, "申込者数"), ("capacity", 2025, "利用定員")):
+            with self.subTest(field=field):
+                raw = self.series(field, edition)
+                before = deepcopy(raw)
+                result = family.childcare_comparisons(raw)
+                self.assertEqual(raw, before)
+                self.assertEqual(result["annual"], raw["annual"])
+                revision = result["revision"]
+                self.assertIsNone(revision["applicantsChange"])
+                self.assertIsNone(revision["capacityChange"])
+                self.assertEqual(len(revision["reasons"]), 1)
+                self.assertIn(label, revision["reasons"][0])
+                for row, original in zip(result["plans"], raw["plans"], strict=True):
+                    reasons = revision["reasons"] if row["edition"] == edition else []
+                    self.assertEqual(row, {**original, "reasons": reasons})
+
+    def test_single_year_partial_zero_missing_or_zero_actual_is_not_a_series_of_zeros(self):
+        for case in ("single", "missing", "age", "year", "actual", "incomplete"):
+            with self.subTest(case=case):
+                raw = self.series()
+                row = raw["plans"][-2]
+                if case == "single":
+                    # Only one year remains in this fixed planning cycle.
+                    raw["plans"] = [{**raw["plans"][-1], "edition": 2028}]
+                    raw["annual"][-1]["year"] = 2028
+                    raw["revision"]["toEdition"] = 2028
+                elif case == "missing":
+                    row["byAge"]["0"]["applicants"] = None
+                elif case == "age":
+                    row["byAge"]["1-2"]["applicants"] = 2
+                    row["applicants"] = 2
+                elif case == "year":
+                    row["applicants"] = None
+                elif case == "actual":
+                    raw["annual"][-1]["applicants"] = 0
+                elif case == "incomplete":
+                    raw["plans"].remove(row)
+                self.assertEqual(family.childcare_comparisons(raw), raw)
+
+
 class FamilyDirectionTest(unittest.TestCase):
     def test_two_years_in_one_direction_then_a_reversal(self):
         self.assertEqual(family.turns(ages(13, 12, 11, 12), []), ["childrenUp"])
@@ -101,6 +159,23 @@ class FamilyReleaseTest(unittest.TestCase):
         blob = self.payloads[code]
         self.assertEqual(sha256(blob).hexdigest(), self.meta["sha256"][code])
         return json.loads(blob)
+
+    def test_complete_zero_runs_are_explained_in_the_publication(self):
+        for blob in self.payloads.values():
+            care = json.loads(blob).get("childcare")
+            if not care:
+                continue
+            for annual in care["annual"]:
+                future = [p for p in care["plans"] if p["edition"] == annual["year"]]
+                expected = list(range(annual["year"] + 1, care["revision"]["year"] + 1))
+                if len(expected) < 2 or sorted(p["year"] for p in future) != expected:
+                    continue
+                for key in ("applicants", "capacity"):
+                    if annual[key] > 0 and all(p[key] == 0 for p in future):
+                        self.assertTrue(all(p["reasons"] for p in future))
+                        if annual["year"] in (care["revision"]["fromEdition"], care["revision"]["toEdition"]):
+                            self.assertIsNone(care["revision"][key + "Change"])
+                            self.assertTrue(care["revision"]["reasons"])
 
     def test_real_coverage_ward_parent_and_school_sum(self):
         self.assertEqual(len(self.payloads), 1912)
