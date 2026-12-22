@@ -15,7 +15,7 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
 
-from source_update_errors import source_transport
+from source_update_errors import content_length_header, source_transport
 
 
 def require(ok, message):
@@ -198,7 +198,7 @@ def download(url, limit):
             and response.headers.get("Content-Encoding", "identity") == "identity",
             "Incomplete official response",
         )
-        length = response.headers.get("Content-Length")
+        length = content_length_header(response.headers)
         if length is not None:
             require(re.fullmatch(r"[0-9]{1,10}", length) and 0 < int(length) <= limit,
                     "Invalid or oversized public file length")
