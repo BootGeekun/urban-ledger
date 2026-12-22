@@ -7,6 +7,8 @@ from time import monotonic
 from unicodedata import normalize
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from source_update_errors import content_length_header
+
 
 ORIGIN = "https://www.retpc.jp"
 SOURCE = f"{ORIGIN}/chosa/reins/"
@@ -49,7 +51,7 @@ def fetch(url):
         if (response.geturl() != url or response.status != 200
                 or response.headers.get("Content-Encoding", "identity").lower() != "identity"):
             raise ValueError(f"Unexpected REINS response: {url}")
-        length = response.headers.get("Content-Length")
+        length = content_length_header(response.headers)
         if length is not None and (not length.isdecimal() or not 0 < int(length) <= limit):
             raise ValueError(f"Invalid REINS response size: {url}")
         body = bytearray()

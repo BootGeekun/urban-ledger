@@ -12,8 +12,12 @@ from tempfile import TemporaryDirectory
 from time import sleep
 from urllib.parse import quote, urlparse
 
+from observatory.catalog import FEEDS
+from observatory.views import EXPOSED
 from annual_property_paths import permitted as annual_path
-from source_registry import ANNUAL_PROPERTY, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS
+from source_registry import (
+    ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS,
+)
 
 
 REINS = ("reins-monthly", "reins-activity")
@@ -23,6 +27,8 @@ LAND_COUNTS = "land-transaction-counts"
 REGIONAL_MARKETS = (VOLUME, TRANSACTIONS)
 MARKETS = (*REINS, *REGIONAL_MARKETS, LAND_COUNTS)
 SOURCE_PATHS = {
+    **{s: (f"data/raw/{s}/", f"data/published/{s}/") for s in FEEDS},
+    **{s: (f"data/raw/{s}/", f"data/derived/{s}/") for s in FAMILY_SOURCES},
     **{source: (f"data/raw/{source}/", f"data/published/{source}/")
        for source in (*MARKETS, *ANNUAL_PROPERTY, *SALE_OFFERS, *REGIONAL_REINS, *REINS_REPORTS)},
     "resident-registry": ("data/raw/resident-registry/", "data/published/resident-registry/"),
@@ -50,6 +56,11 @@ SOURCE_PATHS = {
 }
 # A pending patch can stay in review only while its inputs and outputs match its base.
 SOURCE_INPUTS = {
+    **dict.fromkeys(FEEDS, ("scripts/observatory/",)),
+    # Helpers outside the package affect replay even though they are not repair targets.
+    "osaka-city-store-trends": ("scripts/observatory/", "scripts/inspection_fields.py", "scripts/osaka_city_retail.py"),
+    "osaka-nursery-attachments": ("scripts/observatory/", "scripts/family_school_pdfs.py", "scripts/family_school_sources.py"),
+    **dict.fromkeys(FAMILY_SOURCES, ("data/published/resident-ages/catalog.json",)),
     "appraisal-roads": (
         "data/raw/land-prices/manifest.json", ":(glob)data/raw/land-prices/L01-??_GML.zip",
         "data/derived/land-prices/manifest.json", "data/derived/land-prices/points.csv",
@@ -114,7 +125,19 @@ REINS_REPORT_MODULES = (
     "reins_report_market", "reins_report_pdf_year", "reins_report_sources", "reins_report_summaries",
     "reins_report_topics", "reins_report_values", "update_reins_reports",
 )
+FAMILY_MODULES = (
+    *MLIT_XLS_MODULES, *REINS_MODULES, "market_download", "inspection_fields", "osaka_city_retail",
+    "kinki_reins", "kinki_station_prices", "publish_population_projections", "family_catalog",
+    "family_childcare", "family_childcare_sources", "family_childcare_xlsx", "family_school_pdfs",
+    "family_school_sources", "family_school_tables", "family_schools", "update_family_source",
+)
 SOURCE_MODULES = {
+    **dict.fromkeys(FEEDS, (*MLIT_XLS_MODULES,"publish_migration_by_age","publish_population_projections","update_observations")),
+    "census-archive-watch": (*MLIT_XLS_MODULES, "collect_census_rental_tenure", "publish_census_rental_tenure",
+                             "publish_census_small_areas", "check_census_small_areas_catalog",
+                             "check_housing_starts_update", "update_observations"),
+
+    **dict.fromkeys(FAMILY_SOURCES, FAMILY_MODULES),
     **dict.fromkeys(REINS_REPORTS, REINS_REPORT_MODULES),
     **dict.fromkeys(REGIONAL_REINS, REGIONAL_REINS_MODULES),
     "osaka-sale-offers": (*SALE_OFFER_MODULES, SALE_OFFERS["osaka-sale-offers"], "osaka_retail_notices"),
@@ -150,6 +173,7 @@ SOURCE_MODULES = {
                     "prepare_retail_rent_update"),
 }
 COMMON_REVIEW_INPUTS = (
+    "scripts/release_calendar.py",
     ".github/workflows/update-source.yml",
     ".github/workflows/verify-public-data.yml",
     "requirements-housing-rent.txt",
@@ -161,6 +185,11 @@ COMMON_REVIEW_INPUTS = (
     "scripts/verify_public_data.py",
 )
 TITLES = {
+    **{s: feed.title+"を更新" for s,feed in FEEDS.items()},
+    "family-childcare": "市区町村別の保育申込者・待機児童・定員計画を更新",
+    "family-schools": "学校基本調査の児童・生徒・園児数を更新",
+    "family-after-school": "放課後児童クラブの登録・待機児童数を更新",
+    "family-medical-aid": "こども医療費助成の市区町村別要件を更新",
     "property-assessments": "全国の宅地と家屋の固定資産評価を更新",
     "property-tax-receipts": "全国の固定資産税・都市計画税の決算を更新",
     "appraisal-roads": "鑑定評価書の相続税路線価と同年の公示地価を更新",
@@ -340,6 +369,23 @@ def validate_paths(source, base, tree):
         if (not decoded.startswith(SOURCE_PATHS[source]) or
                 {old_mode, new_mode} - {b"000000", b"100644"}):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
+        if source in FEEDS:
+            raw, published = SOURCE_PATHS[source]
+            archive = FEEDS[source].archive and decoded.startswith(raw) and re.fullmatch(
+                r"objects/[a-f0-9]{64}\.json", decoded[len(raw):])
+            view = source in EXPOSED and decoded.startswith(published) and re.fullmatch(
+                r"views/(?:index|0[1-9]|[1-3][0-9]|4[0-7])\.json",decoded[len(published):])
+            if new_mode != b"100644" or not (view or (archive and old_mode==b"000000") or
+                    decoded in (raw+"manifest.json",published+"current.json")):
+                raise UpdateError(f"Unexpected observation update path: {decoded!r}")
+        if source in FAMILY_SOURCES:
+            raw, derived = SOURCE_PATHS[source]
+            ext = "pdf" if source in ("family-medical-aid", "family-after-school") else "xlsx"
+            original = decoded.startswith(raw) and re.fullmatch(rf"originals/[0-9a-f]{{64}}\.{ext}", decoded[len(raw):])
+            if new_mode != b"100644" or not (
+                    decoded in (raw + "manifest.json", derived + "series.json")
+                    or (original and old_mode == b"000000")):
+                raise UpdateError(f"Unexpected family survey path: {decoded!r}")
         if source == "housing-starts" and (new_mode == b"000000" or not HOUSING_STARTS_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
         if source == "station-passengers":
@@ -488,7 +534,15 @@ class Review:
                 details.append(f"Published through: {through}")
             if isinstance(current.get("areas"), (dict, list)):
                 areas += f" ({len(current['areas'])} total in the updated release)"
-        if self.source == "nta-road-maps":
+        if self.source in FEEDS:
+            from observatory.quality import describe_change
+            previous = json.loads(git("show", f"{base}:{index}"))
+            proposal = json.loads(git("show", f"{tree}:{index}"))
+            details = [details[0], *describe_change(self.source, previous, proposal)]
+        elif self.source in FAMILY_SOURCES:
+            series = json.loads(git("show", f"{tree}:data/derived/{self.source}/series.json"))
+            details.append(f"対象地域 {len(series['areas']):,}。採用後、月次の地域解説更新で他の資料と照合して配信します。")
+        elif self.source == "nta-road-maps":
             details.append("図の出典とハッシュのみ。国税庁の原図で西区役所前の道路区間、矢印、金額と借地権割合を確認し、"
                            "街模様の該当区間の表示は別途更新してください。")
         elif self.source in SALE_OFFERS:
@@ -643,12 +697,22 @@ class Review:
 
     def create_pr(self, commit):
         change = "追加・訂正された月次行数" if self.source in ("residential-condo-price-index", VOLUME) else "変更地域数"
-        body = ("公式統計の原本、集計データ、配信用JSONの更新案です。"
+        summary = "公式統計の原本、集計データ、配信用JSONの更新案です。"
+        comparison = "原本・加工値"
+        if self.source in FEEDS:
+            summary = "登録済みの出典から取得した集計・資料情報の更新案です。"
+            if FEEDS[self.source].kind == "archive-check":
+                summary = "採用済みの統計に関する変更です。元の統計値と別に、配布ファイルと目録の版を照合します。"
+            elif FEEDS[self.source].kind == "discovery":
+                summary = "事業者等の発表を候補として記録します。事業数や着工実績には加えません。"
+            change = "追加・変更・掲載外の内訳"
+            comparison = "公表元のリンク・照合記録・集計結果"
+        body = (f"{summary}"
                 f"最新版の収録期間、{change}、起点コミットは最新のコミットメッセージに記載しています。"
                 "\n\n**Verify public data** を実行し、自動採用が有効な場合は対象かどうかを判定します。"
                 "PRのマージ欄に **Approve workflows to run** が表示されたら選んでください。"
                 "\n\n手動確認が必要な場合は、**Checks** と **Files changed** で検証結果、収録期間、"
-                "対象地域、原本・加工値の差分を確認し、採用する場合はマージしてください。")
+                f"対象地域、{comparison}の差分を確認し、採用する場合はマージしてください。")
         try:
             return self.api("pulls", f"head={self.branch}", f"base={self.base}",
                             f"title={TITLES[self.source]}", f"body={body}", method="POST")

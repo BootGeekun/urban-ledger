@@ -35,6 +35,20 @@ jobs:
             scripts
             data/reference
             data/published/regional-insights
+            data/published/family-services
+            data/published/insight-comparisons
+            data/published/migration-by-age
+            data/published/residential-condo-price-index
+            data/published/existing-home-sales-volume
+            data/published/reins-monthly
+            data/derived/family-childcare
+            data/raw/family-childcare
+            data/derived/family-schools
+            data/raw/family-schools
+            data/derived/family-after-school
+            data/raw/family-after-school
+            data/derived/family-medical-aid
+            data/raw/family-medical-aid
             data/published/resident-registry
             data/published/resident-ages
             data/published/land-rollups
@@ -55,6 +69,8 @@ jobs:
       - name: Generate and verify the data-only diff
         id: prepare
         run: |
+          python3 -B scripts/publish_family_services.py --update
+          python3 -B scripts/publish_insight_comparisons.py --update
           python3 -B scripts/publish_regional_insights.py --update --summary "$RUNNER_TEMP/insights-summary.json"
           python3 -B scripts/insights_pr.py prepare --base "$GITHUB_SHA" --summary "$RUNNER_TEMP/insights-summary.json"
       - name: Count additional analysis candidates offline
@@ -94,6 +110,8 @@ jobs:
         env:
           EXPECTED_TREE: ${{ needs.generate.outputs.tree }}
         run: |
+          python3 -B scripts/publish_family_services.py --update
+          python3 -B scripts/publish_insight_comparisons.py --update
           python3 -B scripts/publish_regional_insights.py --update --summary "$RUNNER_TEMP/insights-summary.json"
           python3 -B scripts/insights_pr.py prepare --base "$GITHUB_SHA" --summary "$RUNNER_TEMP/insights-summary.json" --expected-tree "$EXPECTED_TREE"
       - name: Issue a repository-scoped publishing token

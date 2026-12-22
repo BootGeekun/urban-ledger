@@ -8,11 +8,14 @@ from pathlib import Path
 import re
 import subprocess
 
+from collection_checkpoint import incomplete, supplement
 from collection_incident_issues import access_holds
+from collection_domains import pending
 from collection_retry import Retry
 from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
 
 
+PENDING_PROJECTS = pending(COLLECTOR_DOMAINS)
 TICK = timedelta(hours=3)
 EPOCH = datetime(1970, 1, 1, 0, 13, tzinfo=timezone.utc)
 CHECK_INTERVAL = timedelta(days=6, hours=13)
@@ -26,6 +29,16 @@ FAMILIES = {"all": BOOTSTRAP_PHASES.keys(), "discovery": DISCOVERY_SOURCES, "his
 MARKER_PREFIX = "project-collection-"
 MARKER = re.compile(rf"{MARKER_PREFIX}(success|retry)-v1-([a-z0-9-]+?)-[0-9]+-[0-9]+(?:-(r2-.+|reset))?")
 CACHE_PAGE_SIZE = 100
+MATRIX_LIMIT = 256
+
+
+def check_matrix_size(parser, sources):
+    if len(sources) > MATRIX_LIMIT:
+        parser.error(
+            f"選択した{len(sources)}件が GitHub Actions のジョブマトリックスの上限{MATRIX_LIMIT}件を超えました。"
+            "source に収集対象IDを1つ指定してください。定期収集の復旧には "
+            "Check public data sources で source=all と recover=true を指定してください。"
+        )
 
 
 def selected_sources(family, source):
@@ -99,7 +112,7 @@ def cache_history(pages, expected_ref, now):
     return successes, attempted
 
 
-def bootstrap_phase(successes, now, attempted):
+def bootstrap_phase(successes, now, attempted, blocked):
     """Reuse an otherwise empty window for the nearest missed group of new sources."""
     tick = (now - EPOCH) // TICK
     start = EPOCH + tick * TICK
@@ -107,17 +120,18 @@ def bootstrap_phase(successes, now, attempted):
     # Do not start another group in the fallback run even if all first attempts failed.
     pending = {
         phase for source, phase in BOOTSTRAP_PHASES.items()
-        if source not in successes or source in attempted or (isinstance(successes[source], datetime) and successes[source] >= start)
+        if source not in blocked and (source not in successes or source in attempted
+                                     or (isinstance(successes[source], datetime) and successes[source] >= start))
     }
     return min(pending, key=lambda phase: (tick - phase) % BOOTSTRAP_TICKS, default=None)
 
 
-def deadlines(sources, successes, now, attempted=()):
+def deadlines(sources, successes, now, attempted=(), *, blocked=()):
     """Only include the eligible bootstrap group. Other groups wait for a new window."""
-    phase = bootstrap_phase(successes, now, attempted)
+    phase = bootstrap_phase(successes, now, attempted, blocked)
     result = {}
     for source in sources:
-        if source not in successes and BOOTSTRAP_PHASES[source] != phase:
+        if source in blocked or (source not in successes and BOOTSTRAP_PHASES[source] != phase):
             continue
         last = successes.get(source)
         if isinstance(last, Retry):
@@ -127,8 +141,8 @@ def deadlines(sources, successes, now, attempted=()):
     return result
 
 
-def due_sources(sources, successes, now, attempted=()):
-    return [key for key, due in deadlines(sources, successes, now, attempted).items() if due <= now]
+def due_sources(sources, successes, now, attempted=(), *, blocked=()):
+    return [key for key, due in deadlines(sources, successes, now, attempted, blocked=blocked).items() if due <= now]
 
 
 def read_cache_pages(expected_ref, *, prefix=MARKER_PREFIX, timeout=30):
@@ -161,7 +175,7 @@ def read_cache_pages(expected_ref, *, prefix=MARKER_PREFIX, timeout=30):
             seen.add(cache_id)
     if len(seen) != total:
         raise ValueError("Incomplete GitHub Actions cache pages")
-    return pages
+    return supplement(pages, expected_ref, prefix)
 
 
 def main():
@@ -169,6 +183,7 @@ def main():
     parser.add_argument("--mode", required=True, choices=("due", "force"))
     parser.add_argument("--family", required=True, choices=FAMILIES)
     parser.add_argument("--source", help="Select a single collector ID")
+    parser.add_argument("--matrix", action="store_true", help="Check the Actions matrix limit after selection")
     parser.add_argument("--candidates", help="Limit the due check to a frozen JSON list of collector IDs")
     parser.add_argument("--summary", type=Path, help="Append the plan grouped by source domain")
     parser.add_argument("--cache-pages", type=Path)
@@ -184,6 +199,9 @@ def main():
             if args.mode != "due" or not isinstance(candidates, list) or not set(candidates) <= set(sources):
                 raise ValueError("Invalid scheduled collector selection")
             sources = [key for key in sources if key in candidates]
+        if args.source in PENDING_PROJECTS:
+            raise ValueError("Publisher awaits approval for Actions collection")
+        sources = [key for key in sources if key not in PENDING_PROJECTS]
         if args.state_file and not args.source:
             raise ValueError("Only a single collector may restore retry state")
         if args.mode == "due" or args.state_file:
@@ -195,6 +213,10 @@ def main():
             else:
                 pages = read_cache_pages(args.ref)
             successes, attempted = cache_history(pages, args.ref, now)
+            if incomplete(pages):
+                if args.state_file and args.source not in successes:
+                    raise ValueError("Project clock missing and checkpoint unavailable")
+                sources = [source for source in sources if source in successes]
             if args.state_file:
                 last = successes.get(args.source)
                 if isinstance(last, Retry):
@@ -203,11 +225,13 @@ def main():
                     args.state_file.write_text(str(int(last.timestamp())), encoding="ascii")
                 else:
                     args.state_file.unlink(missing_ok=True)
-            if args.mode == "due":
-                sources = due_sources(sources, successes, now, attempted)
-                if sources and (args.candidates is None or args.state_file):
-                    holds = access_holds()
-                    sources = [key for key in sources if key not in holds]
+            if args.mode == "due" and sources:
+                # Include holds outside the frozen set in the phase calculation,
+                # but never schedule a replacement outside that set.
+                blocked = PENDING_PROJECTS | access_holds()
+                sources = due_sources(sources, successes, now, attempted, blocked=blocked)
+        if args.matrix:
+            check_matrix_size(parser, sources)
         if args.summary:
             with args.summary.open("a", encoding="utf-8") as summary:
                 summary.write(plan_summary(sources, args.mode))

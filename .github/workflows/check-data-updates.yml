@@ -12,7 +12,7 @@ on:
       source:
         description: Source to check
         type: choice
-        options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "reins-monthly", "reins-activity", "existing-home-sales-volume", "condo-transactions", "land-transaction-counts", "property-assessments", "property-tax-receipts", "appraisal-roads", "osaka-standard-roads", "nta-road-maps", "osaka-sale-offers", "shinshiro-sale-offers", "reins-kinki", "reins-kinki-stations", "reins-chubu", "reins-west", "reins-east", "reins-detail-east", "reins-detail-chubu", "reins-detail-kinki", "reins-detail-west", "reins-periodic-east", "reins-periodic-chubu", "reins-periodic-kinki", "reins-periodic-west", "development-projects"]
+        options: ["all", "retail-rent", "land-prices", "housing-starts", "station-passengers", "resident-registry", "resident-ages", "residential-condo-price-index", "prefecture-land-price-survey", "reins-monthly", "reins-activity", "existing-home-sales-volume", "condo-transactions", "land-transaction-counts", "property-assessments", "property-tax-receipts", "appraisal-roads", "osaka-standard-roads", "nta-road-maps", "osaka-sale-offers", "shinshiro-sale-offers", "reins-kinki", "reins-kinki-stations", "reins-chubu", "reins-west", "reins-east", "reins-detail-east", "reins-detail-chubu", "reins-detail-kinki", "reins-detail-west", "reins-periodic-east", "reins-periodic-chubu", "reins-periodic-kinki", "reins-periodic-west", "family-childcare", "family-schools", "family-after-school", "family-medical-aid", "census-archive-watch", "housing-archive-watch", "business-archive-watch", "housing-table-calendar", "business-table-calendar", "population-table-calendar", "road-traffic-survey", "police-injury-crashes", "yokohama-nursery-cohort", "projected-age-structure", "address-format", "census-prior-residence", "migration-age-balance", "rental-stock-structure", "district-plan-inventory", "redevelopment-inventory", "meguro-childcare", "osaka-nursery-tables", "osaka-nursery-attachments", "osaka-childcare-guides", "sapporo-ward-population", "saitama-town-population", "kobe-arrivals", "kyoto-moves", "kawasaki-demography", "yokohama-childcare", "sakai-childcare", "fukuoka-district-population", "nagoya-childcare-capacity", "osaka-police-directory", "sakai-store-filings", "osaka-city-store-trends", "osaka-retail-filings", "flat35-used-condo", "household-outlook", "migration-origins", "tokyo-metro-progress", "ur-project-news", "mitsui-project-news", "mec-project-news", "tokyu-project-news", "development-projects"]
         default: all
       scheduled:
         description: "定刻処理の補完（all限定。出典ごとに前回の成功と再試行を確認）"
@@ -28,6 +28,9 @@ on:
         default: ""
 
 permissions: {}
+env:
+  COLLECTION_CLOCKS: v1
+  BASE_BRANCH: ${{ github.event.repository.default_branch }}
 
 jobs:
   control:
@@ -126,6 +129,7 @@ jobs:
       needs.tick.outputs.sources != '' && needs.tick.outputs.sources != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         source: ${{ fromJSON(needs.tick.outputs.sources) }}
     permissions:
@@ -180,6 +184,25 @@ jobs:
       issues: read
     steps:
       - *scheduler-checkout
+      # Losing a checkpoint must never interrupt the timer chain.
+      - name: Consolidate source clocks without extending their timestamps
+        id: checkpoint
+        if: needs.control.outputs.collect == 'true'
+        timeout-minutes: 1
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/collection_checkpoint.py
+      - name: Retain clocks independently of the cache eviction policy
+        if: steps.checkpoint.outputs.save == 'true'
+        timeout-minutes: 1
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-clocks-v1
+          path: ${{ runner.temp }}/clocks.json
+          retention-days: 90
+          if-no-files-found: error
       - name: Recheck ownership and dispatch one successor
         env: *scheduler-env
         run: python3 -B scripts/collection_reservation.py advance

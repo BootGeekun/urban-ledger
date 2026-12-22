@@ -7,6 +7,7 @@ from datetime import date
 from urllib.parse import urljoin, urlsplit
 
 from lxml import html
+from lxml.etree import ParserError
 
 
 _CITY = "https://www.city.nagoya.jp"
@@ -157,7 +158,7 @@ def _event_lines(element):
     return html.fromstring(separated).text_content().splitlines()
 
 
-def _eia_detail(url, content):
+def _eia_detail(url, content, clauses=None):
     overview = next(
         (node for node in content.xpath("./h2") if re.sub(r"^\d+\s*", "", _text(node)) == "事業概要"),
         None,
@@ -200,6 +201,8 @@ def _eia_detail(url, content):
                 if separator and _EIA_OUTCOME.search(label):
                     dates = list(_dates(value))
                     if dates:
+                        if clauses is not None:
+                            clauses.append(((stage, document or None, label), part))
                         entry = {"stage": stage, "event": label, "date": dates[0]}
                         if document:
                             entry["document"] = document
@@ -303,7 +306,7 @@ def _planning_index(contents):
     return records
 
 
-def _planning_detail(url, content):
+def _planning_detail(url, content, clauses=None):
     facts = {}
     labels = {
         "計画提案が行われた日": "proposalDate",
@@ -319,6 +322,8 @@ def _planning_detail(url, content):
             values = [_text(node) for node in _section(heading) if node.tag in {"p", "table", "ul"}]
             if values:
                 facts[key] = " ".join(values)
+                if key == "viewingPeriod" and clauses is not None:
+                    clauses.append((("detail", key), _text(heading) + " " + facts[key]))
     proposal_dates = list(_dates(facts.get("proposalDate", "")))
     if proposal_dates:
         facts["proposalDate"] = proposal_dates[0]
@@ -333,6 +338,32 @@ def _planning_detail(url, content):
     if not facts:
         raise ValueError(f"Expected Nagoya planning notice details on {url}")
     return facts
+
+
+def matches_project(source, body, project, title):
+    """Match the detail h1 to the listing, including a numbered EIA heading when present."""
+    try:
+        content = _body(body)
+    except (ValueError, ParserError):
+        return False
+    heading = _normalize(_text(content.xpath("./h1")[0]))
+    title = _normalize(title)
+    if source == _EIA:
+        numbered = _NUMBERED_PROJECT.fullmatch(heading)
+        if numbered:
+            if numbered[1].lstrip("0") != project:
+                return False
+            heading = numbered[2]
+        return heading in (title, title + "の手続の状況")
+    return heading == title
+
+
+def period_context(source, url, body):
+    """Read the same heading, stage and document as the detail parser."""
+    clauses = []
+    parser = {_EIA: _eia_detail, _NOTICES: _planning_detail}[source]
+    parser(url, _body(body), clauses)
+    return clauses
 
 
 def collect(source, get):
