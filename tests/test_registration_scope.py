@@ -84,9 +84,11 @@ class AdditionalOrigins(unittest.TestCase):
                 self.assertIsNone(repair_replay.replay(SimpleNamespace(source=source)))
 
     def test_approval_applies_to_auxiliary_download_sites_too(self):
-        from collection_domains import domain, PENDING_STATS, RECURRING_DOMAINS
+        from collection_domains import domain, PENDING_STATS, RECURRING_SCOPES
         from observatory.catalog import FEEDS
         for name, feed in FEEDS.items():
             with self.subTest(code=name):
                 roots = {domain(url) for url in (feed.index, *feed.roots)}
-                self.assertEqual(name not in PENDING_STATS, roots <= RECURRING_DOMAINS)
+                primary = domain(feed.index)
+                scope = (primary, *sorted(roots - {primary}))
+                self.assertEqual(name not in PENDING_STATS, name in RECURRING_SCOPES.get(scope, ()))
