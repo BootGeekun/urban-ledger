@@ -12,8 +12,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from collection_domains import PENDING_STATS, pending
 from project_sources import COLLECTOR_DOMAINS
-from repair_advice import Fault
+from repair_advice import Fault, advice_modules
 from repair_plan import Plan, modules, result, scalar, target, transform, TRANSFORMS
 from repair_proposal import ROOT
 from source_pipeline import read_plan
@@ -23,6 +24,9 @@ from source_registry import SOURCES
 def probe(source, error, *, advice=False):
     """Inspect arguments only along the terminal exception chain, never log lines."""
     allowed = modules(source)
+    # Match the exact, trusted path, never a basename or exception text.
+    diagnostics = advice_modules(source) if advice else allowed
+    locations = {ROOT / "scripts" / (name + ".py"): name for name in diagnostics}
     seen = set()
     possible = {}
     fault = None
@@ -35,11 +39,12 @@ def probe(source, error, *, advice=False):
             frame, line, tb = tb.tb_frame, tb.tb_lineno, tb.tb_next
             file = Path(frame.f_code.co_filename)
             name = frame.f_code.co_name
-            if file.stem not in allowed or file.resolve() != ROOT / "scripts" / (file.stem + ".py"):
+            module = locations.get(file.resolve())
+            if not module:
                 continue
             if advice and isinstance(error, (ValueError, TypeError, LookupError, NameError, AttributeError,
                                              ArithmeticError, RuntimeError, AssertionError)):
-                candidate = Fault(file.stem, line, type(error).__name__)
+                candidate = Fault(module, line, type(error).__name__)
                 try:
                     func, _ = candidate.original()
                 except ValueError:
@@ -47,6 +52,8 @@ def probe(source, error, *, advice=False):
                 else:
                     if func.name != "main":
                         fault = candidate
+            if module not in allowed:
+                continue  # Nested parsers are never eligible for executable proposals.
             try:
                 _, _, fn = target(file.stem, name)
                 parser = frame.f_globals[name]
@@ -216,6 +223,9 @@ def collect(case, folder, packet=""):
 
 def replay(case, *, plan=None, issue=None):
     """Only a main-derived deterministic patch may run online. Never execute bytes from a PR."""
+    # A previously opened incident is not permission to resume a paused publisher.
+    if case.source in PENDING_STATS or case.source in pending(COLLECTOR_DOMAINS):
+        return None
     with TemporaryDirectory() as directory:
         folder = Path(directory)
         repo = folder / "repo"

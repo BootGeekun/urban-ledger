@@ -16,7 +16,8 @@ jobs:
   verify:
     name: Verify public data
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The full test suite and retained-source rebuild run sequentially.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,3 +54,7 @@ jobs:
           else
             python3 -B scripts/verify_public_data.py
           fi
+      - name: Summarize project matching coverage without paid calls
+        run: |
+          PYTHONPATH=scripts python3 -B -m project_links --actions-summary >> "$GITHUB_STEP_SUMMARY"
+          python3 -B scripts/source_inventory.py --candidate-summary >> "$GITHUB_STEP_SUMMARY"

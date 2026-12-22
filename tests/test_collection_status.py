@@ -99,6 +99,30 @@ class CollectionStatusTest(unittest.TestCase):
         self.assertEqual(sources["aichi-eia"], {"accepted": None, "pending": []})
         self.assertNotIn("unknown", sources)
 
+    def test_family_versions_come_from_survey_manifests_at_the_exact_revision(self):
+        def record(source, years, revision, **override):
+            self.write(f"data/raw/{source}/manifest.json", {
+                "schemaVersion": 1, "source": source, "revision": revision,
+                "discovery": {"years": years, "planYears": [2030]}, **override,
+            })
+
+        record("family-after-school", [2024, 2025], "d" * 64)
+        record("family-childcare", [2025, 2026], "a" * 64)
+        record("family-medical-aid", ["2025", "2026"], "x")
+        record("family-schools", [], "c" * 64)
+        accepted = self.commit()
+        self.git("update-ref", "refs/remotes/origin/main", accepted)
+        record("family-childcare", [2025, 2026], "b" * 64)
+        proposed = self.commit()
+        record("family-childcare", [2099], "f" * 64)
+        sources = self.status([self.pull(42, "automation/family-childcare-review", proposed)])["sources"]
+        self.assertEqual(sources["family-childcare"]["accepted"], {"through": 2026, "version": "a" * 64})
+        self.assertEqual(sources["family-childcare"]["pending"][0]["proposed"],
+                         {"through": 2026, "version": "b" * 64})
+        self.assertEqual(sources["family-after-school"]["accepted"], {"through": 2025, "version": "d" * 64})
+        self.assertIsNone(sources["family-medical-aid"]["accepted"])
+        self.assertIsNone(sources["family-schools"]["accepted"])
+
     def test_groups_project_collectors_by_management_domain(self):
         self.observe("tokyo-yurakucho", "2026-12-09T08:00:00Z")
         accepted = self.commit()
@@ -114,10 +138,11 @@ class CollectionStatusTest(unittest.TestCase):
         ])
 
         projects = report["projects"]
-        self.assertEqual(projects["source_count"], 9)
-        self.assertEqual(projects["collector_count"], 16)
+        self.assertEqual(projects["source_count"], 13)
+        self.assertEqual(projects["collector_count"], 20)
         domains = projects["sources"]
         self.assertEqual(set(domains), {
+            "city.fukuoka.lg.jp", "city.tokyo-nakano.lg.jp", "hakozaki-block.jp", "kr-railway.co.jp",
             "city.koto.lg.jp", "city.nagoya.jp", "city.osaka.lg.jp", "city.yokohama.lg.jp",
             "metro.tokyo.lg.jp", "mlit.go.jp", "pref.aichi.jp", "pref.osaka.lg.jp", "tokyometro-newline.jp",
         })

@@ -8,7 +8,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from find_source_patch import LookupError, artifact_name, find_source_patch, github_api
+from find_source_patch import PRODUCERS, LookupError, artifact_name, find_source_patch, github_api
+from source_registry import FAMILY_SOURCES, SOURCES
 
 
 BASE = 'a' * 40
@@ -56,6 +57,20 @@ class FindSourcePatchTests(unittest.TestCase):
 
     def lookup(self):
         return find_source_patch(SOURCE, REVISION, BASE, REPO)
+
+    def test_patch_lookup_covers_every_registered_source(self):
+        self.assertEqual(PRODUCERS.keys(), SOURCES.keys())
+
+    def test_family_surveys_only_reuse_common_workflow_patches(self):
+        for source in FAMILY_SOURCES:
+            with self.subTest(source=source):
+                self.name = artifact_name(source, REVISION, BASE)
+                self.pages = [{'artifacts': []}]
+                self.assertIsNone(find_source_patch(source, REVISION, BASE, REPO)['artifact_id'])
+                self.pages = [{'artifacts': [self.artifact(11, 20), self.artifact(12, 21)]}]
+                self.workflow_run(20, event='schedule')
+                self.workflow_run(21, path='.github/workflows/update-regional-insights.yml')
+                self.assertEqual(find_source_patch(source, REVISION, BASE, REPO)['artifact_id'], 11)
 
     def test_municipal_sale_offers_can_reach_patch_preparation(self):
         for source in ("osaka-sale-offers", "shinshiro-sale-offers"):

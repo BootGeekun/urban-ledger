@@ -2,6 +2,7 @@
 """Shortlist regional draft candidates from the accepted public release, offline."""
 import argparse
 from collections import Counter
+from datetime import datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 import json
@@ -11,6 +12,7 @@ import subprocess
 import sys
 
 import draft_regional_insight as draft
+from insight_comparisons import release as comparisons
 from insights import budget
 
 
@@ -171,9 +173,62 @@ def review_summary(result):
     return "\n".join([*lines, "", "候補の選定だけを行いました。API利用・予算予約ともに0件です。", ""])
 
 
+def comparison_plan(published, state, now, *, purpose=None, limit=MAX_SHORTLIST):
+    """Read-only review queue. Reuse checked work before considering new reservations."""
+    month = now.astimezone(timezone.utc).strftime("%Y-%m")
+    available, floor, blocked, records = budget.planning_snapshot(state, month)
+    remaining = available
+    ledger = comparisons.Comparisons(published)
+    counts, rows, stale = Counter(), [], []
+    # Start with the childcare comparison cohort. This order is not a ranking of places.
+    for code in sorted(ledger.release["areas"], key=lambda k: (k.endswith("000"), k)):
+        if code in ledger.withdrawn:
+            continue
+        try:
+            template, public = ledger.checked_page(code)
+        except comparisons.ChangedInputs:
+            stale.append(code)
+            continue
+        for key, reading in template["readings"].items():
+            if purpose and key != purpose:
+                continue
+            if comparisons.template_only(template):
+                counts["template-only"] += 1
+                continue
+            selected = ledger.selection(code, key, template)
+            request = draft.estimate(draft.payload_for(selected), selected)
+            cost = max(floor, budget.reserve_cost(request["estimatedInputTokens"], request["maxOutputTokens"]))
+            prior = records.get(request["fingerprint"])
+            if public["readings"][key]["method"] == "ai-assisted":
+                action = "published"
+            elif prior == "saved":
+                action = "reuse"
+            elif prior and prior != "auth_rejected":
+                action = "held"
+            elif blocked or cost > remaining:
+                action = "template"
+            else:
+                action = "retry-auth" if prior else "candidate"
+                remaining -= cost
+            counts[action] += 1
+            rows.append({
+                "areaCode": code, "areaName": template["areaName"], "purpose": key, "action": action,
+                "inputDigest": reading["inputDigest"], "fingerprint": request["fingerprint"],
+                "evidence": reading["evidence"], "estimatedReservationUsd": budget.dollars(cost),
+            })
+    return {
+        "mode": "comparison", "monthUTC": month, "monthlyLimitUsd": budget.dollars(budget.MONTHLY_LIMIT),
+        "availableUsd": budget.dollars(available), "plannedReservationUsd": budget.dollars(available - remaining),
+        "remainingAfterPlanUsd": budget.dollars(remaining), "blockedByOverrun": blocked,
+        "releaseVersion": ledger.release["version"], "changedInputs": stale, "withdrawn": ledger.withdrawn,
+        "readingsScanned": sum(counts.values()), "actions": counts, "items": rows[:limit],
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("monthly", "quarterly"), default="monthly")
+    parser.add_argument("--mode", choices=("monthly", "quarterly"))
+    parser.add_argument("--comparison", action="store_true", help="Plan multi-source drafts against the private balance")
     parser.add_argument("--base", help="Compare with this full, locally available commit SHA")
     parser.add_argument("--changed", action="store_true", help="Only new or changed readings (requires --base)")
     parser.add_argument("--actions-summary", action="store_true",
@@ -181,6 +236,8 @@ def main(argv=None):
     parser.add_argument("--purpose", choices=draft.PURPOSES, help="Limit the review to one purpose")
     parser.add_argument("--limit", type=int, default=10, help="Show at most this many areas (1 through 50)")
     args = parser.parse_args(argv)
+    if args.comparison and (args.mode or args.base or args.changed or args.actions_summary):
+        parser.error("--comparison is a separate local review and accepts only --purpose and --limit")
     if args.changed and not args.base:
         parser.error("--changed requires --base")
     if args.actions_summary and not args.base:
@@ -188,9 +245,16 @@ def main(argv=None):
     if not 1 <= args.limit <= MAX_SHORTLIST:
         parser.error("--limit must be between 1 and 50")
     try:
+        if args.comparison:
+            result = comparison_plan(
+                draft.ROOT / "data/published", draft.state_path(), datetime.now(timezone.utc),
+                purpose=args.purpose, limit=args.limit,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
         baseline = Baseline(draft.ROOT, args.base) if args.base else None
         result = shortlist(
-            draft.ROOT / "data/published", baseline=baseline, mode=args.mode, changed_only=args.changed,
+            draft.ROOT / "data/published", baseline=baseline, mode=args.mode or "monthly", changed_only=args.changed,
             purposes=(args.purpose,) if args.purpose else draft.PURPOSES, limit=args.limit,
             recorded=() if args.actions_summary else budget.recorded_fingerprints(draft.state_path()),
         )

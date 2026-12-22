@@ -66,7 +66,7 @@ class BatchTests(unittest.TestCase):
                 patch.object(schedule.time, "sleep") as sleep,
             ):
                 schedule.plan()
-            read.assert_called_once_with(REF)
+            read.assert_called_once_with(REF, blocked=schedule.PENDING_STATS | projects.PENDING_PROJECTS)
             sleep.assert_called_once_with(777)
             self.assertEqual(out.read_text().splitlines()[-2:], ['sources=["old", "soon"]', 'collectors=["exact"]'])
         self.assertEqual(schedule.batch(NOW, {}, {"later": NOW + timedelta(hours=2)}), ([], [], NOW))
@@ -101,7 +101,7 @@ class BatchTests(unittest.TestCase):
 
     def test_batch_crossing_bootstrap_boundary_freezes_candidates_for_wake(self):
         before, wake = NOW - timedelta(minutes=1), NOW + timedelta(minutes=1)
-        checked = wake - timedelta(hours=13)
+        checked = wake - timedelta(hours=157)
         stats = [{"actions_caches": [{
             "ref": REF, "key": f"source-check-v1-retail-rent-111-1-initial-{int(checked.timestamp())}",
             "created_at": checked.isoformat(),
@@ -117,7 +117,7 @@ class BatchTests(unittest.TestCase):
         successes, attempted = projects.cache_history(retries, REF, before)
         held = schedule.project_deadlines(before, successes, attempted)
         self.assertEqual({held[key] for key in upcoming}, {NOW})
-        cases = (([], upcoming), (retries, sorted(previous + upcoming)), (OSError(), list(projects.BOOTSTRAP_PHASES)))
+        cases = (([], upcoming), (retries, sorted(previous + upcoming)), (OSError(), [k for k in projects.BOOTSTRAP_PHASES if k not in projects.PENDING_PROJECTS]))
         with TemporaryDirectory() as root:
             out = Path(root) / "out"
             for notices, expected in cases:
@@ -138,15 +138,22 @@ class BatchTests(unittest.TestCase):
                     self.assertEqual(out.read_text().splitlines()[-1], "collectors=" + json.dumps(expected))
 
     def test_cache_error_in_one_family_does_not_break_the_other(self):
-        with (
-            patch.object(projects, "read_cache_pages", side_effect=[OSError(), []]),
-            patch("builtins.print"),
-        ):
-            now, stats, notices, successes = schedule.read_deadlines(REF)
-        self.assertEqual(set(stats.values()), {now})
-        self.assertEqual(set(notices), set(projects.due_sources(sorted(projects.BOOTSTRAP_PHASES), {}, now)))
-        self.assertIn(len(notices), (1, 2))
-        self.assertEqual(successes, {})
+        for phase in range(projects.BOOTSTRAP_TICKS):
+            with (
+                self.subTest(phase=phase),
+                patch.object(projects, "read_cache_pages", side_effect=[OSError(), []]),
+                patch.object(schedule, "datetime") as clock,
+                patch("builtins.print"),
+            ):
+                clock.now.return_value = projects.EPOCH + phase * projects.TICK
+                now, stats, notices, successes = schedule.read_deadlines(REF)
+                self.assertEqual(set(stats.values()), {now})
+                expected = projects.due_sources(sorted(projects.BOOTSTRAP_PHASES), {}, now,
+                                                blocked=projects.PENDING_PROJECTS)
+                self.assertEqual(set(notices), set(expected))
+                self.assertTrue(notices.keys().isdisjoint(projects.PENDING_PROJECTS))
+                self.assertIn(len(notices), (1, 2))
+                self.assertEqual(successes, {})
         with (
             patch.object(projects, "read_cache_pages", side_effect=[[], {"unexpected": "layout"}]),
             patch("builtins.print"),
@@ -155,6 +162,73 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(set(stats), set(schedule.statistics.SCHEDULED_SOURCE_IDS))
         self.assertEqual(set(notices), set(projects.BOOTSTRAP_PHASES))
         self.assertIsNone(successes)
+
+    def test_evicted_access_hold_cannot_delay_bootstrap_or_displace_it_at_wake(self):
+        held, waiting = "osaka-city-retail-inspections", "tokyo-yurakucho-progress"
+        instant = datetime(2026, 12, 26, 12, 13, tzinfo=timezone.utc)
+        pages = history({k: instant - timedelta(days=1) for k in projects.BOOTSTRAP_PHASES
+                         if k not in (held, waiting)})
+        with TemporaryDirectory() as root:
+            out = Path(root) / "out"
+            with (
+                patch.dict(os.environ, GITHUB_REF=REF, GITHUB_OUTPUT=str(out), GITHUB_STEP_SUMMARY=str(out)+".md"),
+                patch.object(schedule, "datetime") as clock,
+                patch.object(schedule.time, "time") as wall,
+                patch.object(schedule.time, "sleep") as sleep,
+                patch.object(schedule, "access_holds", return_value={held}) as holds,
+                patch.object(projects, "read_cache_pages", return_value=pages),
+                patch.object(schedule.statistics, "deadlines", return_value={}) as stats,
+            ):
+                clock.now.return_value = instant
+                wall.return_value = instant.timestamp()
+                self.assertEqual(schedule.next_timer(REF), 73)
+                holds.assert_called_once_with()
+                for cross in (False, True):
+                    holds.reset_mock()
+                    out.write_text("")
+                    if cross:
+                        # Cross into the held target's phase during the short statistics wait.
+                        before = instant - projects.TICK - timedelta(minutes=1)
+                        clock.now.return_value = before
+                        wall.return_value = before.timestamp()
+                        stats.return_value = {"retail-rent": before + timedelta(minutes=2)}
+                    schedule.plan()
+                    holds.assert_called_once_with()
+                    self.assertEqual(out.read_text().splitlines()[-1], "collectors=" + json.dumps([waiting]))
+                sleep.assert_called_once_with(120)
+
+    def test_project_holds_apply_before_bootstrap_without_expanding_frozen_candidates(self):
+        held, waiting = "osaka-city-retail-inspections", "tokyo-yurakucho-progress"
+        instant = datetime(2026, 12, 26, 12, 13, tzinfo=timezone.utc)
+        pages = history({k: instant - timedelta(days=1) for k in projects.BOOTSTRAP_PHASES
+                         if k not in (held, waiting)})
+        args = ["projects", "--mode", "due", "--family", "all", "--ref", REF, "--now", instant.isoformat()]
+        with TemporaryDirectory() as root, patch.object(projects, "read_cache_pages", return_value=pages):
+            for extra, blocked, expected in (
+                ([], {held}, [waiting]),
+                (["--candidates", json.dumps([waiting])], {held}, [waiting]),
+                (["--source", waiting, "--state-file", root + "/clock"], {held}, [waiting]),
+                (["--candidates", json.dumps([held])], {held}, []),
+                (["--candidates", json.dumps([waiting])], {waiting}, []),
+            ):
+                with (
+                    self.subTest(extra=extra, blocked=blocked),
+                    patch.object(sys, "argv", args + extra),
+                    patch.object(projects, "access_holds", return_value=blocked) as read,
+                    patch("builtins.print") as output,
+                ):
+                    projects.main()
+                    self.assertEqual(json.loads(output.call_args.args[0]), expected)
+                    read.assert_called_once_with()
+            with (
+                patch.object(sys, "argv", args + ["--candidates", json.dumps([waiting])]),
+                patch.object(projects, "access_holds", side_effect=OSError()),
+                patch.object(sys, "stderr"),
+                patch("builtins.print") as output,
+            ):
+                with self.assertRaises(SystemExit):
+                    projects.main()
+                output.assert_not_called()
 
     def test_project_planner_intersects_frozen_ids_with_current_eligibility(self):
         checks = dict.fromkeys(projects.BOOTSTRAP_PHASES, NOW - timedelta(days=8))
