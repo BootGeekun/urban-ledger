@@ -119,7 +119,7 @@ FEEDS = MappingProxyType(
             MLIT + "road/ir/ir-data/ir-data.html",
             (MLIT + "road/ir/ir-data/ir-data.html", MLIT + "road/census/"),
             MULTI_YEAR,
-            "道路交通センサス。一般道路計の公表値。平均交通量と混雑度は交通量推定不能区間を除外。個別道路の所要時間とは異なる。",
+            "道路交通センサスの「一般道路計」です。平均交通量と混雑度は交通量を推定できない区間を除いています。個別の道路を通る時間は経路や時間帯で変わります。",
         ),
         "police-injury-crashes": Feed(
             "警察庁の交通事故統計情報のオープンデータ（本票）",
@@ -187,7 +187,7 @@ FEEDS = MappingProxyType(
             ESTAT + "files?page=1&layout=datalist&lid=000001443763",
             (ESTAT,),
             MULTI_YEAR,
-            "賃貸用空き家の推計戸数と借家の月額家賃（0円を除く）。家計を主に支える人の年齢別。募集物件の価格とは別。",
+            "賃貸用の空き家は推計戸数です。家賃は入居中の世帯が払う月額で、家賃0円の世帯は除き、家計を主に支える人の年齢で分けています。新たに借りるときの募集家賃とは異なります。",
         ),
         "district-plan-inventory": Feed(
             "国土交通省の地区計画の都市・地区数",
@@ -396,7 +396,7 @@ FEEDS = MappingProxyType(
             JHF + "about/research/loan/flat35/index.html",
             (JHF + "about/research/loan/flat35/", JHF + "files/topics/"),
             ANNUAL,
-            "年度・都道府県・利用者の平均。購入者全体や個別物件の借入可能額には拡張しない。",
+            "この地域でフラット35を利用した人だけを対象に、年度ごとに集計しています。借入限度額は申込条件によって変わります。",
         ),
         "household-outlook": Feed(
             "社人研の都道府県別一般世帯数の将来推計",
@@ -404,7 +404,7 @@ FEEDS = MappingProxyType(
             IPSS + "syoushika/tohkei/Mainmenu.asp",
             (IPSS + "syoushika/tohkei/", IPSS + "pp-pjsetai/j/"),
             MULTI_YEAR,
-            "全国・都道府県。一般世帯の構成の推計。夫婦と子に成人の子を含む。",
+            "全国と都道府県別の一般世帯の推計です。「夫婦と子」の子には、同居する成人の子も含まれます。",
         ),
         "migration-origins": Feed(
             "住民基本台帳人口移動報告の年齢別転入元",
