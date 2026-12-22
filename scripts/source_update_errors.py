@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from datetime import timezone
+from email.message import Message
 from email.utils import parsedate_to_datetime
 from http.client import IncompleteRead
 import json
@@ -48,6 +49,36 @@ class RetrySource(ValueError):
 
 
 TRANSPORT_ERRORS = (URLError, TimeoutError, ConnectionError, IncompleteRead)
+
+
+def declared_length(headers, limit):
+    """Accept a single, bounded byte count or a response with no declared size."""
+    value = headers.get("Content-Length")
+    transfer = headers.get("Transfer-Encoding")
+    if transfer is not None:
+        # HTTPResponse decodes exactly "chunked" (case-insensitive). Even
+        # trailing whitespace can otherwise expose the framing as content.
+        if (value is not None or not isinstance(transfer, str) or transfer.lower() != "chunked"
+                or (isinstance(headers, Message) and len(headers.get_all("Transfer-Encoding")) != 1)):
+            raise ValueError("Unsupported or ambiguous transfer encoding")
+        return None
+    if value is None:
+        return None
+    if ((isinstance(headers, Message) and len(headers.get_all("Content-Length")) != 1)
+            or not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,10}", value.strip(" \t"))):
+        raise ValueError("Invalid or ambiguous Content-Length")
+    size = int(value)
+    if not 0 < size <= limit:
+        raise ValueError(f"Declared length must be between 1 and {limit} bytes")
+    return size
+
+
+def verify_received_size(size, declared, limit):
+    """Bounded HTTPResponse.read(n) can return a short body without raising."""
+    if declared is not None and size < declared:
+        raise ValueError("truncated response") from IncompleteRead(b"", declared - size)
+    if not 0 < size <= limit or (declared is not None and size != declared):
+        raise ValueError("Unexpected response length")
 
 
 def transient_http(status):
