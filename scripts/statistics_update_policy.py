@@ -10,6 +10,11 @@ from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
 from publish_existing_home_sales_volume import ARCHIVE_KEYS
 from publish_property_assessments import MEASURES as LAND_MEASURES
 from publish_residential_condo_price_index import SERIES
+from release_calendar import JST
+from observatory.catalog import FEEDS
+from observatory.views import parts as observation_parts
+from observatory.editions import revision_id, validate as validate_observations
+from observatory.inputs import digest as observation_digest
 from source_registry import REGIONAL_REINS, REINS_REPORTS
 from source_update_pr import (
     LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
@@ -502,9 +507,165 @@ def check_reins_reports(source, base, head, changes):
     require(changes == expected, "Unexpected REINS report files")
 
 
+def check_recurring_rows(source, old, current):
+    """Permit ordinary consecutive observations only. Calendar rollover can change the cohort."""
+    def month(s):
+        return int(s[:4])*12+int(s[5:7])
+
+    def stable(a,b):
+        return abs(b-a)<=max(1,a*0.1) and (a==0)==(b==0)
+
+    def ordinary(a,b):
+        return (not a or b>0) and (max(a,b)<30 or 0.5*a<=b<=2*a)
+
+    require(month(current["through"])-month(old["through"])==1, "Check skipped or corrected month")
+    if source=="kobe-arrivals":
+        past = [r for r in current["rows"] if r["period"]!=current["through"]]
+        require(old["rows"]==past, "Check year rollover and past arrival revisions")
+        left = [r for r in old["rows"] if r["period"]==old["through"]]
+        right = [r for r in current["rows"] if r["period"]==current["through"]]
+        require(len(left)==len(right)==10, "Check Kobe district coverage")
+        for a,b in zip(left,right,strict=True):
+            require(a["area"]==b["area"] and all(ordinary(a[k],b[k]) for k in
+                    ("arrivals","under15","age20To39","over64")), "Check changes in monthly arrivals")
+        return
+    require(len(old["rows"])==len(current["rows"]),"Changed nursery coverage")
+    for a,b in zip(old["rows"],current["rows"],strict=True):
+        require((a["area"],a["key"])==(b["area"],b["key"]),"Changed nursery geography or ages")
+        if source=="yokohama-nursery-cohort":
+            require(a["age"]==b["age"] and stable(a["matched"],b["matched"]) and
+                    all(ordinary(i,j) for i,j in zip(a["fullWithQueue"],b["fullWithQueue"],strict=True)),
+                    "Review the month and its matched facilities")
+        else:
+            require(a["url"]==b["url"] and a["name"]==b["name"] and stable(a["facilities"],b["facilities"]),
+                    "Different ward list, URL or facility coverage")
+            for prior, new in zip(a["classes"], b["classes"], strict=True):
+                require(stable(prior[0], new[0]), "Review the number of reporting facilities")
+                require(all(ordinary_local_change(x, y) for x, y in zip(prior[1:], new[1:], strict=True)),
+                        "Review vacancy changes in one ward and age group")
+            totals = [sum(cell[2] or 0 for cell in row["classes"]) for row in (a, b)]
+            require(ordinary_local_change(*totals), "Review vacancy changes across one ward")
+    if source.startswith("osaka-nursery-"):
+        for age in range(6):
+            for metric in (1,2):
+                def total(payload):
+                    # None has already been distinguished from zero via the per-ward denominators.
+                    return sum(r["classes"][age][metric] for r in payload["rows"] if r["classes"][age][0])
+                require(ordinary(total(old),total(current)), "Review unusual movement in vacancy figures")
+
+
+def ordinary_local_change(before, after):
+    """A small group can empty; a change of coverage must not masquerade as zero."""
+    if before is None or after is None:
+        return before is after
+    return max(before, after) < 30 or 0.5 * before <= after <= 2 * before
+
+
+def check_single_period(source, old, current):
+    """A new headline date cannot renew stale wards or disguise a change of basis."""
+    months = {"fukuoka-district-population": 3, "nagoya-childcare-capacity": 3,
+              "sapporo-ward-population": 12}.get(source, 1)
+    left, right = old["through"], current["through"]
+    elapsed = (int(right[:4]) - int(left[:4])) * 12 + int(right[5:7]) - int(left[5:7])
+    require(len(left) == len(right) and elapsed == months, "Review skipped or corrected period")
+    for facts in (old, current):
+        require(all(r["period"] == facts["through"] for r in facts["rows"]),
+                "Review a partial period rollover")
+        if source == "sakai-childcare":
+            stamps = {r["observedOn"] for r in facts["rows"]}
+            require(len(stamps) == 1, "Review mixed vacancy observation dates")
+            next_month(stamps.pop()[:7], facts["through"][:7])
+
+
+def check_observations(source, base, head, changes):
+    """Permit only append-only updates with stable meanings and observation units."""
+    raw, public = SOURCE_PATHS[source]
+    manifest = raw+"manifest.json"
+    index = public+"current.json"
+    before, after = (read_json(ref, manifest) for ref in (base,head))
+    old, current = (read_json(ref, index) for ref in (base,head))
+    feed = FEEDS[source]
+    validate_observations(source, old)
+    validate_observations(source, current)
+    entry = after["history"][after["current"]]
+    require(after["current"] not in before["history"] and after["current"]==entry["revision"]
+            and after["current"]==revision_id(source, before["current"],observation_digest(current),entry["listing"])
+            and after["count"]==entry["count"]==len(current["rows"])
+            and current["through"]==after["through"]==entry["through"]
+            and after["factsSha256"]==entry["factsSha256"] and after["listing"]==entry["listing"]
+            and before["factsSha256"]==observation_digest(old), "Inconsistent observation state")
+    expected = modified_paths(manifest,index)
+    previous_parts=observation_parts(old)
+    next_parts=observation_parts(current)
+    require(previous_parts.keys()==next_parts.keys(),"Review changes in area coverage")
+    for key,contents in next_parts.items():
+        if previous_parts[key]!=contents:
+            expected[public+key]="M"
+    if not feed.archive:
+        require(set(after["history"])=={after["current"]},"Untracked prior observation edition")
+    if feed.archive:
+        path = raw+"objects/"+after["current"]+".json"
+        expected[path] = "A"
+        require(after["history"]=={**before["history"],after["current"]:entry}
+                and read_json(head,path)==current,"Historical observation edits require review")
+    require(changes==expected and entry["previous"]==before["current"]
+            and observation_digest(current)==after["factsSha256"], "Unexpected observation lineage")
+    stable_fields(old,current,{"rows","through"})
+    if feed.kind == "discovery":
+        # Press notices never become accepted projects under this policy.
+        previous = {r["key"]:r for r in old["rows"]}
+        latest = {r["key"]:r for r in current["rows"]}
+        require(previous.items() <= latest.items() and 0<len(latest)-len(previous)<=20,
+                "Corrections, year rollovers and large news imports need review")
+        recorded = datetime.fromisoformat(entry["capturedAt"])
+        require(recorded.utcoffset() is not None, "Missing observation time zone")
+        today = recorded.astimezone(JST).date().isoformat()
+        require(all(len(latest[key]["period"]) == 10 and latest[key]["period"] <= today
+                    and "review" in latest[key] for key in latest.keys() - previous.keys()),
+                "Review a future publication date or incomplete announcement checks")
+        return
+    if source=="osaka-retail-filings":
+        require(all(r in current["rows"] for r in old["rows"]) and 0<len(current["rows"])-len(old["rows"])<=20,
+                "Check amended filings or a new year")
+        return
+    if source in ("osaka-nursery-tables","osaka-nursery-attachments","yokohama-nursery-cohort","kobe-arrivals"):
+        return check_recurring_rows(source,old,current)
+    require(source in ("sakai-childcare","yokohama-childcare","meguro-childcare","fukuoka-district-population",
+                     "nagoya-childcare-capacity","saitama-town-population","sapporo-ward-population",
+                     "osaka-childcare-guides","kyoto-moves","kawasaki-demography"),
+            "New editions of structural datasets require review")
+    check_single_period(source, old, current)
+    require(len(old["rows"])==len(current["rows"]), "Changed coverage")
+    for a,b in zip(old["rows"],current["rows"],strict=True):
+        require(a.keys()==b.keys() and (a["area"],a["key"])==(b["area"],b["key"]),
+                "Changed measurement fields or identities")
+        for field in a.keys() & {"name","url"}:
+            require(a[field]==b[field],"Changed area label or destination")
+        if source == "kawasaki-demography":
+            # A percentage against a small signed balance is meaningless. Check each
+            # ward as well as the city so opposite errors cannot cancel each other.
+            scale = a["births"] + a["deaths"] + abs(a["social"])
+            require(abs(b["social"] - a["social"]) <= max(30, 2 * scale),
+                    "Review an unusual migration balance")
+        for field in a.keys() & {"fromAbroad", "toAbroad", "births", "deaths", "under15", "over64",
+                                 "fromOtherMunicipalities", "toOtherMunicipalities", "places",
+                                 "withVacancy", "fullWithQueue"}:
+            require(ordinary_local_change(a[field], b[field]),
+                    "Inspect a large movement or coverage change in one local group")
+        for field in a.keys() & {"listed","vacancyReported","matched","facilities","capacity","total","households"}:
+            require(type(a[field]) is int and type(b[field]) is int
+                    and abs(b[field]-a[field])<=max(1,a[field]*0.1),"Check changed denominator or scope")
+    for field in {"places","withVacancy","fullWithQueue","births","deaths","fromOtherMunicipalities",
+                  "toOtherMunicipalities","fromAbroad","toAbroad","over64","under15"} & current["rows"][0].keys():
+        a=sum(r[field] or 0 for r in old["rows"])
+        b=sum(r[field] or 0 for r in current["rows"])
+        require((not a or b) and (max(a,b)<30 or 0.5*a<=b<=2*a),"Inspect a large movement or new zero")
+
+
 def check_statistics(source: str, base: str, head: str) -> None:
     """Raise ValueError with a review reason when the verified update is outside policy."""
-    checks = {RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
+    checks = {**{name:partial(check_observations,name) for name in FEEDS},
+              RENT: check_rent, CONDO: check_condo, LAND_COUNTS: check_land_counts,
               **{name: partial(check_annual_property, name)
                  for name in ("property-assessments", "property-tax-receipts", "appraisal-roads")},
               **{name: partial(check_regional_market, name) for name in REGIONAL_MARKETS},

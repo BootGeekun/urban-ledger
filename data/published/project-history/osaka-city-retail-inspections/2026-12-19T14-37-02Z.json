@@ -1,0 +1,205 @@
+{
+  "source": "osaka-city-retail-inspections",
+  "project": "大阪市の大規模小売店舗の届出書縦覧一覧",
+  "areaCodes": [
+    "27100"
+  ],
+  "publisher": "大阪市",
+  "url": "https://www.city.osaka.lg.jp/keizaisenryaku/page/0000373985.html",
+  "license": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+  "credit": "大阪市「大規模小売店舗立地法 届出書縦覧一覧」をもとに街模様が公開項目を抽出・加工",
+  "observedAt": "2026-12-19T14:37:02Z",
+  "sourceUpdatedOn": "2026-12-19",
+  "pageSha256": "390914748cb26654f4537c1dc84149c7991da235734fa435cd3e7bd01cac0d19",
+  "workbook": {
+    "url": "https://www.city.osaka.lg.jp/keizaisenryaku/cmsfiles/contents/0000373/373985/ju_20261219.xlsx",
+    "bytes": 23669,
+    "sha256": "3dedef268f889275a5d71f0b85da61e7507c548958d3daee7cf94763163b3f76"
+  },
+  "facts": {
+    "notices": [
+      {
+        "noticeId": "R8-30",
+        "storeName": "KOHYO淀川三国店",
+        "wardName": "淀川区",
+        "wardCode": "27123",
+        "filedOn": "2026-08-06",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-31",
+        "storeName": "大阪ベイタワー",
+        "wardName": "港区",
+        "wardCode": "27107",
+        "filedOn": "2026-08-17",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-32",
+        "storeName": "ヤンマー本社ビル",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-08-26",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-33",
+        "storeName": "京阪シティモール",
+        "wardName": "中央区",
+        "wardCode": "27128",
+        "filedOn": "2026-09-03",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-34",
+        "storeName": "京阪モール",
+        "wardName": "都島区",
+        "wardCode": "27102",
+        "filedOn": "2026-09-03",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-35",
+        "storeName": "阪急オアシス高殿店",
+        "wardName": "旭区",
+        "wardCode": "27117",
+        "filedOn": "2026-09-16",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-36",
+        "storeName": "阪急オアシス神崎川店",
+        "wardName": "淀川区",
+        "wardCode": "27123",
+        "filedOn": "2026-09-16",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-37",
+        "storeName": "エコール・高見プラザ",
+        "wardName": "此花区",
+        "wardCode": "27104",
+        "filedOn": "2026-09-28",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16"
+      },
+      {
+        "noticeId": "R8-38",
+        "storeName": "（仮称）此花梅香物販店舗建設工事",
+        "wardName": "此花区",
+        "wardCode": "27104",
+        "filedOn": "2026-09-29",
+        "lawArticle": "5条1項",
+        "inspectionStartsOn": "2026-10-16",
+        "inspectionEndsOn": "2027-02-16",
+        "storeAreaM2": 1895,
+        "plannedOpeningOn": "2027-05-30"
+      },
+      {
+        "noticeId": "R8-39",
+        "storeName": "アクロスプラザ住之江",
+        "wardName": "住之江区",
+        "wardCode": "27125",
+        "filedOn": "2026-10-07",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-40",
+        "storeName": "淀川区新高商業施設",
+        "wardName": "淀川区",
+        "wardCode": "27123",
+        "filedOn": "2026-10-07",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-41",
+        "storeName": "ＮＵ茶屋町",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-10-08",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-42",
+        "storeName": "ＩＫＥＡ鶴浜",
+        "wardName": "大正区",
+        "wardCode": "27108",
+        "filedOn": "2026-10-09",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-43",
+        "storeName": "フレンドタウン深江橋",
+        "wardName": "城東区",
+        "wardCode": "27118",
+        "filedOn": "2026-10-20",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-44",
+        "storeName": "サウスゲートビルディング",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-11-05",
+        "lawArticle": "6条2項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-45",
+        "storeName": "阪急グランドビル",
+        "wardName": "北区",
+        "wardCode": "27127",
+        "filedOn": "2026-11-10",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-47",
+        "storeName": "かみしんプラザ",
+        "wardName": "東淀川区",
+        "wardCode": "27114",
+        "filedOn": "2026-11-26",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      },
+      {
+        "noticeId": "R8-48",
+        "storeName": "道頓座",
+        "wardName": "中央区",
+        "wardCode": "27128",
+        "filedOn": "2026-11-30",
+        "lawArticle": "6条1項",
+        "inspectionStartsOn": "2026-12-11",
+        "inspectionEndsOn": "2027-04-12"
+      }
+    ]
+  }
+}

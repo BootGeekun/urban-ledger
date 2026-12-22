@@ -54,6 +54,10 @@ PROJECT_SOURCES = MappingProxyType({
     )),
     "city.koto.lg.jp": ProjectSource("江東区", (Collector("tokyo-yurakucho", 5, history=True),)),
     "tokyometro-newline.jp": ProjectSource("東京メトロ", (Collector("tokyo-yurakucho-progress", 6, history=True),)),
+    "city.tokyo-nakano.lg.jp": ProjectSource("中野区", (Collector("nakano-north-experts", 8),)),
+    "city.fukuoka.lg.jp": ProjectSource("福岡市", (Collector("fukuoka-jr-kaizuka", 9),)),
+    "kr-railway.co.jp": ProjectSource("関西高速鉄道", (Collector("kr-nakanoshima", 8),)),
+    "hakozaki-block.jp": ProjectSource("HAKOZAKI BLOCK", (Collector("hakozaki-block", 9),)),
     "mlit.go.jp": ProjectSource("国土交通省", (Collector("mlit-urban-certifications", 3),)),
 })
 
