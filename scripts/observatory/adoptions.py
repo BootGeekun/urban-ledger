@@ -3,7 +3,7 @@
 import json
 import re
 from .inputs import require
-from .retained import BOOKS, CENSUS, HOUSING, BUSINESS, TENURE, workbook_url
+from .retained import BOOKS, CENSUS, HOUSING, HOUSING_TABLES, BUSINESS, TENURE, workbook_url
 
 LINKS = {
     "migration-by-age": "migration-age-balance",
@@ -16,11 +16,13 @@ LINKS = {
     "economic-census": BUSINESS,
     "housing-rent": HOUSING,
     "housing-stock": HOUSING,
+    "construction-period-rent": HOUSING,
 }
 
 
 def adopted(root, dataset):
-    base = root / "data/raw" / dataset
+    folder = "rent/construction-period" if dataset == "construction-period-rent" else dataset
+    base = root / "data/raw" / folder
     manifest = base / "manifest.json"
     if not manifest.exists():
         periods = sorted(
@@ -78,6 +80,17 @@ def inventory(data, code):
         year = max(r["year"] for r in rows)
         rows = [r for r in rows if r["year"] == year]
         label = str(year)
+    if LINKS.get(code) == HOUSING:
+        # A newly adopted workbook can await review. A known ID cannot cover a different table/year.
+        key = rows[0].get("statInfId")
+        require(
+            len(rows) == 1
+            and isinstance(key, str)
+            and re.fullmatch(r"[0-9]{12}", key)
+            and rows[0]["archiveSource"] == workbook_url(key)
+            and (key not in HOUSING_TABLES or HOUSING_TABLES[key] == (code, label, rows[0].get("tableNumber"))),
+            "Unexpected adopted housing table",
+        )
     require(
         label and len({r["archiveSource"] for r in rows}) == len(rows),
         "Unexpected adopted archive identity",

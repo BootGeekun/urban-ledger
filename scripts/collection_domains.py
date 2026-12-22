@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 
 from observatory.catalog import FEEDS
 from observatory.inputs import require
+from source_registry import SOURCES
 
 
 SHARED = ("mlit.go.jp", "stat.go.jp", "nta.go.jp", "city.yokohama.lg.jp", "metro.tokyo.lg.jp")
@@ -43,25 +44,80 @@ STAT_DOMAINS = {code: name for name, keys in LEGACY.items() for code in keys}
 STAT_DOMAINS.update({code: domain(feed.index) for code, feed in FEEDS.items()})
 
 
-# Registration and repeat access are distinct. A new publisher does not enter
-# the Actions loop when a trial snapshot or an adapter is added. URL and path
-# allowlists for each adapter still apply independently of this reporting key.
-RECURRING_DOMAINS = frozenset({
-    "chubu-reins.or.jp", "city.koto.lg.jp", "city.nagoya.jp", "city.osaka.lg.jp",
-    "city.yokohama.lg.jp", "digital.go.jp", "e-stat.go.jp", "ipss.go.jp",
-    "kinkireins.or.jp", "metro.tokyo.lg.jp", "mlit.go.jp", "nishinihon-reins.or.jp",
-    "nta.go.jp", "opendata-east-mikawa.jp", "pref.aichi.jp", "pref.osaka.lg.jp",
-    "reins.or.jp", "retpc.jp", "soumu.go.jp", "stat.go.jp", "tokyometro-newline.jp",
-})
+# Use the file hosts declared for each adapter, not all the links in a source
+# description (e.g. attribution and licence pages). The weekly census predates FEEDS.
+DOWNLOAD_DOMAINS = {
+    "census-small-areas": frozenset({"e-stat.go.jp"}),
+    **{
+        code: frozenset(domain(root) for root in feed.roots) - {STAT_DOMAINS[code]}
+        for code, feed in FEEDS.items()
+    },
+}
+
+# Independent of registration. Each key is the primary publisher followed by
+# sorted additional file domains. A shared site is never a blanket approval.
+# Adapters must still check individual HTTPS hosts and paths on every request.
+RECURRING_SCOPES = {
+    ("chubu-reins.or.jp",): ("reins-chubu", "reins-detail-chubu", "reins-periodic-chubu"),
+    ("city.koto.lg.jp",): ("tokyo-yurakucho",),
+    ("city.nagoya.jp",): ("nagoya-eia", "nagoya-planning-notices"),
+    ("city.osaka.lg.jp",): (
+        "osaka-childcare-guides", "osaka-city-eia", "osaka-city-planning-inspections",
+        "osaka-city-retail-inspections", "osaka-city-store-trends", "osaka-nursery-attachments",
+        "osaka-nursery-tables", "osaka-sale-offers", "osaka-standard-roads",
+    ),
+    ("city.yokohama.lg.jp",): (
+        "yokohama-childcare", "yokohama-eia", "yokohama-nursery-cohort",
+        "yokohama-planning-inspections",
+    ),
+    ("digital.go.jp",): ("address-format",),
+    ("e-stat.go.jp",): (
+        "business-archive-watch", "census-archive-watch", "census-prior-residence", "family-schools",
+        "housing-archive-watch", "housing-starts", "migration-age-balance", "property-tax-receipts",
+        "rental-stock-structure", "resident-ages", "resident-registry", "retail-rent",
+    ),
+    ("ipss.go.jp",): ("household-outlook", "projected-age-structure"),
+    ("kinkireins.or.jp",): (
+        "reins-detail-kinki", "reins-kinki", "reins-kinki-stations", "reins-periodic-kinki",
+    ),
+    ("metro.tokyo.lg.jp",): ("tokyo-eia", "tokyo-planning-council"),
+    ("mlit.go.jp",): (
+        "appraisal-roads", "condo-transactions", "district-plan-inventory",
+        "existing-home-sales-volume", "land-prices", "land-transaction-counts",
+        "mlit-urban-certifications", "prefecture-land-price-survey", "redevelopment-inventory",
+        "residential-condo-price-index", "road-traffic-survey", "station-passengers",
+    ),
+    ("nishinihon-reins.or.jp",): ("reins-detail-west", "reins-periodic-west", "reins-west"),
+    ("nta.go.jp",): ("nta-road-maps",),
+    ("opendata-east-mikawa.jp",): ("shinshiro-sale-offers",),
+    ("pref.aichi.jp",): ("aichi-eia",),
+    ("pref.osaka.lg.jp",): (
+        "osaka-naniwasuji", "osaka-pref-eia", "osaka-retail-filings", "osaka-retail-new-fy2026",
+    ),
+    ("reins.or.jp",): ("reins-detail-east", "reins-east", "reins-periodic-east"),
+    ("retpc.jp",): ("reins-activity", "reins-monthly"),
+    ("soumu.go.jp",): ("property-assessments",),
+    ("stat.go.jp", "e-stat.go.jp"): (
+        "business-table-calendar", "census-small-areas", "housing-table-calendar", "migration-origins",
+        "population-table-calendar",
+    ),
+    ("tokyometro-newline.jp",): ("tokyo-metro-progress", "tokyo-yurakucho-progress"),
+}
+RECURRING_DOMAINS = frozenset(scope[0] for scope in RECURRING_SCOPES)
 
 
 def pending(domains):
-    return frozenset(code for code, publisher in domains.items() if publisher not in RECURRING_DOMAINS)
+    held = set()
+    for code, publisher in domains.items():
+        scope = (publisher, *sorted(DOWNLOAD_DOMAINS.get(code, ())))
+        if code not in RECURRING_SCOPES.get(scope, ()):
+            held.add(code)
+    return frozenset(held)
 
 
-# Some indexes refer to a second host for their official files. Both must
-# be eligible before the first contact, even though the inventory counts one publisher.
-PENDING_STATS = pending(STAT_DOMAINS) | frozenset(
-    code for code, feed in FEEDS.items()
-    if any(domain(root) not in RECURRING_DOMAINS for root in feed.roots)
-)
+def pending_statistics():
+    # A newly registered adapter without a publisher mapping is pending too.
+    return pending({code: STAT_DOMAINS.get(code) for code in SOURCES})
+
+
+PENDING_STATS = pending_statistics()

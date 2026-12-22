@@ -18,7 +18,7 @@ from repair_advice import Fault, advice_modules
 from repair_plan import Plan, modules, result, scalar, target, transform, TRANSFORMS
 from repair_proposal import ROOT
 from source_pipeline import read_plan
-from source_registry import SOURCES
+from source_registry import EXCEL_OBSERVATION, SOURCES
 
 
 def probe(source, error, *, advice=False):
@@ -188,7 +188,9 @@ def collect(case, folder, packet=""):
         entry = SOURCES[source]
         extra = ["--source", source] if entry.pass_source else []
         args = [*entry.check_args, *extra]
-        if entry.observation:
+        # Excel can write a fresh observation. Municipal offers use this option
+        # to *read* an unmerged proposal, which is never an input to replay.
+        if entry.observation == EXCEL_OBSERVATION:
             args += ["--observation", folder / entry.observation]
         execution = run(entry.check_script, *args)
         if execution.returncode == 0:

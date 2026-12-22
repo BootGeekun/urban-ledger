@@ -209,6 +209,20 @@ class DataAdmissionTests(unittest.TestCase):
         check.assert_called_once_with("retail-rent", BASE, HEAD)
         self.check.assert_not_called()
 
+    def test_resubmitted_statistics_stay_on_hold_even_if_the_revision_is_identical(self):
+        self.pr["head"]["ref"] = self.run["head_branch"] = "automation/retail-rent-review"
+        self.pr["commits"] = 2
+        previous = "d" * 40
+        trailer = f"Source-Update: retail-rent {'a' * 64} {BASE}"
+        self.responses["git/commits/" + previous] = {
+            "parents": [{"sha": BASE}], "message": f"Title\n\n{trailer}"}
+        self.commit.update(parents=[{"sha": previous}, {"sha": BASE}],
+                           message=f"Title\n\n{trailer} {previous}")
+        with self.assertRaisesRegex(policy.Hold, "自動再検証以外.*最新の差分"):
+            policy.process(self.event, merge=False)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.writes, [])
+
     def test_fetched_head_must_match_verified_head(self):
         self.git.side_effect = [b"", ("f" * 40).encode()]
         with self.assertRaisesRegex(policy.Hold, "changed"):
