@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from project_collection_schedule import timestamp
 from project_history_review import PUBLISHED, SNAPSHOT
 from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
+from source_registry import FAMILY_SOURCES
 from source_update_pr import SHA, SOURCE_PATHS
 
 
@@ -73,6 +74,20 @@ def read_json(commit, path):
 
 
 def source_version(commit, source):
+    if source in FAMILY_SOURCES:
+        # Family services are published together. The four survey clocks, however,
+        # each track the accepted input revision and actual years, never plan years.
+        record = read_json(commit, f"data/raw/{source}/manifest.json") or {}
+        discovery = record.get("discovery")
+        years = discovery.get("years") if isinstance(discovery, dict) else None
+        version = record.get("revision")
+        if (record.get("source") == source and record.get("schemaVersion") == 1
+                and isinstance(version, str) and re.fullmatch(r"[0-9a-f]{64}", version)
+                and isinstance(years, list) and years
+                and all(type(year) is int and 1000 <= year <= 9999 for year in years)):
+            return {"through": max(years), "version": version}
+        return None
+
     if source in COLLECTOR_DOMAINS:
         directory = f"{PUBLISHED}/{source}/"
         paths = git("ls-tree", "--full-tree", "-r", "-z", "--name-only", commit, "--", directory)
@@ -87,6 +102,14 @@ def source_version(commit, source):
     data = read_json(commit, f"data/published/{source}/current.json")
     if not data:
         return None
+    if data.get("source")==source and data.get("schema")==1:
+        from observatory.catalog import FEEDS
+        from observatory.inputs import digest
+        if source in FEEDS and PERIOD.fullmatch(str(data.get("through"))):
+            from observatory.quality import status
+            from release_calendar import JST
+            return {"through":data["through"],"version":digest(data),
+                    "observation":status(source,data,datetime.now(JST).date())}
     # The retail rent catalog identifies its series by survey item instead of dataset.
     if data.get("dataset") != source and not (source == "retail-rent" and data.get("itemCode") == "3001"):
         return None
@@ -148,6 +171,9 @@ def project_status(sources):
 
 
 def main():
+    from collection_domains import PENDING_STATS
+    from project_collection_schedule import PENDING_PROJECTS
+
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Accepted data is read from the local main ref. PR versions require the exact head commit "
         "and referenced objects locally. Observations record changes rather than successful checks. "
@@ -170,6 +196,7 @@ def main():
     print(json.dumps({
         "repository": repository, "as_of": now.isoformat(),
         "accepted_main_ref": args.main_ref, "accepted_main_sha": main_sha,
+        "pending_recurring_approval": sorted(PENDING_STATS | PENDING_PROJECTS),
         "worker_deployment": "unknown", "sources": sources, "projects": projects,
     }, indent=2))
 

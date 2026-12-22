@@ -100,19 +100,57 @@ class VerificationRoutes(unittest.TestCase):
             verifier.verify(("project-history",), Path("stage"), base_commit="9" * 40)
         script.assert_called_once_with("verify_project_history", "--base", "9" * 40)
 
-    def test_regional_insights_publication_and_withdrawals_use_the_retained_check(self):
-        paths = ["data/published/regional-insights/current.json", "data/reference/regional-insights/withdrawals.json"]
-        self.assertIn("regional-insights", verifier.CHECKS)
-        self.assertEqual(verifier.select_checks(paths)[0], ("regional-insights",))
-        self.assertEqual(verifier.select_checks(paths[:1])[0], ("regional-insights",))
-        self.assertEqual(verifier.select_checks(paths[1:])[0], ("regional-insights",))
+    def test_municipal_withdrawals_always_verify_both_reading_publications(self):
+        withdrawal = "data/reference/regional-insights/withdrawals.json"
+        regional = "data/published/regional-insights/current.json"
+        comparison = "data/published/insight-comparisons/areas/13121.json"
+        for paths in ([withdrawal], [withdrawal, regional], [comparison, withdrawal],
+                      [regional, withdrawal, comparison]):
+            with self.subTest(paths=paths):
+                checks, _ = verifier.select_checks(paths)
+                self.assertEqual(checks, ("regional-insights", "insight-comparisons"))
+
+    def test_prefecture_withdrawals_verify_only_the_comparison_publication(self):
+        withdrawal = "data/reference/insight-comparisons/withdrawals.json"
+        removed = "data/published/insight-comparisons/areas/27000.json"
+        for paths in ([withdrawal], [withdrawal, removed]):
+            self.assertEqual(verifier.select_checks(paths)[0], ("insight-comparisons",))
+
+    def test_monthly_publications_share_a_route_and_verify_only_changed_outputs(self):
+        regional = "data/published/regional-insights/current.json"
+        family = "data/published/family-services/areas/13121.json"
+        comparison = "data/published/insight-comparisons/current.json"
+        note = "data/reference/insight-comparisons/areas/13121.json"
+        for paths, expected in (
+            ([regional], ("regional-insights",)),
+            ([family], ("family-services",)),
+            ([note], ("insight-comparisons",)),
+            ([regional, comparison], ("regional-insights", "insight-comparisons")),
+            ([family, comparison, note], ("family-services", "insight-comparisons")),
+            ([regional, family], ("regional-insights", "family-services")),
+        ):
+            with self.subTest(paths=paths):
+                checks, _ = verifier.select_checks(paths)
+                self.assertEqual(verifier.include_reading_guard(checks), expected)
+        checks, _ = verifier.select_checks([comparison, family, regional, note])
+        self.assertEqual(checks, ("regional-insights", "family-services", "insight-comparisons"))
         with patch.object(verifier, "script") as script:
-            verifier.verify(("regional-insights",), Path("stage"), base_commit="9" * 40)
-            verifier.verify(("regional-insights",), Path("stage"))
+            verifier.verify(checks, Path("stage"), base_commit="9" * 40)
+            verifier.verify(checks, Path("stage"))
         self.assertEqual(script.call_args_list, [
             call("publish_regional_insights", "--verify-retained", "--base", "9" * 40),
+            call("publish_family_services", "--verify-retained", "--base", "9" * 40),
+            call("publish_insight_comparisons", "--verify-retained", "--base", "9" * 40),
             call("publish_regional_insights", "--verify-retained"),
+            call("publish_family_services", "--verify-retained"),
+            call("publish_insight_comparisons", "--verify-retained"),
         ])
+
+    def test_monthly_outputs_mixed_with_independent_sources_still_require_full_rebuild(self):
+        monthly = "data/published/family-services/current.json"
+        source = "data/derived/family-childcare/series.json"
+        self.assertEqual(verifier.select_checks([source])[0], ("family-childcare",))
+        self.assertEqual(verifier.select_checks([source, monthly])[0], verifier.CHECKS)
 
     def test_station_land_areas_use_the_rebuilt_context_and_directory(self):
         stage = Path("stage")
