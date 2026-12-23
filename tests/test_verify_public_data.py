@@ -8,9 +8,27 @@ from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import verify_public_data as verifier
+from table_sources import TABLES, manifest_paths
 
 
 class VerificationRoutes(unittest.TestCase):
+    def test_table_receipts_inherit_all_checks_of_their_adopted_manifests(self):
+        for source in TABLES:
+            with self.subTest(source=source):
+                ledger = f"data/archive/tables/{source}.json"
+                inputs = [p.as_posix() for p in manifest_paths(source)]
+                expected = verifier.select_checks(inputs)
+                self.assertNotEqual(expected[0], verifier.CHECKS)
+                self.assertEqual(verifier.select_checks([ledger]), expected)
+                self.assertEqual(verifier.select_checks([ledger, *inputs]), expected)
+
+    def test_unknown_or_ambiguous_receipt_paths_require_full_verification(self):
+        path = "data/archive/tables/resident-ages.json"
+        for paths in ([path + ".bak"], [path + "/nested.json"], ["data/archive/tables/other.json"],
+                      ["data/archive/L01.json.old"], [path, "data/raw/condo-transactions/manifest.json"]):
+            with self.subTest(paths=paths):
+                self.assertEqual(verifier.select_checks(paths)[0], verifier.CHECKS)
+
     def test_project_context_statistics_have_offline_rebuilds(self):
         for name in ("population-projections", "economic-census"):
             with self.subTest(name=name), patch.object(verifier, "script") as script:
@@ -231,6 +249,19 @@ class VerificationDiff(unittest.TestCase):
         self.commit()
         plan = verifier.verification_plan(self.repo, "HEAD~2", "HEAD")
         self.assertEqual(plan.checks, verifier.CHECKS)
+
+    def test_restored_current_and_pinned_tables_do_not_change_the_receipt_diff_scope(self):
+        ledger = "data/archive/tables/resident-registry.json"
+        (self.repo / ".gitignore").write_bytes((verifier.REPO / ".gitignore").read_bytes())
+        self.write(ledger)
+        self.commit()
+        (self.repo / ledger).write_text("extended")
+        self.commit()
+        before = verifier.verification_plan(self.repo, "HEAD^1", "HEAD")
+        self.assertEqual(before.checks, verifier.select_checks(["data/raw/resident-registry/manifest.json"])[0])
+        self.write("data/raw/resident-registry/juki2025.xlsx")
+        self.write(f"data/raw/resident-registry/revisions/2025/{'a' * 64}/juki2025.xlsx")
+        self.assertEqual(verifier.verification_plan(self.repo, "HEAD^1", "HEAD"), before)
 
     def test_diff_includes_an_unknown_path_after_more_than_300_known_paths(self):
         self.write("data/raw/housing-rent/manifest.json")

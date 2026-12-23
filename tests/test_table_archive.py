@@ -38,7 +38,7 @@ class TestTableArchive(unittest.TestCase):
                         storage.verify_file(path, packed_row(original, corrupt, suffix))
 
     def test_all_adopted_inputs_have_an_unambiguous_record(self):
-        targets, docs = storage.inventory(ROOT, draft=True)
+        targets, docs = storage.inventory(ROOT)
         self.assertEqual(len(set(targets.values())), 8)
         for source, target in targets.items():
             self.assertIn(TABLES[source][1], storage.credit(ROOT, target))
@@ -48,7 +48,8 @@ class TestTableArchive(unittest.TestCase):
 
     def test_table_extensions_do_not_capture_derived_files_or_other_permissions(self):
         for path in ("data/raw/family-after-school/originals/a.pdf", "data/derived/rent/monthly.csv",
-                     "data/raw/condo-transactions/m.xlsx.json.gz", "data/raw/unapproved/x.xlsx"):
+                     "data/raw/condo-transactions/m.xlsx.json.gz", "data/raw/unapproved/x.xlsx",
+                     "data/raw/rent/retail-prices/a.csv"):
             self.assertFalse(table_path(path))
 
     def test_statistical_identity_survives_a_format_change(self):
@@ -80,16 +81,16 @@ class TestTableArchive(unittest.TestCase):
 
     def test_tampering_and_repeated_content_are_not_new_editions(self):
         source = "resident-ages"
-        target = storage.targets(ROOT, draft=True)[source]
+        target = storage.targets(ROOT)[source]
         doc = storage.read(ROOT, storage.ledger(source))
         row = doc["records"][0]
         for field, changed in (("path", "data/raw/resident-ages/../x.xlsx"), ("period", "2023-16"),
                                ("name", "h.xls|r2"), ("revision", 2), ("bytes", 2),
                                ("url", "https://example.org/t.xls")):
             with self.assertRaises(ValueError):
-                storage.validate_doc(source, target, doc | {"records": [row | {field: changed}]}, draft=True)
+                storage.validate_ledger(source, target.tag, doc | {"records": [row | {field: changed}]})
         with self.assertRaises(ValueError):
-            storage.validate_doc(source, target, doc | {"records": [row, row | {"revision": 2}]}, draft=True)
+            storage.validate_ledger(source, target.tag, doc | {"records": [row, row | {"revision": 2}]})
         items = adopted(source, lambda path: storage.read(ROOT, path))
         broken = deepcopy(items)
         broken[row["path"]]["sourceSha256"] = "1" * 64
@@ -106,3 +107,14 @@ class TestTableArchive(unittest.TestCase):
         row = next(r for r in data["records"] if r["period"] == "2013")
         self.assertFalse(row["originalName"])
         self.assertIn("statInfId=", row["url"])
+
+    def test_family_workbooks_cannot_override_the_fields_bound_to_discovery(self):
+        from table_sources import manifest_paths
+        for source in ("family-childcare", "family-schools"):
+            doc = storage.read(ROOT, manifest_paths(source)[0])
+            for extra in ({"path": "originals/different.xlsx"}, {"archiveSource": "https://example.org/other.xlsx"},
+                          {"archiveSha256": "c" * 64}, {"file": "other.xlsx"}, {"archiveBytes": 2}):
+                modified = deepcopy(doc)
+                modified["originals"][0].update(extra)
+                with self.subTest(source=source, fields=extra), self.assertRaisesRegex(ValueError, "family workbook"):
+                    adopted(source, lambda _: modified)

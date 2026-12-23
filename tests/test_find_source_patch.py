@@ -72,6 +72,19 @@ class FindSourcePatchTests(unittest.TestCase):
                 self.workflow_run(21, path='.github/workflows/update-regional-insights.yml')
                 self.assertEqual(find_source_patch(source, REVISION, BASE, REPO)['artifact_id'], 11)
 
+    def test_reprepare_when_a_revision_has_no_digest_of_the_file(self):
+        from find_source_patch import for_collection
+        for source in ("resident-ages", "resident-registry", "census-small-areas", "housing-starts", "family-schools"):
+            with self.subTest(source=source):
+                self.assertEqual(for_collection(source, REVISION, BASE, REPO),
+                                 dict(name=artifact_name(source, REVISION, BASE), run_id=None, artifact_id=None))
+        self.api.assert_not_called()
+        source = "condo-transactions"
+        self.name = artifact_name(source, REVISION, BASE)
+        self.pages = [{"artifacts": [self.artifact(11, 20)]}]
+        self.workflow_run(20, event="workflow_dispatch")
+        self.assertEqual(for_collection(source, REVISION, BASE, REPO)["artifact_id"], 11)
+
     def test_municipal_sale_offers_can_reach_patch_preparation(self):
         for source in ("osaka-sale-offers", "shinshiro-sale-offers"):
             self.name = artifact_name(source, REVISION, BASE)

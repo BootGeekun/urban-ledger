@@ -1,8 +1,8 @@
 # urban-ledger
 
-「街模様」で街の変化を時系列で読むための公開データ集です。地価2系列の全国ZIPを[GitHub Releases](https://github.com/BootGeekun/urban-ledger/releases/tag/raw-land-price-surveys)、その他の原本や出典付きの統計表の抜粋を `data/raw/`、全国の加工CSVを `data/derived/`、地域別に配信するJSONを `data/published/` に保存します。
+「街模様」で街の変化を時系列で読むための公開データ集です。地域別のJSONは `data/published/`、全国の加工CSVは `data/derived/` にあります。地価2系列の全国ZIPと22系列のExcel・CSVは[GitHub Releases](https://github.com/BootGeekun/urban-ledger/releases)に保管しています。原本目録、統計表の抜粋、その他の原本は `data/raw/` にあります。
 
-[原本の保管先と出典](docs/raw-storage.md)で、調査ごとの保管単位と、地価の全国ZIPに適用される利用条件を確認できます。
+公開データの閲覧だけなら原本の取得は不要です。再集計するときは、下記の各手順で必要な原本を復元します。[原本の保管先と復元手順](docs/raw-storage.md)で、調査ごとの保管単位、出典、利用条件、採用した版を確認できます。
 
 [子育て・学校と人口の変化](docs/family-services.md)では、保育・学童・学校・医療費助成の対象地域、基準日、未掲載や計画改定の扱いを説明します。
 
@@ -158,6 +158,7 @@ python3 -B scripts/publish_land_rollups.py --through 2026
 ```sh
 python3 -m venv /tmp/housing-rent-env
 /tmp/housing-rent-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
+python3 -B scripts/table_restore.py --source housing-rent --install
 /tmp/housing-rent-env/bin/python -B scripts/publish_housing_rent.py --output /tmp/housing-rent
 ```
 
@@ -171,7 +172,7 @@ python3 -m venv /tmp/housing-rent-env
 
 木造・非木造は、2013年の全国第101表と府県別第85表のO・P列からも収録します。全国の値は入居時期の総数、各地域とも共益費・管理費を含まない欄を採用します。2013年の木造には防火木造を含みます。木造と非木造を合成した2013年の家賃は収録しません。3調査年で共通する建築時期は1950年以前、1971〜1980年、1981〜1990年、2001〜2005年、2006〜2010年です。[2013年の集計事項一覧](https://www.stat.go.jp/data/jyutaku/2013/pdf/koumoku.pdf)・[2013年の用語の解説](https://www.stat.go.jp/data/jyutaku/2013/1.html)
 
-原本50冊は e-Stat から取得時の内容で保持し、出典と加工を明記します。原本のSHA-256・調査年と列・69地域×11行を検証した上で、固定版のXLS読み取り依存を用意して `python3 scripts/publish_construction_period_rent.py` で地域別JSONを再生成できます。[2018年・2023年の原本目録](data/raw/rent/construction-period/manifest.json)・[2013年の原本目録](data/raw/rent/construction-period/2013/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+原本50冊は e-Stat から取得時の内容で保持し、出典と加工を明記します。原本のSHA-256・調査年と列・69地域×11行を検証した上で、固定版のXLS読み取り依存を用意します。`python3 -B scripts/table_restore.py --source rent --install` で表を復元すると、`python3 scripts/publish_construction_period_rent.py` で地域別JSONを再生成できます。[2018年・2023年の原本目録](data/raw/rent/construction-period/manifest.json)・[2013年の原本目録](data/raw/rent/construction-period/2013/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 
 ## 住宅・土地統計調査の住宅数と空き家
@@ -187,6 +188,7 @@ python3 -m venv /tmp/housing-rent-env
 2013年は全国・都道府県を収録するXLS1冊と、市区町村の府県別XLS47冊を保存しています。2018年・2023年はXLSX各1冊を保存しています。原本のサイズとSHA-256、原表の項目・単位・地域数を照合し、固定版のXLS読み取り依存を用意して再生成できます。2013年の各地域には、その地域の原本とセル番地を記載します。[2013年の原本目録](data/raw/housing-stock/2013/manifest.json)・[2018年・2023年の原本目録](data/raw/housing-stock/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 ```sh
+python3 -B scripts/table_restore.py --source housing-stock --install
 python3 -B scripts/publish_housing_stock.py --output /tmp/housing-stock-rebuilt
 diff -qr data/published/housing-stock /tmp/housing-stock-rebuilt
 ```
@@ -201,7 +203,7 @@ diff -qr data/published/housing-stock /tmp/housing-stock-rebuilt
 - 2018・2019年は第16-3表の各3分冊、2020〜2025年は第11-3表を使用します。0〜14歳、15〜64歳、65歳以上は5歳階級から計算し、2020年以降は原表の再掲3区分と照合しています。2023年まで各1,965地域、2024年以降各1,961地域を年ごとの区域で収録し、浜松市の旧7区と新3区は別コードで保持します。市部・郡部などの重複集計は原本に残します。
 - [原本目録](data/raw/migration-by-age/manifest.json) に表ID、公表更新日、原本URLとSHA-256を記録しています。[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use) に従い、出典と加工の旨を示してください。年報の追加・訂正は原表の定義・地域コードとテストを確認して採用します。定期照会の追加はありません。
 
-既存の `requirements-housing-rent.txt` の xlrd を使用し、`python3 scripts/publish_migration_by_age.py` で再生成します。全国の純移動が0になり、全19階級・総数で各区の合計が市計・東京都特別区部計、市町村等の合計が都道府県計になることも検証します。変更を取り込む前に公開データの再生成結果と照合します。
+既存の `requirements-housing-rent.txt` の xlrd を使用します。`python3 -B scripts/table_restore.py --source migration-by-age --install` で表を復元し、`python3 scripts/publish_migration_by_age.py` で再生成します。全国の純移動が0になり、全19階級・総数で各区の合計が市計・東京都特別区部計、市町村等の合計が都道府県計になることも検証します。変更を取り込む前に公開データの再生成結果と照合します。
 
 地域ごとの実ファイルは同じコミットの `data/published/migration-by-age/areas/<5桁コード>.json` です。目録の `areas` は版付きの論理パスです。2018・2019年の年別 `source` は第1分冊への入口です。原表をたどるときは地域コードの先頭2桁で `parts` を選びます。00〜12は第1分冊、13〜29は第2分冊、30〜47は第3分冊です。
 
@@ -211,7 +213,7 @@ diff -qr data/published/housing-stock /tmp/housing-stock-rebuilt
 
 原表の5桁コードごとに両年を合わせた1,967地域を収録し、調査時の名称と区分を残します。両年掲載は1,963地域です。市制施行でコードが変わった富谷町と富谷市などは別にし、後年の浜松市の区割りには換算しません。同じコードでも境界や調査条件が同じとは限りません。原表の `-`、空欄と0を区別し、欠測を式で補いません。
 
-[原本目録](data/raw/census-daytime/manifest.json) の全国CSVとXLSXから `python3 scripts/publish_census_daytime.py` で再生成します。表題・列と原表のハッシュ、区分別の地域数、都道府県と全国の総数、各地域の流出入の恒等式と公表比率を確認します。年ごとに表構造や精度が変わるので、新しい調査年や訂正を採用するときは原表とテストを合わせて更新します。定期照会は追加していません。出典は総務省統計局「国勢調査」（e-Stat）で、街模様が掲載項目を抽出・加工しています。[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
+[原本目録](data/raw/census-daytime/manifest.json) の全国CSVとXLSXを `python3 -B scripts/table_restore.py --source census-daytime --install` で復元し、 `python3 scripts/publish_census_daytime.py` で再生成します。表題・列と原表のハッシュ、区分別の地域数、都道府県と全国の総数、各地域の流出入の恒等式と公表比率を確認します。年ごとに表構造や精度が変わるので、新しい調査年や訂正を採用するときは原表とテストを合わせて更新します。定期照会は追加していません。出典は総務省統計局「国勢調査」（e-Stat）で、街模様が掲載項目を抽出・加工しています。[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 ## 国勢調査の同じ境域で比べる人口と全世帯
 
@@ -224,6 +226,7 @@ diff -qr data/published/housing-stock /tmp/housing-stock-rebuilt
 保存したXLSXのサイズとSHA-256、表題、境域の脚注、総数欄、増減数と率を照合して再生成できます。出典は総務省統計局の国勢調査（e-Stat）です。[保存原本目録](data/raw/census-boundary-totals/2025/manifest.json)・[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)
 
 ```sh
+python3 -B scripts/table_restore.py --source census-boundary-totals --install
 python3 -B scripts/publish_census_boundary_totals.py --output /tmp/census-boundary-totals
 ```
 
@@ -246,6 +249,7 @@ python3 -B scripts/publish_census_boundary_totals.py --output /tmp/census-bounda
 ```sh
 python3 -m venv /tmp/resident-registry-env
 /tmp/resident-registry-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
+python3 -B scripts/table_restore.py --source resident-registry --install
 /tmp/resident-registry-env/bin/python -B scripts/publish_resident_registry.py --output /tmp/resident-registry
 ```
 
@@ -260,6 +264,7 @@ python3 -m venv /tmp/resident-registry-env
 原表の団体コード末尾のチェック数字を除いた5桁で地域を識別します。東京都の23特別区は各区を収録します。原表にない特別区部の合算値と、2024年に再編した浜松市の旧7区の当年値は年齢系列に含めません。新3区は原表の新コードで収録します。旧版の地名に付く `*` は `sourceLabelMarker` に記録します。[地域カタログ](data/published/resident-ages/catalog.json)
 
 ```sh
+python3 -B scripts/table_restore.py --source resident-ages --install
 /tmp/resident-registry-env/bin/python -B scripts/publish_resident_ages.py --output /tmp/resident-ages
 ```
 
@@ -270,6 +275,7 @@ python3 -m venv /tmp/resident-registry-env
 地域別JSONは、原表の5桁の市区町村・区コードで分けています。政令指定都市と東京都特別区部は各区単位です。各行の `townCode` は原表の文字列で、名称の空欄もそのまま保持します。地域階層レベルは、1が市区町村・区、2が字・丁目に分けて掲載されない大字・町、3が字・丁目を含む大字・町、4がその字・丁目です。レベル4の親は6桁コードの先頭4桁が一致するレベル3の行です。人口総数と世帯数は小計も含めて原表欄から取得し、原表の `-`（該当数値がないもの）と数値の0を区別します。同名の町丁・字の合算や、他表との組み合わせによる欠測の補完は行いません。[地域別目録](data/published/census-small-areas/current.json)・[統計表の見方](https://www.stat.go.jp/data/kokusei/2025/kekka/pdf/ug_02.pdf)
 
 ```sh
+python3 -B scripts/table_restore.py --source census-small-areas --install
 python3 scripts/publish_census_small_areas.py
 python3 scripts/publish_census_small_areas.py --verify
 python3 scripts/publish_census_small_areas.py --check-catalog
@@ -277,7 +283,7 @@ python3 scripts/publish_census_small_areas.py --check-catalog 27
 python3 scripts/publish_census_small_areas.py --check-source 27
 ```
 
-再生成と `--verify` は保存原本だけを読みます。保存原本の復元時は、目録の `source_url` から一時ファイルに取得し、記載のサイズ・SHA-256に一致することを確かめます。
+再生成と `--verify` は復元済みの原本を読みます。`--check-catalog` は e-Stat の登録情報、`--check-source` は配布中の原表を照合します。公表元のファイルが訂正された後も、Releaseから採用済みの版を取得できます。
 
 `--check-catalog` はe-Statの一覧を1回だけ照会し、第1-2表の資料ID・公開（更新）日・ダウンロードファイルID・公開回数を保存原本の目録と比較します。都道府県コードを付けると1県だけ照会できます。一覧の順序は照合に影響しません。終了値は照合結果に変更なしなら0、変更候補があれば1、掲載の欠落・重複や旧目録にファイルID・公開回数がない場合などの要確認は65、一時的な通信障害は75です。終了値1の場合はJSONの `changes` を確認します。
 
@@ -296,7 +302,7 @@ python3 scripts/publish_census_small_areas.py --check-source 27
 町単独の割合に使えるのは、第7-1表の同じ行で分子・分母が数値、分母が正、秘匿・合算がない場合です。丁目間の合算が町の境界を越えると、町の小計に印がなくても対象から外します。たとえば長岡市（15202）の2110は第1-2表で4世帯ですが、第7-1表では別の町を含む103世帯のうち31世帯が民営借家です。31を4で割ると誤った割合になります。
 
 ```sh
-python3 scripts/collect_census_rental_tenure.py
+python3 -B scripts/table_restore.py --source census-rental-tenure --install
 python3 scripts/publish_census_rental_tenure.py
 python3 scripts/publish_census_rental_tenure.py --verify
 ```
@@ -330,15 +336,16 @@ python3 -B scripts/publish_station_passengers.py --output /tmp/station-passenger
 - [目録](data/published/housing-starts/current.json)には版、地域別SHA-256、年ごとの原表と原本ダウンロード先、XLSの元SHA-256、掲載地域数、0戸・欠測数を記載します。
 - [地域別JSON](data/published/housing-starts/areas)は5桁コードごとの `annual` を含み、`condoForSaleUnits` が分譲住宅、`rentalApartmentUnits` が貸家の着工戸数です。対応する床面積の合計は `condoForSaleFloorAreaM2` と `rentalApartmentFloorAreaM2` です。戸数のみの旧版では床面積のキーを省略しています。
 - 建て方別戸数は `buildingTypeCounts` の `totalUnits`、`detachedUnits`、`rowHouseUnits`、`apartmentUnits` です。原表の記号は同じオブジェクトの `sourceMarkers` に入り、対応する戸数は `null` になります。このオブジェクトがある版では目録の `methods.buildingTypeCounts` に集計範囲を記載します。
-- [保存原本](data/raw/housing-starts/estat-table18)は各年1ファイルの可逆圧縮XLSです。14冊のXLS合計74,999,808バイトを4,457,484バイトのXZとして保管し、圧縮後と復元したXLSの両方をSHA-256で照合します。
+- [保存原本](data/archive/tables/housing-starts.json)は各年1ファイルの可逆圧縮XLSです。14冊のXLS合計74,999,808バイトを4,457,484バイトのXZとして保管し、圧縮後と復元したXLSの両方をSHA-256で照合します。
 
 ```sh
 python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt
+python3 -B scripts/table_restore.py --source housing-starts --install
 python3 -B scripts/publish_housing_starts.py --output /tmp/housing-starts-rebuilt
 diff -qr data/published/housing-starts /tmp/housing-starts-rebuilt
 ```
 
-原本と公開ファイルだけを使う試験リポジトリのGitパックでは、2012〜2025年版の全ファイルが4,880,942バイトでした。2024年版から2025年版に進む際の薄いpackは631,913バイトでした。
+圧縮後のXLSと展開後の原表のサイズは[台帳](data/archive/tables/housing-starts.json)の `bytes` と `sourceBytes` で確認できます。
 
 新しい暦年の第18表が公表されたときは、その年のXLSを一度取得して年次原本として保存します。公表訂正が確認された場合は、該当年のXLS・出典・SHA-256を更新し、公開ファイルを再生成します。掲載値の修正は対象地域ファイルと目録の版に反映されます。変更する年の `YYYY.xls` と元XLSのサイズ・SHA-256、原表URLなどを含む取得目録 `manifest.json` を作業ディレクトリにそろえ、`python3 -B scripts/housing_starts_source.py <取得済みディレクトリ>` を実行します。対象年だけを追加または置換できます。検査と再生成は全て保存済みデータで実行します。
 
@@ -355,6 +362,7 @@ diff -qr data/published/housing-starts /tmp/housing-starts-rebuilt
 保存原本のサイズ・SHA-256、表題、原表の基準日、列と公式計を検証し、同じ公開版を再生成できます。同じ基準日の訂正を採用する場合は、公式調査ページの訂正日を確認して、新しい原本を `districts-corrected-YYYY-MM-DD.xls` に保存します。採用をレビューした時点で、原本目録の訂正日、ファイル名、ダウンロードURL、サイズ、SHA-256、シートの行数を更新します。CLIは目録にある原本だけを読み、全国計と県計を明細から照合します。原表の出典は国土交通省、地域コードとの対応とJSONへの加工は街模様です。[国土交通省の利用条件](https://www.mlit.go.jp/link.html)・[公共データ利用規約](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-redevelopment --install
 python3 -B scripts/publish_urban_redevelopment.py --output /tmp/urban-redevelopment
 python3 -B scripts/publish_urban_redevelopment.py --verify
 ```
@@ -362,6 +370,7 @@ python3 -B scripts/publish_urban_redevelopment.py --verify
 国交省の索引と保存済み2年度の個別表（4）[1]を手動で確認できます。索引の新年度、訂正表示の変更、XLSの内容変更を別々にJSONで出力します。終了コードは、変更なしが0、要確認が1、取得失敗や表を特定できない場合が2です。新年度は索引上の掲載だけを報告します。確認結果をもとに原本を人が確認します。
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-redevelopment --install
 python3 -B scripts/check_urban_redevelopment_sources.py
 ```
 
@@ -376,6 +385,7 @@ python3 -B scripts/check_urban_redevelopment_sources.py
 都道府県の報告を国土交通省が整理・集計した公表表を、街模様が地域コードに照合しJSONへ加工しています。国土交通省の適用外別紙、公式一覧と採用原表の表示を確認し、対象表固有の利用条件は確認されませんでした。第三者が権利を持つ部分は公共データ利用規約の条件に従います。保存したXLSとSHA-256、原表位置は原本目録で確認できます。[原本目録](data/raw/urban-district-plans/2025-03-31/manifest.json)・[国土交通省の利用条件](https://www.mlit.go.jp/link.html)・[適用外の別紙](https://www.mlit.go.jp/page/kanbo01_hy_003657.html)・[公共データ利用規約](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-district-plans --install
 python3 -B scripts/publish_urban_district_plans.py --output /tmp/urban-district-plans
 python3 -B scripts/publish_urban_district_plans.py --verify
 ```
@@ -383,6 +393,7 @@ python3 -B scripts/publish_urban_district_plans.py --verify
 地区計画だけを手動で照合する場合は `--district-plans` を指定します。年別索引、採用年度のページ、そのページの№11（1）のXLSの計3件を取得します。現行XLSは約2.87 MBです。新年度の掲載、公式訂正表示、XLSのSHA-256を確認します。訂正表示がない場合はJSONで `null` です。終了コードは変更なしが0、要確認が1、取得失敗・表を特定できない場合が2です。表の構成変更や原本の差し替えは人が確認します。
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-district-plans --install
 python3 -B scripts/check_urban_redevelopment_sources.py --district-plans
 ```
 
@@ -393,12 +404,14 @@ python3 -B scripts/check_urban_redevelopment_sources.py --district-plans
 2024年の9,028地区と2025年の9,023地区は、各版の全国計と47都道府県計に照合しています。同じ原表名称で対応した9,023行のうち、面積・ねらい・決定年月日・建築物等に関する事項のいずれかが異なる行は363です。うち166行では、旧版の3種の面積がすべて0で、比較する文字欄が空欄でした。比較には原表の0と空文字を保持し、該当する行に `detailsMissing` を付けます。前回原表だけにある5行は、該当地域の `previousOnly` に地区名・前回原表行とともに示します。原表の記載差から区域の拡大縮小、新規決定、廃止を判定しません。[難波千日前地区の比較](data/published/urban-district-plans-comparison/areas/27100.json)・[新宿区の比較](data/published/urban-district-plans-comparison/areas/13104.json)
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-district-plans --install
 python3 -B scripts/publish_urban_district_plans_comparison.py --verify
 ```
 
 比較元も手動監査する場合は `--district-plans-comparison` を指定します。年別索引1件と、2024年・2025年のページとXLS各2件の計5件を取得します。両XLSの合計は約6.06 MBです。各年度の公式訂正表示とSHA-256を採用済み原本の目録と照合します。
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-district-plans --install
 python3 -B scripts/check_urban_redevelopment_sources.py --district-plans-comparison
 ```
 
@@ -428,6 +441,7 @@ python3 -B scripts/publish_residential_condo_price_index.py --check-source
 用途別の `sameSiteChange` は、前年7月1日から当年7月1日までの比較地点数 `pointCount` と、公表対前年変動率（%）の中央値 `medianPercent` です。選定状況1・2のうち、前年に選定され、当年と同じ用途で両年の価格が正の基準地が対象です。基準地番号変更は原本の前年番号を使います。比較地点が0の場合の率は `null` で、比較結果の0%は数値の0です。原本の公表率は小数1桁で、偶数地点の中央値は小数2桁を取ることがあります。各年の価格中央値はそれぞれの掲載地点で計算し、変動率の中央値は継続した地点の公表率から計算します。対象期間・単位・原典のフィールドは公開目録の `sameSiteChange` にあります。[製品仕様書](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf)
 
 ```sh
+python3 -B scripts/table_restore.py --prepare prefecture-land-price-survey --install
 python3 -B scripts/land_restore.py --series L02 --install
 python3 -B scripts/publish_prefecture_land_price_survey.py --verify
 python3 -B scripts/publish_prefecture_land_price_survey.py --output /tmp/prefecture-land-price-survey

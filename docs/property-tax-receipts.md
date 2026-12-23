@@ -21,18 +21,20 @@
 
 ## アーカイブと公開形式
 
-- `data/raw/property-tax-receipts/` に各年の第06表2分冊と第52表を保存しています。2015〜2024年度のCSVは原本のCP932バイト列をgzip圧縮し、XLSXは取得したバイト列を保持しています。2026年度以降は、総務省が公開した第06表と第52表の調査表様式も `YYYY-form-06.xlsx` と `YYYY-form-52.xlsx` として保存します。マニフェストには各原本のファイルサイズ・SHA-256、公開ページと直接取得URLを記録しています。2015〜2019年度は第06表の第3分冊がありますが、対象行は第1・第2分冊でそろいます。
+- 各年の第06表2分冊と第52表を[GitHub Releases](raw-storage.md)に保管し、`data/raw/property-tax-receipts/` に復元します。2015〜2024年度のCSVは原本のCP932バイト列をgzip圧縮し、XLSXは取得したバイト列を保持しています。2026年度以降は、総務省が公開した第06表と第52表の調査表様式も `YYYY-form-06.xlsx` と `YYYY-form-52.xlsx` として保存します。マニフェストには各原本のファイルサイズ・SHA-256、公開ページと直接取得URLを記録しています。2015〜2019年度は第06表の第3分冊がありますが、対象行は第1・第2分冊でそろいます。
 - `data/published/property-tax-receipts/current.json` は各年の出典と地域別ファイルのSHA-256を持ちます。`areas/<areaCode>.json` は `{areaCode, annual}` で、`annual` は年度順です。各年度には `year`、`areaName`、`status`、2税目の内訳が入ります。
 
-標準ライブラリで再生成できます。リポジトリルートから実行します。
+標準ライブラリで再生成できます。リポジトリのルートから実行し、再生成したファイルは一時ディレクトリに出力します。`--check` は採用済みの公開ファイルを変更せず、原本から計算した結果と照合します。
 
 ```sh
-python3 scripts/publish_property_tax_receipts.py
-python3 scripts/publish_property_tax_receipts.py --check
+python3 -B scripts/table_restore.py --source property-tax-receipts --install
+work=$(mktemp -d)
+python3 -B scripts/publish_property_tax_receipts.py --output "$work/property-tax-receipts"
+python3 -B scripts/publish_property_tax_receipts.py --check
 python3 -m unittest discover -s tests -p 'test_property_tax_receipts.py'
 ```
 
-原本が欠けている場合は、原本マニフェストを保持した状態で `python3 scripts/publish_property_tax_receipts.py --fetch` を実行すると、足りない原本だけを順次取得します。取得時と変換時に、展開後のCSVまたはXLSXを記録したサイズとSHA-256に照合します。変換時には年度、団体範囲、原本の調定・収入の列、税目ごとの内訳合計も検査します。
+e-Statから直接取得する場合は `python3 -B scripts/publish_property_tax_receipts.py --fetch --check` を使うと、足りない原本だけを順次取得します。CSVは手元で圧縮するため、圧縮後のバイト列も採用版と一致させるには `table_restore.py` で復元してください。取得時と変換時に、展開後のCSVまたはXLSXを記録したサイズとSHA-256に照合します。変換時には年度、団体範囲、原本の調定・収入の列、税目ごとの内訳合計も検査します。
 
 ## 年次更新
 
@@ -40,13 +42,18 @@ python3 -m unittest discover -s tests -p 'test_property_tax_receipts.py'
 
 両一覧に次年度の結果がなければ公表待ちです。一部が掲載された段階では残りの公開を待ちます。採用済み最新年度の原本が変更された場合や、表題・様式・データが想定と異なる場合は手動確認が必要です。通信の一時障害は再試行の対象です。過年度原本は保持します。
 
-手動で確認し、候補があれば計画ファイルの `revision` を指定してレビューパッチを作成できます。
+手元の照会で次年度の候補が見つかったら、採用済みの過年度分を復元し、計画ファイルの `revision` を指定して一時パッチを作成できます。このパッチには新年度の原本が含まれます。PRの提出には[共通ワークフロー](collection-pipeline.md)を使います。
 
 ```sh
-python3 -B scripts/source_pipeline.py check --source property-tax-receipts --output /tmp/plan.json
-revision=$(python3 -c 'import json; print(json.load(open("/tmp/plan.json"))["revision"])')
-python3 -B scripts/source_pipeline.py prepare --source property-tax-receipts \
-  --plan /tmp/plan.json --expected-revision "$revision" --patch /tmp/property-tax-receipts.patch
+work=$(mktemp -d)
+id=property-tax-receipts
+python3 -B scripts/source_pipeline.py check --source "$id" --output "$work/plan.json" &&
+revision=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["revision"] if p["changed"] else "")' "$work/plan.json") &&
+if [ -n "$revision" ]; then
+  python3 -B scripts/table_restore.py --prepare "$id" --install &&
+  python3 -B scripts/source_pipeline.py prepare --source "$id" --plan "$work/plan.json" \
+    --expected-revision "$revision" --patch "$work/property-tax-receipts.patch"
+fi
 ```
 
 e-Statの利用規約に従い、出典と加工した旨を明記して商用利用・再配布できます。 [e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)

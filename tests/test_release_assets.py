@@ -37,6 +37,37 @@ class ReferenceTests(unittest.TestCase):
         for n in range(count):
             self.store.seed(f"extra-{n}", str(n), b"not the requested data")
 
+    def test_read_snapshot_uses_embedded_assets_only_when_every_name_is_present(self):
+        self.seed(100)
+        saved = self.store.seed(self.blob.name, self.title, self.path.read_bytes())
+        client = self.store.client()
+        get = client.get
+        embedded = self.store.assets[:]
+        def detail(path):
+            result = get(path)
+            if path.endswith(f"/releases/{TARGET.releaseId}"):
+                result["assets"] = embedded
+            return result
+        client.get = detail
+
+        service = Release(TARGET, client, read_names={self.blob.name})
+        self.assertEqual(service.checked_asset(self.blob, saved["id"]), saved)
+        self.assertFalse(any(q for _, _, q in self.store.calls))
+        embedded[-1] = saved | {"id": 5010}
+        service.refresh(read_names={self.blob.name})
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            service.checked_asset(self.blob, saved["id"])
+        embedded.pop()
+        service.refresh(read_names={self.blob.name})
+        self.assertEqual(service.checked_asset(self.blob, saved["id"]), saved)
+        self.assertTrue(any("page=2" in q for _, _, q in self.store.calls))
+
+        # A write must see conflicting labels and capacity beyond any embedded prefix.
+        self.store.calls.clear()
+        service.refresh()
+        self.assertTrue(any("page=2" in q for _, _, q in self.store.calls))
+        self.assertEqual(len(service.assets), 101)
+
     def test_31st_101st_and_full_release(self):
         for count in (30, 100, 999):
             with self.subTest(position=count + 1):
@@ -180,3 +211,64 @@ class ReferenceTests(unittest.TestCase):
             replace(TARGET, releaseId=True)
         with self.assertRaises(ValueError):
             replace(TARGET, repository="BootGeekun/../../api")
+
+    def test_unconfirmed_batch_resumes_at_missing_file_and_rechecks_each_result(self):
+        server = self.store
+        server.published()
+        items = []
+        for i in range(4):
+            content = f"workbook {i}".encode()
+            path = self.path.with_name(str(i))
+            path.write_bytes(content)
+            items.append((blob(content), f"table/{i}.zip", path, None))
+
+        def upload():
+            release = Release(server.target, server.client())
+            return release.append_batch(items, authorize=server.client, credit="")
+
+        send = server.open
+
+        def interrupt(request, *, timeout):
+            if request.get_method() == "POST" and len(server.writes) == 2:
+                raise TimeoutError("interrupted third write")
+            return send(request, timeout=timeout)
+
+        server.open = interrupt
+        with self.assertRaisesRegex(ValueError, "unconfirmed"):
+            upload()
+        self.assertEqual(len(server.assets), 2)
+        self.assertEqual(len(server.writes), 2)
+        server.open = send
+        self.assertEqual(list(upload().values()), [(2001, "reused"), (2002, "reused"),
+                                                   (2003, "uploaded"), (2004, "uploaded")])
+        self.assertEqual(server.downloads, [2001, 2002, 2003, 2004])
+        self.assertEqual(len(server.writes), 4)
+        self.assertEqual({status for _, status in upload().values()}, {"reused"})
+        self.assertEqual(len(server.writes), 4)
+
+    def test_batch_preflights_all_labels_and_capacity_before_first_post(self):
+        old = self.store.seed("existing.zip", "taken", b"old")
+        service = Release(TARGET, self.store.client())
+        pending = (self.blob, self.title, self.path, None)
+        conflict = (blob(b"old"), old["label"], self.path, None)
+        with self.assertRaisesRegex(ValueError, "label"):
+            service.append_batch([pending, conflict], authorize=self.store.client)
+        self.assertFalse(self.store.writes)
+        self.seed(998)
+        with self.assertRaisesRegex(ValueError, "full"):
+            service.append_batch([pending, (blob(b"other"), "other", self.path, None)], authorize=self.store.client)
+        self.assertFalse(self.store.writes)
+
+    def test_edited_attribution_cannot_be_used_to_authorize_the_next_file(self):
+        self.store.body = "reviewed terms"
+        next_file = self.path.with_name("other")
+        next_file.write_bytes(b"extra")
+        service = Release(TARGET, self.store.client())
+
+        def changed_between_uploads():
+            self.store.body = "edited"
+
+        requests = [(self.blob, self.title, self.path, None), (blob(b"extra"), "other", next_file, None)]
+        with self.assertRaisesRegex(ValueError, "attribution"):
+            service.append_batch(requests, authorize=self.store.client, credit=self.store.body, pause=changed_between_uploads)
+        self.assertEqual(self.store.writes, [self.blob.name])

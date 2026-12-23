@@ -49,6 +49,8 @@ class LandStorageTests(unittest.TestCase):
         self.root.mkdir()
         self.enterContext(chdir(self.root))
         self.store = Fixture(self.work / "release", archive.LAND)
+        self.enterContext(patch("release_download.build_opener", return_value=self.store))
+        self.enterContext(patch("release_download.time.sleep"))
         self.store.body = "credit"
         self.payload = {"L01": b"first", "L02": b"other"}
         (self.root / "docs").mkdir()

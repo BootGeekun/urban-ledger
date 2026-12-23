@@ -55,17 +55,18 @@
 
 ## 収集と月次公開
 
-- `family-childcare`、`family-schools`、`family-after-school`、`family-medical-aid` は[共通の予約](../.github/workflows/check-data-updates.yml)から独立して確認します。各対象の前回成功から30日を目安に既存の再試行・停止とPR処理を使います。出典の追加は手動です。
-- 学校は公開日や更新回数等を見ます。こども家庭庁の原本は同じURLでの差し替えにも備え、月1回の定期確認では全47都道府県の計画表を照合します。変更を検知したときは別の県で同時に公表された訂正も同じ版に反映します。廃止された速報のURLに再接続せず、保存済みの内容を照合します。
-- 取得時は `data/raw/family-*/manifest.json` にURL、SHA-256、サイズを、`originals/` に原本を保存します。各 `data/derived/family-*/series.json` は原本から再生成します。出典ごとのPRが先に採用されても月次公開前の表示は維持します。
+- `family-schools` は[共通の予約](../.github/workflows/check-data-updates.yml)から前回成功の30日後を目安に確認します。`family-childcare`、`family-after-school`、`family-medical-aid` は定期取得の承認待ちです。承認後も対象ごとに成功・再試行・停止とPRを管理します。
+- 学校は公開日や更新回数等を見ます。こども家庭庁の保育資料は定期取得の承認後、同じURLでの差し替えにも備え、月1回を目安に全47都道府県の計画表を照合します。変更を検知したときは別の県で同時に公表された訂正も同じ版に反映します。廃止された速報のURLに再接続せず、保存済みの内容を照合します。
+- 取得時は `data/raw/family-*/manifest.json` にURL、SHA-256、サイズを記録します。保育と学校のExcelは[GitHub Releases](raw-storage.md)から各系列の `originals/` に復元します。学童と医療費助成のPDFはGitに残ります。各 `data/derived/family-*/series.json` は原本から再生成します。出典ごとのPRが先に採用されても月次公開前の表示は維持します。
 - 毎月1日10時17分（日本時間）の[月次ワークフロー](../.github/workflows/update-regional-insights.yml)で、採用済みの版から家族統計、[複数資料の読み解き](regional-insights.md)、地域別解説の順に同じコミットで計算し、変更があればレビュー用PRにまとめます。変更がなければ提出しません。APIへの原稿依頼や自動採用は行いません。
 - 元の公表表、出典、加工表示、利用条件は配信用目録の `sources` からたどれます。地域の数字や出典が変わり、[解説の入力](insight-drafts.md)が一致しなくなった場合は以前の原稿を使いません。
 
 ## 再現する
 
-Python 3.12と `pdftotext` が必要です。次の検査は外部取得を行いません。
+Python 3.12と `pdftotext` が必要です。最初の復元後はオフラインで検査できます。月次の公開処理だけを実行する場合は、採用済みの目録と正規化済みのデータを使うので、Excelの復元は不要です。
 
 ```sh
+python3 -B scripts/table_restore.py --source family-childcare --source family-schools --install
 for name in family-childcare family-schools family-after-school family-medical-aid
 do
   python3 -B scripts/update_family_source.py --offline --source "$name" || exit 1

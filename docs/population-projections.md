@@ -27,8 +27,12 @@ IPSSのサイト利用条件では、特記や権利表記のないコンテン�
 Pythonの読み取りでは `read_published_manifest` で目録の版を、`read_prefecture` または `read_area` で県ファイルのパス・SHA-256・地域コードを照合します。地域が未掲載のときに `read_area` は `None` を返します。目録の版は `version` を除いた目録の正規化JSONのSHA-256です。最大の県ファイルは北海道の約346 KB、47県ファイルの合計は約3.76 MBです。
 
 ```sh
-# 公式原本から配信ファイルを再生成
-python3 -B scripts/publish_population_projections.py
+# GitHub Releasesから全国表と浜松参考表を復元
+python3 -B scripts/table_restore.py --source population-projections --install
+
+# 公式原本から配信ファイルを一時ディレクトリに再生成
+work=$(mktemp -d)
+python3 -B scripts/publish_population_projections.py --output "$work/population-projections"
 
 # 軽量照合。原本2点と全47県ファイルのハッシュ・地域を検証
 python3 -B scripts/publish_population_projections.py --verify-published
@@ -38,4 +42,4 @@ python3 -B scripts/publish_population_projections.py --verify
 IPSS_TEST_REBUILD=1 python3 -B -m unittest discover -s tests -p test_population_projections.py
 ```
 
-いずれの処理もネットワークへ接続しません。再集計では年・地域の欠落や重複、年齢階級の総数と原表再掲値、都道府県とその内訳、浜松市全体と新3区を照合します。作業環境での実測は軽量照合約0.2秒、全件再計算約3.5秒でした。
+[原本の復元](raw-storage.md)後の再生成・照合・テストはオフラインで実行できます。再集計では年・地域の欠落や重複、年齢階級の総数と原表再掲値、都道府県とその内訳、浜松市全体と新3区を照合します。作業環境での実測は軽量照合約0.2秒、全件再計算約3.5秒でした。

@@ -36,6 +36,8 @@ check-census-small-areas.yml  週次・手動
 
 統計は出典ごとに共通ワークフローを呼び、各出典内で照会、取り込み、PR提出の順に進みます。照会権限とPRの書き込み権限を分けています。開発計画は掲載中の事実を記録するため、専用の収集と検証を使います。どちらの並列処理も `fail-fast: false` です。一部の失敗は全体の実行結果に残り、他のジョブは継続します。
 
+GitHub Releasesに置く[統計表](../scripts/table_sources.py)は、照会で更新候補が見つかり、取り込みが必要なときに復元します。たとえば学校基本調査なら `python3 -B scripts/table_restore.py --prepare family-schools --install` を `source_pipeline.py prepare` の前に実行します。Actionsから手動実行するときもワークフローが復元します。提出時に新しい表を照会結果と突き合わせ、Releaseに追加したファイルを読み直してから、原本のIDとハッシュを[台帳](../data/archive/tables/)に追記します。原本を含む一時パッチはそのままコミットしません。
+
 ## 開発計画の出典と収集対象
 
 開発計画などは[出典と収集対象](development-discovery.md)を区別します。東京都の例では、環境影響評価と都市計画審議会を `metro.tokyo.lg.jp` の1出典にまとめます。二つの収集対象は独立して動き、環境影響評価だけが失敗すれば、その対象だけを再試行します。一つの対象から複数の案件や観測記録を得ることもあります。
@@ -59,18 +61,27 @@ python3 -B scripts/project_collection_schedule.py --mode force --family all --su
 
 ## 公開データを手元で確かめる
 
-Python 3.12、Git、Node.js、`pdftotext` を使います。依存パッケージと[地価の原本](raw-storage.md)を用意すると、再生成とテストをオフラインで実行できます。単体テストのみなら復元の指定は `--tests --install` で足ります。
+Python 3.12、Git、Node.js、`pdftotext` を使います。依存パッケージと[地価のZIP・統計表](raw-storage.md)を用意した後は、再生成とテストをオフラインで実行できます。初めて両方をまとめて復元すると、[GitHubの認証なしのAPI利用上限](https://docs.github.com/ja/rest/using-the-rest-api/rate-limits-for-the-rest-api)を超える場合があります。読み取り用の `GH_TOKEN` を設定済みなら、両方の復元コマンドに `--github-token` を追加してください。認証なしで上限に達した場合は、利用枠が戻った後に失敗した復元コマンドから再開できます。
 
 ```sh
 python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt -r requirements-development-discovery.txt
 python3 -B scripts/land_restore.py --all --include-tests --install
+python3 -B scripts/table_restore.py --all --include-tests --install
 python3 -B -m unittest discover -s tests
 node --test tests/retail-rent.test.mjs
-python3 -B scripts/verify_public_data.py --base origin/main --plan
 python3 -B scripts/verify_public_data.py
 ```
 
-PRではテスト用マージコミットの第一親と比較し、変更範囲を特定できた場合に関連する再生成だけを実行します。削除と移動の両側を含む全パスを使います。コード変更、未登録パス、複数の独立した出典、比較できない履歴、手元の変更がある場合は全件です。単体テストは常に実行し、手動実行と毎週日曜の13:37（日本時間）も全件を照合します。
+単体テストだけなら、両方の復元コマンドで `--all --include-tests` を `--tests` に替えます。作業中のブランチで差分に関係する再生成だけを試す場合は、比較元をそろえます。`--plan` で検証範囲を確認できます。
+
+```sh
+python3 -B scripts/verify_public_data.py --base origin/main --plan
+python3 -B scripts/land_restore.py --base origin/main --install
+python3 -B scripts/table_restore.py --base origin/main --install
+python3 -B scripts/verify_public_data.py --base origin/main
+```
+
+PRではテスト用マージコミットの第一親と比較し、変更範囲を特定できた場合に関連する再生成だけを実行します。削除と移動の両側を含む全パスを使います。コード変更、未登録パス、複数の独立した出典、比較できない履歴、手元の変更がある場合は全件です。単体テストは常に実行します。PRでは既定ブランチの検証済みキャッシュを利用でき、台帳に追加された統計表はReleaseから直接取得して照合します。手動実行と毎週日曜の13:37（日本時間）には、Releaseから全件を取得して照合します。
 
 - 駅と地価の共有成果物は、入力と同じPRで差し替えます。レビュー中に相手側が更新されていたら次の照会で同じ版でも作り直します。閉じて保留した版は維持します。
 - 国勢調査は同一基準日の市区町村・区計を照合します。第7-1表は秘匿先と合算元の対応を検証します。

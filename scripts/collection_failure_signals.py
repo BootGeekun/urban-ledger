@@ -18,7 +18,11 @@ WORKFLOWS = (REGULAR, CENSUS, RETAIL, DISCOVERY, HISTORY)
 REGULAR_SOURCES = frozenset((*SCHEDULED_SOURCE_IDS, "invalid-source-selection"))
 UPDATE_STAGES = {"check", "prepare", "review"}
 FAILURES = {"failure", "timed_out", "startup_failure"}
-FETCH_STEPS = {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
+# The publisher rechecks some files at their official URLs. Public request
+# retries apply there, but its approval checks are outside collector repair.
+COLLECTOR_STEPS = frozenset({"compare-source", "prepare-update", "confirm-revision", "collect-notices"})
+FETCH_STEPS = COLLECTOR_STEPS | {"verify-tables"}
+STATISTICS_FETCH_STEPS = FETCH_STEPS - {"collect-notices"}
 
 VERIFIED_ACCESS = "Record verified official source access"
 COMPARE = "Compare the official source with the accepted and proposed revisions"
@@ -27,6 +31,8 @@ OBSERVER = "Collect changed notices and submit them for review"
 HISTORY_OBSERVER = "Collect changed observations and submit them for review"
 REVIEW = "Submit the verified data for manual review"
 CONFIRM = "Confirm the source revision before rerunning an older review"
+TABLE_CHECK = "Check table files against the official source plan before authorizing uploads"
+TABLE_ACCESS = "Record verified table access"
 PREPARE = "Run set -euo pipefail"
 PLANNER = "Select the sources for this run"
 ACCESS = "Check the Aichi listings and Nagoya control"
@@ -43,7 +49,8 @@ ATTEMPT_STEPS = {
     **{stage: set(steps) for stage, steps in SCHEDULER_STEPS.items()},
     "check": {COMPARE},
     "prepare": {PREPARE, "Prepare the source update"},
-    "review": {REVIEW, CONFIRM},
+    # A metadata-only plan can pass TABLE_CHECK without reading a public file.
+    "review": {REVIEW, CONFIRM, TABLE_ACCESS},
     "collect": {OBSERVER, HISTORY_OBSERVER},
     "publish": {PUBLISH_PROJECT},
     "plan": {PLANNER},
@@ -54,6 +61,10 @@ KNOWN_STEPS = {
     PREPARE: "prepare-update",
     "Prepare the source update": "prepare-update",
     "Restore only the adopted land archives required for preparation": "restore-land-inputs",
+    "Identify the shared archive for this source": "identify-archive",
+    "Restore statistical tables for this collection": "restore-table-inputs",
+    TABLE_CHECK: "verify-tables",
+    TABLE_ACCESS: "verify-tables",
     REVIEW: "submit-review",
     OBSERVER: "collect-notices",
     HISTORY_OBSERVER: "collect-notices",
@@ -249,7 +260,7 @@ EXIT = re.compile(r"##\[error\]Process completed with exit code ([1-9]\d*)\.?")
 EXCEPTION = re.compile(r"(?:[A-Za-z_][A-Za-z0-9_]*\.)*([A-Za-z_][A-Za-z0-9_]*)(?::\s?(.*))?")
 FATAL_PREFIX = re.compile(
     r"(?:Project history review failed|Source update review (?:failed|can be retried)|"
-    r"project_collection_schedule\.py: error|land_updates\.py|(?:check|prepare|update)_[a-z_]+\.py): (.*)"
+    r"project_collection_schedule\.py: error|(?:land|table)_updates\.py|(?:check|prepare|update)_[a-z_]+\.py): (.*)"
 )
 COLLECTOR_WRAPPER = re.compile(
     r"Project history review failed: Command \[.+, 'scripts/collect_(?:project_history|development_discovery)\.py',"
@@ -350,7 +361,7 @@ def classify_failure(job, log=""):
         return Cause("workflow-failed")
 
     lines, exit_code = _failure_lines(job, log)
-    public_request = job.step in {"compare-source", "prepare-update", "confirm-revision", "collect-notices"}
+    public_request = job.step in FETCH_STEPS
     if public_request and exit_code == "124":
         return Cause("transport-timeout", True)
     # Authenticated GitHub operations and the subscription-only appraisal API
@@ -364,10 +375,10 @@ def classify_failure(job, log=""):
         return Cause("http-403", True)
     if terminal and terminal.transient:
         return terminal
-    if exit_code == "65" and job.step in {"compare-source", "prepare-update", "confirm-revision", "submit-review"}:
+    if exit_code == "65" and (job.step in STATISTICS_FETCH_STEPS or job.step == "submit-review"):
         return Cause("validation-failed")
     if terminal:
         return terminal
-    if exit_code == "75" and job.step in {"compare-source", "prepare-update", "confirm-revision"}:
+    if exit_code == "75" and job.step in STATISTICS_FETCH_STEPS:
         return Cause("retry-source", True)
     return Cause("job-failed")

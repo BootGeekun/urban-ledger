@@ -16,6 +16,7 @@ from observatory.catalog import FEEDS
 from observatory.views import EXPOSED
 from annual_property_paths import permitted as annual_path
 from land_sources import SERIES as LAND_SERIES
+from table_sources import TABLES, table_path
 from source_update_errors import ManualReview
 from source_registry import (
     ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS,
@@ -60,7 +61,7 @@ SOURCE_PATHS = {
 # Keep the upload client and the approval code out of parser repair targets.
 LAND_REVIEW_INPUTS = (
     "scripts/land_sources.py", "scripts/land_archive.py", "scripts/land_restore.py",
-    "scripts/release_assets.py", "scripts/land_updates.py", "scripts/land_redistribution.py",
+    "scripts/release_assets.py", "scripts/release_download.py", "scripts/land_updates.py", "scripts/land_redistribution.py",
 )
 SOURCE_INPUTS = {
     **dict.fromkeys(FEEDS, ("scripts/observatory/",)),
@@ -90,6 +91,19 @@ SOURCE_INPUTS = {
     ),
     "station-passengers": ("data/published/land-points", *LAND_REVIEW_INPUTS),
 }
+TABLE_UPDATES = frozenset(TABLES).intersection(SOURCE_PATHS)
+TABLE_REVIEW_INPUTS = (
+    "scripts/table_sources.py", "scripts/table_archive.py", "scripts/table_restore.py",
+    "scripts/table_updates.py", "scripts/table_proposal.py", "scripts/release_download.py",
+    "scripts/market_download.py", "scripts/release_assets.py",
+    "scripts/land_archive.py", "scripts/land_sources.py", "data/archive/groups.json",
+    "docs/table-sources/",
+)
+for _source in TABLE_UPDATES:
+    SOURCE_INPUTS[_source] = (*SOURCE_INPUTS.get(_source, ()), *TABLE_REVIEW_INPUTS,
+                              f"data/archive/tables/{_source}.json")
+SOURCE_INPUTS["prefecture-land-price-survey"] += (*TABLE_REVIEW_INPUTS, "data/archive/tables/resident-registry.json")
+
 AREA_RELEASE_MODULES = ("historical_land_links", "ingest_land_prices", "publish_land_prices")
 ESTAT_XLS_MODULES = (
     *AREA_RELEASE_MODULES, "check_housing_starts_update", "extract_housing_rent_2013",
@@ -184,6 +198,7 @@ SOURCE_MODULES = {
                     "prepare_retail_rent_update"),
 }
 COMMON_REVIEW_INPUTS = (
+    "scripts/table_sources.py", "scripts/land_sources.py",
     "scripts/release_calendar.py",
     ".github/workflows/update-source.yml",
     ".github/workflows/verify-public-data.yml",
@@ -374,6 +389,12 @@ def validate_paths(source, base, tree, *, allow_receipt=False):
     for info, path in zip(entries, entries):
         old_mode, new_mode, *_ = info.removeprefix(b":").split()
         decoded = os.fsdecode(path)
+        if source in TABLE_UPDATES and allow_receipt:
+            if table_path(decoded):
+                raise UpdateError(f"Raw workbooks must not enter a review branch: {decoded!r}")
+            if decoded == f"data/archive/tables/{source}.json" and old_mode == new_mode == b"100644":
+                paths.append(decoded)
+                continue
         if source in LAND_SERIES:
             if decoded.lower().endswith(".zip"):
                 raise UpdateError(f"Unexpected {LAND_SERIES[source]} update path: {decoded!r}")
@@ -638,13 +659,15 @@ class Review:
         if candidate[:-1] != previous or len(candidate) != len(previous) + 1:
             raise UpdateError("The sale proposal must append one observation to the current review history")
 
-    def status(self):
+    def status(self, *, unchanged=False):
         pr = self.open_pr()
+        if unchanged and not pr:
+            return {"pending": False, "held": False, "url": None}
         tip = pr["head"]["sha"] if pr else self.branch_tip()
         marker = self.review_marker(tip)
         if pr:
             pending = False
-            if self.source in LAND_SERIES and marker[0] != self.digest:
+            if (self.source in LAND_SERIES or self.source in TABLE_UPDATES) and marker[0] != self.digest:
                 return {"pending": False, "held": True, "changedDuringReview": True, "url": pr["html_url"]}
             if marker[0] == self.digest:
                 base = sha(git("rev-parse", "HEAD"))
@@ -796,6 +819,13 @@ class Review:
             self.verify_base(base)
             tree = finalize(self.source, tree, git, sha)
             paths = validate_paths(self.source, base, tree, allow_receipt=True)
+        if self.source in TABLE_UPDATES:
+            if pr and marker[0] != self.digest:
+                raise ManualReview("Resolve the pending table review before replacing an edition")
+            from table_updates import finalize
+            self.verify_base(base)
+            tree = finalize(self.source, tree, paths, git, sha)
+            paths = validate_paths(self.source, base, tree, allow_receipt=True)
         if self.source in SALE_OFFERS:
             self.check_sale_append(base, pr, tip, tree)
         details = self.details(base, tree, paths)
@@ -837,6 +867,8 @@ def main():
         sub = subparsers.add_parser(command)
         sub.add_argument("--source", choices=SOURCE_PATHS, required=True)
         sub.add_argument("--revision", required=True)
+        if command == "check":
+            sub.add_argument("--unchanged", action="store_true", help="only check for a stale open proposal")
         if command == "publish":
             sub.add_argument("--base", required=True)
             sub.add_argument("--patch", type=Path, required=True)
@@ -848,7 +880,7 @@ def main():
             return
         review = Review(args.source, args.revision)
         if args.command == "check":
-            print(json.dumps(review.status()))
+            print(json.dumps(review.status(unchanged=args.unchanged)))
         else:
             review.publish(args.base, args.patch)
     except ManualReview as error:

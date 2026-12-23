@@ -11,20 +11,14 @@ import zlib
 from land_archive import ARCHIVE, LAND, grouping, read
 from land_sources import check, digest, safe_file
 from release_assets import Blob, Target
-from table_sources import TABLES, adopted, table_path, valid_origin
+from table_sources import TABLES, adopted, ledger, table_path, valid_origin
 
 
-LEDGERS = ARCHIVE / "tables"
 CREDITS = Path("docs/table-sources")
 MAX_TABLE = 64 * 1024 * 1024
 
 
-def ledger(source):
-    check(source in TABLES, "unreviewed table source")
-    return LEDGERS / (source + ".json")
-
-
-def targets(root, *, draft=False):
+def targets(root):
     grouped = grouping(root)
     config = read(root, ARCHIVE / "groups.json")
     result = {}
@@ -32,7 +26,7 @@ def targets(root, *, draft=False):
         tag = grouped[source]
         group = config[tag]
         result[source] = Target(LAND.repository, LAND.repositoryId, group["releaseId"],
-                                LAND.commit, tag, group["title"], draft, LAND.visibility)
+                                LAND.commit, tag, group["title"], False, LAND.visibility)
     check(len({t.releaseId for t in result.values()}) == len(set(result.values()))
           and all(t.releaseId != LAND.releaseId for t in result.values()), "ambiguous table release")
     return result
@@ -98,8 +92,8 @@ def verify_file(path, row):
               and sha256(payload).hexdigest() == row["sourceSha256"], "decompressed source mismatch")
 
 
-def validate_doc(source, target, doc, *, draft=False):
-    check(doc["source"] == source and doc["tag"] == target.tag and doc["terms"] == TABLES[source][1]
+def validate_ledger(source, tag, doc):
+    check(doc["source"] == source and doc["tag"] == tag and doc["terms"] == TABLES[source][1]
           and doc["records"] and isinstance(doc["records"], list), "wrong table ledger")
     versions, receipts = defaultdict(int), set()
     for row in doc["records"]:
@@ -110,7 +104,7 @@ def validate_doc(source, target, doc, *, draft=False):
               and (key, row["sourceSha256"]) not in receipts, "duplicate or reordered table edition")
         receipts.add((key, row["sourceSha256"]))
         number = row["assetId"]
-        check(number is None if draft else type(number) is int and number > 0, "invalid asset ID")
+        check(type(number) is int and number > 0, "invalid asset ID")
 
 
 def reconcile(source, doc, items):
@@ -122,23 +116,19 @@ def reconcile(source, doc, items):
               f"missing or unrelated receipt for {path}")
 
 
-def inventory(root, *, draft=False):
-    mapping = targets(root, draft=draft)
+def inventory(root):
+    mapping = targets(root)
     docs, assets, ids, labels = {}, {}, {}, {}
     for source, target in mapping.items():
         doc = read(root, ledger(source))
-        validate_doc(source, target, doc, draft=draft)
+        validate_ledger(source, target.tag, doc)
         items = adopted(source, lambda path: read(root, path))
         reconcile(source, doc, items)
-        if draft:
-            check(len(items) == len(doc["records"]) and all(
-                all(row[k] == v for k, v in items[row["path"]].items()) for row in doc["records"]),
-                "draft does not exactly match the adopted inputs")
         for row in doc["records"]:
             data, number = blob(row), row["assetId"]
             key = target, data.name
             check(assets.setdefault(key, (data, number)) == (data, number)
-                  and (draft or ids.setdefault(number, key) == key)
+                  and ids.setdefault(number, key) == key
                   and labels.setdefault((target, label(source, row)), key) == key,
                   "conflicting attachment, ID or display label")
         docs[source] = doc

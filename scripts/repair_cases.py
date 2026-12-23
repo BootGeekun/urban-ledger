@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 import data_admission as admission
-from collection_failure_signals import FETCH_STEPS
+from collection_failure_signals import COLLECTOR_STEPS
 from collection_incident_issues import _bot_authored, _has_marker
 from issue_analysis_admission import ANALYSIS, MARKER, TITLE
 from issue_analysis_evidence import evidence as verify_incident
@@ -115,7 +115,7 @@ def from_diagnosis():
                       "この診断による初回投稿を確認できません")
     incident = verify_incident(GitHub(os.environ["GH_TOKEN"], REPO), REPO, issue)
     facts = incident.facts
-    if (facts["source"] not in REGISTERED or facts["step"] not in FETCH_STEPS
+    if (facts["source"] not in REGISTERED or facts["step"] not in COLLECTOR_STEPS
             or facts["conclusion"] != "failure" or facts["cause"].startswith("http-")
             or facts["observations"].get("exit_code") in (75, 77) or "http_status" in facts["observations"]):
         return None

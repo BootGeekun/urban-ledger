@@ -10,8 +10,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from project_history_review import ORIGINALS, PUBLISHED
 from project_history_index import index_path
-from refresh_tree import UnsafeRefresh, prepare_commit, verify_step
-from source_update_pr import BOT_EMAIL, Review, TITLES, git, review_commit, sha
+from refresh_tree import UnsafeRefresh, _owners, prepare_commit, verify_step
+from source_update_pr import BOT_EMAIL, Review, TABLE_UPDATES, TITLES, git, review_commit, sha
 
 
 RENT = "retail-rent"
@@ -142,6 +142,51 @@ class RefreshTests(unittest.TestCase):
         new_base = self.commit_from(self.base, {REGISTRY: b"Main\n"})
         with self.assertRaisesRegex(UnsafeRefresh, "changed inputs"):
             prepare_commit(source, self.base, head, new_base)
+
+    def test_only_the_exact_reviewed_table_ledger_has_a_refresh_owner(self):
+        for source in TABLE_UPDATES:
+            with self.subTest(source=source):
+                path = f"data/archive/tables/{source}.json"
+                self.assertEqual(_owners(path), {source})
+                self.assertFalse(_owners(path + ".json"))
+                self.assertFalse(_owners(path + "/nested.json"))
+        for path in ("data/archive/tables/unknown.json", "data/archive/tables/retail-rent.json",
+                     "data/archive/tables/housing-stock.json", "data/raw/condo-transactions/book.xlsx",
+                     "data/raw/housing-starts/estat-table18/2026.xls.xz",
+                     "data/raw/census-small-areas/2025/2025-01.csv"):
+            with self.subTest(path=path):
+                self.assertFalse(_owners(path))
+
+    def test_table_refresh_carries_only_an_existing_ledger_of_the_verified_source(self):
+        source = "condo-transactions"
+        own = f"data/archive/tables/{source}.json"
+        other = "data/archive/tables/resident-ages.json"
+        base = self.commit({own: b"Known", other: b"Known"})
+        trailer = f"{TITLES[source]}\n\nSource-Update: {source} {OLD_REVISION} {base}"
+        head = self.commit_from(base, {own: b"Append"}, trailer)
+        latest = self.commit_from(base, {other: b"Unrelated"})
+        refreshed = prepare_commit(source, base, head, latest)
+        verify_step(source, base, head, latest, refreshed)
+        self.assertEqual(git("show", f"{refreshed}:{own}"), b"Append")
+        self.assertEqual(git("show", f"{refreshed}:{other}"), b"Unrelated")
+        with self.assertRaisesRegex(UnsafeRefresh, "related or unrecognized"):
+            prepare_commit(source, base, head, self.commit_from(base, {own: b"Concurrent"}))
+        with self.assertRaisesRegex(UnsafeRefresh, "unsupported paths"):
+            prepare_commit(source, base, self.commit_from(base, {other: b"Wrong"}, trailer), latest)
+        # A receipt in a new path is a migration, not a routine append.
+        added = self.commit_from(self.base, {own: b"First"}, trailer.replace(base, self.base))
+        with self.assertRaisesRegex(UnsafeRefresh, "unsupported paths"):
+            prepare_commit(source, self.base, added, self.commit_from(self.base, {CONDO: b"Index"}))
+
+    def test_prefecture_survey_refresh_holds_a_registry_receipt_change(self):
+        source = "prefecture-land-price-survey"
+        registry = "data/archive/tables/resident-registry.json"
+        base = self.commit({registry: b"Known"})
+        head = self.commit_from(base, {f"data/published/{source}/current.json": b"Survey"},
+                                f"{TITLES[source]}\n\nSource-Update: {source} {OLD_REVISION} {base}")
+        latest = self.commit_from(base, {registry: b"Append"})
+        with self.assertRaisesRegex(UnsafeRefresh, "changed inputs"):
+            prepare_commit(source, base, head, latest)
 
     def test_candidate_requires_local_commit_ids_and_regular_additions_or_modifications(self):
         new_base = self.commit_from(self.base, {CONDO: b"Index\n"})

@@ -17,6 +17,7 @@ from publish_reins import ACTIVITY, CONTRACTS, json_bytes
 from reins_listing import ARCHIVE, SOURCE, report_url
 from source_update_pr import git, UpdateError, validate_paths
 from statistics_update_policy import check_statistics, check_volume_series, ManualReview
+from table_policy_fixture import append_receipts
 import update_reins as update
 from verify_public_data import select_checks
 
@@ -178,6 +179,7 @@ class MarketUpdates(unittest.TestCase):
         raw, published = Path("data/raw") / volume.DATASET, Path("data/published") / volume.DATASET
         raw.mkdir(parents=True)
         published.mkdir(parents=True)
+        (self.repo / ".gitignore").write_text("*.xlsx\n", encoding="utf-8")
         editions = []
         for i in range(2):
             manifest = {**released, **entries[i], "history": entries[:i]}
@@ -185,6 +187,7 @@ class MarketUpdates(unittest.TestCase):
             (raw / "manifest.json").write_bytes(json_bytes(manifest))
             _, release = volume.load_release(raw)
             volume.write_release(published, release)
+            append_receipts(volume.DATASET)
             editions.append((self.commit(), release["series"][-1]))
         (base, previous), (head, current) = editions
         check_statistics(volume.DATASET, base, head)

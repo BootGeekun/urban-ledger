@@ -2,6 +2,7 @@
 
 from contextlib import chdir, redirect_stderr, redirect_stdout
 from copy import deepcopy
+from hashlib import sha256
 from io import StringIO
 import json
 import os
@@ -16,11 +17,17 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from annual_property_paths import permitted
 from find_source_patch import PRODUCERS
-from publish_property_assessments import LAND_USES, MEASURES, missing_land_counts
+from land_sources import ROOT
+from publish_property_assessments import LAND_USES, MEASURES, missing_land_counts, source_page
+from publish_property_tax_receipts import source_urls
 from source_registry import ANNUAL_PROPERTY
 from source_update_errors import LocalUpdateError, PublicationPending
-from source_update_pr import git, patch_tree, review_commit, validate_paths, UpdateError
+from source_update_pr import git, patch_tree, review_commit, sha, validate_paths, UpdateError
 from statistics_update_policy import check_statistics, ManualReview
+from table_archive import ledger
+from table_policy_fixture import append_receipts
+from table_proposal import changes as proposed_tables
+from table_updates import receipt_tree
 import update_annual_property as pipeline
 
 
@@ -107,13 +114,23 @@ class AnnualPropertyPipeline(unittest.TestCase):
                 pipeline.changed_files(self.repo, stage, SOURCE)
 
     def test_annual_patch_and_manually_reviewed_exceptions_on_real_git_objects(self):
+        def book(year, table):
+            name = f"{year}-table-{table}.xlsx"
+            data = b"PK\x00\x01" + name.encode()
+            identifier = f"{year}{('2', '22', '22-national').index(table):05d}"
+            return dict(year=year, tableNumber=table, archive=name, archiveBytes=len(data),
+                        archiveSha256=sha256(data).hexdigest(), source=source_page(year), worksheet="Sheet1",
+                        archiveSource=f"https://www.soumu.go.jp/main_content/{identifier}.xlsx")
+
         git("init", "-q")
         git("config", "user.name", "Test")
         git("config", "user.email", "test@example.invalid")
-        old = {"year": 2025, "areaCount": 1, "zeroAreaCount": 0}
+        old = {**book(2025, "2"), "buildings": book(2025, "22"), "areaCount": 1, "zeroAreaCount": 0}
         index = {"dataset": SOURCE, "years": [2025], "through": 2025, "yearlyVerification": [old],
                  "areas": {"27100": "old"}, "sha256": {"27100": "a" * 64}}
         write(RAW / "manifest.json", {"sources": [old]})
+        receipts = append_receipts(SOURCE)
+        shutil.copyfile(ROOT / "data/archive/groups.json", "data/archive/groups.json")
         write(PUBLIC / "current.json", index)
         area = PUBLIC / "areas/27100.json"
         write(area, [2025])
@@ -122,11 +139,8 @@ class AnnualPropertyPipeline(unittest.TestCase):
         base = git("rev-parse", "HEAD").decode().strip()
         land = dict.fromkeys(MEASURES, 0)
         row = {**land, "byUse": {name: land.copy() for name in LAND_USES.values()}}
-        new = {**old, "year": 2026, "missingCount": missing_land_counts({"27100": row}),
-               "archive": "2026-table-2.xlsx",
-               "archiveSha256": "1" * 64, "buildings": {"archive": "2026-table-22.xlsx",
-               "areaCount": 1, "archiveSha256": "2" * 64, "nationalVerification": {
-                   "archive": "2026-table-22-national.xlsx", "archiveSha256": "3" * 64}}}
+        new = {**old, **book(2026, "2"), "missingCount": missing_land_counts({"27100": row}),
+               "buildings": {**book(2026, "22"), "areaCount": 1, "nationalVerification": book(2026, "22-national")}}
         updated = {**index, "years": [2025, 2026], "through": 2026, "sha256": {"27100": "b" * 64},
                    "yearlyVerification": [old, new]}
 
@@ -135,8 +149,8 @@ class AnnualPropertyPipeline(unittest.TestCase):
             self.assertEqual(candidate, {"year": 2026})
             shutil.copytree(repo / "data", folder / "data")
             write(folder / RAW / "manifest.json", {"sources": [old, new]})
-            for book in (new, new["buildings"], new["buildings"]["nationalVerification"]):
-                (folder / RAW / book["archive"]).write_bytes(b"PK\x00\x01")
+            for item in (new, new["buildings"], new["buildings"]["nationalVerification"]):
+                (folder / RAW / item["archive"]).write_bytes(b"PK\x00\x01" + item["archive"].encode())
             write(folder / PUBLIC / "current.json", updated)
             write(folder / area, [2025, 2026])
 
@@ -144,7 +158,15 @@ class AnnualPropertyPipeline(unittest.TestCase):
         self.assertEqual(git("status", "--porcelain"), b"")
         tree, paths = patch_tree(SOURCE, base, self.patch)
         self.assertEqual(len(paths), 6)
-        head = review_commit(base, tree, "Add the next year")
+        with self.assertRaises(ValueError):
+            check_statistics(SOURCE, base, tree)
+        # Only the publisher's receipt and the verified JSON enter the review tree.
+        rows, originals = proposed_tables(self.repo, SOURCE, tree, paths, git)
+        self.assertEqual(len(rows), 3)
+        receipts["records"].extend(row | {"assetId": i} for i, row in enumerate(rows, 2000))
+        published = receipt_tree(SOURCE, tree, originals, receipts, git, sha)
+        head = review_commit(base, published, "Add the next year")
+        self.assertNotIn(b".xlsx", git("ls-tree", "-r", "--name-only", head))
         check_statistics(SOURCE, base, head)
         for name in ("osaka-standard-roads", "nta-road-maps"):
             with self.assertRaises(ManualReview):
@@ -174,4 +196,63 @@ class AnnualPropertyPipeline(unittest.TestCase):
         write(RAW / "other.py", {})
         git("add", "data")
         with self.assertRaises(UpdateError):
-            validate_paths(SOURCE, base, git("write-tree").decode().strip())
+            validate_paths(SOURCE, base, git("write-tree").decode().strip(), allow_receipt=True)
+
+    def test_tax_admission_requires_all_three_workbooks_and_both_forms(self):
+        def receipt(year, table, part=0):
+            name = f"{year}-table-{table}-{part}.xlsx" if part else f"{year}-form-{table}.xlsx"
+            identifier = f"{year}00000{table}{part}"
+            return dict(archive=name, tableNumber=table, format="xlsx", sourceBytes=len(name),
+                        statisticalTableId=identifier, publishedOrUpdated=f"{year + 1}-10-01",
+                        sourceSha256=sha256(name.encode()).hexdigest(), **source_urls(identifier, True))
+
+        source = "property-tax-receipts"
+        raw = Path("data/raw") / source
+        public = Path("data/published") / source
+        git("init", "-q")
+        entries = []
+        revisions = []
+        for year in (2025, 2026):
+            entry = dict(year=year, areaCount=1, municipalityCount=1, nonApplicableWardCount=0,
+                         parts=[dict(receipt(year, t, p), part=p) for t, p in (("06", 1), ("06", 2), ("52", 1))])
+            if year == 2026:
+                entry["forms"] = [receipt(year, "06"), receipt(year, "52")]
+            entries.append(entry)
+            write(raw / "manifest.json", {"sources": entries})
+            doc = append_receipts(source)
+            if year == 2025:
+                # The prior year on main reflects a reviewed notice correction.
+                entry["parts"][0]["publishedOrUpdated"] = "2026-10-02"
+                write(raw / "manifest.json", {"sources": entries})
+            index = dict(dataset=source, through=year, yearlyVerification=entries, sha256={"27100": str(year)},
+                         years=[item["year"] for item in entries], areas={"27100": "city"})
+            write(public / "current.json", index)
+            write(public / "areas/27100.json", [year])
+            git("add", "data")
+            revisions.append(git("write-tree").decode().strip())
+        check_statistics(source, *revisions)
+        rows = doc["records"]
+        self.assertEqual(rows[0]["notice"]["date"], "2026-10-01")
+        write(ledger(source), doc | {"records": rows[:3] + rows[3:][::-1]})
+        git("add", "data")
+        with self.assertRaisesRegex(ManualReview, "archive order"):
+            check_statistics(source, revisions[0], git("write-tree").decode().strip())
+        for offset in range(3, 8):
+            missing = deepcopy(doc)
+            missing["records"].pop(offset)
+            write(ledger(source), missing)
+            git("add", "data")
+            with self.subTest(index=offset), self.assertRaises(ValueError):
+                check_statistics(source, revisions[0], git("write-tree").decode().strip())
+
+        # Both file names are present, but the form numbers are duplicated or swapped.
+        for numbers in (("06", "06"), ("52", "06")):
+            forms = entries[-1]["forms"]
+            forms[0]["tableNumber"], forms[1]["tableNumber"] = numbers
+            write(raw / "manifest.json", {"sources": entries})
+            write(public / "current.json", index | {"yearlyVerification": entries})
+            write(ledger(source), doc | {"records": rows[:3]})
+            append_receipts(source)
+            git("add", "data")
+            with self.subTest(numbers=numbers), self.assertRaises(ManualReview):
+                check_statistics(source, revisions[0], git("write-tree").decode().strip())

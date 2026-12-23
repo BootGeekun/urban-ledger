@@ -146,6 +146,9 @@ class CollectionIncidentReporting(unittest.TestCase):
              "Save the retry separately from successful checks", "source-check-v1-retail-rent-43-2-initial-"),
             ("review", "check (retail-rent) / review", CONFIRM, "Save the retry separately from successful checks",
              "source-check-v1-retail-rent-43-2-initial-"),
+            ("review", "check (resident-registry) / review",
+             "Check table files against the official source plan before authorizing uploads",
+             "Save the retry separately from successful checks", "source-check-v1-resident-registry-43-2-initial-"),
             ("collect", "development-projects / collect (tokyo-eia)", OBSERVER,
              "Record success or keep the source eligible to retry", "project-collection-retry-v1-tokyo-eia-43-2-"),
         ]
@@ -272,6 +275,39 @@ class CollectionIncidentReporting(unittest.TestCase):
         review["steps"][0]["conclusion"] = "success"
         self.assertIn("would close issue #87", report(api, dry_run=True)[0])
         self.assertEqual(issue["state"], "open")
+        self.assertIn("closed issue #87", report(api)[0])
+        self.assertEqual(issue["state"], "closed")
+
+    def test_table_refusal_uses_review_log_and_requires_a_later_verified_download(self):
+        current = recorded_job()
+        current["name"] = "check (resident-ages) / review"
+        verify, timing, save = current["steps"]
+        verify["name"] = "Check table files against the official source plan before authorizing uploads"
+        timing["name"] = "Record the source stage result"
+        save.update(name="Save the retry separately from successful checks", conclusion="skipped")
+        begun = int(datetime.fromisoformat(timing["started_at"]).timestamp())
+        api = FakeGitHub(jobs=[current])
+        for count in (1, 4):
+            state = Retry("review", 403, count, begun - 172800, begun, 0 if count == 4 else begun + 86400)
+            api.log_for.return_value = (
+                "2026-12-10T07:29:58Z table_updates.py: HTTP Error 403: source request failed\n"
+                "2026-12-10T07:29:59Z ##[error]Process completed with exit code 1.\n"
+                '2026-12-10T07:30:01Z ##[group]Run python3 -B scripts/record_collection_retry.py "$GITHUB_JOB"\n'
+                f"2026-12-10T07:30:02Z Collection retry state: {state.encode()}\n"
+            )
+            self.assertIn("wait for failure 4" if count == 1 else "recorded in issue #87", report(api)[0])
+        issue, = api.issues
+        self.assertIn("resident-ages:review:verify-tables:denied:", issue["body"])
+
+        api.run = {**RUN, "conclusion": "success"}
+        access = {"name": "Record verified table access", "conclusion": "skipped"}
+        current.update(conclusion="success", started_at="2026-12-11T07:00:00Z", steps=[
+            {"name": CONFIRM, "conclusion": "success"}, {"name": verify["name"], "conclusion": "success"},
+            access, {"name": REVIEW, "conclusion": "success"},
+        ])
+        self.assertEqual(report(api), [])
+        self.assertEqual(issue["state"], "open")
+        access["conclusion"] = "success"
         self.assertIn("closed issue #87", report(api)[0])
         self.assertEqual(issue["state"], "closed")
 
