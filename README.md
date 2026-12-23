@@ -2,6 +2,8 @@
 
 「街模様」で街の変化を時系列で読むための公開データ集です。公表元の原本や出典付きの統計表の抜粋を `data/raw/`、全国の加工CSVを `data/derived/`、地域別に配信するJSONを `data/published/` に保存します。
 
+[原本の保管先と出典](docs/raw-storage.md)で、調査ごとの保管単位と、地価の全国ZIPに適用される利用条件を確認できます。
+
 [子育て・学校と人口の変化](docs/family-services.md)では、保育・学童・学校・医療費助成の対象地域、基準日、未掲載や計画改定の扱いを説明します。
 
 [市区ごとの読み解きと月次更新](docs/regional-insights.md)では、人口・地価・家賃・住宅供給・成約などの公表値から、地域共通と4つの目的別の解説を作ります。[配信用の目録](data/published/regional-insights/current.json)で出典、採用版、集計条件を確認できます。[AIの下書き](docs/insight-drafts.md)と[開発計画の確認用レポート](docs/project-review.md)は手元にだけ保存します。
