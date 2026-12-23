@@ -130,9 +130,11 @@ def adopted(records, item):
 def reject_reversion(root, series, year, sha):
     # Called during prepare, only when different from the current file. Retain
     # A and B, report the unexpected return, and do not label A as a third copy.
-    from source_update_errors import ManualReview
+    from source_update_errors import StoredOriginalMatch
     key = (series, f"{year}-" + ("01-01" if series == "L01" else "07-01"), sha)
     old = index(root).get(key)
     if old:
-        raise ManualReview(f"{series} {year}: upstream returned to stored r{old['revision']} ({sha}). "
-                           "Check the publisher's notices and compare the intervening version.")
+        raise StoredOriginalMatch(
+            f"{series} {year}: upstream returned to stored r{old['revision']} ({sha}). "
+            "Check the publisher's notices and compare the intervening version."
+        )

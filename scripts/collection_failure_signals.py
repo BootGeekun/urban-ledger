@@ -5,8 +5,8 @@ from pathlib import PurePosixPath
 import re
 
 from project_sources import COLLECTOR_DOMAINS
-from source_registry import RETRY_ONLY_IDS, SCHEDULED_SOURCE_IDS
-from source_update_errors import transient_http
+from source_registry import RETRY_ONLY_IDS, SCHEDULED_SOURCE_IDS, SOURCES
+from source_update_errors import StoredOriginalMatch, transient_http
 
 
 REGULAR = "check-data-updates.yml"
@@ -292,7 +292,7 @@ KNOWN_EXCEPTIONS = {
 }
 
 
-def _failure_lines(job, log):
+def _failure_lines(job, log, *, require_stamp=False):
     """Select the failed step's output, excluding earlier shell groups and cleanup."""
     lines = []
     for raw in log.splitlines():
@@ -300,18 +300,47 @@ def _failure_lines(job, log):
         stamp = STAMP.match(line)
         if stamp:
             when = stamp[1]
-            if job.started_at and when < job.started_at[:19]:
-                continue
-            if job.completed_at and when > job.completed_at[:19]:
+            if ((job.started_at and when < job.started_at[:19])
+                    or (job.completed_at and when > job.completed_at[:19])):
+                if require_stamp:
+                    lines.clear()
                 continue
             line = line[stamp.end():]
+        elif require_stamp:
+            lines.clear()
+            continue
         if line.startswith("##[group]"):
             lines.clear()
         elif exit_marker := EXIT.fullmatch(line):
             return lines, exit_marker[1]
-        elif not line.startswith("##["):
+        elif require_stamp or not line.startswith("##["):
             lines.append(line)
     return lines, None
+
+
+def stored_original_match(job, read_log):
+    """Require a clocked, terminal signal from a known archive comparison in the failed step."""
+    from land_sources import SERIES
+    from table_registry import TABLES
+
+    if not (job and job.job_id and job.conclusion == "failure" and job.started_at and job.completed_at):
+        return False
+    if job.source in SERIES:
+        expected = {
+            ("prepare", "prepare-update"): SOURCES[job.source].prepare_script,
+            ("review", "confirm-revision"): "land_updates.py",
+        }
+    elif job.source in TABLES:
+        expected = {("review", "verify-tables"): "table_updates.py"}
+    else:
+        return False
+    expected[("review", "submit-review")] = "Source update review failed"
+    prefix = expected.get((job.stage, job.step))
+    if not prefix:
+        return False
+    lines, code = _failure_lines(job, read_log(), require_stamp=True)
+    return (code == "65" and len(lines) >= 2 and lines[-2].startswith(prefix + ": ")
+            and lines[-1] == StoredOriginalMatch.signal)
 
 
 def _transport_cause(message):

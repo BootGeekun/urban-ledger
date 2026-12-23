@@ -17,7 +17,7 @@ from observatory.views import EXPOSED
 from annual_property_paths import permitted as annual_path
 from land_sources import SERIES as LAND_SERIES
 from table_sources import TABLES, table_path
-from source_update_errors import ManualReview, RetryableUpdateError, UpdateError
+from source_update_errors import ManualReview, RetryableUpdateError, UpdateError, review_message
 from source_registry import (
     ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS,
 )
@@ -885,7 +885,7 @@ def main():
         else:
             review.publish(args.base, args.patch)
     except ManualReview as error:
-        parser.exit(65, f"Source update review failed: {error}\n")
+        parser.exit(65, f"Source update review failed: {review_message(error)}\n")
     except RetryableUpdateError as error:
         parser.exit(75, f"Source update review can be retried: {error}\n")
     except (KeyError, OSError, UpdateError, ValueError) as error:

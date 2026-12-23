@@ -28,9 +28,17 @@ def request_body(facts):
     data = json.dumps(facts, ensure_ascii=False, sort_keys=True, allow_nan=False)
     if len(data.encode()) > 3000:
         raise ValueError("Unexpected incident size")
+    instructions = INSTRUCTIONS
+    if facts.get("observations", {}).get("archive_match") == "same-slot-digest":
+        instructions += (
+            "\n同じ対象の保管済み原本と更新候補のハッシュが一致し、採用を保留しました。"
+            "その原本が採用されたかは未確認です。取り下げ、誤掲載、数値変更は断定しません。"
+            "公式の訂正・撤回告知、配布中の原本と採用履歴、中間版があればその差分を確認する手順を示します。"
+            "削除や自動の差し戻しを勧めません。"
+        )
     return {
         "model": MODEL, "store": False, "tools": [],
-        "instructions": INSTRUCTIONS, "input": data,
+        "instructions": instructions, "input": data,
         "max_output_tokens": OUTPUT_LIMIT, "reasoning": {"effort": "low"},
         "text": {"format": {
             "type": "json_schema", "name": "collection_incident", "strict": True,

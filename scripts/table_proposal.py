@@ -13,7 +13,7 @@ from land_sources import check, unique
 from market_download import fetch_document
 from publish_retail_rent import json_bytes
 from release_calendar import publication_due
-from source_update_errors import ManualReview, RetrySource, source_transport
+from source_update_errors import ManualReview, RetrySource, StoredOriginalMatch, source_transport
 import table_archive as archive
 from table_sources import CATALOGUE_ONLY, MEDICAL, PRICE, STATIONS, adapter, adopted, manifest_paths, table_path
 
@@ -57,8 +57,10 @@ def proposed(source, doc, before, after):
                   "unchanged table moved to a different file")
             continue
         if (key, item["sourceSha256"]) in known:
-            raise ManualReview(f"{source} {key}: previous original reappeared. Check the intervening edition "
-                               "and the official correction history before changing the adoption.")
+            raise StoredOriginalMatch(
+                f"{source} {key}: previous original reappeared. Check the intervening edition "
+                "and the official correction history before changing the adoption."
+            )
         check(not prior or source not in PROPERTY, "replacement of an annual tax workbook")
         check(not prior or prior["path"] != item["path"] or source in RESIDENTS | {"housing-starts"},
               "replacing an immutable input path")

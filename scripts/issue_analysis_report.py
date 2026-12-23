@@ -47,6 +47,8 @@ def observation(facts):
         codes.append("公開用アプリの秘密鍵入力が空")
     if labels.get("scheduler_error") == "reservation-unconfirmed-no-resend":
         codes.append("予約を確認できず即時再送を見送り")
+    if labels.get("archive_match") == "same-slot-digest":
+        codes.append("更新候補のハッシュが同じ対象の保管済み原本と一致")
     if labels.get("submission_step") == "skipped":
         codes.append("提出処理をスキップ")
     return (f"{when}（日本時間）に {facts['source']} の {facts['stage']} / {facts['step']} で"

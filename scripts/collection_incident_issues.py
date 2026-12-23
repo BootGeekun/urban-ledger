@@ -16,6 +16,10 @@ from collection_retry import ISSUE_THRESHOLD
 BOT_ID = 41898282
 BOT_LOGIN = "github-actions[bot]"
 PAGE_SIZE = 100
+STORED_MATCH_NOTE = (
+    "更新候補のハッシュが同じ対象の保管済み原本と一致しました。今回の更新を保留し、現在の採用版を維持しています。"
+    "取り下げの有無は未確認です。公表元の告知と配布ファイル、保管順と採用履歴を照合してください。"
+)
 INCIDENT = re.compile(r"<!-- collection-incident:v1:[0-9a-f]{64} -->")
 OCCURRENCE = re.compile(r"<!-- collection-occurrence:v1:([1-9][0-9]*:[1-9][0-9]*:(?:[1-9][0-9]*|run)) -->")
 TARGET = r"([a-z0-9-]+):([a-z0-9-]+):([a-z0-9-]+)"
@@ -188,7 +192,7 @@ def _recovered_at(issue):
 
 
 def upsert_issue(api, repo, key, source, stage, cause, run_id, attempt, job_id, *,
-                 retryable=False, failed_at=None, branch=None, recovered_since=None):
+                 retryable=False, failed_at=None, branch=None, recovered_since=None, stored_match=False):
     """Record a new occurrence or return its existing or already recovered issue.
 
     The caller supplies an approved source, stage, and cause summary. The API
@@ -214,6 +218,8 @@ def upsert_issue(api, repo, key, source, stage, cause, run_id, attempt, job_id, 
         job_url = f"https://github.com/{repo}/actions/runs/{run_id}/job/{job_id}"
         details += f" · [Job {job_id}]({job_url})"
     report = f"{details}\n\n{occurrence}"
+    if stored_match and cause == "validation-failed" and not retryable:
+        report = f"{STORED_MATCH_NOTE}\n\n{report}"
     if retryable:
         disposition = "denied" if cause == "http-403" else "retry"
         guidance = ("公開サイトからアクセスを拒否されたため、この対象の自動照会を保留しました。"

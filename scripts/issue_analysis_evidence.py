@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 
 from collection_failure_signals import (
     ANSI, EXIT, FAILURES, KNOWN_EXCEPTIONS, PUBLISH_PROJECT, REGULAR, REVIEW, STAMP as LOG_STAMP,
-    TRANSPORT_TEXT, WORKFLOWS, FailedJob, failed_jobs,
+    TRANSPORT_TEXT, WORKFLOWS, FailedJob, failed_jobs, stored_original_match,
 )
 from collection_incident_issues import BOT_ID, BOT_LOGIN
 
@@ -283,6 +283,10 @@ def evidence(api, repo: str, number: int, *, historical: bool = False) -> Verifi
         if result.submission_skipped:
             observations["submission_step"] = "skipped"
         signals = _live_observations(api, result.failure)
+        # Recheck the job, independently of any text in the issue or later comments.
+        if cause == "validation-failed" and stored_original_match(
+                result.failure, lambda: api.log_for(result.failure.job_id)):
+            signals["archive_match"] = "same-slot-digest"
         if any(k in observations and observations[k] != value for k, value in signals.items()):
             raise ValueError("Conflicting failure observations")
         if signals:
