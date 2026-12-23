@@ -1,0 +1,482 @@
+{
+  "source": "osaka-standard-roads",
+  "tag": "raw-road-values",
+  "terms": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+  "records": [
+    {
+      "period": "2024",
+      "part": "案内",
+      "path": "data/raw/osaka-standard-roads/2024/R8.pdf",
+      "name": "R8.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/R8.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 122870,
+      "sourceSha256": "87e139f685f5037865a54ee81998cf90a0a6eaf6d944524082c947091d8a8026",
+      "sha256": "87e139f685f5037865a54ee81998cf90a0a6eaf6d944524082c947091d8a8026",
+      "bytes": 122870,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27102",
+      "path": "data/raw/osaka-standard-roads/2024/52.pdf",
+      "name": "52.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/52.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 138484,
+      "sourceSha256": "5919bddce3128e751ce159304f414ee8500c422adccae711d385a9c570476e87",
+      "sha256": "5919bddce3128e751ce159304f414ee8500c422adccae711d385a9c570476e87",
+      "bytes": 138484,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27103",
+      "path": "data/raw/osaka-standard-roads/2024/53.pdf",
+      "name": "53.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/53.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 147389,
+      "sourceSha256": "4af5af2a5b4c6db7e93e46e77de1bb3469bbdc37155e083719fc7dbaf076560d",
+      "sha256": "4af5af2a5b4c6db7e93e46e77de1bb3469bbdc37155e083719fc7dbaf076560d",
+      "bytes": 147389,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27104",
+      "path": "data/raw/osaka-standard-roads/2024/54.pdf",
+      "name": "54.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/54.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 124430,
+      "sourceSha256": "755400e5a90caf0d9e24d71f51ab9cf935f3128f20f60959cbf6093076342c24",
+      "sha256": "755400e5a90caf0d9e24d71f51ab9cf935f3128f20f60959cbf6093076342c24",
+      "bytes": 124430,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27106",
+      "path": "data/raw/osaka-standard-roads/2024/56.pdf",
+      "name": "56.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/56.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 139072,
+      "sourceSha256": "09dd43c8c18f2bee09f1eb522d9ae0879f801828c426a8e22e5508eea5295779",
+      "sha256": "09dd43c8c18f2bee09f1eb522d9ae0879f801828c426a8e22e5508eea5295779",
+      "bytes": 139072,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27107",
+      "path": "data/raw/osaka-standard-roads/2024/57.pdf",
+      "name": "57.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/57.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 121931,
+      "sourceSha256": "f4b0dc5aaa9e53a56a97a851ec35d9712c8817f3545660676a72dfd8af999a7d",
+      "sha256": "f4b0dc5aaa9e53a56a97a851ec35d9712c8817f3545660676a72dfd8af999a7d",
+      "bytes": 121931,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27108",
+      "path": "data/raw/osaka-standard-roads/2024/58.pdf",
+      "name": "58.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/58.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 118739,
+      "sourceSha256": "7cb0d4caf2bec646669cbe9c97192ccc70d57904936dab5f9623456c49dee25e",
+      "sha256": "7cb0d4caf2bec646669cbe9c97192ccc70d57904936dab5f9623456c49dee25e",
+      "bytes": 118739,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27109",
+      "path": "data/raw/osaka-standard-roads/2024/59.pdf",
+      "name": "59.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/59.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 152571,
+      "sourceSha256": "244a10623e617a08ece976216f43bb80c0756f6bb9ebd491bf227abd5a9a8e8f",
+      "sha256": "244a10623e617a08ece976216f43bb80c0756f6bb9ebd491bf227abd5a9a8e8f",
+      "bytes": 152571,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27111",
+      "path": "data/raw/osaka-standard-roads/2024/61.pdf",
+      "name": "61.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/61.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 145533,
+      "sourceSha256": "f18a7b8b8ef3c9bf96e9052119d2fc54e0de9890b43f045b0528f2f8e81b82cd",
+      "sha256": "f18a7b8b8ef3c9bf96e9052119d2fc54e0de9890b43f045b0528f2f8e81b82cd",
+      "bytes": 145533,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27113",
+      "path": "data/raw/osaka-standard-roads/2024/63.pdf",
+      "name": "63.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/63.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 140505,
+      "sourceSha256": "b0b0ffc71261512003cdf55d7dd8d31de2f112e96f48819210cb81cb8c6b40ae",
+      "sha256": "b0b0ffc71261512003cdf55d7dd8d31de2f112e96f48819210cb81cb8c6b40ae",
+      "bytes": 140505,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27114",
+      "path": "data/raw/osaka-standard-roads/2024/65.pdf",
+      "name": "65.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/65.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 149778,
+      "sourceSha256": "fb7fea462fa61e8fa83bf6e59e887f95480b29ce4b7a2feee2a075f6720dbb1f",
+      "sha256": "fb7fea462fa61e8fa83bf6e59e887f95480b29ce4b7a2feee2a075f6720dbb1f",
+      "bytes": 149778,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27115",
+      "path": "data/raw/osaka-standard-roads/2024/66.pdf",
+      "name": "66.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/66.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 134309,
+      "sourceSha256": "6153a27a48ad491806c1558e03cdaf41908c613d2c999a0bfcec499456b9dcfa",
+      "sha256": "6153a27a48ad491806c1558e03cdaf41908c613d2c999a0bfcec499456b9dcfa",
+      "bytes": 134309,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27116",
+      "path": "data/raw/osaka-standard-roads/2024/67.pdf",
+      "name": "67.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/67.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 167175,
+      "sourceSha256": "9504b789468d4b206485936542b6f454c29a9de0636bdf79c696f25397deac46",
+      "sha256": "9504b789468d4b206485936542b6f454c29a9de0636bdf79c696f25397deac46",
+      "bytes": 167175,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27117",
+      "path": "data/raw/osaka-standard-roads/2024/68.pdf",
+      "name": "68.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/68.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 117810,
+      "sourceSha256": "619e6419879eb84b1e582d552d72e0b8ccbf4702d0d38b2a4d551595b11b934f",
+      "sha256": "619e6419879eb84b1e582d552d72e0b8ccbf4702d0d38b2a4d551595b11b934f",
+      "bytes": 117810,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27118",
+      "path": "data/raw/osaka-standard-roads/2024/69.pdf",
+      "name": "69.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/69.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 162606,
+      "sourceSha256": "1c760d26d12d2339e7ff5f4ba6fde3092e2a65d76cfaa9d8a6ffe6eb6d6c90c9",
+      "sha256": "1c760d26d12d2339e7ff5f4ba6fde3092e2a65d76cfaa9d8a6ffe6eb6d6c90c9",
+      "bytes": 162606,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27119",
+      "path": "data/raw/osaka-standard-roads/2024/71.pdf",
+      "name": "71.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/71.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 165734,
+      "sourceSha256": "aeb4df5e18531d50999cdc7cf375b75663021feedcb59413bfc9a8401433a6c5",
+      "sha256": "aeb4df5e18531d50999cdc7cf375b75663021feedcb59413bfc9a8401433a6c5",
+      "bytes": 165734,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27120",
+      "path": "data/raw/osaka-standard-roads/2024/73.pdf",
+      "name": "73.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/73.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 184503,
+      "sourceSha256": "46e07ee81bff6504431c7314765dce7331b1a07c7de89bc81f68b64725ade21b",
+      "sha256": "46e07ee81bff6504431c7314765dce7331b1a07c7de89bc81f68b64725ade21b",
+      "bytes": 184503,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27121",
+      "path": "data/raw/osaka-standard-roads/2024/74.pdf",
+      "name": "74.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/74.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 170343,
+      "sourceSha256": "3b04e05c95ba4b5c6149e5e17244ed5396bacdac63d2d2db50a45963cefeeac4",
+      "sha256": "3b04e05c95ba4b5c6149e5e17244ed5396bacdac63d2d2db50a45963cefeeac4",
+      "bytes": 170343,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27122",
+      "path": "data/raw/osaka-standard-roads/2024/76.pdf",
+      "name": "76.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/76.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 185044,
+      "sourceSha256": "1e0751447b2c65478a7ed278c8948c6574d04cf142956af72f00a2df6a0f1d2f",
+      "sha256": "1e0751447b2c65478a7ed278c8948c6574d04cf142956af72f00a2df6a0f1d2f",
+      "bytes": 185044,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27123",
+      "path": "data/raw/osaka-standard-roads/2024/64.pdf",
+      "name": "64.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/64.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 192861,
+      "sourceSha256": "59bf255401d31b82d27b51686197d17eaa37f2cbfef8abe3d1682b516b180f38",
+      "sha256": "59bf255401d31b82d27b51686197d17eaa37f2cbfef8abe3d1682b516b180f38",
+      "bytes": 192861,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27124",
+      "path": "data/raw/osaka-standard-roads/2024/70.pdf",
+      "name": "70.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/70.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 138783,
+      "sourceSha256": "70a6f3a2a3768b5019da0fc907cd07e2b11d25900210382c9f368dc35306279e",
+      "sha256": "70a6f3a2a3768b5019da0fc907cd07e2b11d25900210382c9f368dc35306279e",
+      "bytes": 138783,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27125",
+      "path": "data/raw/osaka-standard-roads/2024/72.pdf",
+      "name": "72.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/72.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 150615,
+      "sourceSha256": "837a4ce890d1ff15a3bead88b65485b5db733ceeaa0f8c6bef921e425fcfb61f",
+      "sha256": "837a4ce890d1ff15a3bead88b65485b5db733ceeaa0f8c6bef921e425fcfb61f",
+      "bytes": 150615,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27126",
+      "path": "data/raw/osaka-standard-roads/2024/75.pdf",
+      "name": "75.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/75.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 180567,
+      "sourceSha256": "51b6465bb0a816bb680f21e04fc4604fb267f6d4518e20fec99fe81aa01d1b3d",
+      "sha256": "51b6465bb0a816bb680f21e04fc4604fb267f6d4518e20fec99fe81aa01d1b3d",
+      "bytes": 180567,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27127",
+      "path": "data/raw/osaka-standard-roads/2024/51.pdf",
+      "name": "51.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/51.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 212629,
+      "sourceSha256": "1542d13a75606559d4a3718acb71c13cf53214e0207dd87c3c8a00fb4f856942",
+      "sha256": "1542d13a75606559d4a3718acb71c13cf53214e0207dd87c3c8a00fb4f856942",
+      "bytes": 212629,
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "27128",
+      "path": "data/raw/osaka-standard-roads/2024/55.pdf",
+      "name": "55.pdf",
+      "originalName": true,
+      "url": "https://www.city.osaka.lg.jp/zaisei/cmsfiles/contents/0000115/115862/55.pdf",
+      "retrieved": "2026-12-13",
+      "notice": {
+        "field": "siteUpdatedOn",
+        "date": "2026-04-01"
+      },
+      "sourceBytes": 245789,
+      "sourceSha256": "83a1f8ca3915c12fb8ce712c3d519afe9a90c1b2db69bffbb2393e1a086ee253",
+      "sha256": "83a1f8ca3915c12fb8ce712c3d519afe9a90c1b2db69bffbb2393e1a086ee253",
+      "bytes": 245789,
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

@@ -1,13 +1,14 @@
 ### 表ごとの台帳
 
-[マンションの取引件数・面積](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/condo-transactions.json)・[既存住宅販売量指数](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/existing-home-sales-volume.json)・[土地取引件数](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/land-transaction-counts.json)・[住宅着工統計](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/housing-starts.json)
+[マンションの取引件数・面積](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/condo-transactions.json)・[既存住宅販売量指数](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/existing-home-sales-volume.json)・[土地取引件数](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/land-transaction-counts.json)・[住宅着工統計](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/housing-starts.json)・[不動産価格指数（住宅）](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/residential-condo-price-index.json)
 
 表示名の順序は対象年または対象月、資料の種類、ファイル名です。配布時のファイル名が記録されていない表は、保存時の名称か表番号を使っています。末尾の `|r2` などは同じ表の保存順です。
 
-住宅着工統計の `.xz` は展開するとExcel形式です。住宅の不動産価格指数は、ブック全体の再配布条件を確認中のため含めていません。Excelはマクロの実行や外部リンクの更新を無効にしたまま開いてください。
+住宅着工統計の `.xz` は展開するとExcel形式です。Excelはマクロの実行や外部リンクの更新を無効にしたまま開いてください。
 
 ### 出典
 
+- 出典は国土交通省[「不動産価格指数（住宅）」](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000085.html)です。東京都の2008年3月以前は（公社）東京都不動産鑑定士協会、愛知県・大阪府の2006年11月以前はそれぞれ（公社）愛知県不動産鑑定士協会、（公社）大阪府不動産鑑定士協会も出典です。[公共データ利用規約第1.0版](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)が適用されます。
 - 国土交通省「[不動産取引件数・面積](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000085.html)」
 - 国土交通省「[既存住宅販売量指数](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk5_000210.html)」
 - 国土交通省「[土地取引規制基礎調査概況調査結果（集計表）](https://www.mlit.go.jp/totikensangyo/totikensangyo_tk2_000029.html)」
