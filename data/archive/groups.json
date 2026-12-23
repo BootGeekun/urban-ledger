@@ -1,0 +1,87 @@
+{
+  "raw-land-price-surveys": {
+    "title": "地価公示・都道府県地価調査",
+    "sources": [
+      "land-prices",
+      "prefecture-land-price-survey"
+    ]
+  },
+  "raw-census": {
+    "title": "国勢調査",
+    "sources": [
+      "census-boundary-totals",
+      "census-daytime",
+      "census-rental-tenure",
+      "census-small-areas"
+    ]
+  },
+  "raw-housing-survey": {
+    "title": "住宅・土地統計調査",
+    "sources": [
+      "housing-stock",
+      "housing-rent",
+      "rent"
+    ]
+  },
+  "raw-population": {
+    "title": "人口・移動・将来推計",
+    "sources": [
+      "resident-registry",
+      "resident-ages",
+      "migration-by-age",
+      "population-projections"
+    ]
+  },
+  "raw-family": {
+    "title": "子育て・教育",
+    "sources": [
+      "family-childcare",
+      "family-after-school",
+      "family-medical-aid",
+      "family-schools"
+    ]
+  },
+  "raw-property-tax": {
+    "title": "固定資産の評価・税収",
+    "sources": [
+      "property-assessments",
+      "property-tax-receipts"
+    ]
+  },
+  "raw-road-values": {
+    "title": "自治体の路線価・標準宅地",
+    "sources": [
+      "osaka-standard-roads"
+    ]
+  },
+  "raw-housing-market": {
+    "title": "不動産取引・価格・着工",
+    "sources": [
+      "condo-transactions",
+      "existing-home-sales-volume",
+      "residential-condo-price-index",
+      "land-transaction-counts",
+      "housing-starts"
+    ]
+  },
+  "raw-urban-planning": {
+    "title": "都市計画・縦覧一覧",
+    "sources": [
+      "urban-district-plans",
+      "urban-redevelopment",
+      "development-discovery"
+    ]
+  },
+  "raw-economic-census": {
+    "title": "経済センサス",
+    "sources": [
+      "economic-census"
+    ]
+  },
+  "raw-station-passengers": {
+    "title": "駅別乗降客数",
+    "sources": [
+      "station-passengers"
+    ]
+  }
+}
