@@ -337,8 +337,9 @@ def prepare(repo, stage, plan, *, fetch_page=read_page, fetch_zip=download_zip):
             }
             if year in notices and notices[year]["date"] >= edition.get("correctionNotice", {}).get("date", ""):
                 edition["correctionNotice"] = notices[year]
-            if path := stage_archive(repo, stage, edition, body):
-                outputs.append(path)
+            from land_archive import reject_reversion
+            reject_reversion(repo, "L02", year, digest)
+            stage_archive(repo, stage, edition, body)  # build input only, never a Git output
             layout = archive_layout(stage / RAW / as_of / edition["file"], year, current=year == newest)
             edition.update({key: value for key, value in layout.items() if key != "geojson"})
             rows, counts = history.read_edition(stage / RAW, edition)

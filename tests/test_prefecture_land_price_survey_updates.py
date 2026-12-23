@@ -212,7 +212,10 @@ class PrefectureLandPriceSurveyUpdates(unittest.TestCase):
                 self.assertNotIn(prior, outputs)
                 candidate = staged[year]
                 self.assertNotEqual(candidate["archiveSha256"], old["archiveSha256"])
-                self.assertIn(update.RAW / candidate["asOf"] / candidate["file"], outputs)
+                staged_zip = update.RAW / candidate["asOf"] / candidate["file"]
+                self.assertEqual((stage / staged_zip).read_bytes(), changed[year])
+                self.assertNotIn(staged_zip, outputs)
+                self.assertFalse(any(p.suffix == ".zip" for p in outputs))
             self.assertEqual(json.loads((stage / update.LATEST).read_bytes())["archiveSha256"],
                              staged[self.year]["archiveSha256"])
             self.assertEqual(staged[2024]["correctionNotice"]["date"],

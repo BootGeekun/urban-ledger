@@ -84,7 +84,7 @@ class PrepareLandPricesTest(unittest.TestCase):
             with patch.object(update, "REPO", repo), patch.object(update, "download", download_pinned):
                 changed = update.archive_candidate(stage, self.candidate, manifests, stem, group, self.entry)
             relative = update.RAW / self.entry["file"]
-            self.assertEqual(changed, [relative])
+            self.assertIsNone(changed)  # the restored input must never become a patch output
             self.assertEqual(update.sha256(stage / relative), self.entry["sha256"])
 
     def test_missing_previous_zip_blocks_adoption_of_a_different_edition(self):

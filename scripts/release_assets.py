@@ -128,7 +128,7 @@ class GitHub:
         return self._request(f"/repos/{target.repository}/releases/assets/{asset_id}", binary=True)
 
     def post(self, target, blob, label, stream):
-        require(target.draft and self._token and self._permit == (target, blob, label), "no draft upload permit")
+        require(self._token and self._permit == (target, blob, label), "no upload permit")
         self._permit = None
         query = urlencode({"name": blob.name, "label": label})
         path = f"/repos/{target.repository}/releases/{target.releaseId}/assets?{query}"

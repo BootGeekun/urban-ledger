@@ -19,7 +19,7 @@ import statistics_schedule as schedule
 from collection_failure_signals import REGULAR_SOURCES
 from collection_retry import Retry
 from source_registry import ANNUAL_PROPERTY, SALE_OFFERS, SOURCES, SCHEDULED_SOURCE_IDS
-from source_update_pr import COMMON_REVIEW_INPUTS, SOURCE_MODULES, SOURCE_PATHS, TITLES
+from source_update_pr import COMMON_REVIEW_INPUTS, SOURCE_INPUTS, SOURCE_MODULES, SOURCE_PATHS, TITLES
 from verify_public_data import ROUTES
 
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -115,7 +115,8 @@ python3() {
                 pending.extend((SALE_OFFERS[source] + ".py", "publish_sale_offers.py"))
                 self.assertIn(f"/data/raw/{source}/manifest.json", REUSABLE)
             seen = set()
-            allowed = set(COMMON_REVIEW_INPUTS) | {f"scripts/{name}.py" for name in SOURCE_MODULES[source]}
+            allowed = set(COMMON_REVIEW_INPUTS) | set(SOURCE_INPUTS.get(source, ()))
+            allowed.update(f"scripts/{name}.py" for name in SOURCE_MODULES[source])
             while pending:
                 name = pending.pop()
                 if name in seen:
@@ -341,7 +342,10 @@ python3() {
             output = Path(tmp) / "out"
             env = {"GITHUB_OUTPUT": str(output), "REVISION": "abc", "RUNNER_TEMP": tmp,
                    "GITHUB_ENV": str(Path(tmp) / "env"), "COLLECTION_TIMEOUT": "7m"}
-            for source in (LAND, "nta-road-maps"):
+            env["GITHUB_SHA"] = "b" * 40
+            (Path(tmp) / "source-patch").mkdir()
+            (Path(tmp) / "source-patch/base-commit.txt").write_text(env["GITHUB_SHA"])
+            for source in (LAND, "prefecture-land-price-survey", "nta-road-maps"):
                 output.write_text("")
                 subprocess.run(["bash", "-eu", "-c", script], env={**env, "SOURCE": source}, check=True)
                 result = output.read_text()

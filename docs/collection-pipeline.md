@@ -59,10 +59,11 @@ python3 -B scripts/project_collection_schedule.py --mode force --family all --su
 
 ## 公開データを手元で確かめる
 
-Python 3.12、Git、Node.js、`pdftotext` を使います。依存パッケージを用意した後、再生成とテストは公表元への通信なしで実行できます。
+Python 3.12、Git、Node.js、`pdftotext` を使います。依存パッケージと[地価の原本](raw-storage.md)を用意すると、再生成とテストをオフラインで実行できます。単体テストのみなら復元の指定は `--tests --install` で足ります。
 
 ```sh
 python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt -r requirements-development-discovery.txt
+python3 -B scripts/land_restore.py --all --include-tests --install
 python3 -B -m unittest discover -s tests
 node --test tests/retail-rent.test.mjs
 python3 -B scripts/verify_public_data.py --base origin/main --plan

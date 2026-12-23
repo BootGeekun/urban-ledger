@@ -109,6 +109,10 @@ ROUTES.update({
     "data/published/prefecture-land-price-survey-history/": Route("prefecture-land-price-survey", (
         "prefecture-land-price-survey-history",
     )),
+    "data/archive/L01.json": Route(LAND, (LAND, LAND_STATION, APPRAISAL)),
+    "data/archive/L02.json": Route("prefecture-land-price-survey", (
+        "prefecture-land-price-survey", "prefecture-land-price-survey-history",
+    )),
     "data/raw/land-prices/": Route(LAND, (LAND, LAND_STATION, APPRAISAL)),
     "data/derived/land-prices/": Route(LAND, (LAND, APPRAISAL)),
     "data/reference/land-prices/": Route(LAND, (LAND,)),

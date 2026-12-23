@@ -1,1 +1,6 @@
 __pycache__/
+
+# Release-backed nationwide inputs, restored only when a build needs them.
+/data/raw/land-prices/L01-??_GML.zip
+/data/raw/land-prices/historical/L01-??_GML.zip
+/data/raw/prefecture-land-price-survey/20??-07-01/L02-??_GML-????????????.zip

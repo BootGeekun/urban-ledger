@@ -172,7 +172,7 @@ class SourceUpdateTests(unittest.TestCase):
         git('reset', '--hard', 'HEAD')
         return target
 
-    def test_l02_patch_accepts_both_releases_and_keeps_archives_immutable(self):
+    def test_l02_patch_accepts_both_publications_but_no_new_or_modified_archives(self):
         source = 'prefecture-land-price-survey'
         raw = Path('data/raw') / source
         first = raw / '2026-07-01/L02-26_GML-aaaaaaaaaaaa.zip'
@@ -191,7 +191,11 @@ class SourceUpdateTests(unittest.TestCase):
         git('add', 'data')
         patch_path = self.root / 'l02.patch'
         patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
-        self.assertEqual(set(patch_tree(source, base, patch_path)[1]), {str(path) for path in [next_zip, *manifests]})
+        with self.assertRaisesRegex(UpdateError, 'Unexpected L02 update path'):
+            patch_tree(source, base, patch_path)
+        git("restore", "--staged", str(next_zip))
+        patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
+        self.assertEqual(set(patch_tree(source, base, patch_path)[1]), {str(path) for path in manifests})
         first.write_bytes(b'\0overwritten')
         git('add', str(first))
         patch_path.write_bytes(git('diff', '--cached', '--binary', '--full-index'))
@@ -407,6 +411,9 @@ class SourceUpdateTests(unittest.TestCase):
         path = 'data/published/land-station-context/current.json'
         review.publish(self.base, self.data_patch(path, '{"station": "old"}\n'))
         first = self.host.tip(review.ref)
+        stale = self.host.review("different", "land-prices").status()
+        self.assertTrue(stale["held"] and stale["changedDuringReview"])
+        self.assertEqual(stale["url"], self.host.pr["html_url"])
         self.advance_main('data/raw/station-passengers/source-observation.json', '{}\n')
         self.assertTrue(review.status()['pending'])
         station_input = 'data/raw/station-passengers/manifest.json'

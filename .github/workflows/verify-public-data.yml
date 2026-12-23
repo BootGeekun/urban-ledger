@@ -42,6 +42,27 @@ jobs:
             sudo apt-get update
             sudo apt-get install --no-install-recommends -y poppler-utils
           fi
+      - name: Select the archive fixtures used by the unit tests
+        id: fixtures
+        run: |
+          echo 'paths<<END' >> "$GITHUB_OUTPUT"
+          python3 -B scripts/land_restore.py --tests | jq -r '.[].item.path' >> "$GITHUB_OUTPUT"
+          echo 'END' >> "$GITHUB_OUTPUT"
+      - name: Restore the read-only main fixture cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.fixtures.outputs.paths }}
+          key: land-fixtures-v1-${{ hashFiles('data/archive/L0*.json', 'scripts/land_restore.py') }}
+      - name: Verify cached ZIPs and restore missing inputs from their pinned Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          selection=(--all --via-release)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            selection=(--base 'HEAD^1')
+          fi
+          python3 -B scripts/land_restore.py "${selection[@]}" --include-tests --install --check-index --github-token
       - name: Test data processing and update handling
         run: |
           python3 -B -m unittest discover -s tests
@@ -54,6 +75,12 @@ jobs:
           else
             python3 -B scripts/verify_public_data.py
           fi
+      - name: Cache only verified test fixtures from the default branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.fixtures.outputs.paths }}
+          key: land-fixtures-v1-${{ hashFiles('data/archive/L0*.json', 'scripts/land_restore.py') }}
       - name: Summarize project matching and retained sources without paid calls
         run: |
           PYTHONPATH=scripts python3 -B -m project_links --actions-summary >> "$GITHUB_STEP_SUMMARY"
