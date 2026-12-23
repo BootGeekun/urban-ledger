@@ -1,6 +1,6 @@
 ### 表ごとの台帳
 
-[保育利用実績と提供体制の計画](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/family-childcare.json)・[学校基本調査](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/family-schools.json)
+[保育利用実績と提供体制の計画](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/family-childcare.json)・[学校基本調査](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/family-schools.json)・[こどもの医療費助成](https://github.com/BootGeekun/urban-ledger/blob/main/data/archive/tables/family-medical-aid.json)
 
 表示名の順序は対象年または対象月、資料の種類、ファイル名です。配布時のファイル名が記録されていない表は、保存時の名称か表番号を使っています。末尾の `|r2` などは同じ表の保存順です。
 
@@ -8,6 +8,7 @@
 
 ### 出典
 
+- こども家庭庁「こどもに係る医療費の助成についての調査」別紙3（市区町村用）[2024年度](https://www.cfa.go.jp/policies/boshihoken/kodomoiryouhityousa-r6)・[2025年度](https://www.cfa.go.jp/policies/boshihoken/kodomoiryouhityousa-r7)
 - こども家庭庁『保育所等関連状況取りまとめ』 [2024年](https://www.cfa.go.jp/policies/hoiku/torimatome/r6/)・[2025年](https://www.cfa.go.jp/policies/hoiku/torimatome/r7/)・[2026年](https://www.cfa.go.jp/policies/hoiku/torimatome/r8)
 - こども家庭庁『各市区町村の「保育提供体制の確保のための実施計画」』 [2025年度](https://www.cfa.go.jp/policies/hoiku/shin-plan-jisshikeikaku/teikyo-taisei-r7)・[2026年度](https://www.cfa.go.jp/policies/hoiku/shin-plan-jisshikeikaku/teikyo-taisei-r8)
 - 文部科学省「[学校基本調査](https://www.e-stat.go.jp/)」（e-Stat）

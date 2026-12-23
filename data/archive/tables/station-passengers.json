@@ -1,0 +1,26 @@
+{
+  "source": "station-passengers",
+  "tag": "raw-station-passengers",
+  "terms": "https://nlftp.mlit.go.jp/ksj/other/agreement_01.html",
+  "records": [
+    {
+      "period": "2024",
+      "part": "",
+      "name": "S12-25_GML.zip",
+      "originalName": true,
+      "path": "data/raw/station-passengers/S12-25_GML.zip",
+      "url": "https://nlftp.mlit.go.jp/ksj/gml/data/S12/S12-25/S12-25_GML.zip",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-04-24"
+      },
+      "sourceSha256": "0785e932a32b3ec15e1a1345537ae145eafe1c07bf38d5c16c11ee2b391e7a28",
+      "sourceBytes": 6913743,
+      "sha256": "0785e932a32b3ec15e1a1345537ae145eafe1c07bf38d5c16c11ee2b391e7a28",
+      "bytes": 6913743,
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

@@ -57,7 +57,8 @@
     "title": "自治体の路線価・標準宅地",
     "sources": [
       "osaka-standard-roads"
-    ]
+    ],
+    "releaseId": 495273676
   },
   "raw-housing-market": {
     "title": "不動産取引・価格・着工",
@@ -90,6 +91,7 @@
     "title": "駅別乗降客数",
     "sources": [
       "station-passengers"
-    ]
+    ],
+    "releaseId": 495273705
   }
 }
