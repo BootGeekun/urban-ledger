@@ -1,0 +1,235 @@
+{
+  "source": "migration-by-age",
+  "tag": "raw-population",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "records": [
+    {
+      "period": "2018",
+      "part": "16-3/1",
+      "path": "data/raw/migration-by-age/2018-table-16-3-part1.xls",
+      "name": "2018-table-16-3-part1.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031790268&fileKind=0",
+      "retrieved": "2026-12-12T23:45:08Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2019-01-31"
+      },
+      "sourceBytes": 1347584,
+      "sourceSha256": "d8b0b8d077657b907ad0a07244d09b59d0abc7c8d0b73e5124c81ad5544bd5bb",
+      "bytes": 1347584,
+      "sha256": "d8b0b8d077657b907ad0a07244d09b59d0abc7c8d0b73e5124c81ad5544bd5bb",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2018",
+      "part": "16-3/2",
+      "path": "data/raw/migration-by-age/2018-table-16-3-part2.xls",
+      "name": "2018-table-16-3-part2.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031790269&fileKind=0",
+      "retrieved": "2026-12-12T23:45:08Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2019-01-31"
+      },
+      "sourceBytes": 1529344,
+      "sourceSha256": "de685768906fda1b1763d058e8851f6faddf9ead121ce680a265ee9be4bcaabd",
+      "bytes": 1529344,
+      "sha256": "de685768906fda1b1763d058e8851f6faddf9ead121ce680a265ee9be4bcaabd",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2018",
+      "part": "16-3/3",
+      "path": "data/raw/migration-by-age/2018-table-16-3-part3.xls",
+      "name": "2018-table-16-3-part3.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031790270&fileKind=0",
+      "retrieved": "2026-12-12T23:45:07Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2019-01-31"
+      },
+      "sourceBytes": 1244160,
+      "sourceSha256": "ec8166625d8bf4cdcafbb67ff50c2a57bb204878afebd56c9135dd03248f6720",
+      "bytes": 1244160,
+      "sha256": "ec8166625d8bf4cdcafbb67ff50c2a57bb204878afebd56c9135dd03248f6720",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2019",
+      "part": "16-3/1",
+      "path": "data/raw/migration-by-age/2019-table-16-3-part1.xls",
+      "name": "2019-table-16-3-part1.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031905559&fileKind=0",
+      "retrieved": "2026-12-12T23:45:08Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2020-01-31"
+      },
+      "sourceBytes": 1451008,
+      "sourceSha256": "e4fe13818cf771369a34bd430c99442b496dedcf1bd432841079560f6b9903b5",
+      "bytes": 1451008,
+      "sha256": "e4fe13818cf771369a34bd430c99442b496dedcf1bd432841079560f6b9903b5",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2019",
+      "part": "16-3/2",
+      "path": "data/raw/migration-by-age/2019-table-16-3-part2.xls",
+      "name": "2019-table-16-3-part2.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031905560&fileKind=0",
+      "retrieved": "2026-12-12T23:45:09Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2020-01-31"
+      },
+      "sourceBytes": 1592832,
+      "sourceSha256": "983606387c9f91373523f07cec5a06aefe0faff57f49e279d54ccc17f31dec55",
+      "bytes": 1592832,
+      "sha256": "983606387c9f91373523f07cec5a06aefe0faff57f49e279d54ccc17f31dec55",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2019",
+      "part": "16-3/3",
+      "path": "data/raw/migration-by-age/2019-table-16-3-part3.xls",
+      "name": "2019-table-16-3-part3.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031905561&fileKind=0",
+      "retrieved": "2026-12-12T23:45:08Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2020-01-31"
+      },
+      "sourceBytes": 1284096,
+      "sourceSha256": "ebaccbc71e5ddca986ecdc3a7a6e7b8498704741ba7c0cb05fc03d56469ff5d1",
+      "bytes": 1284096,
+      "sha256": "ebaccbc71e5ddca986ecdc3a7a6e7b8498704741ba7c0cb05fc03d56469ff5d1",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2020",
+      "part": "11-3",
+      "path": "data/raw/migration-by-age/2020-table-11-3.xlsx",
+      "name": "2020-table-11-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032047247&fileKind=0",
+      "retrieved": "2026-12-12T23:42:52Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2021-01-29"
+      },
+      "sourceBytes": 2568204,
+      "sourceSha256": "62efd1e3cb13f7981a2d7b9772078de9c7f18e011cf9ee2a86ab10f3778bcd17",
+      "bytes": 2568204,
+      "sha256": "62efd1e3cb13f7981a2d7b9772078de9c7f18e011cf9ee2a86ab10f3778bcd17",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2021",
+      "part": "11-3",
+      "path": "data/raw/migration-by-age/2021-table-11-3.xlsx",
+      "name": "2021-table-11-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032163880&fileKind=0",
+      "retrieved": "2026-12-12T23:42:51Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2022-01-28"
+      },
+      "sourceBytes": 2749217,
+      "sourceSha256": "337411af4a8c0bbcd947dd3348a2ee88c3d0a5211d45b504179554ed87d3f618",
+      "bytes": 2749217,
+      "sha256": "337411af4a8c0bbcd947dd3348a2ee88c3d0a5211d45b504179554ed87d3f618",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2022",
+      "part": "11-3",
+      "path": "data/raw/migration-by-age/2022-table-11-3.xlsx",
+      "name": "2022-table-11-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040008306&fileKind=0",
+      "retrieved": "2026-12-12T23:42:51Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2023-01-30"
+      },
+      "sourceBytes": 2588425,
+      "sourceSha256": "5bc5dee9d01af25139e46c9a3be8744365dc7fb658bb1d0e57158ca475e58037",
+      "bytes": 2588425,
+      "sha256": "5bc5dee9d01af25139e46c9a3be8744365dc7fb658bb1d0e57158ca475e58037",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2023",
+      "part": "11-3",
+      "path": "data/raw/migration-by-age/2023-table-11-3.xlsx",
+      "name": "2023-table-11-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040139326&fileKind=0",
+      "retrieved": "2026-12-12T23:42:51Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2024-01-30"
+      },
+      "sourceBytes": 2785882,
+      "sourceSha256": "77560636bb2a57ca95c6785769240881f69778a962de80dd246010ba2879952d",
+      "bytes": 2785882,
+      "sha256": "77560636bb2a57ca95c6785769240881f69778a962de80dd246010ba2879952d",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "11-3",
+      "path": "data/raw/migration-by-age/2024-table-11-3.xlsx",
+      "name": "2024-table-11-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040271508&fileKind=0",
+      "retrieved": "2026-12-12T23:42:51Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2025-04-24"
+      },
+      "sourceBytes": 2718842,
+      "sourceSha256": "f1dc27a7ef3e5a3670bb435733428968138a3bd9943c29cbe50c57a08809ddac",
+      "bytes": 2718842,
+      "sha256": "f1dc27a7ef3e5a3670bb435733428968138a3bd9943c29cbe50c57a08809ddac",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "11-3",
+      "path": "data/raw/migration-by-age/2025-table-11-3.xlsx",
+      "name": "2025-table-11-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040428750&fileKind=0",
+      "retrieved": "2026-12-12T23:43:08Z",
+      "notice": {
+        "field": "publicUpdateDate",
+        "date": "2026-04-23"
+      },
+      "sourceBytes": 2076275,
+      "sourceSha256": "eeeb88be746badda04d350a8e83a65c072e8c782a0ec208373696d123e5ca1b8",
+      "bytes": 2076275,
+      "sha256": "eeeb88be746badda04d350a8e83a65c072e8c782a0ec208373696d123e5ca1b8",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

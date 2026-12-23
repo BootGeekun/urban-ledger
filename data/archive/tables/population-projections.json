@@ -1,0 +1,45 @@
+{
+  "source": "population-projections",
+  "tag": "raw-population",
+  "terms": "https://www.ipss.go.jp/site-ad/link/anlink.html",
+  "records": [
+    {
+      "period": "2023",
+      "part": "hamamatsu",
+      "path": "data/raw/population-projections/2023/sankou1.xlsx",
+      "name": "sankou1.xlsx",
+      "originalName": true,
+      "url": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/3kekka/sankou1.xlsx",
+      "retrieved": "2026-12-17T21:49:42Z",
+      "notice": {
+        "field": "publishedOn",
+        "date": "2023-12-22"
+      },
+      "sourceBytes": 26155,
+      "sourceSha256": "bdfd45869145dc2e20e7ff28eb67b19bb09fc935d7be7f1a9e6bd242d9f445ee",
+      "bytes": 26155,
+      "sha256": "bdfd45869145dc2e20e7ff28eb67b19bb09fc935d7be7f1a9e6bd242d9f445ee",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2023",
+      "part": "national",
+      "path": "data/raw/population-projections/2023/suikei_kekka.xlsx",
+      "name": "suikei_kekka.xlsx",
+      "originalName": true,
+      "url": "https://www.ipss.go.jp/pp-shicyoson/j/shicyoson23/3kekka/suikei_kekka.xlsx",
+      "retrieved": "2026-12-17T21:49:44Z",
+      "notice": {
+        "field": "publishedOn",
+        "date": "2023-12-22"
+      },
+      "sourceBytes": 7468240,
+      "sourceSha256": "dc503ef87559db7f45d6baa754c8920de0be0d6073d00cef84705219ea9b2b92",
+      "bytes": 7468240,
+      "sha256": "dc503ef87559db7f45d6baa754c8920de0be0d6073d00cef84705219ea9b2b92",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

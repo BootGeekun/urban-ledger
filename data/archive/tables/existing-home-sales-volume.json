@@ -1,0 +1,45 @@
+{
+  "source": "existing-home-sales-volume",
+  "tag": "raw-housing-market",
+  "terms": "https://www.mlit.go.jp/link.html",
+  "records": [
+    {
+      "period": "2026-07",
+      "part": "",
+      "path": "data/raw/existing-home-sales-volume/volume-2026-07-a102ca582d63.xlsx",
+      "name": "002028247.xlsx",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/report/press/content/002028247.xlsx",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-10-30"
+      },
+      "sourceBytes": 572350,
+      "sourceSha256": "a102ca582d636d5b3317ad8809b45fb54a829c9846b9aec901340278b57ad10b",
+      "bytes": 572350,
+      "sha256": "a102ca582d636d5b3317ad8809b45fb54a829c9846b9aec901340278b57ad10b",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026-08",
+      "part": "",
+      "path": "data/raw/existing-home-sales-volume/volume-2026-08-33b85a7a0abe.xlsx",
+      "name": "002048197.xlsx",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/totikensangyo/content/002048197.xlsx",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-11-30"
+      },
+      "sourceBytes": 574501,
+      "sourceSha256": "33b85a7a0abe91dc2076c60e398876f89c69727b425cdf2687ad08e064f6c11a",
+      "bytes": 574501,
+      "sha256": "33b85a7a0abe91dc2076c60e398876f89c69727b425cdf2687ad08e064f6c11a",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

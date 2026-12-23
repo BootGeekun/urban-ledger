@@ -13,7 +13,8 @@
       "census-daytime",
       "census-rental-tenure",
       "census-small-areas"
-    ]
+    ],
+    "releaseId": 495156567
   },
   "raw-housing-survey": {
     "title": "住宅・土地統計調査",
@@ -21,7 +22,8 @@
       "housing-stock",
       "housing-rent",
       "rent"
-    ]
+    ],
+    "releaseId": 495156897
   },
   "raw-population": {
     "title": "人口・移動・将来推計",
@@ -30,7 +32,8 @@
       "resident-ages",
       "migration-by-age",
       "population-projections"
-    ]
+    ],
+    "releaseId": 495156928
   },
   "raw-family": {
     "title": "子育て・教育",
@@ -39,14 +42,16 @@
       "family-after-school",
       "family-medical-aid",
       "family-schools"
-    ]
+    ],
+    "releaseId": 495156823
   },
   "raw-property-tax": {
     "title": "固定資産の評価・税収",
     "sources": [
       "property-assessments",
       "property-tax-receipts"
-    ]
+    ],
+    "releaseId": 495156977
   },
   "raw-road-values": {
     "title": "自治体の路線価・標準宅地",
@@ -62,7 +67,8 @@
       "residential-condo-price-index",
       "land-transaction-counts",
       "housing-starts"
-    ]
+    ],
+    "releaseId": 495156867
   },
   "raw-urban-planning": {
     "title": "都市計画・縦覧一覧",
@@ -70,13 +76,15 @@
       "urban-district-plans",
       "urban-redevelopment",
       "development-discovery"
-    ]
+    ],
+    "releaseId": 495157030
   },
   "raw-economic-census": {
     "title": "経済センサス",
     "sources": [
       "economic-census"
-    ]
+    ],
+    "releaseId": 495156786
   },
   "raw-station-passengers": {
     "title": "駅別乗降客数",
