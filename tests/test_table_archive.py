@@ -51,6 +51,16 @@ class TestTableArchive(unittest.TestCase):
                      "data/raw/condo-transactions/m.xlsx.json.gz", "data/raw/unapproved/x.xlsx"):
             self.assertFalse(table_path(path))
 
+    def test_statistical_identity_survives_a_format_change(self):
+        previous = {"year": 2023, "archive": "table.xls", "tableNumber": "1-2", "part": 1,
+                    "archiveSource": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040506423&fileKind=0"}
+        current = previous | {"archive": "renamed.xlsx", "archiveSource": previous["archiveSource"].replace("6423", "6424")}
+        def key(item):
+            rows = adopted("migration-by-age", lambda _: {"sources": [item]})
+            return storage.slot(next(iter(rows.values())))
+        self.assertEqual(key(previous), key(current))
+        self.assertNotEqual(key(current), key(current | {"part": 2}))
+
     def test_download_origins_are_exact(self):
         url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040506423&fileKind=0"
         self.assertTrue(valid_origin("census-boundary-totals", url))

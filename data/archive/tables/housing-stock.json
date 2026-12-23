@@ -5,7 +5,7 @@
   "records": [
     {
       "period": "2013",
-      "part": "table-1-00000-000028248852.xls",
+      "part": "00000",
       "path": "data/raw/housing-stock/2013/table-1-00000-000028248852.xls",
       "name": "table-1-00000-000028248852.xls",
       "originalName": false,
@@ -21,7 +21,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-01000-000028111400.xls",
+      "part": "01000",
       "path": "data/raw/housing-stock/2013/table-1-01000-000028111400.xls",
       "name": "table-1-01000-000028111400.xls",
       "originalName": false,
@@ -37,7 +37,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-02000-000027334484.xls",
+      "part": "02000",
       "path": "data/raw/housing-stock/2013/table-1-02000-000027334484.xls",
       "name": "table-1-02000-000027334484.xls",
       "originalName": false,
@@ -53,7 +53,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-03000-000027243976.xls",
+      "part": "03000",
       "path": "data/raw/housing-stock/2013/table-1-03000-000027243976.xls",
       "name": "table-1-03000-000027243976.xls",
       "originalName": false,
@@ -69,7 +69,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-04000-000027244088.xls",
+      "part": "04000",
       "path": "data/raw/housing-stock/2013/table-1-04000-000027244088.xls",
       "name": "table-1-04000-000027244088.xls",
       "originalName": false,
@@ -85,7 +85,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-05000-000027334066.xls",
+      "part": "05000",
       "path": "data/raw/housing-stock/2013/table-1-05000-000027334066.xls",
       "name": "table-1-05000-000027334066.xls",
       "originalName": false,
@@ -101,7 +101,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-06000-000027245786.xls",
+      "part": "06000",
       "path": "data/raw/housing-stock/2013/table-1-06000-000027245786.xls",
       "name": "table-1-06000-000027245786.xls",
       "originalName": false,
@@ -117,7 +117,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-07000-000027244200.xls",
+      "part": "07000",
       "path": "data/raw/housing-stock/2013/table-1-07000-000027244200.xls",
       "name": "table-1-07000-000027244200.xls",
       "originalName": false,
@@ -133,7 +133,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-08000-000027867646.xls",
+      "part": "08000",
       "path": "data/raw/housing-stock/2013/table-1-08000-000027867646.xls",
       "name": "table-1-08000-000027867646.xls",
       "originalName": false,
@@ -149,7 +149,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-09000-000027335239.xls",
+      "part": "09000",
       "path": "data/raw/housing-stock/2013/table-1-09000-000027335239.xls",
       "name": "table-1-09000-000027335239.xls",
       "originalName": false,
@@ -165,7 +165,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-10000-000027868003.xls",
+      "part": "10000",
       "path": "data/raw/housing-stock/2013/table-1-10000-000027868003.xls",
       "name": "table-1-10000-000027868003.xls",
       "originalName": false,
@@ -181,7 +181,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-11000-000028111672.xls",
+      "part": "11000",
       "path": "data/raw/housing-stock/2013/table-1-11000-000028111672.xls",
       "name": "table-1-11000-000028111672.xls",
       "originalName": false,
@@ -197,7 +197,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-12000-000028111981.xls",
+      "part": "12000",
       "path": "data/raw/housing-stock/2013/table-1-12000-000028111981.xls",
       "name": "table-1-12000-000028111981.xls",
       "originalName": false,
@@ -213,7 +213,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-13000-000028111878.xls",
+      "part": "13000",
       "path": "data/raw/housing-stock/2013/table-1-13000-000028111878.xls",
       "name": "table-1-13000-000028111878.xls",
       "originalName": false,
@@ -229,7 +229,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-14000-000028112110.xls",
+      "part": "14000",
       "path": "data/raw/housing-stock/2013/table-1-14000-000028112110.xls",
       "name": "table-1-14000-000028112110.xls",
       "originalName": false,
@@ -245,7 +245,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-15000-000027868118.xls",
+      "part": "15000",
       "path": "data/raw/housing-stock/2013/table-1-15000-000027868118.xls",
       "name": "table-1-15000-000027868118.xls",
       "originalName": false,
@@ -261,7 +261,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-16000-000027245598.xls",
+      "part": "16000",
       "path": "data/raw/housing-stock/2013/table-1-16000-000027245598.xls",
       "name": "table-1-16000-000027245598.xls",
       "originalName": false,
@@ -277,7 +277,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-17000-000027246063.xls",
+      "part": "17000",
       "path": "data/raw/housing-stock/2013/table-1-17000-000027246063.xls",
       "name": "table-1-17000-000027246063.xls",
       "originalName": false,
@@ -293,7 +293,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-18000-000027240794.xls",
+      "part": "18000",
       "path": "data/raw/housing-stock/2013/table-1-18000-000027240794.xls",
       "name": "table-1-18000-000027240794.xls",
       "originalName": false,
@@ -309,7 +309,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-19000-000027246333.xls",
+      "part": "19000",
       "path": "data/raw/housing-stock/2013/table-1-19000-000027246333.xls",
       "name": "table-1-19000-000027246333.xls",
       "originalName": false,
@@ -325,7 +325,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-20000-000027868235.xls",
+      "part": "20000",
       "path": "data/raw/housing-stock/2013/table-1-20000-000027868235.xls",
       "name": "table-1-20000-000027868235.xls",
       "originalName": false,
@@ -341,7 +341,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-21000-000027868326.xls",
+      "part": "21000",
       "path": "data/raw/housing-stock/2013/table-1-21000-000027868326.xls",
       "name": "table-1-21000-000027868326.xls",
       "originalName": false,
@@ -357,7 +357,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-22000-000027868427.xls",
+      "part": "22000",
       "path": "data/raw/housing-stock/2013/table-1-22000-000027868427.xls",
       "name": "table-1-22000-000027868427.xls",
       "originalName": false,
@@ -373,7 +373,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-23000-000028113104.xls",
+      "part": "23000",
       "path": "data/raw/housing-stock/2013/table-1-23000-000028113104.xls",
       "name": "table-1-23000-000028113104.xls",
       "originalName": false,
@@ -389,7 +389,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-24000-000027867321.xls",
+      "part": "24000",
       "path": "data/raw/housing-stock/2013/table-1-24000-000027867321.xls",
       "name": "table-1-24000-000027867321.xls",
       "originalName": false,
@@ -405,7 +405,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-25000-000027338496.xls",
+      "part": "25000",
       "path": "data/raw/housing-stock/2013/table-1-25000-000027338496.xls",
       "name": "table-1-25000-000027338496.xls",
       "originalName": false,
@@ -421,7 +421,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-26000-000027868659.xls",
+      "part": "26000",
       "path": "data/raw/housing-stock/2013/table-1-26000-000027868659.xls",
       "name": "table-1-26000-000027868659.xls",
       "originalName": false,
@@ -437,7 +437,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-27000-000028113071.xls",
+      "part": "27000",
       "path": "data/raw/housing-stock/2013/table-1-27000-000028113071.xls",
       "name": "table-1-27000-000028113071.xls",
       "originalName": false,
@@ -453,7 +453,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-28000-000028113256.xls",
+      "part": "28000",
       "path": "data/raw/housing-stock/2013/table-1-28000-000028113256.xls",
       "name": "table-1-28000-000028113256.xls",
       "originalName": false,
@@ -469,7 +469,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-29000-000027338666.xls",
+      "part": "29000",
       "path": "data/raw/housing-stock/2013/table-1-29000-000027338666.xls",
       "name": "table-1-29000-000027338666.xls",
       "originalName": false,
@@ -485,7 +485,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-30000-000027245565.xls",
+      "part": "30000",
       "path": "data/raw/housing-stock/2013/table-1-30000-000027245565.xls",
       "name": "table-1-30000-000027245565.xls",
       "originalName": false,
@@ -501,7 +501,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-31000-000027247181.xls",
+      "part": "31000",
       "path": "data/raw/housing-stock/2013/table-1-31000-000027247181.xls",
       "name": "table-1-31000-000027247181.xls",
       "originalName": false,
@@ -517,7 +517,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-32000-000027240575.xls",
+      "part": "32000",
       "path": "data/raw/housing-stock/2013/table-1-32000-000027240575.xls",
       "name": "table-1-32000-000027240575.xls",
       "originalName": false,
@@ -533,7 +533,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-33000-000027867149.xls",
+      "part": "33000",
       "path": "data/raw/housing-stock/2013/table-1-33000-000027867149.xls",
       "name": "table-1-33000-000027867149.xls",
       "originalName": false,
@@ -549,7 +549,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-34000-000027869179.xls",
+      "part": "34000",
       "path": "data/raw/housing-stock/2013/table-1-34000-000027869179.xls",
       "name": "table-1-34000-000027869179.xls",
       "originalName": false,
@@ -565,7 +565,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-35000-000027339038.xls",
+      "part": "35000",
       "path": "data/raw/housing-stock/2013/table-1-35000-000027339038.xls",
       "name": "table-1-35000-000027339038.xls",
       "originalName": false,
@@ -581,7 +581,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-36000-000027241132.xls",
+      "part": "36000",
       "path": "data/raw/housing-stock/2013/table-1-36000-000027241132.xls",
       "name": "table-1-36000-000027241132.xls",
       "originalName": false,
@@ -597,7 +597,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-37000-000027247293.xls",
+      "part": "37000",
       "path": "data/raw/housing-stock/2013/table-1-37000-000027247293.xls",
       "name": "table-1-37000-000027247293.xls",
       "originalName": false,
@@ -613,7 +613,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-38000-000027339440.xls",
+      "part": "38000",
       "path": "data/raw/housing-stock/2013/table-1-38000-000027339440.xls",
       "name": "table-1-38000-000027339440.xls",
       "originalName": false,
@@ -629,7 +629,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-39000-000027247027.xls",
+      "part": "39000",
       "path": "data/raw/housing-stock/2013/table-1-39000-000027247027.xls",
       "name": "table-1-39000-000027247027.xls",
       "originalName": false,
@@ -645,7 +645,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-40000-000028113679.xls",
+      "part": "40000",
       "path": "data/raw/housing-stock/2013/table-1-40000-000028113679.xls",
       "name": "table-1-40000-000028113679.xls",
       "originalName": false,
@@ -661,7 +661,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-41000-000027247722.xls",
+      "part": "41000",
       "path": "data/raw/housing-stock/2013/table-1-41000-000027247722.xls",
       "name": "table-1-41000-000027247722.xls",
       "originalName": false,
@@ -677,7 +677,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-42000-000027339476.xls",
+      "part": "42000",
       "path": "data/raw/housing-stock/2013/table-1-42000-000027339476.xls",
       "name": "table-1-42000-000027339476.xls",
       "originalName": false,
@@ -693,7 +693,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-43000-000027340068.xls",
+      "part": "43000",
       "path": "data/raw/housing-stock/2013/table-1-43000-000027340068.xls",
       "name": "table-1-43000-000027340068.xls",
       "originalName": false,
@@ -709,7 +709,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-44000-000027340560.xls",
+      "part": "44000",
       "path": "data/raw/housing-stock/2013/table-1-44000-000027340560.xls",
       "name": "table-1-44000-000027340560.xls",
       "originalName": false,
@@ -725,7 +725,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-45000-000027248277.xls",
+      "part": "45000",
       "path": "data/raw/housing-stock/2013/table-1-45000-000027248277.xls",
       "name": "table-1-45000-000027248277.xls",
       "originalName": false,
@@ -741,7 +741,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-46000-000027868746.xls",
+      "part": "46000",
       "path": "data/raw/housing-stock/2013/table-1-46000-000027868746.xls",
       "name": "table-1-46000-000027868746.xls",
       "originalName": false,
@@ -757,7 +757,7 @@
     },
     {
       "period": "2013",
-      "part": "table-1-47000-000027340438.xls",
+      "part": "47000",
       "path": "data/raw/housing-stock/2013/table-1-47000-000027340438.xls",
       "name": "table-1-47000-000027340438.xls",
       "originalName": false,
@@ -773,7 +773,7 @@
     },
     {
       "period": "2018",
-      "part": "2018-table-1-2.xlsx",
+      "part": "1-2",
       "path": "data/raw/housing-stock/2018-table-1-2.xlsx",
       "name": "2018-table-1-2.xlsx",
       "originalName": false,
@@ -789,7 +789,7 @@
     },
     {
       "period": "2023",
-      "part": "2023-table-1-2.xlsx",
+      "part": "1-2",
       "path": "data/raw/housing-stock/2023-table-1-2.xlsx",
       "name": "2023-table-1-2.xlsx",
       "originalName": false,

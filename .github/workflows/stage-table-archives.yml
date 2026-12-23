@@ -38,4 +38,4 @@ jobs:
           BATCH: ${{ inputs.batch }}
         run: >-
           python3 -B scripts/stage_table_archives.py --batch "$BATCH"
-          --stage b1ea3af84acaa88daedabce1d3dc43014ce0495c7db8eb50ef4c100d4fcf5c0e
+          --stage 04838fe6e26e3626c1ebd28dd00f0e2cbc989f7e2c2a10aa14c02c4463d2f501

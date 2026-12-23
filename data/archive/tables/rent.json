@@ -5,7 +5,7 @@
   "records": [
     {
       "period": "2013",
-      "part": "table-101-00000-000028504565.xls",
+      "part": "101/00000",
       "path": "data/raw/rent/construction-period/2013/table-101-00000-000028504565.xls",
       "name": "table-101-00000-000028504565.xls",
       "originalName": false,
@@ -21,7 +21,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-01000-000028109969.xls",
+      "part": "85/01000",
       "path": "data/raw/rent/construction-period/2013/table-85-01000-000028109969.xls",
       "name": "table-85-01000-000028109969.xls",
       "originalName": false,
@@ -37,7 +37,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-02000-000027334175.xls",
+      "part": "85/02000",
       "path": "data/raw/rent/construction-period/2013/table-85-02000-000027334175.xls",
       "name": "table-85-02000-000027334175.xls",
       "originalName": false,
@@ -53,7 +53,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-03000-000027243588.xls",
+      "part": "85/03000",
       "path": "data/raw/rent/construction-period/2013/table-85-03000-000027243588.xls",
       "name": "table-85-03000-000027243588.xls",
       "originalName": false,
@@ -69,7 +69,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-04000-000027243750.xls",
+      "part": "85/04000",
       "path": "data/raw/rent/construction-period/2013/table-85-04000-000027243750.xls",
       "name": "table-85-04000-000027243750.xls",
       "originalName": false,
@@ -85,7 +85,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-05000-000027334679.xls",
+      "part": "85/05000",
       "path": "data/raw/rent/construction-period/2013/table-85-05000-000027334679.xls",
       "name": "table-85-05000-000027334679.xls",
       "originalName": false,
@@ -101,7 +101,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-06000-000027245707.xls",
+      "part": "85/06000",
       "path": "data/raw/rent/construction-period/2013/table-85-06000-000027245707.xls",
       "name": "table-85-06000-000027245707.xls",
       "originalName": false,
@@ -117,7 +117,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-07000-000027243897.xls",
+      "part": "85/07000",
       "path": "data/raw/rent/construction-period/2013/table-85-07000-000027243897.xls",
       "name": "table-85-07000-000027243897.xls",
       "originalName": false,
@@ -133,7 +133,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-08000-000027865895.xls",
+      "part": "85/08000",
       "path": "data/raw/rent/construction-period/2013/table-85-08000-000027865895.xls",
       "name": "table-85-08000-000027865895.xls",
       "originalName": false,
@@ -149,7 +149,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-09000-000027335565.xls",
+      "part": "85/09000",
       "path": "data/raw/rent/construction-period/2013/table-85-09000-000027335565.xls",
       "name": "table-85-09000-000027335565.xls",
       "originalName": false,
@@ -165,7 +165,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-10000-000027866058.xls",
+      "part": "85/10000",
       "path": "data/raw/rent/construction-period/2013/table-85-10000-000027866058.xls",
       "name": "table-85-10000-000027866058.xls",
       "originalName": false,
@@ -181,7 +181,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-11000-000028110126.xls",
+      "part": "85/11000",
       "path": "data/raw/rent/construction-period/2013/table-85-11000-000028110126.xls",
       "name": "table-85-11000-000028110126.xls",
       "originalName": false,
@@ -197,7 +197,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-12000-000028110285.xls",
+      "part": "85/12000",
       "path": "data/raw/rent/construction-period/2013/table-85-12000-000028110285.xls",
       "name": "table-85-12000-000028110285.xls",
       "originalName": false,
@@ -213,7 +213,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-13000-000028110449.xls",
+      "part": "85/13000",
       "path": "data/raw/rent/construction-period/2013/table-85-13000-000028110449.xls",
       "name": "table-85-13000-000028110449.xls",
       "originalName": false,
@@ -229,7 +229,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-14000-000028110833.xls",
+      "part": "85/14000",
       "path": "data/raw/rent/construction-period/2013/table-85-14000-000028110833.xls",
       "name": "table-85-14000-000028110833.xls",
       "originalName": false,
@@ -245,7 +245,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-15000-000027866221.xls",
+      "part": "85/15000",
       "path": "data/raw/rent/construction-period/2013/table-85-15000-000027866221.xls",
       "name": "table-85-15000-000027866221.xls",
       "originalName": false,
@@ -261,7 +261,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-16000-000027245984.xls",
+      "part": "85/16000",
       "path": "data/raw/rent/construction-period/2013/table-85-16000-000027245984.xls",
       "name": "table-85-16000-000027245984.xls",
       "originalName": false,
@@ -277,7 +277,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-17000-000027246254.xls",
+      "part": "85/17000",
       "path": "data/raw/rent/construction-period/2013/table-85-17000-000027246254.xls",
       "name": "table-85-17000-000027246254.xls",
       "originalName": false,
@@ -293,7 +293,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-18000-000027240203.xls",
+      "part": "85/18000",
       "path": "data/raw/rent/construction-period/2013/table-85-18000-000027240203.xls",
       "name": "table-85-18000-000027240203.xls",
       "originalName": false,
@@ -309,7 +309,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-19000-000027246539.xls",
+      "part": "85/19000",
       "path": "data/raw/rent/construction-period/2013/table-85-19000-000027246539.xls",
       "name": "table-85-19000-000027246539.xls",
       "originalName": false,
@@ -325,7 +325,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-20000-000027866379.xls",
+      "part": "85/20000",
       "path": "data/raw/rent/construction-period/2013/table-85-20000-000027866379.xls",
       "name": "table-85-20000-000027866379.xls",
       "originalName": false,
@@ -341,7 +341,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-21000-000027866537.xls",
+      "part": "85/21000",
       "path": "data/raw/rent/construction-period/2013/table-85-21000-000027866537.xls",
       "name": "table-85-21000-000027866537.xls",
       "originalName": false,
@@ -357,7 +357,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-22000-000027866912.xls",
+      "part": "85/22000",
       "path": "data/raw/rent/construction-period/2013/table-85-22000-000027866912.xls",
       "name": "table-85-22000-000027866912.xls",
       "originalName": false,
@@ -373,7 +373,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-23000-000028110978.xls",
+      "part": "85/23000",
       "path": "data/raw/rent/construction-period/2013/table-85-23000-000028110978.xls",
       "name": "table-85-23000-000028110978.xls",
       "originalName": false,
@@ -389,7 +389,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-24000-000027867065.xls",
+      "part": "85/24000",
       "path": "data/raw/rent/construction-period/2013/table-85-24000-000027867065.xls",
       "name": "table-85-24000-000027867065.xls",
       "originalName": false,
@@ -405,7 +405,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-25000-000027338587.xls",
+      "part": "85/25000",
       "path": "data/raw/rent/construction-period/2013/table-85-25000-000027338587.xls",
       "name": "table-85-25000-000027338587.xls",
       "originalName": false,
@@ -421,7 +421,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-26000-000027867235.xls",
+      "part": "85/26000",
       "path": "data/raw/rent/construction-period/2013/table-85-26000-000027867235.xls",
       "name": "table-85-26000-000027867235.xls",
       "originalName": false,
@@ -437,7 +437,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-27000-000028111156.xls",
+      "part": "85/27000",
       "path": "data/raw/rent/construction-period/2013/table-85-27000-000028111156.xls",
       "name": "table-85-27000-000028111156.xls",
       "originalName": false,
@@ -453,7 +453,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-28000-000028111321.xls",
+      "part": "85/28000",
       "path": "data/raw/rent/construction-period/2013/table-85-28000-000028111321.xls",
       "name": "table-85-28000-000028111321.xls",
       "originalName": false,
@@ -469,7 +469,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-29000-000027338851.xls",
+      "part": "85/29000",
       "path": "data/raw/rent/construction-period/2013/table-85-29000-000027338851.xls",
       "name": "table-85-29000-000027338851.xls",
       "originalName": false,
@@ -485,7 +485,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-30000-000027246819.xls",
+      "part": "85/30000",
       "path": "data/raw/rent/construction-period/2013/table-85-30000-000027246819.xls",
       "name": "table-85-30000-000027246819.xls",
       "originalName": false,
@@ -501,7 +501,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-31000-000027247102.xls",
+      "part": "85/31000",
       "path": "data/raw/rent/construction-period/2013/table-85-31000-000027247102.xls",
       "name": "table-85-31000-000027247102.xls",
       "originalName": false,
@@ -517,7 +517,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-32000-000027240346.xls",
+      "part": "85/32000",
       "path": "data/raw/rent/construction-period/2013/table-85-32000-000027240346.xls",
       "name": "table-85-32000-000027240346.xls",
       "originalName": false,
@@ -533,7 +533,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-33000-000027867405.xls",
+      "part": "85/33000",
       "path": "data/raw/rent/construction-period/2013/table-85-33000-000027867405.xls",
       "name": "table-85-33000-000027867405.xls",
       "originalName": false,
@@ -549,7 +549,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-34000-000027867567.xls",
+      "part": "85/34000",
       "path": "data/raw/rent/construction-period/2013/table-85-34000-000027867567.xls",
       "name": "table-85-34000-000027867567.xls",
       "originalName": false,
@@ -565,7 +565,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-35000-000027339132.xls",
+      "part": "85/35000",
       "path": "data/raw/rent/construction-period/2013/table-85-35000-000027339132.xls",
       "name": "table-85-35000-000027339132.xls",
       "originalName": false,
@@ -581,7 +581,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-36000-000027240501.xls",
+      "part": "85/36000",
       "path": "data/raw/rent/construction-period/2013/table-85-36000-000027240501.xls",
       "name": "table-85-36000-000027240501.xls",
       "originalName": false,
@@ -597,7 +597,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-37000-000027247382.xls",
+      "part": "85/37000",
       "path": "data/raw/rent/construction-period/2013/table-85-37000-000027247382.xls",
       "name": "table-85-37000-000027247382.xls",
       "originalName": false,
@@ -613,7 +613,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-38000-000027339630.xls",
+      "part": "85/38000",
       "path": "data/raw/rent/construction-period/2013/table-85-38000-000027339630.xls",
       "name": "table-85-38000-000027339630.xls",
       "originalName": false,
@@ -629,7 +629,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-39000-000027247643.xls",
+      "part": "85/39000",
       "path": "data/raw/rent/construction-period/2013/table-85-39000-000027247643.xls",
       "name": "table-85-39000-000027247643.xls",
       "originalName": false,
@@ -645,7 +645,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-40000-000028111479.xls",
+      "part": "85/40000",
       "path": "data/raw/rent/construction-period/2013/table-85-40000-000028111479.xls",
       "name": "table-85-40000-000028111479.xls",
       "originalName": false,
@@ -661,7 +661,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-41000-000027247925.xls",
+      "part": "85/41000",
       "path": "data/raw/rent/construction-period/2013/table-85-41000-000027247925.xls",
       "name": "table-85-41000-000027247925.xls",
       "originalName": false,
@@ -677,7 +677,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-42000-000027339893.xls",
+      "part": "85/42000",
       "path": "data/raw/rent/construction-period/2013/table-85-42000-000027339893.xls",
       "name": "table-85-42000-000027339893.xls",
       "originalName": false,
@@ -693,7 +693,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-43000-000027340142.xls",
+      "part": "85/43000",
       "path": "data/raw/rent/construction-period/2013/table-85-43000-000027340142.xls",
       "name": "table-85-43000-000027340142.xls",
       "originalName": false,
@@ -709,7 +709,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-44000-000027340647.xls",
+      "part": "85/44000",
       "path": "data/raw/rent/construction-period/2013/table-85-44000-000027340647.xls",
       "name": "table-85-44000-000027340647.xls",
       "originalName": false,
@@ -725,7 +725,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-45000-000027248198.xls",
+      "part": "85/45000",
       "path": "data/raw/rent/construction-period/2013/table-85-45000-000027248198.xls",
       "name": "table-85-45000-000027248198.xls",
       "originalName": false,
@@ -741,7 +741,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-46000-000027867728.xls",
+      "part": "85/46000",
       "path": "data/raw/rent/construction-period/2013/table-85-46000-000027867728.xls",
       "name": "table-85-46000-000027867728.xls",
       "originalName": false,
@@ -757,7 +757,7 @@
     },
     {
       "period": "2013",
-      "part": "table-85-47000-000027340910.xls",
+      "part": "85/47000",
       "path": "data/raw/rent/construction-period/2013/table-85-47000-000027340910.xls",
       "name": "table-85-47000-000027340910.xls",
       "originalName": false,
@@ -773,7 +773,7 @@
     },
     {
       "period": "2018",
-      "part": "2018-table-108-2-rent-per-tatami.xlsx",
+      "part": "108-2",
       "path": "data/raw/rent/construction-period/2018-table-108-2-rent-per-tatami.xlsx",
       "name": "2018-table-108-2-rent-per-tatami.xlsx",
       "originalName": false,
@@ -792,7 +792,7 @@
     },
     {
       "period": "2023",
-      "part": "2023-table-107-2-rent-per-tatami.xlsx",
+      "part": "107-2",
       "path": "data/raw/rent/construction-period/2023-table-107-2-rent-per-tatami.xlsx",
       "name": "2023-table-107-2-rent-per-tatami.xlsx",
       "originalName": false,

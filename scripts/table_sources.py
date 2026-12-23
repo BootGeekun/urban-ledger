@@ -131,7 +131,11 @@ def entries(source, folder, doc):
     else:
         for item in first(doc, "archives", "sources"):
             period = item.get("year") or doc.get("year") or doc["referenceDate"][:4]
-            yield item, period, item["archive"], None
+            # The file kind and download ID may change without creating a new statistical table.
+            fields = (item.get("tableNumber", doc.get("tableNumber")), item.get("part"),
+                      item.get("prefectureCode"), item.get("areaCode"))
+            part = "/".join(str(field) for field in fields if field is not None)
+            yield item, period, part, None
 
 
 def manifest_paths(source):

@@ -5,7 +5,7 @@
   "records": [
     {
       "period": "2015",
-      "part": "2015-table-1.csv",
+      "part": "1",
       "path": "data/raw/census-daytime/2015-table-1.csv",
       "name": "2015-table-1.csv",
       "originalName": false,
@@ -24,7 +24,7 @@
     },
     {
       "period": "2020",
-      "part": "2020-table-1-1.xlsx",
+      "part": "1-1",
       "path": "data/raw/census-daytime/2020-table-1-1.xlsx",
       "name": "2020-table-1-1.xlsx",
       "originalName": false,

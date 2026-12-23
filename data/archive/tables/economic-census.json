@@ -5,7 +5,7 @@
   "records": [
     {
       "period": "2021",
-      "part": "table-1-1.xlsx",
+      "part": "1-1",
       "path": "data/raw/economic-census/2021/table-1-1.xlsx",
       "name": "table-1-1.xlsx",
       "originalName": false,
@@ -24,7 +24,7 @@
     },
     {
       "period": "2021",
-      "part": "table-9-1A.xlsx",
+      "part": "9-1A",
       "path": "data/raw/economic-census/2021/table-9-1A.xlsx",
       "name": "table-9-1A.xlsx",
       "originalName": false,
@@ -43,7 +43,7 @@
     },
     {
       "period": "2021",
-      "part": "table-9-1B.xlsx",
+      "part": "9-1B",
       "path": "data/raw/economic-census/2021/table-9-1B.xlsx",
       "name": "table-9-1B.xlsx",
       "originalName": false,

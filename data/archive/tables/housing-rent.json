@@ -5,7 +5,7 @@
   "records": [
     {
       "period": "2013",
-      "part": "table-113-00000-000028504577.xls",
+      "part": "113/00000",
       "path": "data/raw/housing-rent/2013-geographies/table-113-00000-000028504577.xls",
       "name": "table-113-00000-000028504577.xls",
       "originalName": false,
@@ -21,7 +21,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-01000-000028109980.xls",
+      "part": "96/01000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-01000-000028109980.xls",
       "name": "table-96-01000-000028109980.xls",
       "originalName": false,
@@ -37,7 +37,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-02000-000027334186.xls",
+      "part": "96/02000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-02000-000027334186.xls",
       "name": "table-96-02000-000027334186.xls",
       "originalName": false,
@@ -53,7 +53,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-03000-000027243599.xls",
+      "part": "96/03000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-03000-000027243599.xls",
       "name": "table-96-03000-000027243599.xls",
       "originalName": false,
@@ -69,7 +69,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-04000-000027243761.xls",
+      "part": "96/04000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-04000-000027243761.xls",
       "name": "table-96-04000-000027243761.xls",
       "originalName": false,
@@ -85,7 +85,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-05000-000027334690.xls",
+      "part": "96/05000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-05000-000027334690.xls",
       "name": "table-96-05000-000027334690.xls",
       "originalName": false,
@@ -101,7 +101,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-06000-000027245718.xls",
+      "part": "96/06000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-06000-000027245718.xls",
       "name": "table-96-06000-000027245718.xls",
       "originalName": false,
@@ -117,7 +117,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-07000-000027243908.xls",
+      "part": "96/07000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-07000-000027243908.xls",
       "name": "table-96-07000-000027243908.xls",
       "originalName": false,
@@ -133,7 +133,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-08000-000027865906.xls",
+      "part": "96/08000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-08000-000027865906.xls",
       "name": "table-96-08000-000027865906.xls",
       "originalName": false,
@@ -149,7 +149,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-09000-000027335576.xls",
+      "part": "96/09000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-09000-000027335576.xls",
       "name": "table-96-09000-000027335576.xls",
       "originalName": false,
@@ -165,7 +165,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-10000-000027866069.xls",
+      "part": "96/10000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-10000-000027866069.xls",
       "name": "table-96-10000-000027866069.xls",
       "originalName": false,
@@ -181,7 +181,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-11000-000028110137.xls",
+      "part": "96/11000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-11000-000028110137.xls",
       "name": "table-96-11000-000028110137.xls",
       "originalName": false,
@@ -197,7 +197,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-12000-000028110296.xls",
+      "part": "96/12000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-12000-000028110296.xls",
       "name": "table-96-12000-000028110296.xls",
       "originalName": false,
@@ -213,7 +213,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-13000-000028110460.xls",
+      "part": "96/13000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-13000-000028110460.xls",
       "name": "table-96-13000-000028110460.xls",
       "originalName": false,
@@ -229,7 +229,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-14000-000028110844.xls",
+      "part": "96/14000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-14000-000028110844.xls",
       "name": "table-96-14000-000028110844.xls",
       "originalName": false,
@@ -245,7 +245,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-15000-000027866232.xls",
+      "part": "96/15000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-15000-000027866232.xls",
       "name": "table-96-15000-000027866232.xls",
       "originalName": false,
@@ -261,7 +261,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-16000-000027245995.xls",
+      "part": "96/16000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-16000-000027245995.xls",
       "name": "table-96-16000-000027245995.xls",
       "originalName": false,
@@ -277,7 +277,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-17000-000027246265.xls",
+      "part": "96/17000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-17000-000027246265.xls",
       "name": "table-96-17000-000027246265.xls",
       "originalName": false,
@@ -293,7 +293,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-18000-000027240214.xls",
+      "part": "96/18000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-18000-000027240214.xls",
       "name": "table-96-18000-000027240214.xls",
       "originalName": false,
@@ -309,7 +309,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-19000-000027246550.xls",
+      "part": "96/19000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-19000-000027246550.xls",
       "name": "table-96-19000-000027246550.xls",
       "originalName": false,
@@ -325,7 +325,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-20000-000027866390.xls",
+      "part": "96/20000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-20000-000027866390.xls",
       "name": "table-96-20000-000027866390.xls",
       "originalName": false,
@@ -341,7 +341,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-21000-000027866548.xls",
+      "part": "96/21000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-21000-000027866548.xls",
       "name": "table-96-21000-000027866548.xls",
       "originalName": false,
@@ -357,7 +357,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-22000-000027866923.xls",
+      "part": "96/22000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-22000-000027866923.xls",
       "name": "table-96-22000-000027866923.xls",
       "originalName": false,
@@ -373,7 +373,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-23000-000028110989.xls",
+      "part": "96/23000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-23000-000028110989.xls",
       "name": "table-96-23000-000028110989.xls",
       "originalName": false,
@@ -389,7 +389,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-24000-000027867076.xls",
+      "part": "96/24000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-24000-000027867076.xls",
       "name": "table-96-24000-000027867076.xls",
       "originalName": false,
@@ -405,7 +405,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-25000-000027338598.xls",
+      "part": "96/25000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-25000-000027338598.xls",
       "name": "table-96-25000-000027338598.xls",
       "originalName": false,
@@ -421,7 +421,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-26000-000027867246.xls",
+      "part": "96/26000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-26000-000027867246.xls",
       "name": "table-96-26000-000027867246.xls",
       "originalName": false,
@@ -437,7 +437,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-27000-000028111167.xls",
+      "part": "96/27000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-27000-000028111167.xls",
       "name": "table-96-27000-000028111167.xls",
       "originalName": false,
@@ -453,7 +453,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-28000-000028111332.xls",
+      "part": "96/28000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-28000-000028111332.xls",
       "name": "table-96-28000-000028111332.xls",
       "originalName": false,
@@ -469,7 +469,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-29000-000027338862.xls",
+      "part": "96/29000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-29000-000027338862.xls",
       "name": "table-96-29000-000027338862.xls",
       "originalName": false,
@@ -485,7 +485,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-30000-000027246830.xls",
+      "part": "96/30000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-30000-000027246830.xls",
       "name": "table-96-30000-000027246830.xls",
       "originalName": false,
@@ -501,7 +501,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-31000-000027247113.xls",
+      "part": "96/31000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-31000-000027247113.xls",
       "name": "table-96-31000-000027247113.xls",
       "originalName": false,
@@ -517,7 +517,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-32000-000027240357.xls",
+      "part": "96/32000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-32000-000027240357.xls",
       "name": "table-96-32000-000027240357.xls",
       "originalName": false,
@@ -533,7 +533,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-33000-000027867416.xls",
+      "part": "96/33000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-33000-000027867416.xls",
       "name": "table-96-33000-000027867416.xls",
       "originalName": false,
@@ -549,7 +549,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-34000-000027867578.xls",
+      "part": "96/34000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-34000-000027867578.xls",
       "name": "table-96-34000-000027867578.xls",
       "originalName": false,
@@ -565,7 +565,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-35000-000027339143.xls",
+      "part": "96/35000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-35000-000027339143.xls",
       "name": "table-96-35000-000027339143.xls",
       "originalName": false,
@@ -581,7 +581,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-36000-000027240512.xls",
+      "part": "96/36000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-36000-000027240512.xls",
       "name": "table-96-36000-000027240512.xls",
       "originalName": false,
@@ -597,7 +597,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-37000-000027247393.xls",
+      "part": "96/37000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-37000-000027247393.xls",
       "name": "table-96-37000-000027247393.xls",
       "originalName": false,
@@ -613,7 +613,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-38000-000027339641.xls",
+      "part": "96/38000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-38000-000027339641.xls",
       "name": "table-96-38000-000027339641.xls",
       "originalName": false,
@@ -629,7 +629,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-39000-000027247654.xls",
+      "part": "96/39000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-39000-000027247654.xls",
       "name": "table-96-39000-000027247654.xls",
       "originalName": false,
@@ -645,7 +645,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-40000-000028111490.xls",
+      "part": "96/40000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-40000-000028111490.xls",
       "name": "table-96-40000-000028111490.xls",
       "originalName": false,
@@ -661,7 +661,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-41000-000027247936.xls",
+      "part": "96/41000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-41000-000027247936.xls",
       "name": "table-96-41000-000027247936.xls",
       "originalName": false,
@@ -677,7 +677,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-42000-000027339904.xls",
+      "part": "96/42000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-42000-000027339904.xls",
       "name": "table-96-42000-000027339904.xls",
       "originalName": false,
@@ -693,7 +693,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-43000-000027340153.xls",
+      "part": "96/43000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-43000-000027340153.xls",
       "name": "table-96-43000-000027340153.xls",
       "originalName": false,
@@ -709,7 +709,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-44000-000027340658.xls",
+      "part": "96/44000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-44000-000027340658.xls",
       "name": "table-96-44000-000027340658.xls",
       "originalName": false,
@@ -725,7 +725,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-45000-000027248209.xls",
+      "part": "96/45000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-45000-000027248209.xls",
       "name": "table-96-45000-000027248209.xls",
       "originalName": false,
@@ -741,7 +741,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-46000-000027867739.xls",
+      "part": "96/46000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-46000-000027867739.xls",
       "name": "table-96-46000-000027867739.xls",
       "originalName": false,
@@ -757,7 +757,7 @@
     },
     {
       "period": "2013",
-      "part": "table-96-47000-000027340921.xls",
+      "part": "96/47000",
       "path": "data/raw/housing-rent/2013-geographies/table-96-47000-000027340921.xls",
       "name": "table-96-47000-000027340921.xls",
       "originalName": false,
@@ -773,7 +773,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-01-000028111643.xls",
+      "part": "84/01",
       "path": "data/raw/housing-rent/2013/table-84-01-000028111643.xls",
       "name": "table-84-01-000028111643.xls",
       "originalName": false,
@@ -789,7 +789,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-02-000027334567.xls",
+      "part": "84/02",
       "path": "data/raw/housing-rent/2013/table-84-02-000027334567.xls",
       "name": "table-84-02-000027334567.xls",
       "originalName": false,
@@ -805,7 +805,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-03-000027244059.xls",
+      "part": "84/03",
       "path": "data/raw/housing-rent/2013/table-84-03-000027244059.xls",
       "name": "table-84-03-000027244059.xls",
       "originalName": false,
@@ -821,7 +821,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-04-000027244171.xls",
+      "part": "84/04",
       "path": "data/raw/housing-rent/2013/table-84-04-000027244171.xls",
       "name": "table-84-04-000027244171.xls",
       "originalName": false,
@@ -837,7 +837,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-05-000027334849.xls",
+      "part": "84/05",
       "path": "data/raw/housing-rent/2013/table-84-05-000027334849.xls",
       "name": "table-84-05-000027334849.xls",
       "originalName": false,
@@ -853,7 +853,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-06-000027245869.xls",
+      "part": "84/06",
       "path": "data/raw/housing-rent/2013/table-84-06-000027245869.xls",
       "name": "table-84-06-000027245869.xls",
       "originalName": false,
@@ -869,7 +869,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-07-000027244283.xls",
+      "part": "84/07",
       "path": "data/raw/housing-rent/2013/table-84-07-000027244283.xls",
       "name": "table-84-07-000027244283.xls",
       "originalName": false,
@@ -885,7 +885,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-08-000027868089.xls",
+      "part": "84/08",
       "path": "data/raw/housing-rent/2013/table-84-08-000027868089.xls",
       "name": "table-84-08-000027868089.xls",
       "originalName": false,
@@ -901,7 +901,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-09-000027335722.xls",
+      "part": "84/09",
       "path": "data/raw/housing-rent/2013/table-84-09-000027335722.xls",
       "name": "table-84-09-000027335722.xls",
       "originalName": false,
@@ -917,7 +917,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-10-000027868206.xls",
+      "part": "84/10",
       "path": "data/raw/housing-rent/2013/table-84-10-000027868206.xls",
       "name": "table-84-10-000027868206.xls",
       "originalName": false,
@@ -933,7 +933,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-11-000028111755.xls",
+      "part": "84/11",
       "path": "data/raw/housing-rent/2013/table-84-11-000028111755.xls",
       "name": "table-84-11-000028111755.xls",
       "originalName": false,
@@ -949,7 +949,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-12-000028112064.xls",
+      "part": "84/12",
       "path": "data/raw/housing-rent/2013/table-84-12-000028112064.xls",
       "name": "table-84-12-000028112064.xls",
       "originalName": false,
@@ -965,7 +965,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-13-000028112181.xls",
+      "part": "84/13",
       "path": "data/raw/housing-rent/2013/table-84-13-000028112181.xls",
       "name": "table-84-13-000028112181.xls",
       "originalName": false,
@@ -981,7 +981,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-14-000028112713.xls",
+      "part": "84/14",
       "path": "data/raw/housing-rent/2013/table-84-14-000028112713.xls",
       "name": "table-84-14-000028112713.xls",
       "originalName": false,
@@ -997,7 +997,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-15-000027868301.xls",
+      "part": "84/15",
       "path": "data/raw/housing-rent/2013/table-84-15-000027868301.xls",
       "name": "table-84-15-000027868301.xls",
       "originalName": false,
@@ -1013,7 +1013,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-16-000027246141.xls",
+      "part": "84/16",
       "path": "data/raw/housing-rent/2013/table-84-16-000027246141.xls",
       "name": "table-84-16-000027246141.xls",
       "originalName": false,
@@ -1029,7 +1029,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-17-000027246426.xls",
+      "part": "84/17",
       "path": "data/raw/housing-rent/2013/table-84-17-000027246426.xls",
       "name": "table-84-17-000027246426.xls",
       "originalName": false,
@@ -1045,7 +1045,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-18-000027240997.xls",
+      "part": "84/18",
       "path": "data/raw/housing-rent/2013/table-84-18-000027240997.xls",
       "name": "table-84-18-000027240997.xls",
       "originalName": false,
@@ -1061,7 +1061,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-19-000027246696.xls",
+      "part": "84/19",
       "path": "data/raw/housing-rent/2013/table-84-19-000027246696.xls",
       "name": "table-84-19-000027246696.xls",
       "originalName": false,
@@ -1077,7 +1077,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-20-000027868398.xls",
+      "part": "84/20",
       "path": "data/raw/housing-rent/2013/table-84-20-000027868398.xls",
       "name": "table-84-20-000027868398.xls",
       "originalName": false,
@@ -1093,7 +1093,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-21-000027868509.xls",
+      "part": "84/21",
       "path": "data/raw/housing-rent/2013/table-84-21-000027868509.xls",
       "name": "table-84-21-000027868509.xls",
       "originalName": false,
@@ -1109,7 +1109,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-22-000027868630.xls",
+      "part": "84/22",
       "path": "data/raw/housing-rent/2013/table-84-22-000027868630.xls",
       "name": "table-84-22-000027868630.xls",
       "originalName": false,
@@ -1125,7 +1125,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-23-000028113227.xls",
+      "part": "84/23",
       "path": "data/raw/housing-rent/2013/table-84-23-000028113227.xls",
       "name": "table-84-23-000028113227.xls",
       "originalName": false,
@@ -1141,7 +1141,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-24-000027868824.xls",
+      "part": "84/24",
       "path": "data/raw/housing-rent/2013/table-84-24-000027868824.xls",
       "name": "table-84-24-000027868824.xls",
       "originalName": false,
@@ -1157,7 +1157,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-25-000027338739.xls",
+      "part": "84/25",
       "path": "data/raw/housing-rent/2013/table-84-25-000027338739.xls",
       "name": "table-84-25-000027338739.xls",
       "originalName": false,
@@ -1173,7 +1173,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-26-000027868942.xls",
+      "part": "84/26",
       "path": "data/raw/housing-rent/2013/table-84-26-000027868942.xls",
       "name": "table-84-26-000027868942.xls",
       "originalName": false,
@@ -1189,7 +1189,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-27-000028113354.xls",
+      "part": "84/27",
       "path": "data/raw/housing-rent/2013/table-84-27-000028113354.xls",
       "name": "table-84-27-000028113354.xls",
       "originalName": false,
@@ -1205,7 +1205,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-28-000028113459.xls",
+      "part": "84/28",
       "path": "data/raw/housing-rent/2013/table-84-28-000028113459.xls",
       "name": "table-84-28-000028113459.xls",
       "originalName": false,
@@ -1221,7 +1221,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-29-000027339009.xls",
+      "part": "84/29",
       "path": "data/raw/housing-rent/2013/table-84-29-000027339009.xls",
       "name": "table-84-29-000027339009.xls",
       "originalName": false,
@@ -1237,7 +1237,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-30-000027246988.xls",
+      "part": "84/30",
       "path": "data/raw/housing-rent/2013/table-84-30-000027246988.xls",
       "name": "table-84-30-000027246988.xls",
       "originalName": false,
@@ -1253,7 +1253,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-31-000027247264.xls",
+      "part": "84/31",
       "path": "data/raw/housing-rent/2013/table-84-31-000027247264.xls",
       "name": "table-84-31-000027247264.xls",
       "originalName": false,
@@ -1269,7 +1269,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-32-000027241098.xls",
+      "part": "84/32",
       "path": "data/raw/housing-rent/2013/table-84-32-000027241098.xls",
       "name": "table-84-32-000027241098.xls",
       "originalName": false,
@@ -1285,7 +1285,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-33-000027869272.xls",
+      "part": "84/33",
       "path": "data/raw/housing-rent/2013/table-84-33-000027869272.xls",
       "name": "table-84-33-000027869272.xls",
       "originalName": false,
@@ -1301,7 +1301,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-34-000027869382.xls",
+      "part": "84/34",
       "path": "data/raw/housing-rent/2013/table-84-34-000027869382.xls",
       "name": "table-84-34-000027869382.xls",
       "originalName": false,
@@ -1317,7 +1317,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-35-000027339281.xls",
+      "part": "84/35",
       "path": "data/raw/housing-rent/2013/table-84-35-000027339281.xls",
       "name": "table-84-35-000027339281.xls",
       "originalName": false,
@@ -1333,7 +1333,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-36-000027241215.xls",
+      "part": "84/36",
       "path": "data/raw/housing-rent/2013/table-84-36-000027241215.xls",
       "name": "table-84-36-000027241215.xls",
       "originalName": false,
@@ -1349,7 +1349,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-37-000027247536.xls",
+      "part": "84/37",
       "path": "data/raw/housing-rent/2013/table-84-37-000027247536.xls",
       "name": "table-84-37-000027247536.xls",
       "originalName": false,
@@ -1365,7 +1365,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-38-000027339783.xls",
+      "part": "84/38",
       "path": "data/raw/housing-rent/2013/table-84-38-000027339783.xls",
       "name": "table-84-38-000027339783.xls",
       "originalName": false,
@@ -1381,7 +1381,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-39-000027247810.xls",
+      "part": "84/39",
       "path": "data/raw/housing-rent/2013/table-84-39-000027247810.xls",
       "name": "table-84-39-000027247810.xls",
       "originalName": false,
@@ -1397,7 +1397,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-40-000028113802.xls",
+      "part": "84/40",
       "path": "data/raw/housing-rent/2013/table-84-40-000028113802.xls",
       "name": "table-84-40-000028113802.xls",
       "originalName": false,
@@ -1413,7 +1413,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-41-000027248085.xls",
+      "part": "84/41",
       "path": "data/raw/housing-rent/2013/table-84-41-000027248085.xls",
       "name": "table-84-41-000027248085.xls",
       "originalName": false,
@@ -1429,7 +1429,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-42-000027340039.xls",
+      "part": "84/42",
       "path": "data/raw/housing-rent/2013/table-84-42-000027340039.xls",
       "name": "table-84-42-000027340039.xls",
       "originalName": false,
@@ -1445,7 +1445,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-43-000027340531.xls",
+      "part": "84/43",
       "path": "data/raw/housing-rent/2013/table-84-43-000027340531.xls",
       "name": "table-84-43-000027340531.xls",
       "originalName": false,
@@ -1461,7 +1461,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-44-000027340803.xls",
+      "part": "84/44",
       "path": "data/raw/housing-rent/2013/table-84-44-000027340803.xls",
       "name": "table-84-44-000027340803.xls",
       "originalName": false,
@@ -1477,7 +1477,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-45-000027248360.xls",
+      "part": "84/45",
       "path": "data/raw/housing-rent/2013/table-84-45-000027248360.xls",
       "name": "table-84-45-000027248360.xls",
       "originalName": false,
@@ -1493,7 +1493,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-46-000027869489.xls",
+      "part": "84/46",
       "path": "data/raw/housing-rent/2013/table-84-46-000027869489.xls",
       "name": "table-84-46-000027869489.xls",
       "originalName": false,
@@ -1509,7 +1509,7 @@
     },
     {
       "period": "2013",
-      "part": "table-84-47-000027341061.xls",
+      "part": "84/47",
       "path": "data/raw/housing-rent/2013/table-84-47-000027341061.xls",
       "name": "table-84-47-000027341061.xls",
       "originalName": false,
@@ -1525,7 +1525,7 @@
     },
     {
       "period": "2018",
-      "part": "2018-table-131.xlsx",
+      "part": "131",
       "path": "data/raw/housing-rent/2018-table-131.xlsx",
       "name": "2018-table-131.xlsx",
       "originalName": false,
@@ -1541,7 +1541,7 @@
     },
     {
       "period": "2023",
-      "part": "2023-table-130.xlsx",
+      "part": "130",
       "path": "data/raw/housing-rent/2023-table-130.xlsx",
       "name": "2023-table-130.xlsx",
       "originalName": false,
