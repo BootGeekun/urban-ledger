@@ -191,6 +191,10 @@ class StandardRoadCollectionTest(unittest.TestCase):
             self.assertEqual(history_index["verification"]["wards"][north]["source"],
                              active["verification"]["wards"][north]["source"])
             self.assertEqual(source["wards"][north]["path"], f"{annual.ARCHIVE}/2024/51.pdf")
+            for ref in (source["guide"], *source["wards"].values()):
+                self.assertEqual(ref["url"], "https://github.com/BootGeekun/urban-ledger/releases/download/"
+                                 f"raw-road-values/{ref['sha256']}.pdf")
+            self.assertNotIn("url", source["manifest"])
             for ref in (source["manifest"], source["guide"], *source["wards"].values()):
                 self.assertEqual(sha256((stage / ref["path"]).read_bytes()).hexdigest(), ref["sha256"])
             self.assertNotEqual(source["wards"][north]["sha256"], active["verification"]["wards"][north]["sourceSha256"])

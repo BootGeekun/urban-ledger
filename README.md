@@ -1,8 +1,8 @@
 # urban-ledger
 
-「街模様」で街の変化を時系列で読むための公開データ集です。地域別のJSONは `data/published/`、全国の加工CSVは `data/derived/` にあります。地価2系列の全国ZIPと22系列のExcel・CSVは[GitHub Releases](https://github.com/BootGeekun/urban-ledger/releases)に保管しています。原本目録、統計表の抜粋、その他の原本は `data/raw/` にあります。
+「街模様」で街の変化を時系列で読むための公開データ集です。地域別のJSONは `data/published/`、全国の加工CSVは `data/derived/` にあります。地価・駅の全国ZIP、統計表のExcel・CSV、大阪市の標準宅地と医療費助成のPDFは[GitHub Releases](https://github.com/BootGeekun/urban-ledger/releases)に保管しています。原本目録、統計表の抜粋、その他の原本は `data/raw/` にあります。
 
-公開データの閲覧だけなら原本の取得は不要です。再集計するときは、下記の各手順で必要な原本を復元します。[原本の保管先と復元手順](docs/raw-storage.md)で、調査ごとの保管単位、出典、利用条件、採用した版を確認できます。
+公開データの閲覧だけなら原本の取得は不要です。再集計するときは、下記の各手順で必要な原本を復元します。復元コマンドの `--install` を省くと、取得前に対象と転送予定量を確認できます。[原本の保管先と復元手順](docs/raw-storage.md)で、調査ごとの保管単位、出典、利用条件、採用した版を確認できます。
 
 [子育て・学校と人口の変化](docs/family-services.md)では、保育・学童・学校・医療費助成の対象地域、基準日、未掲載や計画改定の扱いを説明します。
 
@@ -46,7 +46,9 @@
 
 ## 地価公示
 
-地価の原本は国土交通省「国土数値情報（地価公示データ）」です。2007〜2018年の原本・加工データには国土数値情報の「商用可」の利用条件、2019年以降にはCC BY 4.0が適用されます。市区町村別集計と地域別JSONは街模様が作成しました。[出典](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html)・[旧版の利用条件](https://nlftp.mlit.go.jp/ksj/other/agreement_01.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)・[過去年の目録](data/raw/land-prices/historical/manifest.json)・[近年の目録](data/raw/land-prices/manifest.json)
+地価の原本は国土交通省「国土数値情報（地価公示データ）」です。2007〜2018年の原本・加工データには国土数値情報の「商用可」の利用条件、2019年以降にはCC BY 4.0が適用されます。市区町村別集計と地域別JSONは街模様が作成しました。[出典](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html)・[旧約款「商用可」](https://nlftp.mlit.go.jp/ksj/other/agreement_02.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)・[過去年の目録](data/raw/land-prices/historical/manifest.json)・[近年の目録](data/raw/land-prices/manifest.json)
+
+過去年の原本目録と公開目録には、収集時の利用条件へのリンク（`agreement_01.html`）が残っています。2007〜2018年の再利用時は上記の旧約款と[年別の利用条件](docs/land-sources.md)をご確認ください。
 
 2007〜2026年の全国一括L01を使用し、各年1月1日の公示価格を市区町村・区コードと用途コードごとに集計します。公開用の地域別JSONは `areaCode` と `annual` を持ちます。各年次行には `year`、`useCode`、`pointCount`（正の価格が掲載された標準地の件数）、`medianYenPerM2`（その価格の中央値、円/㎡）が入ります。中央の2価格の平均に端数があれば0.5円単位で保持します。[最新版の目録](data/published/land-prices/current.json)
 
@@ -54,8 +56,8 @@
 
 ```sh
 python3 -B scripts/land_restore.py --series L01 --install
-python scripts/publish_land_prices.py --through 2025 --output /tmp/land-prices-2025
-python scripts/publish_land_prices.py --through 2026
+python3 -B scripts/publish_land_prices.py --through 2025 --output /tmp/land-prices-2025
+python3 -B scripts/publish_land_prices.py --through 2026
 ```
 
 標準ライブラリのみを使い、保管済みZIPのサイズ・SHA-256・行数を照合してオフラインで再生成できます。地域ファイルはローカルでは `areas/<5桁コード>.json` に保存し、`current.json` には出典、年別の利用条件、原本の照合結果、地域ファイルのSHA-256と配信用の `versions/<版>/<5桁コード>.json` を載せます。
@@ -73,6 +75,9 @@ python scripts/publish_land_prices.py --through 2026
 直近5年より前に公示価格がある地点では、同じ地域ファイルの地点に `earlierHistory` が入ります。`firstYear` は最新年版原本に価格が収録された最初の年です。`pricesYenPerM2` と `historyChanges` はその年から `years[0]` の前年まで1年ずつ並び、価格と属性移動の位置が一致します。1983年の属性移動は原本に欄がないため `null` です。これは過去の各年版を束ねた完全な地点台帳ではなく、最新年版原本に残る地点について同じ原本から読み取れる履歴です。2026年版では最長1983〜2026年、`earlierHistory` は24,461地点、1983年の価格があるものは3,365地点、そのうち1983〜2026年の44年すべてに価格があるものは3,309地点です。[標準地の目録](data/published/land-points/current.json)
 
 ```sh
+year=$(python3 -c 'import json, sys; print(max(row["year"] for row in json.load(sys.stdin)["archives"]))' \
+  < data/raw/land-prices/manifest.json)
+python3 -B scripts/land_restore.py --series L01 --year "$year" --install
 python3 -B scripts/publish_land_points.py --output /tmp/land-points
 ```
 
@@ -95,12 +100,14 @@ python3 -B scripts/publish_land_points.py --output /tmp/land-points
 `index.json` の検索行は `[駅コード, 駅名の位置, グループコード, 事業者の位置, 路線の位置, 最新収録年度の状態の位置]` です。数値の駅・グループコードは6桁に戻し、位置は `names`、`operators`、`lines`、`statuses` の0始まりの添字として使います。駅コードの先頭4桁に対応する `shards/<4桁>.json` に、事業者・路線別の年度系列と原表備考があります。コードは `current.json` の版と組にして扱い、目録に記録したSHA-256で索引と年度系列を検証します。公表値0と欠測を区別し、別路線計上や駅なしも年度別に記録します。
 
 ```sh
+python3 -B scripts/table_restore.py --prepare station-passengers --install
 python3 -B scripts/publish_station_directory.py --output /tmp/station-directory
 ```
 
 S12の新年度・採用版の訂正では、全国索引・既存2駅・標準地周辺駅を同じZIPから生成し、同じレビュー用PRに差分を含めます。
 
 ```sh
+python3 -B scripts/table_restore.py --prepare station-passengers --install
 python3 -B scripts/publish_station_passengers.py
 python3 -B scripts/publish_land_station_context.py
 ```
@@ -132,6 +139,8 @@ python3 -B scripts/publish_station_land_areas.py --output /tmp/station-land-area
 検索用の `catalog.json` には地域コード・名称・別表記・分類・親地域・初年と終年を記録します。名称は総務省の2024年1月1日版コード一覧と浜松市の改正一覧を参照し、該当コードがない場合はL01の最終掲載年の調査上の名称を採用します。各項目の `nameSource` は総務省コード一覧（`mic_code_list`）、国土交通省調査の表記（`mlit_survey`）、e-Statの東京都特別区部（`estat_special_ward_area`）を区別します。初年と終年の間に欠測年があり得るため、実際の掲載年・用途は地域別 `annual` を参照してください。目録の `catalog` にはカタログのファイル名とSHA-256を掲載します。[地域カタログ](data/published/land-rollups/catalog.json)・[総務省のコード一覧](https://www.soumu.go.jp/denshijiti/code.html)・[利用条件](https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html)
 
 ```sh
+# 平均値と前年比の集計には2007年から指定年までの全ZIPを使用
+python3 -B scripts/land_restore.py --series L01 --install
 python3 -B scripts/publish_land_rollups.py --through 2026
 ```
 
@@ -318,6 +327,7 @@ python3 scripts/publish_census_rental_tenure.py --verify
 公表値は事業者の資料に基づく1日当たりの乗降客数で、算出基準は事業者によって異なります。自治体などが公表する乗車のみの人員とは指標が異なります。標準ライブラリのみで原本のサイズ・SHA-256を確認し、オフラインで再生成できます。[地域別目録](data/published/station-passengers/current.json)
 
 ```sh
+python3 -B scripts/table_restore.py --prepare station-passengers --install
 python3 -B scripts/publish_station_passengers.py --output /tmp/station-passengers
 ```
 
@@ -422,6 +432,7 @@ python3 -B scripts/check_urban_redevelopment_sources.py --district-plans-compari
 初回に保存した版は2026年4月までで、同月分の公式公表日は2026年11月30日です。最新の対象月と公表日は保存原本目録を参照してください。東京都・愛知県・大阪府は2007年4月から、その他は2008年4月からです。東京都の2007年4月～2008年3月分の追加出典は（公社）東京都不動産鑑定士協会です。愛知県・大阪府の追加出典注記が対象とする2006年11月以前には、マンションの指数はありません。新しい対象月の公表予定と、保存済みの対象月は別です。[公式の4月公表資料](https://www.mlit.go.jp/totikensangyo/content/002048358.pdf)・[保存原本目録](data/raw/residential-condo-price-index/manifest.json)・[国土交通省の利用条件](https://www.mlit.go.jp/link.html)
 
 ```sh
+python3 -B scripts/table_restore.py --prepare residential-condo-price-index --install
 python3 -B scripts/publish_residential_condo_price_index.py --verify
 python3 -B scripts/publish_residential_condo_price_index.py --check-source
 ```
@@ -441,8 +452,11 @@ python3 -B scripts/publish_residential_condo_price_index.py --check-source
 用途別の `sameSiteChange` は、前年7月1日から当年7月1日までの比較地点数 `pointCount` と、公表対前年変動率（%）の中央値 `medianPercent` です。選定状況1・2のうち、前年に選定され、当年と同じ用途で両年の価格が正の基準地が対象です。基準地番号変更は原本の前年番号を使います。比較地点が0の場合の率は `null` で、比較結果の0%は数値の0です。原本の公表率は小数1桁で、偶数地点の中央値は小数2桁を取ることがあります。各年の価格中央値はそれぞれの掲載地点で計算し、変動率の中央値は継続した地点の公表率から計算します。対象期間・単位・原典のフィールドは公開目録の `sameSiteChange` にあります。[製品仕様書](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf)
 
 ```sh
-python3 -B scripts/table_restore.py --prepare prefecture-land-price-survey --install
-python3 -B scripts/land_restore.py --series L02 --install
+# 採用年の地価調査と、その年の住民基本台帳を復元
+year=$(python3 -c 'import json, sys; print(json.load(sys.stdin)["year"])' \
+  < data/raw/prefecture-land-price-survey/manifest.json)
+python3 -B scripts/table_restore.py --checks prefecture-land-price-survey --install
+python3 -B scripts/land_restore.py --series L02 --year "$year" --install
 python3 -B scripts/publish_prefecture_land_price_survey.py --verify
 python3 -B scripts/publish_prefecture_land_price_survey.py --output /tmp/prefecture-land-price-survey
 ```

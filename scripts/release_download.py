@@ -85,7 +85,17 @@ def fetch(batch, requests, *, client=None):
 
     client = client or GitHub()
     confirm(requests, client)
+    # Revised snapshots can refer to the same immutable bytes in several directories.
+    unique, copies = {}, []
+    for request in requests:
+        target, data, row = request
+        first = unique.setdefault((target, data, row["assetId"]), request)
+        if first is not request:
+            copies.append((data, first[2]["path"], row["path"]))
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for _ in pool.map(get_file, requests):
+        for _ in pool.map(get_file, unique.values()):
             pass
+    for data, original, duplicate in copies:
+        with (batch / original).open("rb") as stream, (batch / duplicate).open("xb") as out:
+            data.copy(stream, out)
     confirm(requests, client)

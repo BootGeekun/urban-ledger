@@ -1,7 +1,8 @@
-"""Append-only receipts for reviewed Excel and CSV originals in GitHub Releases."""
+"""Append-only receipts for reviewed statistical originals in GitHub Releases."""
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import datetime, timezone
 from hashlib import sha256
 import lzma
 from pathlib import Path
@@ -11,7 +12,7 @@ import zlib
 from land_archive import ARCHIVE, LAND, grouping, read
 from land_sources import check, digest, safe_file
 from release_assets import Blob, Target
-from table_sources import TABLES, adopted, ledger, table_path, valid_origin
+from table_sources import MEDICAL, ROADS, STATIONS, TABLES, adapter, adopted, ledger, table_path, valid_origin
 
 
 CREDITS = Path("docs/table-sources")
@@ -46,7 +47,11 @@ def slot(row):
 
 def label(source, row):
     title = TABLES[source][0]
-    if source == "family-childcare":
+    if source == ROADS:
+        from osaka_city_retail import WARD_CODES
+        wards = {code: name for name, code in WARD_CODES.items()}
+        title = "大阪市・標準宅地・" + wards.get(row["part"], row["part"])
+    elif source == "family-childcare":
         title = "保育・" + row["part"]
     elif source == "land-transaction-counts" and row["part"].startswith("references/"):
         title += "・照合用"
@@ -54,15 +59,31 @@ def label(source, row):
     return f"{row['period']}/{title}/{row['name']}" + ("" if seq == 1 else f"|r{seq}")
 
 
+def check_verified_at(value):
+    check(isinstance(value, str), "missing table verification time")
+    seen = datetime.fromisoformat(value)
+    check(seen.tzinfo == timezone.utc and seen.isoformat() == value and seen <= datetime.now(timezone.utc),
+          "invalid table verification time")
+
+
 def validate(source, row):
+    # Existing receipts predate this field. Never backfill an acquisition date
+    # from a migration, a release upload or a later verification.
+    if "verifiedAt" in row:
+        check_verified_at(row["verifiedAt"])
     path, name = row["path"], row["name"]
     check(table_path(path) and path.startswith(f"data/raw/{source}/")
           and re.fullmatch(r"[A-Za-z0-9_./-]+", path)
           and Path(path).as_posix() == path and ".." not in Path(path).parts,
           "unsafe archive path")
+    accept = {STATIONS: (".zip",), ROADS: (".pdf",), MEDICAL: (".pdf",)}.get(source, (".xls", ".xlsx", ".csv"))
+    if module := adapter(source):
+        check(TABLES[source][1] == module.TERMS, "unexpected terms")
+        if hasattr(module, "validate"):
+            module.validate(row)
     check(re.fullmatch(r"(?:19|20)[0-9]{2}(?:-(?:0[1-9]|1[0-2]))?", row["period"])
           and isinstance(row["part"], str) and name.isprintable()
-          and not re.search(r"[/\\|]", name) and name.lower().endswith((".xls", ".xlsx", ".csv"))
+          and not re.search(r"[/\\|]", name) and name.lower().endswith(accept)
           and len(label(source, row)) <= 250 and valid_origin(source, row["url"]),
           f"unexpected table metadata for {source}")
     data = blob(row)
@@ -109,11 +130,20 @@ def validate_ledger(source, tag, doc):
 
 def reconcile(source, doc, items):
     """A retained old edition may survive the adoption of a newer one."""
+    if module := adapter(source):
+        return module.reconcile(doc, items)
     by_file = {(r["path"], r["sourceSha256"]): r for r in doc["records"]}
     for path, item in items.items():
         row = by_file.get((path, item["sourceSha256"]))
         check(row and slot(row) == slot(item) and row["sourceBytes"] == item["sourceBytes"],
               f"missing or unrelated receipt for {path}")
+
+
+def local_reader(root):
+    def load(path):
+        return read(root, path)
+    load.exists = lambda path: (root / path).exists()
+    return load
 
 
 def inventory(root):
@@ -122,7 +152,7 @@ def inventory(root):
     for source, target in mapping.items():
         doc = read(root, ledger(source))
         validate_ledger(source, target.tag, doc)
-        items = adopted(source, lambda path: read(root, path))
+        items = adopted(source, local_reader(root))
         reconcile(source, doc, items)
         for row in doc["records"]:
             data, number = blob(row), row["assetId"]

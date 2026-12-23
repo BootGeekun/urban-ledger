@@ -1,9 +1,10 @@
 """Rehearse discovery → read-only validation → publisher → future restore in a disposable Git."""
-from contextlib import chdir, redirect_stdout
+from contextlib import chdir, redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
 import io
 import os
+import runpy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -105,6 +106,40 @@ class UpdatedTable(unittest.TestCase):
         with patch.dict(os.environ, env), patch.object(updates, "ROOT", self.root), patch.object(updates, "GitHub", client):
             return updates.finalize(SOURCE, self.tree, self.paths, git, sha)
 
+    def test_cli_recognizes_the_imported_publishers_transport_failure(self):
+        # Reproduce running source_update_pr.py as a script while the table
+        # publisher also imports it as a module. Retry classification survives.
+        self.prepare()
+        self.verify()
+        cli = runpy.run_path(str(ROOT / "scripts/source_update_pr.py"))
+        args = ["source_update_pr.py", "publish", "--source", SOURCE, "--revision", "review",
+                "--base", self.base, "--patch", str(self.patch)]
+        errors = io.StringIO()
+        with (
+            patch.dict(os.environ, GITHUB_REPOSITORY=self.target.repository, BASE_BRANCH="main"),
+            patch("sys.argv", args),
+            patch.object(cli["Review"], "publish", side_effect=lambda *_: self.finalize()),
+            patch.object(updates, "append", side_effect=OSError("sensitive URL")),
+            redirect_stderr(errors),
+        ):
+            with self.assertRaises(SystemExit) as exit_status:
+                cli["main"]()
+        self.assertEqual(exit_status.exception.code, 75)
+        self.assertIn("can be retried", errors.getvalue())
+        self.assertNotIn("sensitive URL", errors.getvalue())
+        self.assertFalse(self.server.writes)
+
+    def test_invalid_verification_times_stop_before_upload(self):
+        self.prepare()
+        self.verify()
+        receipt = self.folder / "verified.json"
+        checked = archive.read(self.folder, Path("verified.json"))
+        for value in (None, "2030-09-01", "2026-03-04T09:00:00+09:00", "2999-01-01T00:00:00+00:00"):
+            receipt.write_bytes(json_bytes(checked | {"verifiedAt": value}))
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.finalize()
+        self.assertFalse(self.server.writes)
+
     def test_replaced_filename_previous_edition_restorable_and_no_binaries_in_commit(self):
         self.prepare()
         self.verify()
@@ -125,6 +160,9 @@ class UpdatedTable(unittest.TestCase):
         read = proposal.reader(updated, git)
         receipts = read(ledger(SOURCE))
         self.assertEqual(receipts["records"][:1], self.receipts["records"])
+        checked = archive.read(self.folder, Path("verified.json"))
+        self.assertEqual(receipts["records"][1]["verifiedAt"], checked["verifiedAt"])
+        self.assertEqual(receipts["records"][1]["retrieved"], checked["records"][0]["retrieved"])
         items = adopted(SOURCE, read)
         archive.reconcile(SOURCE, receipts, items)
         store(self.root, self.archived.with_name("manifest.json"), json_bytes(workbook(self.old)))

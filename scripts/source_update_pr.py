@@ -17,7 +17,7 @@ from observatory.views import EXPOSED
 from annual_property_paths import permitted as annual_path
 from land_sources import SERIES as LAND_SERIES
 from table_sources import TABLES, table_path
-from source_update_errors import ManualReview
+from source_update_errors import ManualReview, RetryableUpdateError, UpdateError
 from source_registry import (
     ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS,
 )
@@ -81,7 +81,7 @@ SOURCE_INPUTS = {
         *LAND_REVIEW_INPUTS, "data/archive/L01.json", "data/archive/groups.json", "docs/land-sources.md",
         "data/reference/land-prices/area-names.json", "data/raw/appraisal-roads/",
         "data/raw/station-passengers/manifest.json",
-        ":(glob)data/raw/station-passengers/S12-??_GML.zip",
+        "data/archive/tables/station-passengers.json", "scripts/station_archive.py",
         "data/published/station-directory/current.json",
         "data/published/station-directory/index.json",
     ),
@@ -94,6 +94,7 @@ SOURCE_INPUTS = {
 TABLE_UPDATES = frozenset(TABLES).intersection(SOURCE_PATHS)
 TABLE_REVIEW_INPUTS = (
     "scripts/table_sources.py", "scripts/table_archive.py", "scripts/table_restore.py",
+    "scripts/road_archive.py", "scripts/station_archive.py",
     "scripts/table_updates.py", "scripts/table_proposal.py", "scripts/release_download.py",
     "scripts/market_download.py", "scripts/release_assets.py",
     "scripts/land_archive.py", "scripts/land_sources.py", "data/archive/groups.json",
@@ -198,7 +199,7 @@ SOURCE_MODULES = {
                     "prepare_retail_rent_update"),
 }
 COMMON_REVIEW_INPUTS = (
-    "scripts/table_sources.py", "scripts/land_sources.py",
+    "scripts/table_registry.py", "scripts/table_sources.py", "scripts/land_sources.py",
     "scripts/release_calendar.py",
     ".github/workflows/update-source.yml",
     ".github/workflows/verify-public-data.yml",
@@ -310,14 +311,6 @@ L02_METADATA = re.compile(
 )
 
 
-class UpdateError(Exception):
-    pass
-
-
-class RetryableUpdateError(UpdateError):
-    pass
-
-
 def retryable_remote_error(command, detail):
     if command == "gh":
         if re.search(r"^gh: .*\(HTTP (?:408|429|500|502|503|504)\)$", detail, re.M):
@@ -381,14 +374,18 @@ def patch_tree(source, base, patch):
 
 
 def validate_paths(source, base, tree, *, allow_receipt=False):
-    raw = git("diff-tree", "--raw", "--no-commit-id", "--no-renames", "-r", "-z", base, tree)
+    raw = git("diff-tree", "--raw", "--no-abbrev", "--no-commit-id", "--no-renames", "-r", "-z", base, tree)
     if not raw:
         raise UpdateError("The data patch is empty")
     entries = iter(raw.rstrip(b"\0").split(b"\0"))
     paths = []
+    originals, outputs = set(), set()
     for info, path in zip(entries, entries):
-        old_mode, new_mode, *_ = info.removeprefix(b":").split()
+        old_mode, new_mode, _, blob, _ = info.removeprefix(b":").split()
         decoded = os.fsdecode(path)
+        if source in TABLE_UPDATES and new_mode == b"100644":
+            # Compare Git objects, including a binary also staged under a JSON filename.
+            (originals if table_path(decoded) else outputs).add(blob)
         if source in TABLE_UPDATES and allow_receipt:
             if table_path(decoded):
                 raise UpdateError(f"Raw workbooks must not enter a review branch: {decoded!r}")
@@ -431,7 +428,9 @@ def validate_paths(source, base, tree, *, allow_receipt=False):
             raise UpdateError(f"Unexpected housing starts update path: {decoded!r}")
         if source == "station-passengers":
             can_delete = STATION_SHARD.fullmatch(decoded)
-            if not STATION_PATH.fullmatch(decoded) or (new_mode == b"000000" and not can_delete):
+            retained = decoded.startswith("data/raw/station-passengers/revisions/")
+            if (not STATION_PATH.fullmatch(decoded) or (new_mode == b"000000" and not can_delete)
+                    or (retained and old_mode != b"000000")):
                 raise UpdateError(f"Unexpected S12 update path: {decoded!r}")
         if source == "resident-registry" and (new_mode == b"000000" or not REGISTRY_PATH.fullmatch(decoded)):
             raise UpdateError(f"Unexpected resident registry update path: {decoded!r}")
@@ -494,6 +493,8 @@ def validate_paths(source, base, tree, *, allow_receipt=False):
                 or (new_mode == b"000000" and not STATION_SHARD.fullmatch(decoded))):
             raise UpdateError(f"Unexpected station land areas update path: {decoded!r}")
         paths.append(decoded)
+    if originals & outputs:
+        raise UpdateError("A raw original was also copied into a non-archive path")
     return paths
 
 

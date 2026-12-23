@@ -1,4 +1,4 @@
-"""Compare all nine public inventories with the receipts in a trusted checkout. Metadata GETs only."""
+"""Compare the public inventories with the receipts in a trusted checkout. Metadata GETs only."""
 import argparse
 from collections import defaultdict
 import os

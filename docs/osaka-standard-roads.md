@@ -17,6 +17,7 @@
 Popplerの `pdftotext` とPython標準ライブラリを使う。既存のUbuntu CIは `pdftotext` がなければ `poppler-utils` をインストールする。公開用JSONは出典に再アクセスせず再生成できる。
 
 ```sh
+python3 -B scripts/table_restore.py --source osaka-standard-roads --install
 python3 -B scripts/publish_osaka_standard_roads.py
 python3 -B scripts/publish_osaka_standard_roads.py --verify
 python3 -B -m unittest discover -s tests -p test_osaka_standard_roads.py
@@ -30,11 +31,11 @@ python3 -B -m unittest discover -s tests -p test_osaka_standard_roads.py
 
 変更を検知した回は全原本を検証し、更新案の作成時にも公式一覧と各PDFを再取得して候補のSHA-256に一致することを確認する。年度の資料を待っている間は直近の公開版を維持する。掲載リンクの不足、異なる年度列の混在、一時的な通信障害は再確認の対象になる。ライセンス、URLの形式、表の見出し、単位が想定から変わったときは人が確認する。個別取得には `python3 -B scripts/fetch_osaka_standard_roads.py --output /path/to/new-snapshot` を使える。
 
-更新ごとの原本は `data/raw/osaka-standard-roads/revisions/{基準年度}/{版のSHA-256}/` に保存する。管理表に市の一覧のURL・更新日・取得日・SHA-256と各PDFの出典を記録する。原本ルートの `current.json` が現行版と確定済みの過去の基準年度版を指定する。最初の `2024/` と過去の更新版はそのまま保管する。
+更新ごとの原本は[同じRelease](https://github.com/BootGeekun/urban-ledger/releases/tag/raw-road-values)に追記し、手元では `data/raw/osaka-standard-roads/revisions/{基準年度}/{版のSHA-256}/` に復元する。管理表に市の一覧のURL・更新日・取得日・SHA-256と各PDFの出典を記録する。原本ルートの `current.json` が現行版と確定済みの過去の基準年度版を指定する。最初の `2024/` と過去の更新版はそのまま保管する。
 
 基準年度は3年ごとに替わり、修正率の列は基準年度内で順次追加される。新しい基準年度の切替案は、同じ様式と全区の揃いを検証できる場合に作成し、公開前に人が確認する。前の基準年度の公開JSONは `data/published/osaka-standard-roads/history/{基準年度}/` に保存する。年度ごとのデータはそれぞれの基準年度版で参照できる。地点番号・地番が同じ場合も、基準年度間の地点の継続性は個別に確認する。
 
-市の同じURLに新しい原表が掲載された場合も、履歴の `current.json` から当時の原表を参照できる。`archive.manifest`、`archive.guide`、`archive.wards[区コード]` に、保管した管理表とPDFのリポジトリ相対パスおよびSHA-256を記録する。
+市の同じURLに新しい原表が掲載された場合も、履歴の `current.json` から当時の原表を参照できる。`archive.manifest.path` はGitに残す管理表のパス。`archive.guide` と `archive.wards[区コード]` には復元後の相対パス `path`、Releaseから直接取得できる `url`、原本の `sha256` を記録する。
 
 ## 公開ファイル
 

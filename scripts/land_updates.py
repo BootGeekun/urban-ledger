@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import land_archive as archive
 from land_sources import ROOT, SERIES, check, digest, manifests, safe_file
 from release_assets import GitHub, MAX_ASSETS, Release
-from source_update_errors import ManualReview, RetrySource, fail
+from source_update_errors import ManualReview, RetrySource, archive_transport, fail
 
 
 def changes(root, series, proposed):
@@ -132,7 +132,8 @@ def finalize(source, tree, git, sha):
         return GitHub(token=os.environ["GH_TOKEN"], permit=permission)
 
     folder = Path(os.environ["RUNNER_TEMP"]) / "verified-land"
-    doc = append(ROOT, series, wanted, tree, folder, client)
+    with archive_transport():
+        doc = append(ROOT, series, wanted, tree, folder, client)
     if not doc:
         return tree
     path = archive.ARCHIVE / f"{series}.json"

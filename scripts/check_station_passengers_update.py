@@ -12,7 +12,8 @@ from check_land_prices_update import (
 )
 from publish_station_passengers import DATA, DATASET
 from publish_retail_rent import json_bytes
-from source_update_errors import ManualReview, TRANSPORT_ERRORS, fail, source_transport, validate_source
+from release_calendar import publication_due
+from source_update_errors import ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source
 
 
 RAW = DATA / "raw" / DATASET
@@ -127,6 +128,9 @@ def check(raw=RAW, *, fetch=None, head=None):
         latest = max(monitored)
         if latest > accepted_year + 1 or revised.keys() - monitored.keys():
             raise ManualReview(f"S12 timeline requires review: accepted through {accepted_year}, latest {latest}")
+        if (any(not publication_due(day) for day in announced.values())
+                or any(not publication_due(n["publishedOn"]) for notices in revised.values() for n in notices)):
+            raise RetrySource("S12 announcement or correction has a future publication date")
         catalogs = {year: pool.submit(fetch, catalog_url(year)) for year in {accepted_year, latest}}
         headers = {year: pool.submit(head, archive_url(year)) for year in monitored}
         for year in sorted(catalogs):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import lzma
@@ -11,21 +12,23 @@ import time
 from land_sources import check, unique
 from market_download import fetch_document
 from publish_retail_rent import json_bytes
+from release_calendar import publication_due
 from source_update_errors import ManualReview, RetrySource, source_transport
 import table_archive as archive
-from table_sources import CATALOGUE_ONLY, adopted, manifest_paths, table_path
+from table_sources import CATALOGUE_ONLY, MEDICAL, PRICE, STATIONS, adapter, adopted, manifest_paths, table_path
 
 
 RESIDENTS = {"resident-ages", "resident-registry"}
-CATALOGUES = CATALOGUE_ONLY - {"family-schools"}
-MARKETS = {"existing-home-sales-volume", "condo-transactions"}
+CATALOGUES = CATALOGUE_ONLY - {"family-schools", STATIONS}
+MARKETS = {"existing-home-sales-volume", "condo-transactions", PRICE}
 PROPERTY = {"property-assessments", "property-tax-receipts"}
-FAMILY = {"family-childcare", "family-schools"}
+FAMILY = {"family-childcare", "family-schools", MEDICAL}
 
 
 def reader(tree, git):
     def read(path):
         return json.loads(git("cat-file", "blob", f"{tree}:{path}"), object_pairs_hook=unique)
+    read.exists = lambda path: bool(git("ls-tree", "-z", tree, "--", str(path)))
     return read
 
 
@@ -38,7 +41,12 @@ def proposed(source, doc, before, after):
     """Compare the most recent edition for every logical table, even on metadata-only patches."""
     archive.reconcile(source, doc, before)
     old, new = current(before), current(after)
-    check(old.keys() <= new.keys(), "a statistical table was withdrawn")
+    if source == PRICE:
+        # This rolling manifest names just the current workbook. Keep its older
+        # receipts in the ledger and never silently roll the reference month back.
+        check(len(before) == len(after) == 1 and min(old) <= min(new), "housing price month regressed")
+    else:
+        check(old.keys() <= new.keys(), "a statistical table was withdrawn")
     versions = Counter(archive.slot(row) for row in doc["records"])
     known = {(archive.slot(row), row["sourceSha256"]) for row in doc["records"]}
     additions = []
@@ -78,6 +86,12 @@ def retained_copies(source, changes, before_doc, read):
 def changes(root, source, tree, paths, git):
     doc = archive.read(root, archive.ledger(source))
     archive.validate_ledger(source, archive.targets(root)[source].tag, doc)
+    if module := adapter(source):
+        rows, originals = module.changes(root, tree, paths, git, doc)
+        check({p for p in paths if table_path(p)} == set(originals), "unexpected archived input")
+        for row in rows:
+            archive.validate(source, row)
+        return rows, sorted(originals)
     read = reader(tree, git)
     before = adopted(source, lambda p: archive.read(root, p))
     after = adopted(source, read)
@@ -164,14 +178,18 @@ def market_checks(source, candidate, before, manifest, rows, revision):
           "unexpected workbook count or reference month")
     size = rows[0]["bytes"] if rows else before["archiveBytes"]
     expected = before | candidate | {"archiveBytes": size}
-    if source == "condo-transactions":
-        from publish_condo_transactions import archive_filename
+    if source == PRICE:
+        check(publication_due(candidate["releasedOn"]), "future residential price publication")
+        expected["file"] = f"residential-{month}-{digest[:12]}.xlsx"
     else:
-        from publish_existing_home_sales_volume import archive_filename
-    expected["file"] = archive_filename(candidate)
-    if changed:
-        prior = {key: before[key] for key in ARCHIVE_KEYS}
-        expected["history"] = [*before["history"], prior]
+        if source == "condo-transactions":
+            from publish_condo_transactions import archive_filename
+        else:
+            from publish_existing_home_sales_volume import archive_filename
+        expected["file"] = archive_filename(candidate)
+        if changed:
+            prior = {key: before[key] for key in ARCHIVE_KEYS}
+            expected["history"] = [*before["history"], prior]
     check(json_bytes(manifest) == json_bytes(expected), "unexpected market price manifest")
     if rows:
         item = adopted(source, lambda _: expected)[rows[0]["path"]]
@@ -199,11 +217,11 @@ def authorizations(source, plan, manifest, rows, *, before=None):
         listing = manifest["discovery"]
         check(listing["links"] == [o["url"] for o in originals], "unexpected family survey originals")
         evidence = {"source": source, "discovery": listing}
-        if source == "family-childcare":
+        if source in ("family-childcare", MEDICAL):
             evidence["sha256"] = [r["sha256"] for r in originals]
         check(sha256(json_bytes(evidence)).hexdigest() == plan["revision"] == manifest["revision"],
               "family survey is not the checked edition")
-        if source == "family-childcare":
+        if source in ("family-childcare", MEDICAL):
             return []
         # e-Stat can revise the notice without changing the table ID or the workbook.
         # Re-read the affected URLs even when the patch only updates the catalogue.
@@ -256,4 +274,7 @@ def verify_files(source, rows, read_again, tree, git, folder, *, fetch=fetch_doc
         if source == "housing-starts" and row in rows:
             packed = lzma.compress(original, format=lzma.FORMAT_XZ, preset=6, check=lzma.CHECK_CRC64)
             check(packed == (folder / archive.blob(row).name).read_bytes(), "unexpected housing workbook compression")
-    (folder / "verified.json").write_bytes(json_bytes(dict(source=source, tree=tree, records=rows)))
+    # This is the trusted verification time, which can be later than the
+    # original download if a validated patch was reused.
+    result = dict(source=source, tree=tree, records=rows, verifiedAt=datetime.now(timezone.utc).isoformat())
+    (folder / "verified.json").write_bytes(json_bytes(result))

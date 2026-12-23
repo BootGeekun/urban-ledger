@@ -66,6 +66,9 @@ def describe(before, after):
         "years": after["years"],
         "baseYearChange": base_change,
         "siteUpdatedOn": after["siteUpdatedOn"],
+        # Pin the page bytes only when a semantic change already exists. A
+        # layout-only edit must not trigger a new publication on its own.
+        "listingSha256": after["listingSha256"],
         "listingDateChanged": before["siteUpdatedOn"] != after["siteUpdatedOn"],
         "changedUrls": [name for name in (GUIDE, *WARDS) if old[name]["url"] != new[name]["url"]],
         "changedPdfs": [name for name in (GUIDE, *WARDS) if old[name]["sha256"] != new[name]["sha256"]],

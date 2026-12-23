@@ -66,7 +66,7 @@
 Python 3.12と `pdftotext` が必要です。最初の復元後はオフラインで検査できます。月次の公開処理だけを実行する場合は、採用済みの目録と正規化済みのデータを使うので、Excelの復元は不要です。
 
 ```sh
-python3 -B scripts/table_restore.py --source family-childcare --source family-schools --install
+python3 -B scripts/table_restore.py --source family-childcare --source family-schools --source family-medical-aid --install
 for name in family-childcare family-schools family-after-school family-medical-aid
 do
   python3 -B scripts/update_family_source.py --offline --source "$name" || exit 1

@@ -244,7 +244,9 @@ def historical_archive(raw_dir, relative, metadata):
     prefix = f"data/raw/{DATASET}/{relative}"
 
     def pdf(entry):
-        return {"path": f"{prefix}/{entry['file']}", "sha256": entry["sha256"]}
+        digest = entry["sha256"]
+        url = f"https://github.com/BootGeekun/urban-ledger/releases/download/raw-road-values/{digest}.pdf"
+        return {"path": f"{prefix}/{entry['file']}", "sha256": digest, "url": url}
 
     return {
         "manifest": {

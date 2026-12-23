@@ -410,10 +410,12 @@ jobs:
           python3 -B scripts/land_restore.py --prepare "$SOURCE" --plan "$RUNNER_TEMP/source-plan/plan.json"
           --install --github-token
       - name: Restore statistical tables for this collection
-        if: needs.check.outputs.table_plan != '' || inputs.source == 'prefecture-land-price-survey'
+        if: needs.check.outputs.table_plan != '' || inputs.source == 'prefecture-land-price-survey' || inputs.source == 'land-prices'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B scripts/table_restore.py --prepare "$SOURCE" --install --github-token
+        run: >-
+          python3 -B scripts/table_restore.py --prepare "$SOURCE" --plan "$RUNNER_TEMP/source-plan/plan.json"
+          --install --github-token
       - name: Prepare the source update
         id: prepare
         env:

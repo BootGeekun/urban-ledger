@@ -1,7 +1,7 @@
 """Publication cadence in JST. A temporary window is a hint, never a retry override."""
 
 from calendar import monthrange
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 JST = timezone(timedelta(hours=9))
 LIVE = 13
@@ -31,6 +31,12 @@ ONE_OFF = {
         (datetime(2027, 1, 22, 9, tzinfo=JST), 2),  # small-area migration, 2025 census
     ),
 }
+
+
+def publication_due(day):
+    """A planned publication is eligible only from its stated day in Japan."""
+    published = date.fromisoformat(day)
+    return published.isoformat() == day and published <= datetime.now(JST).date()
 
 
 def deadline(source, hours, checked, now):

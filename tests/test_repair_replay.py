@@ -41,15 +41,23 @@ class Preparation(unittest.TestCase):
                 self.assertEqual(len(self.collect(source, stage, False)), 1)
                 check, restore, prepare = self.collect(source, stage, True)
                 self.assertIn("check_resident_registry_update.py", check)
-                self.assertEqual(restore, ["scripts/table_restore.py", "--prepare", source, "--install"])
+                self.assertEqual(restore, ["scripts/table_restore.py", "--prepare", source, "--plan",
+                                                str(self.folder / "plan.json"), "--install"])
                 self.assertIn("prepare_resident_registry_update.py", prepare)
         self.assertEqual(len(self.collect(source, "check", True)), 1)
+
+    def test_station_plan_controls_whether_a_zip_is_needed(self):
+        source = "station-passengers"
+        self.assertEqual(len(self.collect(source, "prepare", False)), 1)
+        _, restore, _ = self.collect(source, "prepare", True)
+        self.assertEqual(restore, ["scripts/table_restore.py", "--prepare", source, "--plan",
+                                   str(self.folder / "plan.json"), "--install"])
 
     def test_l02_preparation_needs_both_the_registry_and_the_land_archive(self):
         source = "prefecture-land-price-survey"
         _, *inputs, _ = self.collect(source, "prepare", True)
         self.assertCountEqual(inputs, [
-            ["scripts/table_restore.py", "--prepare", source, "--install"],
+            ["scripts/table_restore.py", "--prepare", source, "--plan", str(self.folder / "plan.json"), "--install"],
             ["scripts/land_restore.py", "--prepare", source, "--plan", str(self.folder / "plan.json"), "--install"],
         ])
 

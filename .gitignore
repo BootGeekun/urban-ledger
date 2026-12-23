@@ -36,3 +36,7 @@ __pycache__/
 /data/raw/resident-registry/**/*.xlsx
 /data/raw/urban-district-plans/**/*.xls
 /data/raw/urban-redevelopment/**/*.xls
+/data/raw/station-passengers/**/S12-??_GML.zip
+/data/raw/osaka-standard-roads/**/*.pdf
+/data/raw/residential-condo-price-index/**/*.xlsx
+/data/raw/family-medical-aid/originals/*.pdf

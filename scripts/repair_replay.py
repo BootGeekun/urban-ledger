@@ -244,7 +244,7 @@ def collect(case, folder, packet=""):
                     return None
                 path = folder / "plan.json"
                 path.write_bytes(execution.stdout)
-                restore(folder, "table_restore", "--prepare", source)
+                restore(folder, "table_restore", "--prepare", source, "--plan", str(path))
                 if source in LAND_SERIES or source == "appraisal-roads":
                     restore(folder, "land_restore", "--prepare", source, "--plan", str(path))
                 elif source == "station-passengers" and case.stage == "rebuild":
