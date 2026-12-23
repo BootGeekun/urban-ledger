@@ -18,10 +18,12 @@
 
 ## 原本と再生成
 
-[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)に基づき、出典と加工したことを明示します。 [原本目録](../data/raw/economic-census/2021/manifest.json)に、公式配布URL、取得時刻、バイト数とSHA-256を収録しています。原本3ファイルを保持しているため、再生成と検証は通信なしで実行できます。Pythonの依存は他の収集処理と共通の `lxml` です。
+[e-Stat利用規約](https://www.e-stat.go.jp/terms-of-use)に基づき、出典と加工したことを明示します。 [原本目録](../data/raw/economic-census/2021/manifest.json)に、公式配布URL、取得時刻、バイト数とSHA-256を収録しています。[GitHub Releasesから原本3ファイルを復元](raw-storage.md)した後は、再生成と検証を通信なしで実行できます。Pythonの依存は他の収集処理と共通の `lxml` です。
 
 ```sh
-python3 -B scripts/publish_economic_census.py --output /tmp/economic-census
+python3 -B scripts/table_restore.py --source economic-census --install
+work=$(mktemp -d)
+python3 -B scripts/publish_economic_census.py --output "$work/economic-census"
 python3 -B scripts/publish_economic_census.py --verify
 python3 -B -m unittest discover -s tests -p test_economic_census.py
 ```

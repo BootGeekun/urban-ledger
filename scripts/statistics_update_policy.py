@@ -7,8 +7,11 @@ from math import isfinite
 import re
 
 from extract_retail_rent import NO_COVERAGE, PRICE, coverage_ranges, read_table
-from publish_existing_home_sales_volume import ARCHIVE_KEYS
+from publish_condo_transactions import archive_filename as transactions_filename
+from publish_existing_home_sales_volume import ARCHIVE_KEYS, archive_filename as volume_filename
+from publish_land_transaction_counts import check_edition as check_land_edition
 from publish_property_assessments import MEASURES as LAND_MEASURES
+import publish_property_tax_receipts as receipts
 from publish_residential_condo_price_index import SERIES
 from release_calendar import JST
 from observatory.catalog import FEEDS
@@ -17,8 +20,10 @@ from observatory.editions import revision_id, validate as validate_observations
 from observatory.inputs import digest as observation_digest
 from source_registry import REGIONAL_REINS, REINS_REPORTS
 from source_update_pr import (
-    LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, VOLUME, UpdateError, git, validate_paths,
+    LAND_COUNTS, REINS, REGIONAL_MARKETS, SHA, SOURCE_PATHS, TABLE_UPDATES, VOLUME, UpdateError, git, validate_paths,
 )
+from table_archive import blob, ledger, reconcile, validate_ledger
+from table_sources import adopted
 
 
 RENT = "retail-rent"
@@ -70,6 +75,55 @@ def check_value(before, after, limit):
 
 def modified_paths(*paths):
     return dict.fromkeys(paths, "M")
+
+
+def table_changes(source, base, head, changes):
+    """Translate verified receipt additions into the workbook paths the source policies expect."""
+    path = ledger(source).as_posix()
+    require(changes.get(path) == "M", "Missing table archive update")
+    before, after = (read_json(commit, path) for commit in (base, head))
+    validate_ledger(source, before["tag"], after)
+    rows = after["records"]
+    count = len(before["records"])
+
+    # Python equality alone would accept e.g. 1 in place of a JSON true.
+    def canonical(data):
+        return json.dumps(data, sort_keys=True, allow_nan=False)
+
+    require(0 < count < len(rows) and canonical(before) == canonical({**after, "records": rows[:count]}),
+            "Table archive history or release metadata changed")
+    # Multiple previously reviewed references can share a single attachment.
+    # Every new path must introduce a distinct original and attachment.
+    added = rows[count:]
+    retained = {(row["assetId"], blob(row), row["sourceBytes"], row["sourceSha256"]) for row in rows[:count]}
+    old_paths = {row["path"] for row in rows[:count]}
+    require(len({row["path"] for row in added} - old_paths) == len(added)
+            and all(len({row[key] for row in rows}) == len(retained) + len(added)
+                    for key in ("assetId", "sha256", "sourceSha256")),
+            "Reused table path, attachment or workbook")
+
+    # A reviewed URL or date correction can leave the original receipt different
+    # from the adopted metadata. Bind the old path, slot, size and digest, then
+    # preserve the entire base manifest entry through this particular update.
+    prior, current = (adopted(source, partial(read_json, revision)) for revision in (base, head))
+    reconcile(source, before, prior)
+    # Saved but unadopted editions are immutable evidence, not rows of the adopted manifest.
+    require(len(current) == len(prior) + len(added)
+            and all(type(item["sourceBytes"]) is int for item in prior.values()),
+            "Unexpected historical table coverage or size")
+
+    storage = {"bytes", "sha256", "revision", "assetId"}
+    incoming = {row["path"]: {k: v for k, v in row.items() if k not in storage} for row in added}
+    require(canonical(prior | incoming) == canonical(current), "Table archive differs from the adopted manifests")
+
+    # Only the municipal land workbook gains monthly editions within a year.
+    # check_land_counts verifies that the preceding edition and all months survive.
+    require(source == LAND_COUNTS or all(row["revision"] == 1 for row in added),
+            "Revised table edition requires review")
+    require(list(incoming) == sorted(incoming), "Unexpected table archive order")
+    result = {name: status for name, status in changes.items() if name != path}
+    result.update(dict.fromkeys(incoming, "A"))
+    return result
 
 
 def rent_object(spec, kind):
@@ -271,7 +325,9 @@ def check_regional_market(source, base, head, changes):
     old, new = (read_json(commit, manifest) for commit in (base, head))
     next_month(old["through"], new["through"])
     stable_fields(old, new, set(ARCHIVE_KEYS) | {"history"})
+    filename = volume_filename if source == VOLUME else transactions_filename
     require(new["history"] == [*old["history"], {key: old[key] for key in ARCHIVE_KEYS}]
+            and new["file"] == filename(new)
             and date.fromisoformat(new["releasedOn"]) > date.fromisoformat(old["releasedOn"]),
             "Unexpected monthly market archive changes")
     before, after = (read_json(commit, current) for commit in (base, head))
@@ -290,8 +346,8 @@ def check_regional_market(source, base, head, changes):
 
 def check_land_counts(base, head, changes):
     # The verifier has regenerated all municipalities. Month hashes commit to
-    # every original row, including nulls and duplicate names. Only four blobs
-    # need to be fetched by the privileged job, independent of the area count.
+    # every original row, including nulls and duplicate names. The read-only job
+    # fetches a fixed number of blobs, independent of the area count.
     raw, published = SOURCE_PATHS[LAND_COUNTS]
     manifest, current = raw + "manifest.json", published + "current.json"
     old, new = (read_json(commit, manifest) for commit in (base, head))
@@ -301,6 +357,7 @@ def check_land_counts(base, head, changes):
     stable_fields(old, new, {"editions", "history"})
     stable_fields(before, after, {"through", "months", "sources", "archivedSources", "areas", "catalogs", "version"})
     prior, added = old["editions"][-1], new["editions"][-1]
+    check_land_edition(added)
     january = month.endswith("-01")
     require(new["editions"][:-1] == (old["editions"] if january else old["editions"][:-1])
             and added["year"] == int(month[:4])
@@ -382,26 +439,28 @@ def check_annual_property(source, base, head, changes):
                     "Missing or changed land and building coverage")
             for field, document, table in ((latest, entry, "2"), (latest["buildings"], entry["buildings"], "22")):
                 name = f"{year}-table-{table}.xlsx"
-                require(document["archive"] == name and field["archiveSha256"] == document["archiveSha256"],
+                require(document["year"] == year and document["tableNumber"] == table
+                        and document["archive"] == name and field["archiveSha256"] == document["archiveSha256"],
                         "Unexpected assessment workbook")
                 expected[raw + name] = "A"
             evidence = entry["buildings"].get("nationalVerification")
             if evidence is not None:
                 name = f"{year}-table-22-national.xlsx"
-                require(evidence["archive"] == name and latest["buildings"]["nationalVerification"] == evidence,
+                require(evidence["year"] == year and evidence["tableNumber"] == "22-national"
+                        and evidence["archive"] == name and latest["buildings"]["nationalVerification"] == evidence,
                         "Unexpected national assessment workbook")
                 expected[raw + name] = "A"
         else:
             require(all(previous[k] == latest[k] for k in ("municipalityCount", "nonApplicableWardCount"))
                     and latest["parts"] == entry["parts"] and latest.get("forms") == entry.get("forms")
                     and len(entry.get("forms", [])) == 2, "Receipt tables or coverage changed")
-            parts = [(part["tableNumber"], part["part"], part["format"]) for part in entry["parts"]]
-            require(parts == [("06", 1, "xlsx"), ("06", 2, "xlsx"), ("52", 1, "xlsx")],
+            parts = [(part["tableNumber"], part["part"], part["format"], part["archive"]) for part in entry["parts"]]
+            forms = [(form["tableNumber"], form["archive"]) for form in entry["forms"]]
+            require(parts == [(t, p, "xlsx", receipts.source_name(year, t, p, True)) for t, p in receipts.SOURCE_PARTS]
+                    and forms == [(t, receipts.form_name(year, t)) for t in receipts.SOURCE_FORMS],
                     "Review the municipal or Tokyo table format")
-            for table, part, _ in parts:
-                expected[f"{raw}{year}-table-{table}-{part}.xlsx"] = "A"
-            for table in ("06", "52"):
-                expected[f"{raw}{year}-form-{table}.xlsx"] = "A"
+            for item in entry["parts"] + entry["forms"]:
+                expected[raw + item["archive"]] = "A"
     require(changes == expected, "Unexpected annual files or replaced archives")
 
 
@@ -676,11 +735,13 @@ def check_statistics(source: str, base: str, head: str) -> None:
     require(all(isinstance(commit, str) and SHA.fullmatch(commit) for commit in (base, head)),
             "Invalid statistics comparison revision")
     try:
-        paths = validate_paths(source, base, head)
+        paths = validate_paths(source, base, head, allow_receipt=True)
         fields = git("diff-tree", "--name-status", "--no-commit-id", "--no-renames", "-r", "-z",
                      base, head).removesuffix(b"\0").decode().split("\0")
         changes = dict(zip(fields[1::2], fields[::2], strict=True))
         require(changes.keys() == set(paths), "Unexpected statistics update files")
+        if source in TABLE_UPDATES:
+            changes = table_changes(source, base, head, changes)
         checks[source](base, head, changes)
     except ManualReview:
         raise

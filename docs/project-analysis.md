@@ -18,10 +18,13 @@ python3 -B -m insights.project_candidates --out "$work/candidates.json"
 
 ### 全国の調査表から再確認する地区を探す
 
-国交省の都市計画現況調査は、民間都市再生事業の認定一覧とは対象も調査時点も異なる。次の2つは独立して実行できる。出力先は毎回、リポジトリや配信先の外に新しいファイルを指定する。
+国交省の都市計画現況調査は、民間都市再生事業の認定一覧とは対象も調査時点も異なる。下の2組は独立して実行できる。各組の最初のコマンドが[調査表と照合用の住民基本台帳を復元](raw-storage.md)する。XLSの読み取りには `requirements-housing-rent.txt` の `xlrd` を使う。出力先は毎回、リポジトリや配信先の外に新しいファイルを指定する。
 
 ```sh
+python3 -B scripts/table_restore.py --source urban-redevelopment --install
 python3 -B -m insights.project_survey --dataset urban-redevelopment --out "$work/redevelopment-01.json"
+
+python3 -B scripts/table_restore.py --source urban-district-plans --install
 python3 -B -m insights.project_survey --dataset urban-district-plans --out "$work/plans-01.json"
 ```
 

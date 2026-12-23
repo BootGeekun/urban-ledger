@@ -4,9 +4,10 @@
 
 ## 原本と再現手順
 
-47府県の第84表は、各原本のURL、ファイル名、取得日時、バイト数、SHA-256、地域数を目録に記録した。合計26,125,312バイト。固定した `xlrd` をインストールしたPython環境で、保存済みの原本から2013年分だけを標準出力に抽出できる。[原本の目録](../data/raw/housing-rent/2013/manifest.json)・[3調査年の再生成手順](../README.md#住宅土地統計調査の民営借家の平均家賃)
+47府県の第84表は、各原本のURL、ファイル名、取得日時、バイト数、SHA-256、地域数を目録に記録した。合計26,125,312バイト。固定した `xlrd` をインストールしたPython環境で、[月額家賃の原本を復元](raw-storage.md)し、2013年分だけを標準出力に抽出できる。[原本の目録](../data/raw/housing-rent/2013/manifest.json)・[3調査年の再生成手順](../README.md#住宅土地統計調査の民営借家の平均家賃)
 
 ```sh
+python3 -B scripts/table_restore.py --source housing-rent --install
 python3 -B scripts/extract_housing_rent_2013.py data/raw/housing-rent/2013 > /tmp/table-84-2013.json
 ```
 

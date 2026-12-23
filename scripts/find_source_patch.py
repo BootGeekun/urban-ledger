@@ -9,6 +9,7 @@ import re
 import subprocess
 
 from source_registry import SCHEDULED_SOURCE_IDS
+from table_sources import CATALOGUE_ONLY
 
 
 # Registration in the common dispatch is the only way to add a scheduled producer.
@@ -145,6 +146,14 @@ def find_source_patch(source, revision, base, repository):
     return result
 
 
+def for_collection(source, revision, base, repository):
+    # A changed file at the same URL can otherwise trap retries on a stale
+    # binary until its artifact expires. The check sees only catalogue fields.
+    if source in CATALOGUE_ONLY:
+        return {"name": artifact_name(source, revision, base), "run_id": None, "artifact_id": None}
+    return find_source_patch(source, revision, base, repository)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', required=True, choices=PRODUCERS)
@@ -152,7 +161,7 @@ def main():
     parser.add_argument('--base', required=True)
     args = parser.parse_args()
     try:
-        result = find_source_patch(args.source, args.revision, args.base,
+        result = for_collection(args.source, args.revision, args.base,
                                    os.environ.get('GITHUB_REPOSITORY', ''))
     except LookupError as error:
         parser.exit(1, f'{error}\n')

@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from observatory.catalog import FEEDS
 from insights.inputs import DATASETS as INSIGHT_INPUTS
 from source_registry import FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
+from table_sources import TABLES, ledger
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -124,12 +125,20 @@ ROUTES.update({
     "data/published/project-history-index/": Route("project-history", ("project-history",)),
     **{f"data/published/{name}/": Route(LAND_STATION, (LAND_STATION,)) for name in STATION_OUTPUTS},
 })
+# Receipts have the same consumers as the adopted raw inputs, including
+# cross-dataset checks. The rent ledger covers only the construction survey.
+ROUTES.update({
+    ledger(source).as_posix(): ROUTES["data/raw/rent/construction-period/" if source == "rent"
+                                      else f"data/raw/{source}/"]
+    for source in TABLES
+})
 
 
 def select_checks(paths):
     families, checks = set(), set()
     for path in paths:
-        route = next((route for prefix, route in ROUTES.items() if path.startswith(prefix)), None)
+        route = next((route for prefix, route in ROUTES.items()
+                      if path.startswith(prefix) and (prefix.endswith("/") or path == prefix)), None)
         if route is None:
             return CHECKS, f"Full rebuild because {path!r} has no verification route"
         families.add(route.family)

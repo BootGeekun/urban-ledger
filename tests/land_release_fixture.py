@@ -58,6 +58,14 @@ class Fixture:
         repo = f"/repos/{t.repository}"
         release = f"{repo}/releases/{t.releaseId}"
         self.calls.append((method, url.path, url.query))
+        if url.netloc == "github.com":
+            if method != "GET" or request.has_header("Authorization") or t.draft or t.visibility != "public":
+                raise AssertionError("invalid public download")
+            match, = [a for a in self.assets
+                      if url.path == f"/{t.repository}/releases/download/{t.tag}/{a['name']}"]
+            file = (self.folder / str(match["id"])).open("rb")
+            file.status = 200
+            return file
         if url.netloc == "release-assets.githubusercontent.com":
             if request.has_header("Authorization") or method != "GET":
                 raise AssertionError("credential forwarded to redirect")

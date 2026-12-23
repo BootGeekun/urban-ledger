@@ -54,6 +54,14 @@ ORIGINS = {
 }
 EXTENSIONS = (".xls", ".xlsx", ".csv", ".csv.gz", ".xls.xz")
 RAW = Path("data/raw")
+# Their revision identifies a listing, not a hash of the proposed bytes.
+CATALOGUE_ONLY = frozenset({"resident-registry", "resident-ages", "housing-starts",
+                            "census-small-areas", "family-schools"})
+
+
+def ledger(source):
+    check(source in TABLES, "unreviewed table source")
+    return Path("data/archive/tables") / (source + ".json")
 
 
 def valid_origin(source, url):
@@ -63,11 +71,15 @@ def valid_origin(source, url):
 def table_path(path):
     parts = Path(path).parts
     return (len(parts) >= 4 and parts[:2] == RAW.parts and parts[2] in TABLES
+            and (parts[2] != "rent" or parts[3] == "construction-period")
             and str(path).lower().endswith(EXTENSIONS))
 
 
-def first(row, *names):
-    return next((row[key] for key in names if key in row), None)
+def field(row, *names):
+    """Different publishers use different schemas. An alias must not shadow the real field."""
+    values = [row[name] for name in names if name in row]
+    check(len(values) <= 1, "ambiguous source metadata")
+    return values[0] if values else None
 
 
 def family_entries(source, doc):
@@ -84,6 +96,8 @@ def family_entries(source, doc):
             slots[item["url"]] = (item["year"], item["key"], item["table"] + ".xlsx")
     dates = {r["url"]: r["publishedOrUpdated"] for r in listing.get("releases", [])}
     for item in doc["originals"]:
+        check(item.keys() == {"url", "path", "sha256", "bytes"}
+              and item["path"] == f"originals/{item['sha256']}.xlsx", "unexpected family workbook fields")
         if item["url"] in dates:
             item = dict(item, publishedOrUpdated=dates[item["url"]])
         period, part, name = slots[item["url"]]
@@ -95,7 +109,7 @@ def entries(source, folder, doc):
     if source in ("family-childcare", "family-schools"):
         yield from family_entries(source, doc)
     elif source in ("urban-district-plans", "urban-redevelopment", "census-boundary-totals"):
-        yield doc, first(doc, "asOf", "boundaryAsOf")[:4], "", None
+        yield doc, field(doc, "asOf", "boundaryAsOf")[:4], "", None
     elif source in ("census-rental-tenure", "census-small-areas"):
         for item in doc["archives"]:
             yield item, doc["reference_date"][:4], item["prefecture_code"], None
@@ -129,7 +143,7 @@ def entries(source, folder, doc):
             for item in entry["parts"]:
                 yield item, entry["year"], item["tableNumber"] + "-" + str(item["part"]), None
     else:
-        for item in first(doc, "archives", "sources"):
+        for item in field(doc, "archives", "sources"):
             period = item.get("year") or doc.get("year") or doc["referenceDate"][:4]
             # The file kind and download ID may change without creating a new statistical table.
             fields = (item.get("tableNumber", doc.get("tableNumber")), item.get("part"),
@@ -148,20 +162,20 @@ def adopted(source, read):
     for file, sub in zip(manifest_paths(source), TABLES[source][2], strict=True):
         doc = read(file)
         for item, year, part, display in entries(source, sub, doc):
-            filename = first(item, "file", "archive", "filename", "path")
+            filename = field(item, "file", "archive", "filename", "path")
             base = RAW / source if source == "land-transaction-counts" else file.parent
             path = (base / filename).as_posix()
-            url = first(item, "archiveSource", "downloadUrl", "source_url", "url")
+            url = field(item, "archiveSource", "downloadUrl", "source_url", "url")
             if not url and source in ("rent", "housing-stock") and year == 2013:
                 url = "https://www.e-stat.go.jp/stat-search/file-download?statInfId=" + item["statInfId"] + "&fileKind=0"
             check(valid_origin(source, url), f"unreviewed source URL for {path}")
             check(path not in result and path.startswith(f"data/raw/{source}/") and table_path(path)
                   and ".." not in Path(path).parts, f"unexpected table path {path}")
-            upstream = first(item, "originalFilename", "upstream_filename")
+            upstream = field(item, "originalFilename", "upstream_filename")
             if TABLES[source][1] != ESTAT:
                 upstream = unquote(Path(urlsplit(url).path).name)
             name = upstream or display or Path(filename).name.removesuffix(".gz").removesuffix(".xz")
-            fetched = first(item, "retrieved_at", "retrieved_date", "retrievedAt", "retrievedOn", "fetchedAt")
+            fetched = field(item, "retrieved_at", "retrieved_date", "retrievedAt", "retrievedOn", "fetchedAt")
             date_fields = ("catalog_release_or_updated_date", "publishedOrUpdated", "releasedOn",
                            "publishedOn", "publicUpdateDate", "published", "correctedOn")
             notice = next(({"field": key, "date": metadata[key]} for metadata in (item, doc)
@@ -170,8 +184,8 @@ def adopted(source, read):
                 period=str(year), part=part, path=path, name=name, originalName=upstream is not None,
                 url=url, retrieved=fetched or doc.get("retrievedOn"),
                 notice=notice,
-                sourceBytes=first(item, "archiveBytes", "sourceBytes", "size_bytes", "bytes"),
-                sourceSha256=first(item, "archiveSha256", "sourceSha256", "sha256"),
+                sourceBytes=field(item, "archiveBytes", "sourceBytes", "size_bytes", "bytes"),
+                sourceSha256=field(item, "archiveSha256", "sourceSha256", "sha256"),
             )
     check(result, "empty table manifest")
     return result

@@ -83,11 +83,11 @@
 - RETPCは公式PDFのURL、発表日、バイト数、SHA-256、出典付きの統計表の抜粋を保存する。PDF全体は配布しない。初回は成約の13か月表を10号、活用状況を58号使用。月が重複した場合、数値が変わった月だけ後の版を採用する。目録の `reportsByMonth[対象月]` が指すSHA-256を `reports` で引くと、その月の値の根拠になった号とURLが分かる。同じ月の訂正版も別のハッシュで管理する。
 - 成約の `YYYY-MM.json` は2026年10月以降の各号で公表した全国・広域の要約。後の号の訂正まで反映したい場合は `areas/*.json` を参照する。
 - 最新号のPDFはリンクが同じでも再照合する。次号への切替時には、採用済みの直前号も再確認する。欠号は公式の年別一覧でリンクを確認してから補完する。旧号だけを後日差し替えた場合、全過去号の再巡回は行わないため、変更を検出できないことがある。
-- 国交省は公表版ごとにExcelを別名で保持する。土地は[年別の巡回](update-timing.md)も行う。販売量指数は季節調整に伴い過去の指数が改訂されるため全期間を再計算済みの原表で更新する。初回は2026年7月版と8月版を保存した。7月版の3,568地域月すべてで、8月版では少なくとも1つのセルが原表精度で変わった。画面の桁数に丸めると同じ場合もある。
+- 国交省の3系列は公表版ごとにExcelを[GitHub Releases](raw-storage.md)に保持する。土地は[年別の巡回](update-timing.md)も行う。販売量指数は季節調整に伴い過去の指数が改訂されるため全期間を再計算済みの原表で更新する。初回は2026年7月版と8月版を保存した。7月版の3,568地域月すべてで、8月版では少なくとも1つのセルが原表精度で変わった。画面の桁数に丸めると同じ場合もある。
 
 ## 手元での確認
 
-Python 3.12で、リポジトリのルートから実行する。初回取り込みとPDF更新パッチの作成時には Poppler の `pdftotext` を使う。保存済みの表の検証には通信もPDF変換も不要。
+Python 3.12で、リポジトリのルートから実行する。初回取り込みとPDF更新パッチの作成時には Poppler の `pdftotext` を使う。国交省の3系列は最初に採用済みのExcelを復元する。復元後の照合には通信もPDF変換も不要。
 
 ```sh
 work=$(mktemp -d)
@@ -95,22 +95,25 @@ for id in reins-monthly reins-activity; do
   python3 -B scripts/publish_reins.py --source "$id" --output "$work/$id"
   diff -qr "data/published/$id" "$work/$id"
 done
+python3 -B scripts/table_restore.py --source existing-home-sales-volume --source condo-transactions \
+  --source land-transaction-counts --install
 python3 -B scripts/publish_existing_home_sales_volume.py --verify
 python3 -B scripts/publish_condo_transactions.py --verify
 # 土地の.xlsを読むため requirements-housing-rent.txt の xlrd が必要
 python3 -B scripts/publish_land_transaction_counts.py --verify
 ```
 
-公式サイトから1対象だけ更新候補を調べる。次の例の `id` は上の表の5種類のいずれかを指定できる。変更があれば、作業ツリーを変更せず一時ディレクトリにパッチを用意する。準備時にも公式資料を再照合し、確認中に内容が変わったら再試行する。
+公式サイトから1対象だけ更新候補を調べる。次の例の `id` は上の表の5種類のいずれかを指定できる。変更があれば、選んだ系列の復元とパッチの作成に進む。RETPCの2系列では復元を省く。準備時にも公式資料を再照合し、確認中に内容が変わったら再試行する。原本を含む一時パッチは手元での確認に使う。PRの提出は[共通ワークフロー](collection-pipeline.md)で行う。
 
 ```sh
 work=$(mktemp -d)
 id=reins-monthly
-python3 -B scripts/source_pipeline.py check --source "$id" --output "$work/plan.json"
-revision=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["revision"] if p["changed"] else "")' "$work/plan.json")
+python3 -B scripts/source_pipeline.py check --source "$id" --output "$work/plan.json" &&
+revision=$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["revision"] if p["changed"] else "")' "$work/plan.json") &&
 if [ -n "$revision" ]; then
+  python3 -B scripts/table_restore.py --prepare "$id" --install &&
   python3 -B scripts/source_pipeline.py prepare --source "$id" --plan "$work/plan.json" \
-    --expected-revision "$revision" --patch "$work/update.patch"
+    --expected-revision "$revision" --patch "$work/update.patch" &&
   git apply --check "$work/update.patch"
 fi
 ```

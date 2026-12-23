@@ -21,6 +21,9 @@ from source_update_errors import ManualReview, RetrySource
 from source_update_pr import UpdateError, git, patch_tree, sha
 from test_check_census_small_areas_catalog import KANAGAWA, OSAKA, card
 from test_source_update_pr import FakeGitHub
+from table_policy_fixture import append_receipts
+from land_sources import ROOT
+import table_updates
 
 
 def table(entry, population=20, households=12, *, town="町名", total=None):
@@ -127,16 +130,29 @@ class CensusRevisionWorkflowTest(unittest.TestCase):
         self.assertEqual((self.raw / path).read_bytes(), data)
 
     def test_identical_bytes_only_change_private_observation_and_repeat_is_suppressed(self):
+        append_receipts("census-small-areas")
+        groups = Path("data/archive/groups.json")
+        groups.write_bytes((ROOT / groups).read_bytes())
+        Path(".gitignore").write_bytes((ROOT / ".gitignore").read_bytes())
+        git("rm", "--cached", "--", *[str(p.relative_to(self.repo)) for p in self.raw.glob("*.csv")])
+        git("add", ".gitignore", "data/archive")
+        git("commit", "-m", "Release-backed census")
+        self.base = sha(git("rev-parse", "HEAD"))
         data = table(OSAKA)
         self.prepare(data).assert_called_once()
         _, paths = patch_tree("census-small-areas", self.base, self.patch)
         self.assertEqual(paths, [str(update.ARCHIVE / "manifest.json")])
-        env = {"GITHUB_REPOSITORY": "own/data", "BASE_BRANCH": "main"}
+        env = {"GITHUB_REPOSITORY": table_updates.archive.LAND.repository, "BASE_BRANCH": "main",
+               "GITHUB_REF": "refs/heads/main", "RUNNER_TEMP": str(self.temp)}
         remote = str(self.temp / "remote.git")
         git("clone", "--bare", ".", remote)
         host = FakeGitHub(remote, self.base)
         plan = update.check(self.raw, observe=listing(2))
-        with patch.dict(os.environ, env), redirect_stdout(io.StringIO()):
+        with patch.dict(os.environ, env), patch.object(table_updates, "ROOT", self.repo), redirect_stdout(io.StringIO()):
+            fetch = Mock(return_value=data)
+            table_updates.verify(self.repo, "census-small-areas", self.base, self.patch,
+                                 self.temp / "verified-tables", plan, plan["revision"], fetch=fetch)
+            fetch.assert_called_once()
             review = host.review(plan["revision"], source="census-small-areas")
             review.publish(self.base, self.patch)
             self.assertTrue(review.status()["pending"])

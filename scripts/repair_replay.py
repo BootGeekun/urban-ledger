@@ -13,7 +13,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 from collection_domains import PENDING_STATS, pending
-from land_sources import SERIES as LAND_SERIES
+from land_archive import read
+from land_sources import L01, L02, SERIES as LAND_SERIES
 from project_sources import COLLECTOR_DOMAINS
 from repair_advice import Fault, advice_modules
 from repair_plan import Plan, modules, result, scalar, target, transform, TRANSFORMS
@@ -126,10 +127,40 @@ def run_script(source, output, script, args, packet):
     return 0
 
 
+def replay_env(folder):
+    # Keep temporary Git indexes and regenerated data inside this replay.
+    return {"PATH": os.environ["PATH"], "HOME": str(folder), "TMPDIR": str(folder), "LANG": "C.UTF-8"}
+
+
+def restore(folder, script, *args):
+    subprocess.run([sys.executable, "-B", f"scripts/{script}.py", *args, "--install"],
+                   cwd=folder / "repo", env=replay_env(folder), stdin=subprocess.DEVNULL,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=240, check=True)
+
+
+def restore_for_rebuild(folder, source, paths):
+    """Resolve adopted inputs before checkout replaces manifests and some of their raw files."""
+    from table_restore import sources_for
+    from verify_public_data import CHECKS, include_reading_guard, select_checks
+
+    checks = include_reading_guard(select_checks(paths)[0])
+    if sources_for(checks):
+        restore(folder, "table_restore", "--checks", *checks)
+    if checks == CHECKS:
+        restore(folder, "land_restore", "--all")
+    elif L02.name in checks and source != L02.name:
+        # A registry change also verifies the current L02 release. A direct
+        # L02 collection already restored the entire series for preparation.
+        year = read(ROOT, L02 / "manifest.json")["year"]
+        restore(folder, "land_restore", "--series", "L02", "--year", str(year))
+
+
 def verify_fresh(source, folder):
     """Repeat the real rebuild on freshly collected data inside the disposable repo."""
     from source_update_pr import git, patch_tree, review_commit, sha
     from project_history_index import index_bytes, index_path, PUBLISHED
+    if ROOT.resolve() != (folder / "repo").resolve() or Path.cwd() != ROOT.resolve():
+        raise ValueError("Expected a disposable replay checkout")
     base = sha(git("rev-parse", "HEAD"))
     if source in COLLECTOR_DOMAINS:
         from project_history_review import ORIGINALS, collected_originals, validate_inspection
@@ -153,13 +184,12 @@ def verify_fresh(source, folder):
         git("add", "--", "data")
         tree = sha(git("write-tree"))
     else:
-        tree, _ = patch_tree(source, base, folder / "proposal.patch")
+        tree, paths = patch_tree(source, base, folder / "proposal.patch")
+        restore_for_rebuild(folder, source, paths)
         if source in LAND_SERIES:
             # The patch contains no raw bytes. Recheck the official candidate
             # inside the isolated clone. This path has no upload capability.
             from land_updates import candidates, verify
-            if ROOT.resolve() != (folder / "repo").resolve():
-                raise ValueError("Expected a disposable land replay")
             verified = folder / "rechecked"
             verify(ROOT, source, base, folder / "proposal.patch", verified)
             for row in candidates(ROOT, source, tree, git)[0]:
@@ -168,7 +198,8 @@ def verify_fresh(source, folder):
                 (verified / (row["sha256"] + ".zip")).replace(target)
     commit = review_commit(base, tree, "Disposable data replay")
     git("checkout", "--quiet", "--detach", "--force", commit)
-    subprocess.run([sys.executable, "-B", "scripts/verify_public_data.py", "--base", base], check=True)
+    subprocess.run([sys.executable, "-B", "scripts/verify_public_data.py", "--base", base],
+                   env=replay_env(folder), check=True)
 
 
 def collect(case, folder, packet=""):
@@ -179,7 +210,7 @@ def collect(case, folder, packet=""):
     def run(script, *args):
         cmd = [sys.executable, "-B", "scripts/repair_replay.py", source, str(observation), packet,
                script, *map(str, args)]
-        return subprocess.run(cmd, env={"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"},
+        return subprocess.run(cmd, env=replay_env(folder),
                               cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL, timeout=240)
 
@@ -213,19 +244,12 @@ def collect(case, folder, packet=""):
                     return None
                 path = folder / "plan.json"
                 path.write_bytes(execution.stdout)
-                restore = []
+                restore(folder, "table_restore", "--prepare", source)
                 if source in LAND_SERIES or source == "appraisal-roads":
-                    restore = ["--prepare", source, "--plan", str(path)]
+                    restore(folder, "land_restore", "--prepare", source, "--plan", str(path))
                 elif source == "station-passengers" and case.stage == "rebuild":
-                    from land_sources import L01
-                    import json
-                    rows = json.loads((repo / L01 / "manifest.json").read_bytes())["archives"]
-                    restore = ["--series", "L01", "--year", str(max(row["year"] for row in rows))]
-                if restore:
-                    subprocess.run([sys.executable, "-B", "scripts/land_restore.py", *restore, "--install"],
-                                   cwd=repo, env={"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"},
-                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                   timeout=240, check=True)
+                    rows = read(repo, L01 / "manifest.json")["archives"]
+                    restore(folder, "land_restore", "--series", "L01", "--year", str(max(row["year"] for row in rows)))
                 args = [*extra, "--patch", folder / "proposal.patch", "--expected-revision", plan["revision"]]
                 if entry.uses_plan:
                     args += ["--plan", path]
@@ -238,7 +262,7 @@ def collect(case, folder, packet=""):
         return None
     if packet and case.stage == "rebuild":
         subprocess.run([sys.executable, "-B", "scripts/repair_replay.py", "verify-fresh", source, str(folder)],
-                       env={"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"},
+                       env=replay_env(folder),
                        cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                        check=True, timeout=360)
     observed = observation.read_text()
@@ -257,7 +281,7 @@ def replay(case, *, plan=None, issue=None):
     with TemporaryDirectory() as directory:
         folder = Path(directory)
         repo = folder / "repo"
-        env = {"PATH": os.environ["PATH"], "HOME": directory, "LANG": "C.UTF-8", "GIT_TERMINAL_PROMPT": "0"}
+        env = {**replay_env(folder), "GIT_TERMINAL_PROMPT": "0"}
 
         def git(*args):
             subprocess.run(["git", *args], cwd=folder, env=env, check=True, timeout=100,

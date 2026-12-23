@@ -10,7 +10,12 @@ from project_history_index import INDEXES
 from project_sources import COLLECTOR_DOMAINS
 from annual_property_paths import permitted as annual_path
 from source_registry import ANNUAL_PROPERTY
-from source_update_pr import SHA, SOURCE_INPUTS, SOURCE_PATHS, UpdateError, git, review_commit, sha
+from source_update_pr import SHA, SOURCE_INPUTS, SOURCE_PATHS, TABLE_UPDATES, UpdateError, git, review_commit, sha
+from table_archive import ledger
+from table_sources import table_path
+
+
+TABLE_OWNERS = {ledger(source).as_posix(): source for source in TABLE_UPDATES}
 
 
 class UnsafeRefresh(ValueError):
@@ -48,8 +53,12 @@ def _entries(raw):
         yield old_mode, new_mode, blob, status, path
 
 
-def _owners(path):
-    if any(part.startswith(".") for part in path.split("/")):
+def _owners(path, status=b"M"):
+    # Only an existing receipt can be extended. Never carry raw tables out
+    # of the temporary collection patch, even under a registered raw prefix.
+    if path in TABLE_OWNERS:
+        return {TABLE_OWNERS[path]} if status == b"M" else set()
+    if table_path(path) or any(part.startswith(".") for part in path.split("/")):
         return set()
     directory, _, name = path.rpartition("/")
     parent, _, collector = directory.rpartition("/")
@@ -77,8 +86,8 @@ def _checked_delta(source, old_base, old_head, new_base):
     if not main_changes:
         raise UnsafeRefresh("The new base has no data changes")
     domain = COLLECTOR_DOMAINS.get(source)
-    for old_mode, new_mode, _, _, path in _entries(main_changes):
-        owners = _owners(os.fsdecode(path))
+    for old_mode, new_mode, _, status, path in _entries(main_changes):
+        owners = _owners(os.fsdecode(path), status)
         if (not owners or source in owners or
                 (domain is not None and any(COLLECTOR_DOMAINS.get(owner) == domain for owner in owners)) or
                 {old_mode, new_mode} - {b"000000", b"100644"}):
@@ -92,7 +101,7 @@ def _checked_delta(source, old_base, old_head, new_base):
         raise UnsafeRefresh("The verified commit has no data changes")
     for old_mode, new_mode, _, status, path in _entries(candidate):
         if (status not in (b"A", b"M") or old_mode not in (b"000000", b"100644") or new_mode != b"100644" or
-                source not in _owners(os.fsdecode(path))):
+                source not in _owners(os.fsdecode(path), status)):
             raise UnsafeRefresh("The verified commit contains unsupported paths or file changes")
     return candidate
 

@@ -23,6 +23,35 @@ class JobSignalsTest(unittest.TestCase):
         self.assertEqual(signals.failed_jobs(signals.REGULAR, [result], "failure"),
                          [signals.FailedJob(101, "nta-road-maps", "check", "check-proposal", "failure")])
 
+    def test_table_archive_and_official_read_failures_have_distinct_steps(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/update-source.yml").read_text()
+        self.assertIn("- name: Record verified table access\n        if: steps.tables.outputs.reread == 'true'", workflow)
+        for stage, name, label in (
+            ("check", "Identify the shared archive for this source", "identify-archive"),
+            ("prepare", "Restore statistical tables for this collection", "restore-table-inputs"),
+            ("review", "Check table files against the official source plan before authorizing uploads", "verify-tables"),
+        ):
+            with self.subTest(stage=stage):
+                self.assertIn(f"- name: {name}\n", workflow)
+                result = job(f"check (resident-registry) / {stage}", "failure", [step(name, "failure")])
+                failed, = signals.failed_jobs(signals.REGULAR, [result], "failure")
+                self.assertEqual(failed, signals.FailedJob(101, "resident-registry", stage, label, "failure"))
+                self.assertEqual(failed.step in signals.FETCH_STEPS, stage == "review")
+
+    def test_review_needs_a_confirmed_table_download_even_when_the_plan_passed(self):
+        name = "check / review"
+        checked = step("Check table files against the official source plan before authorizing uploads")
+        confirm = [step(signals.CONFIRM), checked, step(signals.VERIFIED_ACCESS)]
+        expected = ("census-small-areas", "review", "verify-tables")
+        for outcome in ("skipped", "cancelled", "failure", "success"):
+            with self.subTest(outcome=outcome):
+                steps = [*confirm, step("Record verified table access", outcome), step(signals.REVIEW, "failure")]
+                result = job(name, "failure", steps)
+                self.assertEqual(expected in signals.successful_steps(signals.CENSUS, result), outcome == "success")
+        for access in ("skipped", "success"):
+            result = job(name, steps=[checked, step(signals.REVIEW), step(signals.VERIFIED_ACCESS, access)])
+            self.assertNotIn(expected, signals.successful_steps(signals.CENSUS, result))
+
     def test_fetch_can_recover_even_if_later_patch_lookup_fails(self):
         name = "check (nta-road-maps) / check"
         later = step("Locate a previously verified patch", "failure")
@@ -147,6 +176,20 @@ class FailureCauseTest(unittest.TestCase):
             with self.subTest(code=code):
                 self.assertEqual(self.classify(f"check_retail_rent_update.py: HTTP Error {code}: https://secret", 75),
                                  signals.Cause(f"http-{code}", transient))
+
+    def test_table_verification_uses_source_retry_rules_only_for_official_reads(self):
+        self.failed = signals.FailedJob(101, "resident-registry", "review", "verify-tables", "failure")
+        for status, message, expected in (
+            (1, "HTTP Error 403: source request failed", signals.Cause("http-403", True)),
+            (75, "HTTP Error 503: source request failed", signals.Cause("http-503", True)),
+            (75, "official table changed after preparation", signals.Cause("retry-source", True)),
+            (124, "", signals.Cause("transport-timeout", True)),
+            (65, "wrong edition", signals.Cause("validation-failed")),
+        ):
+            with self.subTest(status=status, message=message):
+                self.assertEqual(self.classify("table_updates.py: " + message, status), expected)
+        self.failed = signals.FailedJob(101, "resident-registry", "prepare", "restore-table-inputs", "failure")
+        self.assertFalse(self.classify("table_restore.py: GitHub HTTP 403").transient)
 
     def test_public_refusal_is_retryable_only_during_source_requests(self):
         self.failed = signals.FailedJob(101, "nta-road-maps", "check", "compare-source", "failure")

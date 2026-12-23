@@ -17,7 +17,7 @@
       "bytes": 538112,
       "sha256": "2dfaf41dc05230cd33685fd2effe18373d94ac1dd946b7200f91ac0b8e36b9d9",
       "revision": 1,
-      "assetId": null
+      "assetId": 930655888
     },
     {
       "period": "2005",
@@ -33,7 +33,7 @@
       "bytes": 417792,
       "sha256": "39608979d844c21b614060d3dc808ef523396b3ef8953672c3b5b7dc99fd3e2e",
       "revision": 1,
-      "assetId": null
+      "assetId": 930657153
     },
     {
       "period": "2006",
@@ -49,7 +49,7 @@
       "bytes": 395776,
       "sha256": "37e1fb5cf380ead650263d5bbe9b995fce8515a7f15b6e94a386be18e9265925",
       "revision": 1,
-      "assetId": null
+      "assetId": 930656663
     },
     {
       "period": "2006",
@@ -65,7 +65,7 @@
       "bytes": 515072,
       "sha256": "830403437531b73caf362533be04838c3ea167867a9b17721f7378153fb6c030",
       "revision": 1,
-      "assetId": null
+      "assetId": 930659923
     },
     {
       "period": "2007",
@@ -81,7 +81,7 @@
       "bytes": 500224,
       "sha256": "5bdde49c59f9a874b35ecc82df8ddd77786994562e953494e36895a7e8dca3af",
       "revision": 1,
-      "assetId": null
+      "assetId": 930658587
     },
     {
       "period": "2019",
@@ -97,7 +97,7 @@
       "bytes": 354304,
       "sha256": "5393bdfcf7f9378194c78364ae8f22da4c097c571d9fe1a6c4abb1b4a7f44c9c",
       "revision": 1,
-      "assetId": null
+      "assetId": 930658023
     },
     {
       "period": "2026",
@@ -113,7 +113,7 @@
       "bytes": 297472,
       "sha256": "ba90943958c8291374d24c429bc8b8747c1b3ec45f2c1a110ce4389ec90ae593",
       "revision": 1,
-      "assetId": null
+      "assetId": 930661277
     },
     {
       "period": "2005",
@@ -129,7 +129,7 @@
       "bytes": 401920,
       "sha256": "931e2bdd83b8ed06ea02c432b209e5c0c8b0788e115c7e54d7547259ec518bb5",
       "revision": 1,
-      "assetId": null
+      "assetId": 930660782
     },
     {
       "period": "2006",
@@ -145,7 +145,7 @@
       "bytes": 383488,
       "sha256": "1fc2e6be6e9da9340e8017e5027f851784caf073578bf0f4c254829782332b77",
       "revision": 1,
-      "assetId": null
+      "assetId": 930655534
     },
     {
       "period": "2007",
@@ -161,7 +161,7 @@
       "bytes": 350208,
       "sha256": "c268b847720913bf1996103cd469507cee77da82293dda24cb5506e54189dfdd",
       "revision": 1,
-      "assetId": null
+      "assetId": 930662079
     },
     {
       "period": "2008",
@@ -177,7 +177,7 @@
       "bytes": 347648,
       "sha256": "6f78def48015fe37e59e469c0319b47505f8e3333adb6a926fe43a7fca4db056",
       "revision": 1,
-      "assetId": null
+      "assetId": 930659041
     },
     {
       "period": "2009",
@@ -193,7 +193,7 @@
       "bytes": 346112,
       "sha256": "c9ea8099b424a3e1e3b6723cd08cec0904788f811ad1a8b7b213ef36e68e23fd",
       "revision": 1,
-      "assetId": null
+      "assetId": 930663094
     },
     {
       "period": "2010",
@@ -209,7 +209,7 @@
       "bytes": 343040,
       "sha256": "c4e1d6c8477fdf9c0a06e832d4202aba3f316bfdcfd683eb9d5c14024f83148a",
       "revision": 1,
-      "assetId": null
+      "assetId": 930662640
     },
     {
       "period": "2011",
@@ -225,7 +225,7 @@
       "bytes": 337920,
       "sha256": "31b7db4401ee7814302073cdad5a0690ef470ae88496a8bd257276c5808cc94a",
       "revision": 1,
-      "assetId": null
+      "assetId": 930656087
     },
     {
       "period": "2012",
@@ -241,7 +241,7 @@
       "bytes": 337408,
       "sha256": "d98e0a043b07b1ea51aac8b483b03817d2ba5780033e9d6f7433aca9a47e83ef",
       "revision": 1,
-      "assetId": null
+      "assetId": 930663887
     },
     {
       "period": "2013",
@@ -257,7 +257,7 @@
       "bytes": 336896,
       "sha256": "16cbbeb67cc3d9599fd1d0c25b8910a2ee3e58dbcec48f419c2d0417f73ef9b8",
       "revision": 1,
-      "assetId": null
+      "assetId": 930655337
     },
     {
       "period": "2014",
@@ -273,7 +273,7 @@
       "bytes": 336384,
       "sha256": "d20aca231c33aeb4758751974803a94e7dab18aa3de5502cbb94508dd9a49f70",
       "revision": 1,
-      "assetId": null
+      "assetId": 930663653
     },
     {
       "period": "2015",
@@ -289,7 +289,7 @@
       "bytes": 336896,
       "sha256": "60d38c112d06c58f9b35d0c9038dab041d14dc2fde642f2a7159f63eb7dd8e6f",
       "revision": 1,
-      "assetId": null
+      "assetId": 930658817
     },
     {
       "period": "2016",
@@ -305,7 +305,7 @@
       "bytes": 336896,
       "sha256": "58b09f3960859ad1742cdd69c89d313ceaebc55385c45b1d4596143127d31fd2",
       "revision": 1,
-      "assetId": null
+      "assetId": 930658173
     },
     {
       "period": "2017",
@@ -321,7 +321,7 @@
       "bytes": 335872,
       "sha256": "f1830ff51839678d0d2bc01bcc9dfe467fb224b445cd71195523a1345515f6d3",
       "revision": 1,
-      "assetId": null
+      "assetId": 930664991
     },
     {
       "period": "2018",
@@ -337,7 +337,7 @@
       "bytes": 336896,
       "sha256": "bac696c4a123e6066015ff257374637d0055ec989b196453e87336d1635044eb",
       "revision": 1,
-      "assetId": null
+      "assetId": 930661500
     },
     {
       "period": "2019",
@@ -353,7 +353,7 @@
       "bytes": 323072,
       "sha256": "4b49f22692602efbee0bf425c7018f88b8705ded22c9347fc624b1529d5127ff",
       "revision": 1,
-      "assetId": null
+      "assetId": 930657642
     },
     {
       "period": "2020",
@@ -369,7 +369,7 @@
       "bytes": 336384,
       "sha256": "7bf5475f20fa2af2409c628dde717f5e949b0b210da9036e06fadfbd383f23bc",
       "revision": 1,
-      "assetId": null
+      "assetId": 930659500
     },
     {
       "period": "2021",
@@ -385,7 +385,7 @@
       "bytes": 323072,
       "sha256": "893cf394d652b12205ad90088b448402657154d12deb00f90eba4e5098242f8f",
       "revision": 1,
-      "assetId": null
+      "assetId": 930660389
     },
     {
       "period": "2022",
@@ -401,7 +401,7 @@
       "bytes": 563200,
       "sha256": "dcd91045dbe8d6f597a75d1c0ebc889300094c255ef2d175e4e8944aee64dff7",
       "revision": 1,
-      "assetId": null
+      "assetId": 930664150
     },
     {
       "period": "2023",
@@ -417,7 +417,7 @@
       "bytes": 323584,
       "sha256": "90c3e72e6f39dd89710ce49e4efe7ee94d8fd38fd6ea464dce51c567e8c69c41",
       "revision": 1,
-      "assetId": null
+      "assetId": 930660569
     },
     {
       "period": "2024",
@@ -433,7 +433,7 @@
       "bytes": 322560,
       "sha256": "33a19bdc7540ed24085588a9d27d16d0a26c3287fb5b14d0d9a5d7ef3717d4ab",
       "revision": 1,
-      "assetId": null
+      "assetId": 930656287
     },
     {
       "period": "2025",
@@ -449,7 +449,7 @@
       "bytes": 322560,
       "sha256": "dfefaf9fa2715db3e14e0934a2e2b06ee286cbd31c988bca10ec5c84fbe2e6b9",
       "revision": 1,
-      "assetId": null
+      "assetId": 930664583
     },
     {
       "period": "2026",
@@ -465,7 +465,7 @@
       "bytes": 204288,
       "sha256": "75baafa078c3af4c6263b89591720b6d3d1b8ae06a72b1782702516774eea0a8",
       "revision": 1,
-      "assetId": null
+      "assetId": 930659315
     }
   ]
 }

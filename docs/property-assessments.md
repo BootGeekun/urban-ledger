@@ -53,18 +53,20 @@
 
 ## アーカイブと公開形式
 
-- `data/raw/property-assessments/` に年度別の土地・家屋のXLSX原本と `manifest.json` を保存しています。マニフェストには公開ページ、原本URL、バイト数、SHA-256、ワークシート名があります。各年の土地の出典は従来の位置に残し、家屋の出典を同じ年の `buildings` に記録します。
+- 年度別の土地・家屋のXLSX原本は[GitHub Releases](raw-storage.md)に保管し、`data/raw/property-assessments/` の `manifest.json` と同じディレクトリに復元します。マニフェストには公開ページ、原本URL、バイト数、SHA-256、ワークシート名があります。各年の土地の出典は従来の位置に残し、家屋の出典を同じ年の `buildings` に記録します。
 - `data/published/property-assessments/current.json` に収録年度・出典・再利用条件・地域ファイルのSHA-256、`areas/<areaCode>.json` に各地域の年度別データがあります。JSONの `annual` は年度順です。
 
-標準ライブラリのみで変換できます。リポジトリのルートから実行します。
+標準ライブラリのみで変換できます。リポジトリのルートから実行し、再生成したファイルは一時ディレクトリに出力します。`--check` は採用済みの公開ファイルを変更せず、原本から計算した結果と照合します。
 
 ```sh
-python3 scripts/publish_property_assessments.py
-python3 scripts/publish_property_assessments.py --check
+python3 -B scripts/table_restore.py --source property-assessments --install
+work=$(mktemp -d)
+python3 -B scripts/publish_property_assessments.py --output "$work/property-assessments"
+python3 -B scripts/publish_property_assessments.py --check
 python3 -m unittest discover -s tests -p '*property_assessments.py'
 ```
 
-保存済み原本がない場合は、原本マニフェストを保持した状態で `python3 scripts/publish_property_assessments.py --fetch` を実行すると、欠けているXLSXだけを順に取得して変換します。取得時と変換時に原本のサイズとSHA-256を照合します。
+総務省から直接取得する場合は `python3 -B scripts/publish_property_assessments.py --fetch --check` を使うと、欠けているXLSXだけを順に取得して公開ファイルと照合します。取得時と変換時に原本のサイズとSHA-256を照合します。
 
 ## 年度更新
 

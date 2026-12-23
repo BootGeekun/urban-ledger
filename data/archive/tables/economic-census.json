@@ -20,7 +20,7 @@
       "bytes": 349982,
       "sha256": "88d3b5af0b4822a6459cac55fbb2cc8e7d1a439253306680fbe2d6cbfb2f39bc",
       "revision": 1,
-      "assetId": null
+      "assetId": 930668683
     },
     {
       "period": "2021",
@@ -39,7 +39,7 @@
       "bytes": 6421265,
       "sha256": "666929104448d2430f59694dbe3c7d1d2f86748e6de95da78d16a44a8084f4ec",
       "revision": 1,
-      "assetId": null
+      "assetId": 930668436
     },
     {
       "period": "2021",
@@ -58,7 +58,7 @@
       "bytes": 7021588,
       "sha256": "618b96f3a4c380728f4cff18aef40f4151f80913399ab03e0fea4c147cce45c0",
       "revision": 1,
-      "assetId": null
+      "assetId": 930668153
     }
   ]
 }

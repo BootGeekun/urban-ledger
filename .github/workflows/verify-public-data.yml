@@ -17,7 +17,7 @@ jobs:
     name: Verify public data
     runs-on: ubuntu-latest
     # The full test suite and retained-source rebuild run sequentially.
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,6 +30,11 @@ jobs:
       - name: Measure tracked storage and 30-day growth
         if: github.event_name != 'pull_request'
         run: python3 -B scripts/measure_storage.py --step-summary
+      - name: Compare Release inventories and credits with the adopted ledgers
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/archive_status.py --github-token >> "$GITHUB_STEP_SUMMARY"
       - name: Install the pinned legacy XLS reader
         run: >-
           python3 -m pip install --disable-pip-version-check --require-hashes
@@ -54,7 +59,14 @@ jobs:
         with:
           path: ${{ steps.fixtures.outputs.paths }}
           key: land-fixtures-v1-${{ hashFiles('data/archive/L0*.json', 'scripts/land_restore.py') }}
-      - name: Verify cached ZIPs and restore missing inputs from their pinned Release
+      - name: Restore the read-only main table fixture cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/table-cache
+          key: table-fixtures-v1-${{ hashFiles('data/archive/tables/*.json', 'scripts/table_restore.py') }}
+          restore-keys: table-fixtures-v1-
+      - name: Verify cached files and restore missing inputs from their pinned Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -63,6 +75,12 @@ jobs:
             selection=(--base 'HEAD^1')
           fi
           python3 -B scripts/land_restore.py "${selection[@]}" --include-tests --install --check-index --github-token
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            tables=(--cache "$RUNNER_TEMP/table-cache")
+          else
+            tables=(--seed-cache "$RUNNER_TEMP/table-cache")
+          fi
+          python3 -B scripts/table_restore.py "${selection[@]}" "${tables[@]}" --include-tests --install --check-index --github-token
       - name: Test data processing and update handling
         run: |
           python3 -B -m unittest discover -s tests
@@ -81,6 +99,12 @@ jobs:
         with:
           path: ${{ steps.fixtures.outputs.paths }}
           key: land-fixtures-v1-${{ hashFiles('data/archive/L0*.json', 'scripts/land_restore.py') }}
+      - name: Cache only verified table fixtures from the default branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/table-cache
+          key: table-fixtures-v1-${{ hashFiles('data/archive/tables/*.json', 'scripts/table_restore.py') }}
       - name: Summarize project matching and retained sources without paid calls
         run: |
           PYTHONPATH=scripts python3 -B -m project_links --actions-summary >> "$GITHUB_STEP_SUMMARY"

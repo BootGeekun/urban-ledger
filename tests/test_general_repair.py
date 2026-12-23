@@ -110,6 +110,17 @@ class Admission(unittest.TestCase):
                                      else "retry:2026-12-13T15:32:03Z"))
             self.assertIsNone(cases.from_diagnosis())
 
+    def test_table_publication_checks_cannot_authorize_a_parser_repair(self):
+        self.rows[JOB]["name"] = "check (resident-ages) / review"
+        failure = self.rows[JOB]["steps"][0]
+        failure["name"] = "Check table files against the official source plan before authorizing uploads"
+        self.row.update(incident(target=("resident-ages", "review", "verify-tables")))
+        self.assertIsNone(cases.from_diagnosis())
+        # A failed collector recheck in the same job remains eligible.
+        failure["name"] = "Confirm the source revision before rerunning an older review"
+        self.row.update(incident(target=("resident-ages", "review", "confirm-revision")))
+        self.assertEqual(cases.from_diagnosis().stage, "review")
+
 
 class ReplayInputs(unittest.TestCase):
     def check_command(self, source, folder):

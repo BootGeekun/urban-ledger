@@ -21,6 +21,10 @@ MAX_ASSETS = 1000
 BLOCK = 1024 * 1024
 
 
+class TruncatedAsset(ValueError):
+    """A response ended before reaching its pinned size."""
+
+
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -70,7 +74,9 @@ class Blob:
         remaining = self.size
         while remaining:
             block = source.read(min(BLOCK, remaining))
-            require(block and len(block) <= remaining, "truncated or oversized asset")
+            if not block:
+                raise TruncatedAsset("truncated asset")
+            require(len(block) <= remaining, "oversized asset")
             h.update(block)
             destination.write(block)
             remaining -= len(block)
@@ -140,11 +146,11 @@ class GitHub:
 class Release:
     """A checked snapshot for one short operation. Re-list on each new operation."""
 
-    def __init__(self, target, transport):
+    def __init__(self, target, transport, *, read_names=()):
         self.target, self.http = target, transport
         self.repo = f"/repos/{target.repository}"
         self.endpoint = f"{self.repo}/releases/{target.releaseId}"
-        self.refresh()
+        self.refresh(read_names=read_names)
 
     def identity(self, *, writing=False):
         t = self.target
@@ -165,24 +171,35 @@ class Release:
             ref = self.http.get(f"{self.repo}/git/ref/tags/{t.tag}")
             require(ref["ref"] == "refs/tags/" + t.tag and ref["object"]["type"] == "commit"
                     and ref["object"]["sha"] == t.commit, "tag changed")
+        return release
 
-    def refresh(self):
-        self.identity()
-        items, ids = {}, set()
+    def listed(self, detail, read_names):
+        # GitHub embeds uploaded assets on the Release response. For reads only,
+        # use that snapshot when all requested names occur. Writers always enumerate.
+        embedded = detail.get("assets")
+        if read_names and isinstance(embedded, list) and set(read_names) <= {r["name"] for r in embedded}:
+            yield from embedded
+            return
         for page in range(1, MAX_ASSETS // 100 + 2):
             rows = self.http.get(f"{self.endpoint}/assets?per_page=100&page={page}")
             require(isinstance(rows, list) and len(rows) <= 100, "invalid asset list")
-            for row in rows:
-                name, asset_id = row["name"], row["id"]
-                require(isinstance(name, str) and name and _id(asset_id) and asset_id not in ids
-                        and name not in items, "ambiguous asset inventory")
-                items[name] = row
-                ids.add(asset_id)
-            require(len(items) <= MAX_ASSETS, "too many assets")
+            yield from rows
             if len(rows) < 100:
-                self.assets = items
                 return
         raise ValueError("incomplete asset inventory")
+
+    def refresh(self, *, read_names=()):
+        items, ids = {}, set()
+        detail = self.identity()
+        for row in self.listed(detail, read_names):
+            name, asset_id = row["name"], row["id"]
+            require(isinstance(name, str) and name and _id(asset_id) and asset_id not in ids
+                    and name not in items, "ambiguous asset inventory")
+            items[name] = row
+            ids.add(asset_id)
+            require(len(items) <= MAX_ASSETS, "too many assets")
+        self.assets = items
+        self.detail = detail
 
     def checked_asset(self, blob, asset_id):
         row = self.assets.get(blob.name)
@@ -204,47 +221,77 @@ class Release:
             blob.copy(response, output)
 
     def append(self, blob, label, path, *, pinned_id=None):
-        """No automatic retry. Even after a successful POST, independently read it back."""
-        require(isinstance(label, str) and label and label.isprintable(), "invalid label")
+        """A single upload uses the same integrity checks as a batch."""
+        return self.append_batch([(blob, label, path, pinned_id)])[blob.name]
+
+    def append_batch(self, requests, *, authorize=None, credit=None, pause=None):
+        """One permit per POST. Read back every file, with shared inventory checks on either side."""
+        requests = list(requests)
         self.refresh()
-        known = self.assets.get(blob.name)
-        if pinned_id is not None:
-            require(_id(pinned_id) and known and known["id"] == pinned_id, "pinned asset lost or replaced")
-        outcome = "reused"
-        if known is None:
-            require(len(self.assets) < MAX_ASSETS, "release full")
-            require(not any(row.get("label") == label for row in self.assets.values()),
-                    "another asset already has this label")
-            # Only upload from an exclusive temporary snapshot, never a mutable source path.
+        names, labels = set(), set()
+        for data, title, _, expected in requests:
+            require(isinstance(title, str) and title and title.isprintable(), "invalid label")
+            require(data.name not in names and title not in labels, "ambiguous batch")
+            names.add(data.name)
+            labels.add(title)
+            existing = self.assets.get(data.name)
+            if expected is not None:
+                require(_id(expected) and existing and existing["id"] == expected, "pinned asset lost or replaced")
+            if existing:
+                self.checked_asset(data, existing["id"])
+                require(existing.get("label") == title, "unexpected stored label")
+            require(not any(row["name"] != data.name and row.get("label") == title
+                            for row in self.assets.values()), "another asset already has this label")
+        require(len(names | self.assets.keys()) <= MAX_ASSETS, "release full")
+
+        result = {}
+        writes = 0
+        for data, title, path, expected in requests:
+            row = self.assets.get(data.name)
+            if row:
+                require(row.get("label") == title and (expected is None or row["id"] == expected),
+                        "stored attachment changed")
+                result[data.name] = self.checked_asset(data, row["id"])["id"], "reused"
+                continue
+            require(expected is None, "pinned asset lost or replaced")
+            if writes and pause:
+                pause()
             with TemporaryFile() as copy:
                 with path.open("rb") as source:
-                    blob.copy(source, copy)
+                    data.copy(source, copy)
                 copy.seek(0)
-                self.identity(writing=True)
-                failure = None
+                detail = self.identity(writing=True)
+                if credit is not None:
+                    require(detail["body"].replace("\r\n", "\n").strip() == credit,
+                            "release attribution changed")
+                client = authorize(data, title) if authorize else self.http
                 try:
-                    receipt = self.http.post(self.target, blob, label, copy)
+                    row = client.post(self.target, data, title, copy)
                 except (OSError, HTTPException, json.JSONDecodeError) as error:
-                    failure = error
-                    # 422/already_exists, 502/starter and a lost reply all require a new GET.
+                    # A timeout, 422 or 502 is not permission for a second POST.
+                    self.refresh()
+                    row = self.assets.get(data.name)
+                    if not row:
+                        raise ValueError("upload unconfirmed") from error
+                    self.checked_asset(data, row["id"])
                     outcome = "reconciled"
                 else:
-                    require(_id(receipt["id"]) and receipt["name"] == blob.name, "unexpected upload receipt")
-                    pinned_id = receipt["id"]
                     outcome = "uploaded"
+                require(_id(row["id"]) and row["name"] == data.name and row.get("label") == title
+                        and row["state"] == "uploaded" and row["size"] == data.size
+                        and row["digest"] == "sha256:" + data.sha256, "unexpected upload receipt")
+                result[data.name] = row["id"], outcome
+                writes += 1
+        if writes:
             self.refresh()
-            if failure and blob.name not in self.assets:
-                raise ValueError("upload unconfirmed") from failure
-        row = self.assets.get(blob.name)
-        require(row is not None and (pinned_id is None or row["id"] == pinned_id), "upload unconfirmed")
-        checked_id = row["id"]
-        with TemporaryFile() as sink:
-            self.download(blob, checked_id, sink)
+        for data, _, _, _ in requests:
+            with TemporaryFile() as sink:
+                self.download(data, result[data.name][0], sink)
         self.refresh()
-        row = self.checked_asset(blob, checked_id)
-        # Identity is the stored ID + bytes. Label inconsistencies block new
-        # references for review, but do not prevent recovery of a proven version.
-        require(row.get("label") == label and not any(
-            r["id"] != row["id"] and r.get("label") == label for r in self.assets.values()
-        ), "review changed or concurrent labels")
-        return row["id"], outcome
+        for data, title, _, _ in requests:
+            number = result[data.name][0]
+            asset = self.checked_asset(data, number)
+            require(asset.get("label") == title and not any(
+                row["id"] != number and row.get("label") == title for row in self.assets.values()
+            ), "review changed or concurrent labels")
+        return result

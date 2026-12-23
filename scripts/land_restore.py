@@ -13,7 +13,8 @@ from tempfile import TemporaryDirectory
 import land_archive as archive
 import land_sources as replay
 from land_sources import check
-from release_assets import GitHub, Release
+from release_assets import GitHub
+from release_download import fetch
 
 
 # These are independent reference specimens used by the two L02 DBF tests.
@@ -119,7 +120,7 @@ def restore(root, dest, requests, *, transport=None, cache=None, from_git=None):
     """Verify a complete selection in a private directory before exposing the result."""
     check(not dest.exists() and not dest.is_symlink(), "restore requires a fresh destination")
     parent = dest.parent.resolve(strict=True)
-    remote = None
+    remote = []
     if from_git:
         check(re.fullmatch("[0-9a-f]{40}", from_git), "supply the full Git commit ID")
     with TemporaryDirectory(dir=parent) as tmp:
@@ -129,15 +130,11 @@ def restore(root, dest, requests, *, transport=None, cache=None, from_git=None):
             target = batch / item["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
             data = archive.blob(item)
+            if req["storage"] == "release":
+                remote.append((archive.LAND, data, item | {"assetId": req["assetId"]}))
+                continue
             with target.open("xb") as output:
-                if req["storage"] == "release":
-                    if remote is None:
-                        remote = Release(archive.LAND, transport or GitHub())
-                    try:
-                        remote.download(data, req["assetId"], output)
-                    except (ValueError, OSError) as error:
-                        raise ValueError(f"Release asset {req['assetId']} ({item['path']}): {error}") from error
-                elif req["storage"] == "git":
+                if req["storage"] == "git":
                     subprocess.run(["git", "cat-file", "blob", f"{from_git}:{item['path']}"],
                                    cwd=root, stdout=output, check=True, env={
                                        **os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "",
@@ -149,10 +146,13 @@ def restore(root, dest, requests, *, transport=None, cache=None, from_git=None):
                             data.copy(source, output)
                         except ValueError as error:
                             raise ValueError(f"{req['storage']} {path}: {error}") from error
+        fetch(batch, remote, client=transport)
+        for req in requests:
+            item = req["item"]
+            target = batch / item["path"]
+            data = archive.blob(item)
             check(target.stat().st_size == data.size and replay.digest(target) == data.sha256,
                   f"restored file mismatch: {item['path']}")
-        if remote:
-            remote.confirm((archive.blob(r["item"]), r["assetId"]) for r in requests if r["storage"] == "release")
         check(not dest.exists() and not dest.is_symlink(), "destination appeared during restore")
         batch.rename(dest)
 
@@ -200,7 +200,7 @@ def main():
     parser.add_argument("--include-tests", action="store_true", help="include the unit suite fixtures")
     parser.add_argument("--check-index", action="store_true", help="reject tracked ZIPs")
     parser.add_argument("--offline", action="store_true", help="refuse to contact GitHub on cache miss")
-    parser.add_argument("--github-token", action="store_true", help="use GH_TOKEN for GitHub API reads")
+    parser.add_argument("--github-token", action="store_true", help="use GH_TOKEN for metadata reads only")
     sources = parser.add_mutually_exclusive_group()
     sources.add_argument("--via-release", action="store_true", help="require a live Release even if local ZIPs exist")
     sources.add_argument("--cache", type=Path, help="optional directory of SHA-256.zip files")
