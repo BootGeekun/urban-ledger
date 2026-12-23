@@ -1,0 +1,900 @@
+{
+  "source": "census-small-areas",
+  "tag": "raw-census",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "records": [
+    {
+      "period": "2025",
+      "part": "01",
+      "path": "data/raw/census-small-areas/2025/2025-01.csv",
+      "name": "2025-01.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527576&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 2257248,
+      "sourceSha256": "251f1e35b67a5c9c611145f3bb2864d1fc4c33d84267b0399dd35067d869e0a0",
+      "bytes": 2257248,
+      "sha256": "251f1e35b67a5c9c611145f3bb2864d1fc4c33d84267b0399dd35067d869e0a0",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "02",
+      "path": "data/raw/census-small-areas/2025/2025-02.csv",
+      "name": "2025-02.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527592&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 419952,
+      "sourceSha256": "c28265c4a39a519c42dc42c63ca94308815b6dba21fb0d957b2a187d9b02f3f1",
+      "bytes": 419952,
+      "sha256": "c28265c4a39a519c42dc42c63ca94308815b6dba21fb0d957b2a187d9b02f3f1",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "03",
+      "path": "data/raw/census-small-areas/2025/2025-03.csv",
+      "name": "2025-03.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527608&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 356651,
+      "sourceSha256": "46fce54244a13313b3400e2d0651063821cbaf6379fe89bc31af3061f42c43b6",
+      "bytes": 356651,
+      "sha256": "46fce54244a13313b3400e2d0651063821cbaf6379fe89bc31af3061f42c43b6",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "04",
+      "path": "data/raw/census-small-areas/2025/2025-04.csv",
+      "name": "2025-04.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527624&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 497911,
+      "sourceSha256": "393ea2655809575a9527f609de12d84c4a3288b4bf288ba7534318382ed24951",
+      "bytes": 497911,
+      "sha256": "393ea2655809575a9527f609de12d84c4a3288b4bf288ba7534318382ed24951",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "05",
+      "path": "data/raw/census-small-areas/2025/2025-05.csv",
+      "name": "2025-05.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527640&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 391946,
+      "sourceSha256": "7607f78d74485713cb513a28dbcb8edf94beed3d3a8674f5bef1021a87bc3ae3",
+      "bytes": 391946,
+      "sha256": "7607f78d74485713cb513a28dbcb8edf94beed3d3a8674f5bef1021a87bc3ae3",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "06",
+      "path": "data/raw/census-small-areas/2025/2025-06.csv",
+      "name": "2025-06.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527656&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 404932,
+      "sourceSha256": "02083ebb2c293542c63a764c2ca58898cc52677ebe433c84b5b41c91a23497e8",
+      "bytes": 404932,
+      "sha256": "02083ebb2c293542c63a764c2ca58898cc52677ebe433c84b5b41c91a23497e8",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "07",
+      "path": "data/raw/census-small-areas/2025/2025-07.csv",
+      "name": "2025-07.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527672&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 607830,
+      "sourceSha256": "292baeb4449d56ba392f1a9db552c83d3253e6b369c637a9e8371aebc473be3e",
+      "bytes": 607830,
+      "sha256": "292baeb4449d56ba392f1a9db552c83d3253e6b369c637a9e8371aebc473be3e",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "08",
+      "path": "data/raw/census-small-areas/2025/2025-08.csv",
+      "name": "2025-08.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527688&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 393315,
+      "sourceSha256": "5732230f4bf7fab71c5bd872f7483499bf6dd5cde354054e1ffa61a9adb6a2b7",
+      "bytes": 393315,
+      "sha256": "5732230f4bf7fab71c5bd872f7483499bf6dd5cde354054e1ffa61a9adb6a2b7",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "09",
+      "path": "data/raw/census-small-areas/2025/2025-09.csv",
+      "name": "2025-09.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527704&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 233516,
+      "sourceSha256": "437ac7cb901c8d6097058de54439cd7a21de72688a41a43776cfa4f9cd462aa2",
+      "bytes": 233516,
+      "sha256": "437ac7cb901c8d6097058de54439cd7a21de72688a41a43776cfa4f9cd462aa2",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "10",
+      "path": "data/raw/census-small-areas/2025/2025-10.csv",
+      "name": "2025-10.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527720&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 215839,
+      "sourceSha256": "e81ef004d3842245b478b08db4e38a60013469bde0ec11dfc5a6cb8687bdda3a",
+      "bytes": 215839,
+      "sha256": "e81ef004d3842245b478b08db4e38a60013469bde0ec11dfc5a6cb8687bdda3a",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "11",
+      "path": "data/raw/census-small-areas/2025/2025-11.csv",
+      "name": "2025-11.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527736&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 597059,
+      "sourceSha256": "f27f796a22fb775db1aee4d9e2b632a05bfbf6fc851591387a1dbf3ae78aedc9",
+      "bytes": 597059,
+      "sha256": "f27f796a22fb775db1aee4d9e2b632a05bfbf6fc851591387a1dbf3ae78aedc9",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "12",
+      "path": "data/raw/census-small-areas/2025/2025-12.csv",
+      "name": "2025-12.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527752&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 547550,
+      "sourceSha256": "c64e4b79980fd6a5b7413da0548201f934f7c64d9224c48dfd197bcacfaf3e08",
+      "bytes": 547550,
+      "sha256": "c64e4b79980fd6a5b7413da0548201f934f7c64d9224c48dfd197bcacfaf3e08",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "13",
+      "path": "data/raw/census-small-areas/2025/2025-13.csv",
+      "name": "2025-13.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527768&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 577363,
+      "sourceSha256": "73c4128cc02cf827b64ac9e85fb5ff72acbb3e4a5c62b6fd026f17f8bf959d22",
+      "bytes": 577363,
+      "sha256": "73c4128cc02cf827b64ac9e85fb5ff72acbb3e4a5c62b6fd026f17f8bf959d22",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "14",
+      "path": "data/raw/census-small-areas/2025/2025-14.csv",
+      "name": "2025-14.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527784&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 555435,
+      "sourceSha256": "92e21855497476adfc2ad378d471717d4b9cbeb0a142da805a301922191e6ea7",
+      "bytes": 555435,
+      "sha256": "92e21855497476adfc2ad378d471717d4b9cbeb0a142da805a301922191e6ea7",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "15",
+      "path": "data/raw/census-small-areas/2025/2025-15.csv",
+      "name": "2025-15.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527800&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 692400,
+      "sourceSha256": "0c0122193e1f1fb5de1e6a66e73e61fd34e75d7683807b8bbaf7a680c8bd23d1",
+      "bytes": 692400,
+      "sha256": "0c0122193e1f1fb5de1e6a66e73e61fd34e75d7683807b8bbaf7a680c8bd23d1",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "16",
+      "path": "data/raw/census-small-areas/2025/2025-16.csv",
+      "name": "2025-16.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527816&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 305206,
+      "sourceSha256": "0a69bc90ed66b7742a8d5ec03fce78afe03d6bf2defe8dc5b838f2ded987c8c9",
+      "bytes": 305206,
+      "sha256": "0a69bc90ed66b7742a8d5ec03fce78afe03d6bf2defe8dc5b838f2ded987c8c9",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "17",
+      "path": "data/raw/census-small-areas/2025/2025-17.csv",
+      "name": "2025-17.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527832&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 293472,
+      "sourceSha256": "349120108c93b41bed66df83626fab32a102cb455b717a490410b1fb0b639937",
+      "bytes": 293472,
+      "sha256": "349120108c93b41bed66df83626fab32a102cb455b717a490410b1fb0b639937",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "18",
+      "path": "data/raw/census-small-areas/2025/2025-18.csv",
+      "name": "2025-18.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527848&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 247700,
+      "sourceSha256": "c11bbb7db12935dc822a518146b8a15df45f5484ca335c8045aa1dab6d2f4579",
+      "bytes": 247700,
+      "sha256": "c11bbb7db12935dc822a518146b8a15df45f5484ca335c8045aa1dab6d2f4579",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "19",
+      "path": "data/raw/census-small-areas/2025/2025-19.csv",
+      "name": "2025-19.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527864&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 119349,
+      "sourceSha256": "a76bf18a274042a38abcfd1f07ff79e389c9e52503f4c66aa43084de8a0d78eb",
+      "bytes": 119349,
+      "sha256": "a76bf18a274042a38abcfd1f07ff79e389c9e52503f4c66aa43084de8a0d78eb",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "20",
+      "path": "data/raw/census-small-areas/2025/2025-20.csv",
+      "name": "2025-20.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527880&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 326869,
+      "sourceSha256": "54bbf97f45b37856c1a74d16d6a19cbf007730845e9bff0e2f78eb9a0c7ecd35",
+      "bytes": 326869,
+      "sha256": "54bbf97f45b37856c1a74d16d6a19cbf007730845e9bff0e2f78eb9a0c7ecd35",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "21",
+      "path": "data/raw/census-small-areas/2025/2025-21.csv",
+      "name": "2025-21.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527896&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 701524,
+      "sourceSha256": "284596bc562665b0ad6bcd9c29bd2f3fb99ee3fd7bdc41b19a3caa1463d19ca5",
+      "bytes": 701524,
+      "sha256": "284596bc562665b0ad6bcd9c29bd2f3fb99ee3fd7bdc41b19a3caa1463d19ca5",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "22",
+      "path": "data/raw/census-small-areas/2025/2025-22.csv",
+      "name": "2025-22.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527912&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 436914,
+      "sourceSha256": "3166bcc74a1db164b8dd7e05b11f7e9eff063af615e25942b7da2994d440188c",
+      "bytes": 436914,
+      "sha256": "3166bcc74a1db164b8dd7e05b11f7e9eff063af615e25942b7da2994d440188c",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "23",
+      "path": "data/raw/census-small-areas/2025/2025-23.csv",
+      "name": "2025-23.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527928&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 1431381,
+      "sourceSha256": "eb79913d67c3dd746719bb129c59cee80739435436d62d0afa3be96c6d96638a",
+      "bytes": 1431381,
+      "sha256": "eb79913d67c3dd746719bb129c59cee80739435436d62d0afa3be96c6d96638a",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "24",
+      "path": "data/raw/census-small-areas/2025/2025-24.csv",
+      "name": "2025-24.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527944&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 285233,
+      "sourceSha256": "af6f96af28b931265de3d29e99045d5ddefcda362dc18abf803d06be1e2a86b8",
+      "bytes": 285233,
+      "sha256": "af6f96af28b931265de3d29e99045d5ddefcda362dc18abf803d06be1e2a86b8",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "25",
+      "path": "data/raw/census-small-areas/2025/2025-25.csv",
+      "name": "2025-25.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527960&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 247379,
+      "sourceSha256": "0410e2626c5f98623655f3b5a163cec5843e4282372e17762aa3e4771e26bbf8",
+      "bytes": 247379,
+      "sha256": "0410e2626c5f98623655f3b5a163cec5843e4282372e17762aa3e4771e26bbf8",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "26",
+      "path": "data/raw/census-small-areas/2025/2025-26.csv",
+      "name": "2025-26.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527976&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 868923,
+      "sourceSha256": "9ef3f2e9e9a000bc4b9438a4cb29684280c88677e9f9d483327b4b8792c6afb9",
+      "bytes": 868923,
+      "sha256": "9ef3f2e9e9a000bc4b9438a4cb29684280c88677e9f9d483327b4b8792c6afb9",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "27",
+      "path": "data/raw/census-small-areas/2025/2025-27.csv",
+      "name": "2025-27.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040527992&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 900946,
+      "sourceSha256": "b52bd7e2736f4b67f575d245417bad9d80152e3691d60d318bc98a2353e3568c",
+      "bytes": 900946,
+      "sha256": "b52bd7e2736f4b67f575d245417bad9d80152e3691d60d318bc98a2353e3568c",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "28",
+      "path": "data/raw/census-small-areas/2025/2025-28.csv",
+      "name": "2025-28.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528008&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 919813,
+      "sourceSha256": "5e61e421feea09ad7d0d28913b0c9f00f5b97653aec2d36b27f248e481be5c99",
+      "bytes": 919813,
+      "sha256": "5e61e421feea09ad7d0d28913b0c9f00f5b97653aec2d36b27f248e481be5c99",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "29",
+      "path": "data/raw/census-small-areas/2025/2025-29.csv",
+      "name": "2025-29.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528024&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 280209,
+      "sourceSha256": "970e2242c9e3a1433ef8e8b4d7cb6ea3ad0937b419031b9f0d4544ec4fb96b90",
+      "bytes": 280209,
+      "sha256": "970e2242c9e3a1433ef8e8b4d7cb6ea3ad0937b419031b9f0d4544ec4fb96b90",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "30",
+      "path": "data/raw/census-small-areas/2025/2025-30.csv",
+      "name": "2025-30.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528040&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 221303,
+      "sourceSha256": "2adaa62a9bc6d86ab09ad703a97cd0ccb80d0e177e3972eff9c8e285d398bdb6",
+      "bytes": 221303,
+      "sha256": "2adaa62a9bc6d86ab09ad703a97cd0ccb80d0e177e3972eff9c8e285d398bdb6",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "31",
+      "path": "data/raw/census-small-areas/2025/2025-31.csv",
+      "name": "2025-31.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528056&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 228239,
+      "sourceSha256": "fbbdfe5a552bee557b856f7de33afcf0c14ddaa274b6600e5e31d2366ca72ce2",
+      "bytes": 228239,
+      "sha256": "fbbdfe5a552bee557b856f7de33afcf0c14ddaa274b6600e5e31d2366ca72ce2",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "32",
+      "path": "data/raw/census-small-areas/2025/2025-32.csv",
+      "name": "2025-32.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528072&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 112495,
+      "sourceSha256": "4e014d473abc4e3ed3136b63e43c21615a1d178c52a9e45f2dd318fb606435d9",
+      "bytes": 112495,
+      "sha256": "4e014d473abc4e3ed3136b63e43c21615a1d178c52a9e45f2dd318fb606435d9",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "33",
+      "path": "data/raw/census-small-areas/2025/2025-33.csv",
+      "name": "2025-33.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528088&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 495391,
+      "sourceSha256": "3a8dc37c60248f8b61175405573f280da54c6cf875e729110e473d3d8b5f9777",
+      "bytes": 495391,
+      "sha256": "3a8dc37c60248f8b61175405573f280da54c6cf875e729110e473d3d8b5f9777",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "34",
+      "path": "data/raw/census-small-areas/2025/2025-34.csv",
+      "name": "2025-34.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528104&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 414497,
+      "sourceSha256": "4b7045d306b4b651876665fa6439efb98b709d07e653c90882290769d839b9fe",
+      "bytes": 414497,
+      "sha256": "4b7045d306b4b651876665fa6439efb98b709d07e653c90882290769d839b9fe",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "35",
+      "path": "data/raw/census-small-areas/2025/2025-35.csv",
+      "name": "2025-35.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528120&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 380725,
+      "sourceSha256": "0a090140f0b7eec37a68d9ab8c2a413eec8c8737fb5071d98150f082f453ebaa",
+      "bytes": 380725,
+      "sha256": "0a090140f0b7eec37a68d9ab8c2a413eec8c8737fb5071d98150f082f453ebaa",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "36",
+      "path": "data/raw/census-small-areas/2025/2025-36.csv",
+      "name": "2025-36.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528136&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 179217,
+      "sourceSha256": "62aa3c562cccc4fb372f7fa206190c2a090362954a44b761b496ea62f4761fff",
+      "bytes": 179217,
+      "sha256": "62aa3c562cccc4fb372f7fa206190c2a090362954a44b761b496ea62f4761fff",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "37",
+      "path": "data/raw/census-small-areas/2025/2025-37.csv",
+      "name": "2025-37.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528152&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 81720,
+      "sourceSha256": "7b88340fac57a59da58424c1ad647e5375fa1e2a26b3740d490d11f4cb2be47e",
+      "bytes": 81720,
+      "sha256": "7b88340fac57a59da58424c1ad647e5375fa1e2a26b3740d490d11f4cb2be47e",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "38",
+      "path": "data/raw/census-small-areas/2025/2025-38.csv",
+      "name": "2025-38.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528168&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 264630,
+      "sourceSha256": "c4b00daa61e8581751ec72360a28bcef1ccf8242fc2be36db7ad7f093af052a5",
+      "bytes": 264630,
+      "sha256": "c4b00daa61e8581751ec72360a28bcef1ccf8242fc2be36db7ad7f093af052a5",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "39",
+      "path": "data/raw/census-small-areas/2025/2025-39.csv",
+      "name": "2025-39.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528184&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 190343,
+      "sourceSha256": "f498246d5ee8b0cd9b697088e4dddb4ff3c0b7c93cf8f35e3f903f4f5671f501",
+      "bytes": 190343,
+      "sha256": "f498246d5ee8b0cd9b697088e4dddb4ff3c0b7c93cf8f35e3f903f4f5671f501",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "40",
+      "path": "data/raw/census-small-areas/2025/2025-40.csv",
+      "name": "2025-40.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528200&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 788836,
+      "sourceSha256": "aca7b85cc4d0f88323e7cd4864f45f3cf21049755de234b773ea67d8e9d149c9",
+      "bytes": 788836,
+      "sha256": "aca7b85cc4d0f88323e7cd4864f45f3cf21049755de234b773ea67d8e9d149c9",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "41",
+      "path": "data/raw/census-small-areas/2025/2025-41.csv",
+      "name": "2025-41.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528216&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 212915,
+      "sourceSha256": "6cc3b51a8b85336bfc95d238ad59496a2dfcdf0071a4c733e5edb35388fecec8",
+      "bytes": 212915,
+      "sha256": "6cc3b51a8b85336bfc95d238ad59496a2dfcdf0071a4c733e5edb35388fecec8",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "42",
+      "path": "data/raw/census-small-areas/2025/2025-42.csv",
+      "name": "2025-42.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528232&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 320154,
+      "sourceSha256": "4818edbb28a3c3aaa0cad77270a1ae45ddb20500f26f9b4dc1514dc9c6aa5613",
+      "bytes": 320154,
+      "sha256": "4818edbb28a3c3aaa0cad77270a1ae45ddb20500f26f9b4dc1514dc9c6aa5613",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "43",
+      "path": "data/raw/census-small-areas/2025/2025-43.csv",
+      "name": "2025-43.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528248&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 266203,
+      "sourceSha256": "ac96edaad228e85a3bb8e4a167b5b9e26fed8e26bda48c7dda49cd86bf0c745f",
+      "bytes": 266203,
+      "sha256": "ac96edaad228e85a3bb8e4a167b5b9e26fed8e26bda48c7dda49cd86bf0c745f",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "44",
+      "path": "data/raw/census-small-areas/2025/2025-44.csv",
+      "name": "2025-44.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528264&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 209328,
+      "sourceSha256": "6f7e6293083c81740ad73a82d9513672d7c89d22e3eef7526c6f32b9dbd270a7",
+      "bytes": 209328,
+      "sha256": "6f7e6293083c81740ad73a82d9513672d7c89d22e3eef7526c6f32b9dbd270a7",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "45",
+      "path": "data/raw/census-small-areas/2025/2025-45.csv",
+      "name": "2025-45.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528280&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 231076,
+      "sourceSha256": "7f3f27ea0b61c55f522702dc3b9072db0a750fe739fa79721b1ec4807c0e4f98",
+      "bytes": 231076,
+      "sha256": "7f3f27ea0b61c55f522702dc3b9072db0a750fe739fa79721b1ec4807c0e4f98",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "46",
+      "path": "data/raw/census-small-areas/2025/2025-46.csv",
+      "name": "2025-46.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528296&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 157003,
+      "sourceSha256": "31342859464b182253ea84e5bd35b42d18435ae334f93670f21d8d9653216c17",
+      "bytes": 157003,
+      "sha256": "31342859464b182253ea84e5bd35b42d18435ae334f93670f21d8d9653216c17",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "47",
+      "path": "data/raw/census-small-areas/2025/2025-47.csv",
+      "name": "2025-47.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040528312&fileKind=1",
+      "retrieved": "2026-12-10",
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-12-01"
+      },
+      "sourceBytes": 120786,
+      "sourceSha256": "cff5279eb91db011834d64129d58f291c21bd9df63de1160a65ef3194985a049",
+      "bytes": 120786,
+      "sha256": "cff5279eb91db011834d64129d58f291c21bd9df63de1160a65ef3194985a049",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

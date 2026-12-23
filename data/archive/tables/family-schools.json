@@ -1,0 +1,292 @@
+{
+  "source": "family-schools",
+  "tag": "raw-family",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "records": [
+    {
+      "period": "2024",
+      "part": "kindergarten",
+      "path": "data/raw/family-schools/originals/02b27cc1c6180faeff29c0c80ff2e5804b2aa52102cd2f2a2f575003fd4e9b50.xlsx",
+      "name": "eyx-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231093&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2024-12-18"
+      },
+      "sourceBytes": 422892,
+      "sourceSha256": "02b27cc1c6180faeff29c0c80ff2e5804b2aa52102cd2f2a2f575003fd4e9b50",
+      "bytes": 422892,
+      "sha256": "02b27cc1c6180faeff29c0c80ff2e5804b2aa52102cd2f2a2f575003fd4e9b50",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026",
+      "part": "integratedCenter",
+      "path": "data/raw/family-schools/originals/04c023a7d7f6f3f848fbb3afde45180f125293c34bec87649cecbba44f3b0d2e.xlsx",
+      "name": "eyx-21.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040546910&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2026-12-16"
+      },
+      "sourceBytes": 573851,
+      "sourceSha256": "04c023a7d7f6f3f848fbb3afde45180f125293c34bec87649cecbba44f3b0d2e",
+      "bytes": 573851,
+      "sha256": "04c023a7d7f6f3f848fbb3afde45180f125293c34bec87649cecbba44f3b0d2e",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026",
+      "part": "juniorHigh",
+      "path": "data/raw/family-schools/originals/0be2b61c5bc9b4cadc35ae01cdd745f0c88863f5b848c35eeb61ed3b37060341.xlsx",
+      "name": "eyx-71.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040547094&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2026-12-16"
+      },
+      "sourceBytes": 229007,
+      "sourceSha256": "0be2b61c5bc9b4cadc35ae01cdd745f0c88863f5b848c35eeb61ed3b37060341",
+      "bytes": 229007,
+      "sha256": "0be2b61c5bc9b4cadc35ae01cdd745f0c88863f5b848c35eeb61ed3b37060341",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "primary",
+      "path": "data/raw/family-schools/originals/1511831de6f6dd7bc85a0953de5442b07404ae1738fde30df26d53a0d9736902.xlsx",
+      "name": "eyx-42.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040393469&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2025-12-26"
+      },
+      "sourceBytes": 318570,
+      "sourceSha256": "1511831de6f6dd7bc85a0953de5442b07404ae1738fde30df26d53a0d9736902",
+      "bytes": 318570,
+      "sha256": "1511831de6f6dd7bc85a0953de5442b07404ae1738fde30df26d53a0d9736902",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "compulsory",
+      "path": "data/raw/family-schools/originals/22d4fbd100b9afe8828f010be548dcd068a702162b9e8e95442bc7c0487b83ef.xlsx",
+      "name": "eyx-100.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231190&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2024-12-18"
+      },
+      "sourceBytes": 261557,
+      "sourceSha256": "22d4fbd100b9afe8828f010be548dcd068a702162b9e8e95442bc7c0487b83ef",
+      "bytes": 261557,
+      "sha256": "22d4fbd100b9afe8828f010be548dcd068a702162b9e8e95442bc7c0487b83ef",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "primary",
+      "path": "data/raw/family-schools/originals/2538373ef7107ea057ac1fff9d4f6c1299bc35e636907130fea7ecbc84cc0bb5.xlsx",
+      "name": "eyx-42.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231132&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2024-12-18"
+      },
+      "sourceBytes": 318070,
+      "sourceSha256": "2538373ef7107ea057ac1fff9d4f6c1299bc35e636907130fea7ecbc84cc0bb5",
+      "bytes": 318070,
+      "sha256": "2538373ef7107ea057ac1fff9d4f6c1299bc35e636907130fea7ecbc84cc0bb5",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026",
+      "part": "compulsory",
+      "path": "data/raw/family-schools/originals/3cd8c4279b7c295695ce7a9d36279c1a9b8ce182b0d29308de73c742b1464cb3.xlsx",
+      "name": "eyx-100.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040547190&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2026-12-16"
+      },
+      "sourceBytes": 265338,
+      "sourceSha256": "3cd8c4279b7c295695ce7a9d36279c1a9b8ce182b0d29308de73c742b1464cb3",
+      "bytes": 265338,
+      "sha256": "3cd8c4279b7c295695ce7a9d36279c1a9b8ce182b0d29308de73c742b1464cb3",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026",
+      "part": "kindergarten",
+      "path": "data/raw/family-schools/originals/47b598072aebdfb955b990d0de5c68735e25ad0c4a935dff2e3cb9dd1c60bed4.xlsx",
+      "name": "eyx-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040546850&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2026-12-16"
+      },
+      "sourceBytes": 418050,
+      "sourceSha256": "47b598072aebdfb955b990d0de5c68735e25ad0c4a935dff2e3cb9dd1c60bed4",
+      "bytes": 418050,
+      "sha256": "47b598072aebdfb955b990d0de5c68735e25ad0c4a935dff2e3cb9dd1c60bed4",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "compulsory",
+      "path": "data/raw/family-schools/originals/55c5d636423d72e98843a92d13cd78217ede4d5041831c2c75219e8dc4dc26a3.xlsx",
+      "name": "eyx-100.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040393527&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2025-12-26"
+      },
+      "sourceBytes": 263576,
+      "sourceSha256": "55c5d636423d72e98843a92d13cd78217ede4d5041831c2c75219e8dc4dc26a3",
+      "bytes": 263576,
+      "sha256": "55c5d636423d72e98843a92d13cd78217ede4d5041831c2c75219e8dc4dc26a3",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "juniorHigh",
+      "path": "data/raw/family-schools/originals/6c0fa4cb1c1a2f298ee35cf7062357d6f732969850e95d99d4ea0d31234d398a.xlsx",
+      "name": "eyx-71.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040393498&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2025-12-26"
+      },
+      "sourceBytes": 230079,
+      "sourceSha256": "6c0fa4cb1c1a2f298ee35cf7062357d6f732969850e95d99d4ea0d31234d398a",
+      "bytes": 230079,
+      "sha256": "6c0fa4cb1c1a2f298ee35cf7062357d6f732969850e95d99d4ea0d31234d398a",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026",
+      "part": "primary",
+      "path": "data/raw/family-schools/originals/d14eb6ab150c4bfe902738b0bc062c02d108c8afdce8e4e89c779e033437343a.xlsx",
+      "name": "eyx-42.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040546997&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2026-12-16"
+      },
+      "sourceBytes": 317317,
+      "sourceSha256": "d14eb6ab150c4bfe902738b0bc062c02d108c8afdce8e4e89c779e033437343a",
+      "bytes": 317317,
+      "sha256": "d14eb6ab150c4bfe902738b0bc062c02d108c8afdce8e4e89c779e033437343a",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "kindergarten",
+      "path": "data/raw/family-schools/originals/df89f6beb143ee794286527bbf814ad8f91fbae531407cbaa0d7571d4c533b46.xlsx",
+      "name": "eyx-3.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040393419&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2025-12-26"
+      },
+      "sourceBytes": 421238,
+      "sourceSha256": "df89f6beb143ee794286527bbf814ad8f91fbae531407cbaa0d7571d4c533b46",
+      "bytes": 421238,
+      "sha256": "df89f6beb143ee794286527bbf814ad8f91fbae531407cbaa0d7571d4c533b46",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "integratedCenter",
+      "path": "data/raw/family-schools/originals/ea7e7896d77792fdc3c3702001c44c364826dc38b23096a601d7a85fcb655789.xlsx",
+      "name": "eyx-21.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231111&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2024-12-18"
+      },
+      "sourceBytes": 570717,
+      "sourceSha256": "ea7e7896d77792fdc3c3702001c44c364826dc38b23096a601d7a85fcb655789",
+      "bytes": 570717,
+      "sha256": "ea7e7896d77792fdc3c3702001c44c364826dc38b23096a601d7a85fcb655789",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "juniorHigh",
+      "path": "data/raw/family-schools/originals/f66bae7570494313b79eeb8550a32c7741756fdcc50e86b3be41ecff28cfd19e.xlsx",
+      "name": "eyx-71.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040231161&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2024-12-18"
+      },
+      "sourceBytes": 229621,
+      "sourceSha256": "f66bae7570494313b79eeb8550a32c7741756fdcc50e86b3be41ecff28cfd19e",
+      "bytes": 229621,
+      "sha256": "f66bae7570494313b79eeb8550a32c7741756fdcc50e86b3be41ecff28cfd19e",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "integratedCenter",
+      "path": "data/raw/family-schools/originals/f8a9104a76aa749ca0b897a06fb9da264b4d9c54552ce9a862e26a67213b6687.xlsx",
+      "name": "eyx-21.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040393437&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "publishedOrUpdated",
+        "date": "2025-12-26"
+      },
+      "sourceBytes": 573691,
+      "sourceSha256": "f8a9104a76aa749ca0b897a06fb9da264b4d9c54552ce9a862e26a67213b6687",
+      "bytes": 573691,
+      "sha256": "f8a9104a76aa749ca0b897a06fb9da264b4d9c54552ce9a862e26a67213b6687",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

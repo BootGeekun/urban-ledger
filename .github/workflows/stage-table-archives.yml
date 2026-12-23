@@ -1,0 +1,41 @@
+name: Stage reviewed statistical tables
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Reviewed draft group
+        type: choice
+        required: true
+        options: [first, second]
+
+permissions: {}
+concurrency:
+  group: stage-table-archives
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'BootGeekun/urban-ledger' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            docs/table-sources
+            data/archive
+            data/raw
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Append and read back only the approved tables
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BATCH: ${{ inputs.batch }}
+        run: >-
+          python3 -B scripts/stage_table_archives.py --batch "$BATCH"
+          --stage b1ea3af84acaa88daedabce1d3dc43014ce0495c7db8eb50ef4c100d4fcf5c0e

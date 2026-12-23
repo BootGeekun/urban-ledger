@@ -1,0 +1,39 @@
+{
+  "source": "urban-district-plans",
+  "tag": "raw-urban-planning",
+  "terms": "https://www.mlit.go.jp/link.html",
+  "records": [
+    {
+      "period": "2024",
+      "part": "",
+      "path": "data/raw/urban-district-plans/2024-03-31/district-plans-65be4e9c7fa8.xls",
+      "name": "001995458.xls",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/toshi/tosiko/content/001995458.xls",
+      "retrieved": null,
+      "notice": null,
+      "sourceBytes": 3184640,
+      "sourceSha256": "65be4e9c7fa8cd0fda7bec1fb5ba9d70eb6e9474bca99ff622ad8a2ae8e04bc0",
+      "bytes": 3184640,
+      "sha256": "65be4e9c7fa8cd0fda7bec1fb5ba9d70eb6e9474bca99ff622ad8a2ae8e04bc0",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "",
+      "path": "data/raw/urban-district-plans/2025-03-31/district-plans-6ab237ba0140.xls",
+      "name": "001749167.xls",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/toshi/tosiko/content/001749167.xls",
+      "retrieved": null,
+      "notice": null,
+      "sourceBytes": 2873344,
+      "sourceSha256": "6ab237ba0140909e962d9e747c82a85eab0973dcce7b04e6bb27ca9813282b84",
+      "bytes": 2873344,
+      "sha256": "6ab237ba0140909e962d9e747c82a85eab0973dcce7b04e6bb27ca9813282b84",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

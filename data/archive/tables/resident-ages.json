@@ -1,0 +1,254 @@
+{
+  "source": "resident-ages",
+  "tag": "raw-population",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "records": [
+    {
+      "period": "2014",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2014.xls",
+      "name": "age-2014.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000025711035&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2014-06-25"
+      },
+      "sourceBytes": 1449472,
+      "sourceSha256": "6cc58e46a221c8e2ddcabf6da867b80c8bf3bb48f37f75452f919a8ed70cf61d",
+      "bytes": 1449472,
+      "sha256": "6cc58e46a221c8e2ddcabf6da867b80c8bf3bb48f37f75452f919a8ed70cf61d",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2015",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2015.xls",
+      "name": "age-2015.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000030438669&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2015-07-01"
+      },
+      "sourceBytes": 1613824,
+      "sourceSha256": "c8d743a5a5ac3ccaa6ad592cb2ec3dbe9910f18aca35972732cbbeecdd7a04aa",
+      "bytes": 1613824,
+      "sha256": "c8d743a5a5ac3ccaa6ad592cb2ec3dbe9910f18aca35972732cbbeecdd7a04aa",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2016",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2016.xls",
+      "name": "age-2016.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031429218&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2016-07-13"
+      },
+      "sourceBytes": 1613312,
+      "sourceSha256": "3bf1c9f46c8eafdf94628185d7865134adb0700aa86da3e9ed08e48a7de0d5b5",
+      "bytes": 1613312,
+      "sha256": "3bf1c9f46c8eafdf94628185d7865134adb0700aa86da3e9ed08e48a7de0d5b5",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2017",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2017.xls",
+      "name": "age-2017.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031598539&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2017-07-05"
+      },
+      "sourceBytes": 1613824,
+      "sourceSha256": "8f4a44738e8dcf700a0e2290c36bb159f8a71947096206df0dad89d136cc28c2",
+      "bytes": 1613824,
+      "sha256": "8f4a44738e8dcf700a0e2290c36bb159f8a71947096206df0dad89d136cc28c2",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2018",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2018.xls",
+      "name": "age-2018.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031736914&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2018-07-11"
+      },
+      "sourceBytes": 1611776,
+      "sourceSha256": "68974bd6b3bc9ddb12303982b753044a9fe4c09c34efb0f3e7700cae3b5dd906",
+      "bytes": 1611776,
+      "sha256": "68974bd6b3bc9ddb12303982b753044a9fe4c09c34efb0f3e7700cae3b5dd906",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2019",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2019.xls",
+      "name": "age-2019.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031843909&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2019-07-10"
+      },
+      "sourceBytes": 1611264,
+      "sourceSha256": "78053f967f37f724906340cd05cdbe648cac560c635d0ec04a25f1aeaefa1a6a",
+      "bytes": 1611264,
+      "sha256": "78053f967f37f724906340cd05cdbe648cac560c635d0ec04a25f1aeaefa1a6a",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2020",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2020.xls",
+      "name": "age-2020.xls",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031971230&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2020-08-05"
+      },
+      "sourceBytes": 1637376,
+      "sourceSha256": "481c335fe5e5458c7751aec403c289e55cfeb3d0e2a81cc789eb043c00a21c0b",
+      "bytes": 1637376,
+      "sha256": "481c335fe5e5458c7751aec403c289e55cfeb3d0e2a81cc789eb043c00a21c0b",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2021",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2021.xlsx",
+      "name": "age-2021.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040306661&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2021-08-04"
+      },
+      "sourceBytes": 1089329,
+      "sourceSha256": "af485797942888ae6d6b6bc0d1777e791e8715cba5d83c3b117cec0fc6eac394",
+      "bytes": 1089329,
+      "sha256": "af485797942888ae6d6b6bc0d1777e791e8715cba5d83c3b117cec0fc6eac394",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2022",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2022.xlsx",
+      "name": "age-2022.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032224637&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2022-08-09"
+      },
+      "sourceBytes": 1089389,
+      "sourceSha256": "645232460cd9b2dc44887cb520c6acb5933c12a6947d86aa19bcb8cccba1539e",
+      "bytes": 1089389,
+      "sha256": "645232460cd9b2dc44887cb520c6acb5933c12a6947d86aa19bcb8cccba1539e",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2023",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2023.xlsx",
+      "name": "age-2023.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040306648&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2023-07-26"
+      },
+      "sourceBytes": 1089278,
+      "sourceSha256": "48a13f8dc5ce8b36c43d3dc21ac7f08960ad913aed45cae9dccb8045051909e9",
+      "bytes": 1089278,
+      "sha256": "48a13f8dc5ce8b36c43d3dc21ac7f08960ad913aed45cae9dccb8045051909e9",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2024",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2024.xlsx",
+      "name": "age-2024.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040306674&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2024-07-24"
+      },
+      "sourceBytes": 1099550,
+      "sourceSha256": "88f32322cedd97fcc50c0e892f41ffdfe8034f364dd1c1ecd40bfe16c13ec190",
+      "bytes": 1099550,
+      "sha256": "88f32322cedd97fcc50c0e892f41ffdfe8034f364dd1c1ecd40bfe16c13ec190",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2025.xlsx",
+      "name": "age-2025.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040306654&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2025-08-06"
+      },
+      "sourceBytes": 1095872,
+      "sourceSha256": "8b72e4fe5bbb9f49c135c17451afb673388100d7d39d0b75acfd9e4539af867e",
+      "bytes": 1095872,
+      "sha256": "8b72e4fe5bbb9f49c135c17451afb673388100d7d39d0b75acfd9e4539af867e",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2026",
+      "part": "",
+      "path": "data/raw/resident-ages/age-2026.xlsx",
+      "name": "age-2026.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040479050&fileKind=0",
+      "retrieved": null,
+      "notice": {
+        "field": "catalog_release_or_updated_date",
+        "date": "2026-07-29"
+      },
+      "sourceBytes": 1095518,
+      "sourceSha256": "1da86f0b0a99faed1f76fa76f18eaef331b4b8c2599dda6e37107e5f55b275e8",
+      "bytes": 1095518,
+      "sha256": "1da86f0b0a99faed1f76fa76f18eaef331b4b8c2599dda6e37107e5f55b275e8",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

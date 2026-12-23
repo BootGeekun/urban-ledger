@@ -1,0 +1,45 @@
+{
+  "source": "census-daytime",
+  "tag": "raw-census",
+  "terms": "https://www.e-stat.go.jp/terms-of-use",
+  "records": [
+    {
+      "period": "2015",
+      "part": "2015-table-1.csv",
+      "path": "data/raw/census-daytime/2015-table-1.csv",
+      "name": "2015-table-1.csv",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031586670&fileKind=1",
+      "retrieved": "2026-12-12T22:50:05+00:00",
+      "notice": {
+        "field": "published",
+        "date": "2017-06-28"
+      },
+      "sourceBytes": 434218,
+      "sourceSha256": "083748ce665966dee26f1ccc6e84ce2c2af21a640cfe6f7428c3eecf4ecb60be",
+      "bytes": 434218,
+      "sha256": "083748ce665966dee26f1ccc6e84ce2c2af21a640cfe6f7428c3eecf4ecb60be",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2020",
+      "part": "2020-table-1-1.xlsx",
+      "path": "data/raw/census-daytime/2020-table-1-1.xlsx",
+      "name": "2020-table-1-1.xlsx",
+      "originalName": false,
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032214141&fileKind=0",
+      "retrieved": "2026-12-12T22:42:52+00:00",
+      "notice": {
+        "field": "published",
+        "date": "2022-07-22"
+      },
+      "sourceBytes": 19377076,
+      "sourceSha256": "8c1a3b731617c421ddae723439531985308332d8941849e8a9b6dfa6b72b37a5",
+      "bytes": 19377076,
+      "sha256": "8c1a3b731617c421ddae723439531985308332d8941849e8a9b6dfa6b72b37a5",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "source": "urban-redevelopment",
+  "tag": "raw-urban-planning",
+  "terms": "https://www.mlit.go.jp/link.html",
+  "records": [
+    {
+      "period": "2024",
+      "part": "",
+      "path": "data/raw/urban-redevelopment/2024-03-31/districts-corrected-2026-08-13.xls",
+      "name": "001995453.xls",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/toshi/tosiko/content/001995453.xls",
+      "retrieved": null,
+      "notice": {
+        "field": "correctedOn",
+        "date": "2026-08-13"
+      },
+      "sourceBytes": 454144,
+      "sourceSha256": "19924edc35fd18b032b7ba3d05083ef7b0b5037f3ef1093cd63ca1e0e0a3811a",
+      "bytes": 454144,
+      "sha256": "19924edc35fd18b032b7ba3d05083ef7b0b5037f3ef1093cd63ca1e0e0a3811a",
+      "revision": 1,
+      "assetId": null
+    },
+    {
+      "period": "2025",
+      "part": "",
+      "path": "data/raw/urban-redevelopment/2025-03-31/districts-corrected-2026-08-13.xls",
+      "name": "001747745.xls",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/toshi/tosiko/content/001747745.xls",
+      "retrieved": null,
+      "notice": {
+        "field": "correctedOn",
+        "date": "2026-08-13"
+      },
+      "sourceBytes": 460800,
+      "sourceSha256": "a78bf762e1d3250ec478b092c003806b821b714dba58304da8155236206a1d77",
+      "bytes": 460800,
+      "sha256": "a78bf762e1d3250ec478b092c003806b821b714dba58304da8155236206a1d77",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}

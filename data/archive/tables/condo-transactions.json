@@ -1,0 +1,26 @@
+{
+  "source": "condo-transactions",
+  "tag": "raw-housing-market",
+  "terms": "https://www.mlit.go.jp/link.html",
+  "records": [
+    {
+      "period": "2026-08",
+      "part": "",
+      "path": "data/raw/condo-transactions/transactions-2026-08-cadd4f34924b.xlsx",
+      "name": "001465569.xlsx",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/common/001465569.xlsx",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-12-11"
+      },
+      "sourceBytes": 2723002,
+      "sourceSha256": "cadd4f34924b9242032f6e869fd3b8d27d5c9411d33ab12a947e079149a5e309",
+      "bytes": 2723002,
+      "sha256": "cadd4f34924b9242032f6e869fd3b8d27d5c9411d33ab12a947e079149a5e309",
+      "revision": 1,
+      "assetId": null
+    }
+  ]
+}
