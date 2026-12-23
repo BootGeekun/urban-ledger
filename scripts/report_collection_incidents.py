@@ -12,7 +12,8 @@ from urllib.request import Request, urlopen
 
 from collection_failure_history import RetryHistoryUnavailable, later_success, previous_matches, retry_record_step
 from collection_failure_signals import (
-    ANSI, FAILURES, FETCH_STEPS, REGULAR, STAMP, WORKFLOWS, Cause, classify_failure, failed_jobs, successful_steps,
+    ANSI, FAILURES, FETCH_STEPS, REGULAR, STAMP, WORKFLOWS, Cause, classify_failure, failed_jobs,
+    stored_original_match, successful_steps,
 )
 from collection_incident_issues import BOT_ID, BOT_LOGIN, close_recovered, open_retry_issues, upsert_issue
 from collection_retry import ISSUE_THRESHOLD, Retry
@@ -260,6 +261,8 @@ def report(api, repo, branch, run_id, attempt, *, dry_run):
             else:
                 issue = upsert_issue(api, repo, key, failure.source, stage, cause.label, run_id, attempt,
                                      failure.job_id, retryable=cause.transient, branch=branch,
+                                     stored_match=(cause.label == "validation-failed"
+                                                   and stored_original_match(failure, lambda: log)),
                                      failed_at=job.get("completed_at") or run.get("updated_at"),
                                      recovered_since=lambda: later_success(api, repo, run, job, failure, branch))
                 action = f"recorded in issue #{issue['number']}" if issue else "already recovered"

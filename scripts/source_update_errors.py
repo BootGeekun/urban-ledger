@@ -57,6 +57,21 @@ class ManualReview(ValueError):
     exit_status = 65
 
 
+class StoredOriginalMatch(ManualReview):
+    """A candidate digest matches a receipt for the same target, possibly never adopted."""
+
+    signal = "urban-ledger archive: same-slot-digest"
+
+
+def review_message(error):
+    # A source parse error can include newlines. Only this exception type may
+    # emit the separate, fixed terminal line used by the incident reporter.
+    detail = " ".join(str(error).splitlines())
+    if isinstance(error, StoredOriginalMatch):
+        return f"{detail}\n{StoredOriginalMatch.signal}"
+    return detail
+
+
 class RetrySource(ValueError):
     """The source changed during preparation or is temporarily unavailable."""
 
@@ -200,4 +215,5 @@ def fail(parser, error):
     if hint and hint["http_status"]:
         # Stable terminal cause for history replay if Actions cannot save a cache.
         parser.exit(status, f"{parser.prog}: HTTP Error {hint['http_status']}: source request failed\n")
-    parser.exit(status, f"{parser.prog}: {error}\n")
+    detail = review_message(error) if isinstance(error, ManualReview) else str(error)
+    parser.exit(status, f"{parser.prog}: {detail}\n")

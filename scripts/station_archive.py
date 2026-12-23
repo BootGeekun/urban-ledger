@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from land_sources import check, digest
 from release_calendar import publication_due
-from source_update_errors import ManualReview, RetrySource, source_transport
+from source_update_errors import ManualReview, RetrySource, StoredOriginalMatch, source_transport
 
 
 SOURCE = "station-passengers"
@@ -149,10 +149,13 @@ def changes(root, tree, paths, git, doc):
               "S12 observation must not change the adopted publication")
 
     rows = []
-    known = {r["sourceSha256"] for r in doc["records"]}
+    stored = {(r["period"], r["sourceSha256"]) for r in doc["records"]}
+    known = {digest for _, digest in stored}
     for item in additions:
+        if (item["period"], item["sourceSha256"]) in stored:
+            raise StoredOriginalMatch("A previous S12 original reappeared. Check the intervening editions before adoption.")
         if item["sourceSha256"] in known:
-            raise ManualReview("A previous S12 original reappeared. Check the intervening editions before adoption.")
+            raise ManualReview("Duplicate S12 original across years or within one proposal.")
         known.add(item["sourceSha256"])
         originals[item["path"]] = item
         revision = 1 + sum(r["period"] == item["period"] for r in doc["records"])

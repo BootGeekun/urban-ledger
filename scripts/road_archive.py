@@ -9,7 +9,7 @@ import re
 
 from land_sources import check
 from osaka_city_retail import JAPAN
-from source_update_errors import ManualReview
+from source_update_errors import ManualReview, StoredOriginalMatch
 
 SOURCE = "osaka-standard-roads"
 RAW = Path("data/raw") / SOURCE
@@ -208,7 +208,7 @@ def changes(root, tree, paths, git, doc):
         if path not in changed:
             continue
         if _identity(item) in known:
-            raise ManualReview(f"An earlier Osaka PDF reappeared for {_slot(item)}")
+            raise StoredOriginalMatch(f"An earlier Osaka PDF reappeared for {_slot(item)}")
         rows.append(item | dict(revision=versions[_slot(item)] + 1, sha256=item["sourceSha256"],
                                 bytes=item["sourceBytes"], assetId=None))
     reconcile({"records": doc["records"] + rows}, proposed)
