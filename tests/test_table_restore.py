@@ -14,6 +14,7 @@ from land_sources import ROOT
 import table_archive as archive
 import release_download as network
 import table_restore as restore
+from table_sources import PRICE, ROADS, STATIONS
 
 
 SOURCE = "resident-registry"
@@ -82,6 +83,46 @@ class TableRestoreTests(unittest.TestCase):
             with patch("sys.argv", [*args, "--install"]), self.assertRaises(SystemExit):
                 restore.main()
             self.assertFalse(self.path.exists())
+
+    def test_price_preparation_skips_the_regression_fixture_only_for_collection(self):
+        doc = archive.read(ROOT, archive.ledger(PRICE))
+        adopted = archive.adopted(PRICE, archive.local_reader(ROOT))
+        current, = adopted
+        fixture, = [r["path"] for r in doc["records"] if r["sourceSha256"] == restore.PRICE_FIXTURE]
+
+        def paths(*args):
+            with patch.object(restore.archive, "inventory", return_value=({}, {PRICE: doc})), \
+                    patch("sys.argv", ["table_restore", *args]), patch("sys.stderr", io.StringIO()), \
+                    patch("sys.stdout", new_callable=io.StringIO) as stream:
+                restore.main()
+            return {file["item"]["path"] for file in json.loads(stream.getvalue())}
+
+        self.assertEqual(paths("--prepare", PRICE), {current})
+        self.assertEqual(paths("--prepare", PRICE, "--include-tests"), {fixture, current})
+        self.assertEqual(paths("--source", PRICE), {fixture, current})
+        self.assertIn(fixture, paths("--all", "--via-release"))
+
+    def test_preparation_preserves_older_adopted_paths_and_live_receipts(self):
+        # One PDF is still used by two cycles. A superseded snapshot used it too.
+        road = f"data/raw/{ROADS}"
+        old = entry(self.data, path=f"{road}/revisions/2024/first/51.pdf")
+        prior = old | {"path": f"{road}/revisions/2024/final/90.pdf"}
+        active = old | {"path": f"{road}/revisions/2027/current/51.pdf"}
+        zip_path = f"data/raw/{STATIONS}/S12-25_GML.zip"
+        latest = entry(b"new", path=zip_path, assetId=2002)
+        previous = entry(b"old", path=f"data/raw/{STATIONS}/revisions/2024/old/S12-25_GML.zip")
+        for source, selected, retained in ((ROADS, [prior, active], old), (STATIONS, [latest], previous)):
+            rows = [retained, *selected]
+            docs = {source: {"records": rows}}
+            with self.subTest(source=source), \
+                    patch.object(restore, "adopted", return_value={r["path"]: r for r in selected}), \
+                    patch.object(restore, "placements", return_value=rows):
+                def requested(**opts):
+                    return [r for _, r in restore.selection(self.root, docs, {source}, audit=False, **opts)]
+
+                self.assertEqual(requested(prepare=True), selected)
+                self.assertEqual(requested(prepare=True, live={(source, retained["assetId"])}), rows)
+                self.assertEqual(requested(), rows)
 
     def test_registry_years_follow_the_report_and_its_next_candidate(self):
         source = "prefecture-land-price-survey"

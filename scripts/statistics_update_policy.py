@@ -13,7 +13,7 @@ from publish_land_transaction_counts import check_edition as check_land_edition
 from publish_property_assessments import MEASURES as LAND_MEASURES
 import publish_property_tax_receipts as receipts
 from publish_residential_condo_price_index import SERIES
-from release_calendar import JST
+from release_calendar import JST, publication_due
 from observatory.catalog import FEEDS
 from observatory.views import parts as observation_parts
 from observatory.editions import revision_id, validate as validate_observations
@@ -103,18 +103,22 @@ def table_changes(source, base, head, changes):
             "Reused table path, attachment or workbook")
 
     # A reviewed URL or date correction can leave the original receipt different
-    # from the adopted metadata. Bind the old path, slot, size and digest, then
-    # preserve the entire base manifest entry through this particular update.
+    # from the adopted metadata. Bind the old path, slot, size and digest.
     prior, current = (adopted(source, partial(read_json, revision)) for revision in (base, head))
     reconcile(source, before, prior)
-    # Saved but unadopted editions are immutable evidence, not rows of the adopted manifest.
-    require(len(current) == len(prior) + len(added)
+    still_adopted = prior
+    if source == CONDO:
+        # Each price workbook carries the full series. Only the current one is
+        # in the manifest. Earlier receipts remain in the immutable prefix above.
+        require(len(prior) == len(added) == 1, "Expected exactly one new condominium workbook")
+        still_adopted = {}
+    require(len(current) == len(still_adopted) + len(added)
             and all(type(item["sourceBytes"]) is int for item in prior.values()),
             "Unexpected historical table coverage or size")
 
-    storage = {"bytes", "sha256", "revision", "assetId"}
+    storage = {"bytes", "sha256", "revision", "assetId", "verifiedAt"}
     incoming = {row["path"]: {k: v for k, v in row.items() if k not in storage} for row in added}
-    require(canonical(prior | incoming) == canonical(current), "Table archive differs from the adopted manifests")
+    require(canonical(still_adopted | incoming) == canonical(current), "Table archive differs from the adopted manifests")
 
     # Only the municipal land workbook gains monthly editions within a year.
     # check_land_counts verifies that the preceding edition and all months survive.
@@ -204,6 +208,10 @@ def check_condo(base, head, changes):
     stable_fields(before, after, edition_fields | {"version", "series"})
     old_manifest, new_manifest = (read_json(commit, manifest) for commit in (base, head))
     stable_fields(old_manifest, new_manifest, edition_fields | {"file"})
+    for entry, release in ((old_manifest, before), (new_manifest, after)):
+        require(type(release["archiveBytes"]) is int and all(entry[k] == release[k] for k in edition_fields),
+                "Condominium release differs from its adopted workbook")
+    require(publication_due(after["releasedOn"]), "Future condominium publication date")
     require(date.fromisoformat(after["releasedOn"]) > date.fromisoformat(before["releasedOn"])
             and after["archiveSha256"] != before["archiveSha256"],
             "Condominium release or archive revision did not advance")

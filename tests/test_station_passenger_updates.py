@@ -10,7 +10,7 @@ import check_station_passengers_update as observer
 from check_land_prices_update import OfficialPage
 import prepare_station_passengers_update as preparation
 from publish_retail_rent import json_bytes
-from source_update_errors import ManualReview
+from source_update_errors import ManualReview, RetrySource
 from source_update_pr import UpdateError, validate_paths
 
 
@@ -32,6 +32,8 @@ def detail(year, *, terms="オープンデータ（CC_BY_4.0）", zip_url=None, 
 
 class StationObservationTests(unittest.TestCase):
     def setUp(self):
+        from datetime import datetime
+        self.enterContext(patch("release_calendar.datetime")).now.return_value = datetime(2030, 5, 16)
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.raw = Path(temp.name)
@@ -135,6 +137,17 @@ class StationObservationTests(unittest.TestCase):
             download.assert_not_called()
             (self.raw / observer.OBSERVATION).write_bytes((repo / "stage" / changed_paths[0]).read_bytes())
         self.assertFalse(self.observe()["changed"])
+
+    def test_future_publication_or_erratum_waits_before_reading_archive_headers(self):
+        year = self.latest + 1
+        news = row("2030/05/17", f"駅別乗降客数データ（{year}年度）の提供を開始しました。")
+        correction = row("2030.05.17", f"{self.latest}年度 駅別乗降客数",
+                         f"{observer.stem(self.latest)}_GML.zip", "駅名を修正")
+        for name, html in (("news", news), ("errata", correction)):
+            with self.subTest(name=name), patch.object(self, name, getattr(self, name) + html):
+                with self.assertRaisesRegex(RetrySource, "future publication date"):
+                    self.observe()
+                self.assertFalse(any(action == "HEAD" for action, _ in self.requests))
 
     def test_current_header_correction_and_next_fiscal_year_stay_distinct(self):
         next_year = self.add_next_year()

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
-from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -12,10 +11,10 @@ import time
 
 from land_sources import ROOT, check, safe_file, unique
 from release_assets import GitHub, MAX_ASSETS, Release
-from source_update_errors import ManualReview, RetrySource, fail, validate_source
+from source_update_errors import ManualReview, RetrySource, archive_transport, fail, validate_source
 import table_archive as archive
 from table_proposal import RESIDENTS, authorizations, changes, reader, verify_files
-from table_sources import manifest_paths
+from table_sources import adapter, manifest_paths
 
 
 def verify_listing(source, observed, listing):
@@ -39,6 +38,11 @@ def verify(root, source, base, patch, folder, plan, revision, **kwargs):
     tree, paths = patch_tree(source, base, patch)
     with validate_source(IndexError, AttributeError):
         rows, _ = changes(root, source, tree, paths, git)
+        if module := adapter(source):
+            count = module.verify_official(root, tree, paths, git, plan, rows)
+            verify_files(source, rows, [], tree, git, folder, **kwargs)
+            print(f"Verified {len(rows)} new originals for {source}, including {count} official rechecks.")
+            return count
         path = manifest_paths(source)[-1]
         manifest = reader(tree, git)(path)
         reread = authorizations(source, plan, manifest, rows, before=archive.read(root, path))
@@ -64,6 +68,8 @@ def append(root, source, desired, tree, folder, client):
           json.dumps(desired, sort_keys=True, allow_nan=False), "verified table proposal changed")
     if not desired:
         return None
+    verified_at = checked.get("verifiedAt")
+    archive.check_verified_at(verified_at)
     targets, docs = archive.inventory(root)
     target, doc = targets[source], docs[source]
     body = archive.credit(root, target)
@@ -113,7 +119,7 @@ def append(root, source, desired, tree, folder, client):
     for row in desired:
         name = archive.blob(row).name
         number, result = posted[name] if name in posted else (stored[name], "reused")
-        receipts.append(row | {"assetId": number})
+        receipts.append(row | {"assetId": number, "verifiedAt": verified_at})
         print(source, row["period"], result, number, flush=True)
     for row in receipts:
         remote.checked_asset(archive.blob(row), row["assetId"])
@@ -138,8 +144,6 @@ def receipt_tree(source, tree, originals, doc, git, sha):
 
 
 def finalize(source, tree, paths, git, sha):
-    from source_update_pr import RetryableUpdateError
-
     check(os.environ.get("GITHUB_REPOSITORY") == archive.LAND.repository
           and os.environ.get("GITHUB_REF") == "refs/heads/main", "table storage requires trusted main")
     rows, originals = changes(ROOT, source, tree, paths, git)
@@ -149,10 +153,8 @@ def finalize(source, tree, paths, git, sha):
         return GitHub(token=os.environ["GH_TOKEN"], permit=permit)
 
     folder = Path(os.environ["RUNNER_TEMP"]) / "verified-tables"
-    try:
+    with archive_transport():
         doc = append(ROOT, source, rows, tree, folder, client)
-    except (OSError, HTTPException) as error:
-        raise RetryableUpdateError(f"could not confirm the table archive: {error}") from error
     return receipt_tree(source, tree, originals, doc, git, sha)
 
 

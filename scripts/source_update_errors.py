@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from datetime import timezone
 from email.message import Message
 from email.utils import parsedate_to_datetime
-from http.client import IncompleteRead
+from http.client import HTTPException, IncompleteRead
 import json
 from math import ceil
 import os
@@ -22,6 +22,25 @@ HTTP_DATE = re.compile(
     rf"|[A-Za-z]+, [0-9]{{2}}-[A-Za-z]{{3}}-[0-9]{{2}} {HTTP_TIME} GMT"
     rf"|[A-Za-z]{{3}} [A-Za-z]{{3}} [ 0-9][0-9] {HTTP_TIME} [0-9]{{4}})"
 )
+
+
+# Imported by the publisher both as a CLI and by the archive helpers. Define
+# the exceptions here so __main__ and source_update_pr see the same classes.
+class UpdateError(Exception):
+    """Review branch or publication failed."""
+
+
+class RetryableUpdateError(UpdateError):
+    """A later run may retry a verified update after checking its base."""
+
+
+@contextmanager
+def archive_transport():
+    try:
+        yield
+    except (OSError, HTTPException) as error:
+        # Do not include signed download URLs or raw server responses in the logs.
+        raise RetryableUpdateError(f"could not confirm the Release ({type(error).__name__})") from error
 
 
 class LocalUpdateError(ValueError):

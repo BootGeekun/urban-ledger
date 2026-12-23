@@ -39,12 +39,12 @@ class TestTableArchive(unittest.TestCase):
 
     def test_all_adopted_inputs_have_an_unambiguous_record(self):
         targets, docs = storage.inventory(ROOT)
-        self.assertEqual(len(set(targets.values())), 8)
+        self.assertEqual(len(set(targets.values())), 10)
         for source, target in targets.items():
             self.assertIn(TABLES[source][1], storage.credit(ROOT, target))
             for row in docs[source]["records"]:
                 self.assertTrue(table_path(row["path"]))
-        self.assertNotIn("residential-condo-price-index", docs)
+        self.assertIn("residential-condo-price-index", docs)
 
     def test_table_extensions_do_not_capture_derived_files_or_other_permissions(self):
         for path in ("data/raw/family-after-school/originals/a.pdf", "data/derived/rent/monthly.csv",
@@ -116,5 +116,5 @@ class TestTableArchive(unittest.TestCase):
                           {"archiveSha256": "c" * 64}, {"file": "other.xlsx"}, {"archiveBytes": 2}):
                 modified = deepcopy(doc)
                 modified["originals"][0].update(extra)
-                with self.subTest(source=source, fields=extra), self.assertRaisesRegex(ValueError, "family workbook"):
+                with self.subTest(source=source, fields=extra), self.assertRaisesRegex(ValueError, "family original"):
                     adopted(source, lambda _: modified)

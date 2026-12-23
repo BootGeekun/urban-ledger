@@ -1,6 +1,7 @@
 """Verify residential edition detection, source guards, and review patch creation."""
 
 from contextlib import chdir
+from datetime import datetime
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -12,6 +13,11 @@ from urllib.error import HTTPError
 from zipfile import ZIP_DEFLATED, ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from land_release_fixture import Fixture
+from land_sources import ROOT
+import table_archive as archive
+from table_policy_fixture import append_receipts
+import table_updates as updates
 import update_residential_condo_price_index as update
 from source_update_pr import UpdateError, git, patch_tree, sha
 from test_publish_residential_condo_price_index import INITIAL_ARCHIVE
@@ -57,6 +63,20 @@ class ResidentialUpdateTests(unittest.TestCase):
         newer = self.detect(self.original, page(self.url, release_row(4), release_row(5, "002048360", "令和8年12月9日")))
         self.assertTrue(newer["changed"])
         self.assertEqual(newer["candidate"]["through"], "2026-05")
+
+    def test_future_listing_waits_until_publication_in_japan(self):
+        from release_calendar import JST
+
+        listing = Mock(return_value=page(self.url, release_row(9, "002000009", "令和8年12月28日")))
+        download = Mock()
+        with patch("release_calendar.datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 27, 23, 59, tzinfo=JST)
+            with self.assertRaisesRegex(update.RetrySource, "future publication"):
+                update.check(self.adopted, fetch_listing=listing, fetch_archive=download)
+            download.assert_not_called()
+            clock.now.assert_called_once_with(JST)
+            clock.now.return_value = datetime(2026, 12, 28, tzinfo=JST)
+            self.assertEqual(update.get_listing(listing)["through"], "2026-09")
 
     def test_unrecognized_or_conflicting_release_rows_stop_check(self):
         for rows in ((release_row(4), release_row(4, "002048360")),
@@ -127,7 +147,22 @@ class ResidentialUpdateTests(unittest.TestCase):
             (repo / update.PUBLISHED).write_bytes(update.json_bytes(update.build_release(repo / update.RAW)))
             with chdir(repo):
                 git("init", "-b", "main")
-                git("add", "data")
+                # Retain one tracked legacy file here to exercise rejection of
+                # an overwrite. All new workbooks go through the fake Release.
+                source = update.DATASET
+                target = archive.targets(ROOT)[source]
+                self.enterContext(patch.dict(archive.TABLES, {source: archive.TABLES[source]}, clear=True))
+                server = Fixture(root / "server", target)
+                server.body = archive.credit(ROOT, target)
+                receipt = append_receipts(source)
+                first, = receipt["records"]
+                asset = server.seed(archive.blob(first).name, archive.label(source, first), self.original)
+                first["assetId"] = asset["id"]
+                archive.ledger(source).write_bytes(update.json_bytes(receipt))
+                for path in (Path("data/archive/groups.json"), archive.CREDITS / (target.tag + ".md")):
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                    path.write_bytes((ROOT / path).read_bytes())
+                git("add", "data", "docs")
                 git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "Accepted index")
                 patch_path = root / "candidate.patch"
                 update.make_patch(repo, plan, patch_path, prepare_source=update.prepare,
@@ -143,12 +178,25 @@ class ResidentialUpdateTests(unittest.TestCase):
                 remote = str(root / "remote.git")
                 git("clone", "--bare", ".", remote)
                 host = FakeGitHub(remote, base)
-                with patch.dict("os.environ", {"GITHUB_REPOSITORY": "own/data", "BASE_BRANCH": "main"}):
+                updates.verify(repo, source, base, patch_path, root / "verified-tables", plan, plan["revision"])
+
+                def client(*, token, permit):
+                    self.assertEqual(token, "fixture")
+                    return server.client(*permit[1:]) if permit else server.client()
+
+                env = {"GITHUB_REPOSITORY": target.repository, "BASE_BRANCH": "main", "GH_TOKEN": "fixture",
+                       "GITHUB_REF": "refs/heads/main", "RUNNER_TEMP": str(root)}
+                with patch.dict("os.environ", env), patch.object(updates, "ROOT", repo), patch.object(
+                        updates, "GitHub", side_effect=client):
                     review = host.review(plan["revision"], source=update.DATASET)
                     review.publish(base, patch_path)
                     self.assertTrue(review.status()["pending"])
                     review.publish(base, root / "not-regenerated.patch")
                     self.assertEqual(host.pushes, 1)
+                    self.assertEqual(server.writes, [sha256(corrected).hexdigest() + ".xlsx"])
+                    tip = host.tip(review.ref)
+                    self.assertFalse(git("ls-tree", tip, "--", str(update.RAW / filename)))
+                    self.assertIn(b'"revision": 2', git("show", f"{tip}:{archive.ledger(source)}"))
                     message = git("--git-dir", remote, "show", "-s", "--format=%B", host.tip(review.ref))
                     self.assertIn(b"Monthly rows added: 0; revised: 1", message)
                 retained = update.RAW / self.adopted["file"]

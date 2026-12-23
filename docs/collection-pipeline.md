@@ -61,10 +61,28 @@ python3 -B scripts/project_collection_schedule.py --mode force --family all --su
 
 ## 公開データを手元で確かめる
 
-Python 3.12、Git、Node.js、`pdftotext` を使います。依存パッケージと[地価のZIP・統計表](raw-storage.md)を用意した後は、再生成とテストをオフラインで実行できます。初めて両方をまとめて復元すると、[GitHubの認証なしのAPI利用上限](https://docs.github.com/ja/rest/using-the-rest-api/rate-limits-for-the-rest-api)を超える場合があります。読み取り用の `GH_TOKEN` を設定済みなら、両方の復元コマンドに `--github-token` を追加してください。認証なしで上限に達した場合は、利用枠が戻った後に失敗した復元コマンドから再開できます。
+Python 3.12、Git、Node.js、`pdftotext` を使います。依存パッケージと[原本](raw-storage.md)を用意した後は、再生成とテストをオフラインで実行できます。
 
 ```sh
 python3 -m pip install --require-hashes --only-binary=:all: -r requirements-housing-rent.txt -r requirements-development-discovery.txt
+```
+
+復元コマンドの `--install` を省くと、ダウンロードせずに件数と転送予定量（`Release bytes`）を確認できます。以下の例で `> /dev/null` を外すと、ファイルごとの取得元も表示します。
+
+初回は[GitHubの認証なしのAPI利用上限](https://docs.github.com/ja/rest/using-the-rest-api/rate-limits-for-the-rest-api)を超える場合があります。読み取り用の `GH_TOKEN` を設定済みなら、両方の復元コマンドに `--github-token` を追加できます。認証なしで上限に達した場合は、利用枠が戻った後に失敗した復元コマンドから再開できます。
+
+### 全件の再生成とテスト
+
+移行時の原本を初めて全件取得すると、地価のZIP30本と統計表・駅ZIP・PDF582件で約697 MiBです。まず手元で必要な転送量を確認します。
+
+```sh
+python3 -B scripts/land_restore.py --all --include-tests > /dev/null
+python3 -B scripts/table_restore.py --all --include-tests > /dev/null
+```
+
+単体テストだけなら、計画と復元の両方で `--all --include-tests` を `--tests` に替え、最後の `verify_public_data.py` は省きます。
+
+```sh
 python3 -B scripts/land_restore.py --all --include-tests --install
 python3 -B scripts/table_restore.py --all --include-tests --install
 python3 -B -m unittest discover -s tests
@@ -72,16 +90,25 @@ node --test tests/retail-rent.test.mjs
 python3 -B scripts/verify_public_data.py
 ```
 
-単体テストだけなら、両方の復元コマンドで `--all --include-tests` を `--tests` に替えます。作業中のブランチで差分に関係する再生成だけを試す場合は、比較元をそろえます。`--plan` で検証範囲を確認できます。
+### コミット済みの差分に絞って再生成する
+
+`--base origin/main` は手元に取得済みの `origin/main` と `HEAD` を比較します。変更をコミットし、`git status --porcelain` の出力が空の状態で使います。**差分が空、比較元が未取得、未コミットの変更がある場合は全件が対象です。** コード変更、未登録のパス、複数の独立した出典を含む場合も全件になります。
 
 ```sh
 python3 -B scripts/verify_public_data.py --base origin/main --plan
+python3 -B scripts/land_restore.py --base origin/main > /dev/null
+python3 -B scripts/table_restore.py --base origin/main > /dev/null
+```
+
+`Scoped rebuild` と表示され、対象と転送量が意図どおりなら、同じ比較元と作業ツリーで次を実行します。`Full rebuild` の場合は表示された理由を確認してください。特定の資料だけなら[資料別の復元手順](raw-storage.md)を使えます。
+
+```sh
 python3 -B scripts/land_restore.py --base origin/main --install
 python3 -B scripts/table_restore.py --base origin/main --install
 python3 -B scripts/verify_public_data.py --base origin/main
 ```
 
-PRではテスト用マージコミットの第一親と比較し、変更範囲を特定できた場合に関連する再生成だけを実行します。削除と移動の両側を含む全パスを使います。コード変更、未登録パス、複数の独立した出典、比較できない履歴、手元の変更がある場合は全件です。単体テストは常に実行します。PRでは既定ブランチの検証済みキャッシュを利用でき、台帳に追加された統計表はReleaseから直接取得して照合します。手動実行と毎週日曜の13:37（日本時間）には、Releaseから全件を取得して照合します。
+PRではテスト用マージコミットの第一親と比較し、変更範囲を特定できた場合に関連する再生成だけを実行します。削除と移動の両側を含む全パスを使います。単体テストは常に実行します。PRでは既定ブランチの検証済みキャッシュを利用でき、台帳に追加された統計表はReleaseから直接取得して照合します。手動実行と毎週日曜の13:37（日本時間）には、Releaseから全件を取得して照合します。
 
 - 駅と地価の共有成果物は、入力と同じPRで差し替えます。レビュー中に相手側が更新されていたら次の照会で同じ版でも作り直します。閉じて保留した版は維持します。
 - 国勢調査は同一基準日の市区町村・区計を照合します。第7-1表は秘匿先と合算元の対応を検証します。

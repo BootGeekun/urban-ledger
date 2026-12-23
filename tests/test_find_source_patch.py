@@ -74,7 +74,8 @@ class FindSourcePatchTests(unittest.TestCase):
 
     def test_reprepare_when_a_revision_has_no_digest_of_the_file(self):
         from find_source_patch import for_collection
-        for source in ("resident-ages", "resident-registry", "census-small-areas", "housing-starts", "family-schools"):
+        for source in ("resident-ages", "resident-registry", "census-small-areas", "housing-starts",
+                       "family-schools", "station-passengers"):
             with self.subTest(source=source):
                 self.assertEqual(for_collection(source, REVISION, BASE, REPO),
                                  dict(name=artifact_name(source, REVISION, BASE), run_id=None, artifact_id=None))

@@ -11,38 +11,19 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from land_sources import check
+from table_registry import CFA, ESTAT, IPSS, MEDICAL, MIC, MLIT, PRICE, ROADS, STATIONS, TABLES, ledger
 
 
-ESTAT = "https://www.e-stat.go.jp/terms-of-use"
-MLIT = "https://www.mlit.go.jp/link.html"
-MIC = "https://www.soumu.go.jp/menu_kyotsuu/policy/tyosaku.html"
-IPSS = "https://www.ipss.go.jp/site-ad/link/anlink.html"
-CFA = "https://www.cfa.go.jp/copyright-policy/"
-# dataset -> short title, terms, subdirectories with an adopted manifest
-TABLES = {
-    "census-boundary-totals": ("人口等基本集計", ESTAT, ("2025",)),
-    "census-daytime": ("昼夜間人口", ESTAT, ("",)),
-    "census-rental-tenure": ("町丁・字別住宅の所有関係", ESTAT, ("2025",)),
-    "census-small-areas": ("町丁・字別人口と世帯数", ESTAT, ("2025",)),
-    "housing-stock": ("住宅数", ESTAT, ("2013", "")),
-    "housing-rent": ("月額家賃", ESTAT, ("2013", "2013-geographies", "")),
-    "rent": ("建築時期別の畳当たり家賃", ESTAT, ("construction-period/2013", "construction-period")),
-    "resident-registry": ("住民基本台帳の人口・世帯数", ESTAT, ("",)),
-    "resident-ages": ("住民基本台帳の年齢別人口", ESTAT, ("",)),
-    "migration-by-age": ("年齢別の人口移動", ESTAT, ("",)),
-    "population-projections": ("地域別将来推計人口", IPSS, ("2023",)),
-    "family-childcare": ("保育利用実績と提供体制の計画", CFA, ("",)),
-    "family-schools": ("学校基本調査", ESTAT, ("",)),
-    "property-assessments": ("固定資産の評価", MIC, ("",)),
-    "property-tax-receipts": ("固定資産税・都市計画税の決算", ESTAT, ("",)),
-    "condo-transactions": ("マンションの取引件数・面積", MLIT, ("",)),
-    "existing-home-sales-volume": ("既存住宅販売量指数", MLIT, ("",)),
-    "land-transaction-counts": ("土地取引件数", MLIT, ("references", "")),
-    "housing-starts": ("住宅着工統計", ESTAT, ("estat-table18",)),
-    "urban-district-plans": ("地区計画", MLIT, ("2024-03-31", "2025-03-31")),
-    "urban-redevelopment": ("市街地再開発", MLIT, ("2024-03-31", "2025-03-31")),
-    "economic-census": ("事業所数・従業者数", ESTAT, ("2021",)),
-}
+def adapter(source):
+    # These two sources can use the same attachment at several paths in one revision.
+    if source == STATIONS:
+        import station_archive
+        return station_archive
+    if source == ROADS:
+        import road_archive
+        return road_archive
+    return None
+
 
 ORIGINS = {
     ESTAT: r"www\.e-stat\.go\.jp/stat-search/file-download\?statInfId=[0-9]{12}&fileKind=[01]",
@@ -56,20 +37,22 @@ EXTENSIONS = (".xls", ".xlsx", ".csv", ".csv.gz", ".xls.xz")
 RAW = Path("data/raw")
 # Their revision identifies a listing, not a hash of the proposed bytes.
 CATALOGUE_ONLY = frozenset({"resident-registry", "resident-ages", "housing-starts",
-                            "census-small-areas", "family-schools"})
-
-
-def ledger(source):
-    check(source in TABLES, "unreviewed table source")
-    return Path("data/archive/tables") / (source + ".json")
+                            "census-small-areas", "family-schools", STATIONS})
 
 
 def valid_origin(source, url):
+    if source == MEDICAL:
+        return bool(re.fullmatch(r"https://www\.cfa\.go\.jp/assets/contents/node/basic_page/field_ref_resources/"
+                                 r"[0-9a-f-]{36}/[0-9a-f]{8}/[a-zA-Z0-9_%-]+\.pdf", url))
+    if module := adapter(source):
+        return module.valid_origin(url)
     return bool(re.fullmatch("https://" + ORIGINS[TABLES[source][1]], url))
 
 
 def table_path(path):
     parts = Path(path).parts
+    if len(parts) >= 4 and parts[:2] == RAW.parts and parts[2] in (STATIONS, ROADS, MEDICAL):
+        return str(path).lower().endswith(".zip" if parts[2] == STATIONS else ".pdf")
     return (len(parts) >= 4 and parts[:2] == RAW.parts and parts[2] in TABLES
             and (parts[2] != "rent" or parts[3] == "construction-period")
             and str(path).lower().endswith(EXTENSIONS))
@@ -85,7 +68,10 @@ def field(row, *names):
 def family_entries(source, doc):
     listing = doc["discovery"]
     slots = {}
-    if source == "family-childcare":
+    if source == MEDICAL:
+        for item in listing["releases"]:
+            slots[item["url"]] = (item["year"], "", None)
+    elif source == "family-childcare":
         for year, item in listing["actual"].items():
             slots[item["url"]] = (year, "利用実績", None)
         for year, item in listing["plans"].items():
@@ -94,10 +80,11 @@ def family_entries(source, doc):
     else:
         for item in listing["releases"]:
             slots[item["url"]] = (item["year"], item["key"], item["table"] + ".xlsx")
-    dates = {r["url"]: r["publishedOrUpdated"] for r in listing.get("releases", [])}
+    dates = {} if source == MEDICAL else {r["url"]: r["publishedOrUpdated"] for r in listing.get("releases", [])}
+    suffix = "pdf" if source == MEDICAL else "xlsx"
     for item in doc["originals"]:
         check(item.keys() == {"url", "path", "sha256", "bytes"}
-              and item["path"] == f"originals/{item['sha256']}.xlsx", "unexpected family workbook fields")
+              and item["path"] == f"originals/{item['sha256']}.{suffix}", "unexpected family original fields")
         if item["url"] in dates:
             item = dict(item, publishedOrUpdated=dates[item["url"]])
         period, part, name = slots[item["url"]]
@@ -106,7 +93,9 @@ def family_entries(source, doc):
 
 def entries(source, folder, doc):
     """Manifest row, reference period, logical part within the survey, optional display filename."""
-    if source in ("family-childcare", "family-schools"):
+    if source == PRICE:
+        yield doc, doc["through"], "", None
+    elif source in ("family-childcare", "family-schools", MEDICAL):
         yield from family_entries(source, doc)
     elif source in ("urban-district-plans", "urban-redevelopment", "census-boundary-totals"):
         yield doc, field(doc, "asOf", "boundaryAsOf")[:4], "", None
@@ -158,6 +147,8 @@ def manifest_paths(source):
 
 def adopted(source, read):
     """Return the exact source receipts needed by current readers. No Git or network access."""
+    if module := adapter(source):
+        return module.adopted(read)
     result = {}
     for file, sub in zip(manifest_paths(source), TABLES[source][2], strict=True):
         doc = read(file)

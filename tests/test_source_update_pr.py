@@ -172,6 +172,17 @@ class SourceUpdateTests(unittest.TestCase):
         git('reset', '--hard', 'HEAD')
         return target
 
+    def test_renamed_pdf_is_rejected_before_the_road_store_is_used(self):
+        source = "osaka-standard-roads"
+        folder = Path(f"data/raw/{source}/revisions/2024") / ("a" * 64)
+        folder.mkdir(parents=True)
+        original = folder / "52.pdf"
+        original.write_bytes(b"%PDF-1.7\x00")
+        git("add", str(original))
+        output = Path(f"data/published/{source}/areas/27127.json")
+        with self.assertRaisesRegex(UpdateError, "raw original"):
+            patch_tree(source, self.base, self.data_patch(output, original.read_text()))
+
     def test_l02_patch_accepts_both_publications_but_no_new_or_modified_archives(self):
         source = 'prefecture-land-price-survey'
         raw = Path('data/raw') / source
@@ -432,7 +443,16 @@ class SourceUpdateTests(unittest.TestCase):
         source = 'station-passengers'
         review = self.host.review('a', source)
         path = 'data/published/station-land-areas/current.json'
-        review.publish(self.base, self.data_patch(path, '{}\n'))
+        # This isolated Git test submits only a derived index. The real storage
+        # boundary (including observation-only patches) is tested separately.
+        def derived_only(dataset, tree, paths, *_):
+            self.assertEqual(dataset, source)
+            self.assertEqual(list(paths), [path])
+            return tree
+
+        with patch("table_updates.finalize", side_effect=derived_only) as finalize:
+            review.publish(self.base, self.data_patch(path, '{}\n'))
+        finalize.assert_called_once()
         self.advance_main('README.md', 'unrelated\n')
         self.advance_main('scripts/extract_retail_rent.py', '# Unrelated builder\n')
         self.assertTrue(review.status()['pending'])

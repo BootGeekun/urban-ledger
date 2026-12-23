@@ -1,4 +1,4 @@
-"""Plan or restore the reviewed Excel and CSV inputs. Never overwrites an existing file."""
+"""Plan or restore the reviewed statistical inputs. Never overwrites an existing file."""
 from __future__ import annotations
 
 import argparse
@@ -14,15 +14,19 @@ import table_archive as archive
 from land_sources import ROOT, check, safe_file, unique
 from release_assets import GitHub
 from release_download import fetch
-from table_sources import TABLES, adopted, table_path
+from table_sources import PRICE, ROADS, STATIONS, TABLES, adapter, adopted, table_path
 
 
 REGISTRY = {"resident-registry", "resident-ages"}
+# The retained historical regression specimen has no current manifest entry.
+PRICE_FIXTURE = "c9e579bcb91ad4ff328f3212923defc0741ee4b820281e11e23b5e99e3e8d7c1"
 
 
 def sources_for(checks):
     checks = set(checks)
     sources = checks.intersection(TABLES)
+    if "land-station" in checks:
+        sources.add(STATIONS)
     if "construction-period-rent" in checks:
         sources.add("rent")
     if "urban-district-plans-comparison" in checks:
@@ -31,6 +35,18 @@ def sources_for(checks):
                             "urban-redevelopment", "prefecture-land-price-survey"}):
         sources.add("resident-registry")
     return sources
+
+
+def preparation(source, plan):
+    """A new L01 map needs the active passenger input. Older corrections and observations do not."""
+    if source == "land-prices":
+        if plan is None or any(row["year"] == plan["latest_year"] for row in plan["candidates"]):
+            return {STATIONS}
+        return set()
+    if source == STATIONS and plan is not None and not any(row["action"] == "download"
+                                                           for row in plan["candidates"]):
+        return set()
+    return sources_for([source])
 
 
 def required_periods(root, docs, requested, *, prepare=False, verify=False):
@@ -62,6 +78,8 @@ def required_periods(root, docs, requested, *, prepare=False, verify=False):
 
 def fixture(source, row):
     # Some tests hardlink the whole resident-ages series before reading just the latest file.
+    if source == STATIONS:
+        return "/revisions/" not in row["path"] and not archive_only(row)
     if source == "census-rental-tenure":
         return row["part"] == "27"
     return source not in {"census-small-areas", "family-schools", "economic-census"}
@@ -78,6 +96,9 @@ def archive_only(row):
 
 def placements(source, doc, items, *, root=ROOT):
     """A saved file outside the adoption history must never become a build input."""
+    if module := adapter(source):
+        yield from module.placements(root, doc, items)
+        return
     paths = set()
     for index, receipt in enumerate(doc["records"], 1):
         row = receipt
@@ -94,6 +115,10 @@ def placements(source, doc, items, *, root=ROOT):
                           and prior["reference_date"][:4] == row["period"]
                           and prior["size_bytes"] == row["sourceBytes"], "wrong registry revision")
                     dest = previous
+            elif source == PRICE and row["sourceSha256"] == PRICE_FIXTURE:
+                check(row["path"] == f"data/raw/{PRICE}/residential-2026-04-{PRICE_FIXTURE[:12]}.xlsx",
+                      "unexpected price index fixture")
+                dest = Path(row["path"])
             elif source == "census-small-areas" and row["revision"] == 1:
                 # The census importer always compares a new correction with the original CSV.
                 year, area = archive.slot(row)
@@ -105,15 +130,20 @@ def placements(source, doc, items, *, root=ROOT):
         yield row
 
 
-def selection(root, docs, sources, include_tests=False, *, audit=True, live=(), periods=None):
+def selection(root, docs, sources, include_tests=False, *, audit=True, live=(), periods=None, prepare=False):
     for source, doc in docs.items():
         if source in sources or include_tests:
-            items = adopted(source, lambda path: archive.read(root, path))
+            items = adopted(source, archive.local_reader(root))
             for row in placements(source, doc, items, root=root):
-                if (periods and source in periods and row["period"] not in periods[source]
-                        and not include_tests and (source, row["assetId"]) not in live):
-                    continue
-                if archive_only(row) and not (audit or (source, row["assetId"]) in live):
+                fresh = (source, row["assetId"]) in live
+                if not include_tests and not fresh:
+                    if periods and source in periods and row["period"] not in periods[source]:
+                        continue
+                    # Match restored paths because Osaka rebuilds previous cycles
+                    # and can need several copies of one PDF under different names.
+                    if prepare and not audit and source in (PRICE, ROADS, STATIONS) and row["path"] not in items:
+                        continue
+                if archive_only(row) and not (audit or fresh):
                     continue
                 if source in sources or fixture(source, row):
                     yield source, row
@@ -270,6 +300,7 @@ def main():
     mode.add_argument("--checks", nargs="+", help="explicit verifier scope")
     mode.add_argument("--tests", action="store_true")
     mode.add_argument("--base", help="infer verifier scope from PR base")
+    parser.add_argument("--plan", type=Path, help="validated discovery plan for --prepare")
     parser.add_argument("--include-tests", action="store_true")
     parser.add_argument("--check-index", action="store_true", help="reject tracked originals and changed receipts")
     parser.add_argument("--offline", action="store_true", help="refuse network access")
@@ -288,8 +319,13 @@ def main():
     if args.seed_cache and not (args.all and args.install and args.via_release):
         parser.error("--seed-cache requires --all --via-release --install")
     try:
-        if args.prepare and not sources_for([args.prepare]):
-            return
+        if args.plan and not args.prepare:
+            parser.error("--plan requires --prepare")
+        if args.prepare:
+            plan = json.loads(args.plan.read_bytes(), object_pairs_hook=unique) if args.plan else None
+            prepared = preparation(args.prepare, plan)
+            if not prepared:
+                return
         mapping, docs = archive.inventory(ROOT)
         live = verify_checkout(ROOT, docs, args.base) if args.check_index else set()
         requested = ()
@@ -305,9 +341,9 @@ def main():
             check(sources, "unknown table group")
         else:
             requested = args.source or args.checks or [args.prepare]
-            sources = sources_for(requested)
+            sources = prepared if args.prepare else sources_for(requested)
         sources.update(source for source, _ in live)
-        items = selection(ROOT, docs, sources, args.include_tests or args.tests,
+        items = selection(ROOT, docs, sources, args.include_tests or args.tests, prepare=bool(args.prepare),
                           audit=bool(args.via_release or args.output or args.all or args.asset_id is not None), live=live,
                           periods=required_periods(ROOT, docs, requested, prepare=bool(args.prepare),
                                                    verify=bool(args.checks or args.base)))
@@ -327,8 +363,8 @@ def main():
                 seed_cache(ROOT, args.seed_cache, files)
         else:
             print(json.dumps(files, ensure_ascii=False, indent=2))
-        count = sum(1 for r in files if r["storage"] == "release")
-        total = sum(r["item"]["bytes"] for r in files if r["storage"] == "release")
+        distinct = {r["item"]["assetId"]: r["item"]["bytes"] for r in files if r["storage"] == "release"}
+        count, total = len(distinct), sum(distinct.values())
         print(f"{'Verified' if args.output or args.install else 'Plan'} · {len(files)} tables · "
               f"{count} downloads · {total} Release bytes", file=sys.stderr)
     except (KeyError, TypeError, ValueError, OSError, IndexError, AttributeError, subprocess.CalledProcessError) as exc:

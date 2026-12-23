@@ -1,15 +1,19 @@
 """Exercise the statistics admission policy against committed Git changes."""
 
 from contextlib import chdir
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from statistics_update_policy import CONDO, RENT, RENT_CSV, RENT_RAW, SERIES, check_statistics, git
+from table_archive import ledger
+from table_policy_fixture import append_receipts
 
 
 class StatisticsPolicyTests(unittest.TestCase):
@@ -30,27 +34,114 @@ class StatisticsPolicyTests(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(value), encoding="utf-8")
 
-    def condo(self, month, date, index=120, count=100, *, old_index=120, regions=SERIES, extra=None):
+    def condo(self, month, date, index=120, count=100, *, old_index=120, regions=SERIES, extra=None,
+              first_month="2025-12", content=None):
         raw = f"data/raw/{CONDO}"
         data = f"data/published/{CONDO}/current.json"
-        number = month[-2:]
-        digest = sha256(month.encode()).hexdigest()
+        source = "https://www.mlit.go.jp/totikensangyo/content/"
+        if content is None:
+            content = month.encode()
+        digest = sha256(content).hexdigest()
         archive = f"residential-{month}-{digest[:12]}.xlsx"
-        rows = [{"month": "2025-12", "index": old_index, "sampleCount": 100}]
-        if month != "2025-12":
+        rows = [{"month": first_month, "index": old_index, "sampleCount": 100}]
+        if month != first_month:
             rows.append({"month": month, "index": index, "sampleCount": count})
-        edition = {"through": month, "releasedOn": date, "releaseSource": f"{number}.pdf",
-                   "archiveSource": f"{number}.xlsx", "archiveBytes": 3, "archiveSha256": digest}
+        edition = {"through": month, "releasedOn": date, "releaseSource": source + f"0020000{month[-2:]}.pdf",
+                   "archiveSource": source + "001473668.xlsx", "archiveBytes": len(content), "archiveSha256": digest}
         self.write(f"{raw}/manifest.json", {**edition, "file": archive})
-        self.write(f"{raw}/{archive}", "workbook")
         series = [{"code": code, "rows": rows} for code in regions]
         self.write(data, {**edition, "frequency": "monthly", "version": digest, "series": series, **(extra or {})})
+        return append_receipts(CONDO)
 
     def test_condo_accepts_one_month_with_stable_history(self):
         self.condo("2025-12", "2026-02-02")
         base = self.commit()
         self.condo("2026-01", "2026-03-02", 125, 90)
         check_statistics(CONDO, base, self.commit())
+
+    def test_future_condominium_release_cannot_be_auto_adopted(self):
+        self.condo("2025-12", "2026-02-02")
+        base = self.commit()
+        self.condo("2026-01", "2099-01-01")
+        with self.assertRaisesRegex(ValueError, "Future condominium"):
+            check_statistics(CONDO, base, self.commit())
+
+    def test_condo_rotates_one_manifest_entry_and_retains_all_prior_receipts(self):
+        clock = self.enterContext(patch("release_calendar.datetime"))
+        clock.now.return_value = datetime(2026, 12, 28)
+        self.condo("2026-04", "2026-11-30", first_month="2026-04")
+        self.condo("2026-08", "2026-12-11", first_month="2026-08")
+        base = self.commit()
+        doc = self.condo("2026-09", "2026-12-28", first_month="2026-08")
+        head = self.commit()
+        path = ledger(CONDO)
+        april, august, september = doc["records"]
+        self.assertEqual([(r["period"], r["part"], r["revision"]) for r in doc["records"]],
+                         [("2026-04", "", 1), ("2026-08", "", 1), ("2026-09", "", 1)])
+        check_statistics(CONDO, base, head)
+
+        # The publisher adds the verification time, without changing acquisition metadata.
+        stamp = datetime(2026, 12, 28, 9, tzinfo=timezone.utc)
+        verification_clock = self.enterContext(patch("table_archive.datetime", wraps=datetime))
+        verification_clock.now.return_value = stamp
+        verified = september | {"verifiedAt": stamp.isoformat()}
+        self.write(path, doc | {"records": [april, august, verified]})
+        check_statistics(CONDO, base, self.commit())
+
+        # An unrelated original with a distinct path, digest, ID and period
+        # cannot accompany the one workbook adopted by the current manifest.
+        digest = sha256(b"2026-10").hexdigest()
+        unrelated = september | {
+            "period": "2026-10", "path": f"data/raw/{CONDO}/residential-2026-10-{digest[:12]}.xlsx",
+            "sha256": digest, "sourceSha256": digest, "assetId": 9900,
+        }
+        for records, reason in (
+            ([april, august, verified | {"verifiedAt": "2999-01-01T00:00:00+00:00"}], "unreadable statistics data"),
+            ([april, august, verified | {"retrieved": "2026-01-01"}], "adopted manifests"),
+            ([august, september], "archive history"),
+            ([august, april, september], "archive history"),
+            ([april | {"assetId": 9901}, august, september], "archive history"),
+            ([april, august | {"notice": None}, september], "archive history"),
+            ([april, august, september, unrelated], "exactly one"),
+            ([april, august, unrelated], "adopted manifests"),
+            ([april, august, september | {"assetId": april["assetId"]}], "Reused table"),
+            ([april, august, september | {"url": august["url"].replace("001473668", "001473669")}],
+             "adopted manifests"),
+        ):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.write(path, doc | {"records": records})
+                check_statistics(CONDO, base, self.commit())
+        self.write(path, doc | {"records": [april, august]})
+        with self.assertRaisesRegex(ValueError, "Missing table archive"):
+            check_statistics(CONDO, base, self.commit())
+
+    def test_condo_published_edition_must_match_the_adopted_receipt(self):
+        self.condo("2025-12", "2026-02-02")
+        base = self.commit()
+        self.condo("2026-01", "2026-03-02")
+        path = Path(f"data/published/{CONDO}/current.json")
+        published = json.loads(path.read_bytes())
+        for key, value in (("archiveSha256", published["archiveSha256"][:12] + "f" * 52),
+                           ("archiveBytes", 999), ("releasedOn", "2026-03-03")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "adopted workbook"):
+                self.write(path, published | {key: value})
+                check_statistics(CONDO, base, self.commit())
+
+    def test_condo_corrections_require_review_even_when_the_first_edition_was_not_adopted(self):
+        self.condo("2025-12", "2026-02-02")
+        base = self.commit()
+        self.condo("2025-12", "2026-02-03", content=b"corrected December")
+        with self.assertRaisesRegex(ValueError, "Revised table edition"):
+            check_statistics(CONDO, base, self.commit())
+
+        # January was archived, then declined. December remains the adopted month.
+        self.condo("2026-01", "2026-03-02")
+        self.condo("2025-12", "2026-02-02")
+        declined = self.commit()
+        doc = self.condo("2026-01", "2026-03-03", content=b"corrected January")
+        self.assertEqual(doc["records"][-1]["revision"], 2)
+        with self.assertRaisesRegex(ValueError, "Revised table edition"):
+            check_statistics(CONDO, declined, self.commit())
 
     def test_condo_requires_manual_review_for_nonroutine_changes(self):
         self.condo("2025-12", "2026-02-02")

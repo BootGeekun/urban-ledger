@@ -18,6 +18,7 @@ from prepare_housing_starts_update import REPO, make_patch, read_json
 from publish_residential_condo_price_index import (
     ARCHIVE_URL, DATASET, RELEASE_URL, SOURCE, SOURCE_LIMIT, build_release, compare_series, json_bytes, locate_archive,
 )
+from release_calendar import publication_due
 from source_update_errors import (
     LocalUpdateError, ManualReview, RetrySource, TRANSPORT_ERRORS, fail, source_transport, validate_source,
 )
@@ -117,7 +118,10 @@ def observed_etag(path, adopted, url):
 
 def get_listing(fetch_listing):
     with source_transport(), validate_source():
-        return current_listing(fetch_listing(SOURCE))
+        listing = current_listing(fetch_listing(SOURCE))
+        if not publication_due(listing["releasedOn"]):
+            raise RetrySource("Residential price edition has a future publication date")
+        return listing
 
 
 def check(adopted, observation=None, *, fetch_listing=fetch, fetch_archive=get_archive):

@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from observatory.catalog import FEEDS
 from insights.inputs import DATASETS as INSIGHT_INPUTS
 from source_registry import FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OFFERS
-from table_sources import TABLES, ledger
+from table_registry import TABLES, ledger
 
 
 REPO = Path(__file__).resolve().parents[1]
