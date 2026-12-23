@@ -1,6 +1,6 @@
 # urban-ledger
 
-「街模様」で街の変化を時系列で読むための公開データ集です。公表元の原本や出典付きの統計表の抜粋を `data/raw/`、全国の加工CSVを `data/derived/`、地域別に配信するJSONを `data/published/` に保存します。
+「街模様」で街の変化を時系列で読むための公開データ集です。地価2系列の全国ZIPを[GitHub Releases](https://github.com/BootGeekun/urban-ledger/releases/tag/raw-land-price-surveys)、その他の原本や出典付きの統計表の抜粋を `data/raw/`、全国の加工CSVを `data/derived/`、地域別に配信するJSONを `data/published/` に保存します。
 
 [原本の保管先と出典](docs/raw-storage.md)で、調査ごとの保管単位と、地価の全国ZIPに適用される利用条件を確認できます。
 
@@ -53,6 +53,7 @@
 各年の原本の5桁コードで集計し、合併・再編で使われなくなったコードの履歴も保持します。行政区域、標準地の選定、用途区分が変わるため、同じコードの中央値でも地点や区域の構成が年によって異なります。準工業地と市街化調整区域内の現況宅地は2013年版以降にその用途コードでの掲載がありません。価格0の地点や正の価格が掲載されていない年・用途は省き、過年度の価格欄による補完は行いません。2026年版までに集計した20個の原本では当年価格が0の行はありません。
 
 ```sh
+python3 -B scripts/land_restore.py --series L01 --install
 python scripts/publish_land_prices.py --through 2025 --output /tmp/land-prices-2025
 python scripts/publish_land_prices.py --through 2026
 ```
@@ -427,6 +428,7 @@ python3 -B scripts/publish_residential_condo_price_index.py --check-source
 用途別の `sameSiteChange` は、前年7月1日から当年7月1日までの比較地点数 `pointCount` と、公表対前年変動率（%）の中央値 `medianPercent` です。選定状況1・2のうち、前年に選定され、当年と同じ用途で両年の価格が正の基準地が対象です。基準地番号変更は原本の前年番号を使います。比較地点が0の場合の率は `null` で、比較結果の0%は数値の0です。原本の公表率は小数1桁で、偶数地点の中央値は小数2桁を取ることがあります。各年の価格中央値はそれぞれの掲載地点で計算し、変動率の中央値は継続した地点の公表率から計算します。対象期間・単位・原典のフィールドは公開目録の `sameSiteChange` にあります。[製品仕様書](https://nlftp.mlit.go.jp/ksj/gml/product_spec/KS-PS-L02-v5_0.pdf)
 
 ```sh
+python3 -B scripts/land_restore.py --series L02 --install
 python3 -B scripts/publish_prefecture_land_price_survey.py --verify
 python3 -B scripts/publish_prefecture_land_price_survey.py --output /tmp/prefecture-land-price-survey
 ```
@@ -440,6 +442,7 @@ python3 -B scripts/publish_prefecture_land_price_survey.py --output /tmp/prefect
 `areas/<都道府県コード>000.json` の `rows[市区町村コード][年][用途コード]` に `pointCount` と `medianYenPerM2` が入ります。公開目録に各年の基準日、出典、ZIPのSHA-256と件数を収録しています。国土交通省「国土数値情報（都道府県地価調査）」を街模様が加工しています。2017年の配布ページは「商用可」と表示し、当時の利用約款は複製物の再配布を認め、出典・加工者等の表示を求めています。2018年以降の採用原本は CC BY 4.0 です。[公開目録](data/published/prefecture-land-price-survey-history/current.json)・[原本目録](data/raw/prefecture-land-price-survey/history-manifest.json)・[2017年の公式配布](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L02-2017.html)・[2017年の利用約款](https://nlftp.mlit.go.jp/ksj/other/agreement_02.html)・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ```sh
+python3 -B scripts/land_restore.py --series L02 --install
 python3 -B scripts/publish_prefecture_land_price_survey_history.py --verify
 python3 -B scripts/publish_prefecture_land_price_survey_history.py --output /tmp/prefecture-land-price-survey-history
 ```
@@ -450,7 +453,7 @@ python3 -B scripts/publish_prefecture_land_price_survey_history.py --output /tmp
 
 **Check public data sources** の手動選択 `prefecture-land-price-survey` と既存の定期実行で、国土数値情報の新着掲載と保持年の全国ZIPを確認します。原則30日間隔で、公表期の9月中旬に限り最短13時間で確認します。原本目録の `archiveEtag` は、ZIP本文とSHA-256を確認した取得時の強いETagです。通常は新着ページと条件付きHEADを照会し、ZIP本文の取得はETagが変わった年と新しく公表された年に限ります。数年分の公表が先行したときは、公式新着から確認できる次の1年を取り込み、採用後に次年を確認します。サイズと最終更新時刻は取得の検査と記録に使います。強いETagを確認できない場合や配布ページの仕様・利用条件が変わった場合は手動確認になります。同じETagを返す配布元の差し替えは定期照会では検出できません。[公式新着情報](https://nlftp.mlit.go.jp/ksj_news.html)
 
-更新候補は審査用PRにまとめます。ZIPはSHA-256を含む新しい名前で保存し、採用済みの旧版も残します。最新年のGeoJSON集計と年次履歴のDBF集計が一致することを確認します。新しい年の取り込みには同年の住民基本台帳の採用版が必要です。過去年の訂正で掲載地域が変わった場合は手動確認になります。ETagが変わってZIPのSHA-256が同じ場合は原本目録のETagだけを審査します。
+更新候補は審査用PRにまとめます。新しいZIPは[地価のRelease](docs/raw-storage.md)で読み戻してから、PRに参照を追加します。採用済みの旧版も残します。最新年のGeoJSON集計と年次履歴のDBF集計が一致することを確認します。新しい年の取り込みには同年の住民基本台帳の採用版が必要です。過去年の訂正で掲載地域が変わった場合は手動確認になります。ETagが変わってZIPのSHA-256が同じ場合は原本目録のETagだけを審査します。
 
 ## 路線価と固定資産税の年次収集
 

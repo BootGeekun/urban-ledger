@@ -15,6 +15,8 @@ from urllib.parse import quote, urlparse
 from observatory.catalog import FEEDS
 from observatory.views import EXPOSED
 from annual_property_paths import permitted as annual_path
+from land_sources import SERIES as LAND_SERIES
+from source_update_errors import ManualReview
 from source_registry import (
     ANNUAL_PROPERTY, FAMILY_SOURCES, REGIONAL_REINS, REINS_REPORTS, SALE_OBSERVATION, SALE_OFFERS,
 )
@@ -55,6 +57,11 @@ SOURCE_PATHS = {
     ),
 }
 # A pending patch can stay in review only while its inputs and outputs match its base.
+# Keep the upload client and the approval code out of parser repair targets.
+LAND_REVIEW_INPUTS = (
+    "scripts/land_sources.py", "scripts/land_archive.py", "scripts/land_restore.py",
+    "scripts/release_assets.py", "scripts/land_updates.py", "scripts/land_redistribution.py",
+)
 SOURCE_INPUTS = {
     **dict.fromkeys(FEEDS, ("scripts/observatory/",)),
     # Helpers outside the package affect replay even though they are not repair targets.
@@ -62,7 +69,7 @@ SOURCE_INPUTS = {
     "osaka-nursery-attachments": ("scripts/observatory/", "scripts/family_school_pdfs.py", "scripts/family_school_sources.py"),
     **dict.fromkeys(FAMILY_SOURCES, ("data/published/resident-ages/catalog.json",)),
     "appraisal-roads": (
-        "data/raw/land-prices/manifest.json", ":(glob)data/raw/land-prices/L01-??_GML.zip",
+        *LAND_REVIEW_INPUTS, "data/raw/land-prices/manifest.json", "data/archive/L01.json", "data/archive/groups.json",
         "data/derived/land-prices/manifest.json", "data/derived/land-prices/points.csv",
     ),
     "housing-starts": (
@@ -70,14 +77,18 @@ SOURCE_INPUTS = {
         "data/published/resident-registry/catalog.json",
     ),
     "land-prices": (
+        *LAND_REVIEW_INPUTS, "data/archive/L01.json", "data/archive/groups.json", "docs/land-sources.md",
         "data/reference/land-prices/area-names.json", "data/raw/appraisal-roads/",
         "data/raw/station-passengers/manifest.json",
         ":(glob)data/raw/station-passengers/S12-??_GML.zip",
         "data/published/station-directory/current.json",
         "data/published/station-directory/index.json",
     ),
-    "prefecture-land-price-survey": ("data/raw/resident-registry",),
-    "station-passengers": ("data/published/land-points",),
+    "prefecture-land-price-survey": (
+        *LAND_REVIEW_INPUTS, "scripts/prepare_land_prices_update.py", "data/raw/resident-registry",
+        "data/archive/L02.json", "data/archive/groups.json", "docs/land-sources.md",
+    ),
+    "station-passengers": ("data/published/land-points", *LAND_REVIEW_INPUTS),
 }
 AREA_RELEASE_MODULES = ("historical_land_links", "ingest_land_prices", "publish_land_prices")
 ESTAT_XLS_MODULES = (
@@ -278,9 +289,6 @@ RESIDENTIAL_INDEX_METADATA = {
     "data/published/residential-condo-price-index/current.json",
 }
 LAND_SNAPSHOT_PATH = re.compile(r"data/published/(?:land-points|land-station-context)/(?:current\.json|areas/[0-9]{5}\.json)")
-L02_ARCHIVE = re.compile(
-    r"data/raw/prefecture-land-price-survey/20(?P<year>[0-9]{2})-07-01/L02-(?P=year)_GML-[0-9a-f]{12}\.zip"
-)
 L02_METADATA = re.compile(
     r"data/(?:raw/prefecture-land-price-survey/(?:history-)?manifest\.json"
     r"|published/prefecture-land-price-survey(?:-history)?/(?:current\.json|areas/[0-9]{5}\.json))"
@@ -357,7 +365,7 @@ def patch_tree(source, base, patch):
     return tree, validate_paths(source, base, tree)
 
 
-def validate_paths(source, base, tree):
+def validate_paths(source, base, tree, *, allow_receipt=False):
     raw = git("diff-tree", "--raw", "--no-commit-id", "--no-renames", "-r", "-z", base, tree)
     if not raw:
         raise UpdateError("The data patch is empty")
@@ -366,6 +374,18 @@ def validate_paths(source, base, tree):
     for info, path in zip(entries, entries):
         old_mode, new_mode, *_ = info.removeprefix(b":").split()
         decoded = os.fsdecode(path)
+        if source in LAND_SERIES:
+            if decoded.lower().endswith(".zip"):
+                raise UpdateError(f"Unexpected {LAND_SERIES[source]} update path: {decoded!r}")
+            if (allow_receipt and decoded == f"data/archive/{LAND_SERIES[source]}.json"
+                    and old_mode == new_mode == b"100644"):
+                paths.append(decoded)
+                continue
+            if decoded.startswith(f"data/raw/{source}/") and (new_mode != b"100644"
+                    or decoded not in {f"data/raw/{source}/manifest.json",
+                                       ("data/raw/land-prices/historical/manifest.json" if source == "land-prices"
+                                        else "data/raw/prefecture-land-price-survey/history-manifest.json")}):
+                raise UpdateError(f"Unexpected {LAND_SERIES[source]} update path: {decoded!r}")
         if (not decoded.startswith(SOURCE_PATHS[source]) or
                 {old_mode, new_mode} - {b"000000", b"100644"}):
             raise UpdateError(f"Unexpected path or file mode in the {source} update: {decoded!r}")
@@ -443,8 +463,7 @@ def validate_paths(source, base, tree):
             if new_mode == b"000000" or (archive and (
                     not RESIDENTIAL_INDEX_ARCHIVE.fullmatch(decoded) or old_mode != b"000000")):
                 raise UpdateError(f"Unexpected residential index update path: {decoded!r}")
-        if source == "prefecture-land-price-survey" and (new_mode == b"000000" or not (
-                L02_METADATA.fullmatch(decoded) or (L02_ARCHIVE.fullmatch(decoded) and old_mode == b"000000"))):
+        if source == "prefecture-land-price-survey" and (new_mode == b"000000" or not L02_METADATA.fullmatch(decoded)):
             raise UpdateError(f"Unexpected L02 update path: {decoded!r}")
         if (decoded.startswith(("data/published/land-points/", "data/published/land-station-context/"))
                 and not LAND_SNAPSHOT_PATH.fullmatch(decoded)):
@@ -625,6 +644,8 @@ class Review:
         marker = self.review_marker(tip)
         if pr:
             pending = False
+            if self.source in LAND_SERIES and marker[0] != self.digest:
+                return {"pending": False, "held": True, "changedDuringReview": True, "url": pr["html_url"]}
             if marker[0] == self.digest:
                 base = sha(git("rev-parse", "HEAD"))
                 previous_base = marker[1]
@@ -761,13 +782,20 @@ class Review:
             previous_base = marker[1]
             if sha(git("merge-base", base, previous_base)) != previous_base:
                 raise UpdateError("The default branch history diverged from the review branch")
-            validate_paths(self.source, previous_base, tip)
+            validate_paths(self.source, previous_base, tip, allow_receipt=True)
             if pr and marker[0] == self.digest and self.same_inputs(previous_base, base):
                 self.verify_base(base)
                 report(f"This revision is already awaiting review: {pr['html_url']}")
                 return
 
         tree, paths = patch_tree(self.source, base, patch)
+        if self.source in LAND_SERIES and any(p.startswith(f"data/raw/{self.source}/") for p in paths):
+            if pr and marker[0] != self.digest:
+                raise UpdateError("Resolve the pending land review before replacing a proposal")
+            from land_updates import finalize
+            self.verify_base(base)
+            tree = finalize(self.source, tree, git, sha)
+            paths = validate_paths(self.source, base, tree, allow_receipt=True)
         if self.source in SALE_OFFERS:
             self.check_sale_append(base, pr, tip, tree)
         details = self.details(base, tree, paths)
@@ -823,6 +851,8 @@ def main():
             print(json.dumps(review.status()))
         else:
             review.publish(args.base, args.patch)
+    except ManualReview as error:
+        parser.exit(65, f"Source update review failed: {error}\n")
     except RetryableUpdateError as error:
         parser.exit(75, f"Source update review can be retried: {error}\n")
     except (KeyError, OSError, UpdateError, ValueError) as error:

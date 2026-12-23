@@ -9,6 +9,7 @@ import re
 
 L01 = Path("data/raw/land-prices")
 L02 = Path("data/raw/prefecture-land-price-survey")
+SERIES = {L01.name: "L01", L02.name: "L02"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -55,10 +56,11 @@ def unique(pairs):
     return obj
 
 
-def manifests(root):
+def manifests(root, *, reader=None):
     """Paths, hashes and sizes come only from the adopted source manifests."""
     def read(rel):
-        return json.loads(safe_file(root, rel).read_bytes(), object_pairs_hook=unique)
+        data = reader(rel) if reader else safe_file(root, rel).read_bytes()
+        return json.loads(data, object_pairs_hook=unique)
     records = []
     for base in [L01, L01 / "historical"]:
         for row in read(base / "manifest.json")["archives"]:

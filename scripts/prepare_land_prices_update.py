@@ -263,7 +263,6 @@ def archive_candidate(stage, candidate, manifests, stem, group, old):
     target = directory / candidate["file"]
     old_path = REPO / target
     retain_original = old is not None and old_path.exists()
-    retained = []
     with TemporaryDirectory(dir=stage) as temp:
         candidate_zip = Path(temp) / candidate["file"]
         download(candidate, candidate_zip)
@@ -283,23 +282,11 @@ def archive_candidate(stage, candidate, manifests, stem, group, old):
                 old_sites = {site for site, price in dbf_points(old_path, old) if price}
                 if not old_sites.issubset(site for site, price in sites.items() if price):
                     raise ManualReview(f"{year}: previously priced sites disappeared; manual review required")
-                revision_dir = directory / "revisions" / str(year) / old["sha256"]
-                saved_zip = revision_dir / old["file"]
-                saved = revision_dir / "manifest.json"
-                if (REPO / saved_zip).exists() or (REPO / saved).exists():
-                    # An upstream reversion can make an already archived ZIP current again.
-                    if not (REPO / saved_zip).is_file() or not (REPO / saved).is_file():
-                        raise ValueError(f"{year}: incomplete retained revision {old['sha256']}")
-                    if (sha256(REPO / saved_zip) != old["sha256"]
-                            or read_json(REPO / saved)["sha256"] != old["sha256"]):
-                        raise ValueError(f"{year}: retained revision does not match its manifest")
-                else:
-                    (stage / saved_zip).parent.mkdir(parents=True, exist_ok=True)
-                    (stage / saved_zip).hardlink_to(old_path)
-                    write_json(stage / saved, old)
-                    retained.extend((saved_zip, saved))
+            # Prior receipts stay in Git. Both editions remain in the Release.
+            if not matches_previous:
+                from land_archive import reject_reversion
+                reject_reversion(REPO, "L01", year, new["sha256"])
             candidate_zip.replace(stage / target)
-            retained.append(target)
         new["source_http"] = {key: candidate[key] for key in ("last_modified", "etag", "size_bytes")}
         if "catalog_license" in candidate:
             new["catalog_license"] = {key: candidate["catalog_license"][key] for key in (
@@ -313,7 +300,6 @@ def archive_candidate(stage, candidate, manifests, stem, group, old):
                     raise ValueError(f"{year}: empty official correction notice")
             new["official_revision"] = {key: notice[key] for key in ("published_on", "description")}
         manifests[group][year] = new
-    return retained
 
 
 def git(*args, env=None):
@@ -470,7 +456,7 @@ def prepare(plan, stage):
     paths = []
     for year in sorted(candidates):
         candidate, stem, group, old = candidates[year]
-        paths.extend(archive_candidate(stage, candidate, manifests, stem, group, old))
+        archive_candidate(stage, candidate, manifests, stem, group, old)
         spec = candidate.get("catalog_specification_url")
         if group == "current" and spec is not None:
             if spec != manifests[group][year]["product_specification_url"]:

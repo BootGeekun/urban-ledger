@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
@@ -73,6 +74,23 @@ class LandPricesCheckTest(unittest.TestCase):
             (directory / "manifest.json").write_text(json.dumps({"archives": entries}))
             for entry in entries:
                 (directory / entry["file"]).touch()
+
+    def test_sparse_checkout_without_zip_does_not_trigger_twenty_downloads(self):
+        root = self.raw / "isolated"
+        raw = root / "data/raw/land-prices"
+        (raw / "historical").mkdir(parents=True)
+        actual = Path(check.__file__).resolve().parents[1]
+        shutil.copytree(actual / "data/archive", root / "data/archive")
+        for subset in ("manifest.json", "historical/manifest.json"):
+            shutil.copyfile(actual / "data/raw/land-prices" / subset, raw / subset)
+        self.assertFalse(list(raw.rglob("*.zip")))
+        latest = max(r["year"] for r in json.loads((raw / "manifest.json").read_bytes())["archives"])
+        self.pages[check.NEWS] = page(*(announcement(y) for y in range(2022, latest+1)))
+        self.assertFalse(check.check(raw)["changed"])
+        self.probe.assert_not_called()
+        self.pages[check.CORRECTIONS] = page(notice("2099.01.01", "地価公示", "L01-23_GML.zip"))
+        self.assertEqual([r["year"] for r in check.check(raw)["candidates"]], [2023])
+        self.probe.assert_called_once_with(check.archive_url("L01-23_GML.zip"))
 
     def test_unchanged_ignores_l02_notice_even_with_l01_filename(self):
         result = check.check(self.raw)

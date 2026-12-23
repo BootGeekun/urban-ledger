@@ -53,6 +53,7 @@ KNOWN_STEPS = {
     COMPARE: "compare-source",
     PREPARE: "prepare-update",
     "Prepare the source update": "prepare-update",
+    "Restore only the adopted land archives required for preparation": "restore-land-inputs",
     REVIEW: "submit-review",
     OBSERVER: "collect-notices",
     HISTORY_OBSERVER: "collect-notices",
@@ -248,7 +249,7 @@ EXIT = re.compile(r"##\[error\]Process completed with exit code ([1-9]\d*)\.?")
 EXCEPTION = re.compile(r"(?:[A-Za-z_][A-Za-z0-9_]*\.)*([A-Za-z_][A-Za-z0-9_]*)(?::\s?(.*))?")
 FATAL_PREFIX = re.compile(
     r"(?:Project history review failed|Source update review (?:failed|can be retried)|"
-    r"project_collection_schedule\.py: error|(?:check|prepare|update)_[a-z_]+\.py): (.*)"
+    r"project_collection_schedule\.py: error|land_updates\.py|(?:check|prepare|update)_[a-z_]+\.py): (.*)"
 )
 COLLECTOR_WRAPPER = re.compile(
     r"Project history review failed: Command \[.+, 'scripts/collect_(?:project_history|development_discovery)\.py',"
@@ -363,7 +364,7 @@ def classify_failure(job, log=""):
         return Cause("http-403", True)
     if terminal and terminal.transient:
         return terminal
-    if exit_code == "65" and job.step in {"compare-source", "prepare-update"}:
+    if exit_code == "65" and job.step in {"compare-source", "prepare-update", "confirm-revision", "submit-review"}:
         return Cause("validation-failed")
     if terminal:
         return terminal

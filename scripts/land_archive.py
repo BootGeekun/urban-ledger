@@ -1,15 +1,19 @@
 """Identity and validation for the two national land series kept in one release."""
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
 
-import land_sources as sources
-from land_sources import check
-from release_assets import Blob, Target
+if __package__:
+    from . import land_sources as sources
+    from .land_sources import check
+    from .release_assets import Blob, Target
+else:
+    import land_sources as sources
+    from land_sources import check
+    from release_assets import Blob, Target
 
 
 ARCHIVE = Path("data/archive")
@@ -17,7 +21,6 @@ TITLES = {"L01": "地価公示", "L02": "都道府県地価調査"}
 LAND = Target("BootGeekun/urban-ledger", 1487121305, 495034379,
               "816ea0de0b3b8f08933eec7a9d9db72d0e438e7f",
               "raw-land-price-surveys", "地価公示・都道府県地価調査", False, "public")
-DRAFT = replace(LAND, draft=True)
 CC = "https://creativecommons.org/licenses/by/4.0/"
 LEGACY = "https://nlftp.mlit.go.jp/ksj/other/agreement_02.html"
 JST = timezone(timedelta(hours=9))
@@ -89,7 +92,7 @@ def validate(row):
               and first <= verified.astimezone(JST).date() <= reviewed, "invalid verification date")
 
 
-def index(root, *, draft=False):
+def index(root):
     grouping(root)
     records, names, ids, versions = {}, {}, set(), {}
     for series in TITLES:
@@ -104,13 +107,13 @@ def index(root, *, draft=False):
                   and row["revision"] == versions.get(period, 0) + 1, "invalid storage revision")
             versions[period] = row["revision"]
             number = row["assetId"]
-            check(number is None if draft else type(number) is int and number > 0,
+            check(type(number) is int and number > 0,
                   "missing or unexpected asset ID")
             data = blob(row)
             if data.name in names:
                 check(names[data.name] == (data, number), "inconsistent duplicate")
             else:
-                check(draft or number not in ids, "duplicate asset ID")
+                check(number not in ids, "duplicate asset ID")
                 names[data.name] = (data, number)
                 ids.add(number)
             records[item] = row
@@ -122,3 +125,14 @@ def adopted(records, item):
     check(pin and all(pin[k] == item[k] for k in ("official", "path", "bytes")),
           f"unregistered archive: {item['path']}")
     return pin
+
+
+def reject_reversion(root, series, year, sha):
+    # Called during prepare, only when different from the current file. Retain
+    # A and B, report the unexpected return, and do not label A as a third copy.
+    from source_update_errors import ManualReview
+    key = (series, f"{year}-" + ("01-01" if series == "L01" else "07-01"), sha)
+    old = index(root).get(key)
+    if old:
+        raise ManualReview(f"{series} {year}: upstream returned to stored r{old['revision']} ({sha}). "
+                           "Check the publisher's notices and compare the intervening version.")

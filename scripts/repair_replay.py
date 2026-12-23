@@ -13,6 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from collection_domains import PENDING_STATS, pending
+from land_sources import SERIES as LAND_SERIES
 from project_sources import COLLECTOR_DOMAINS
 from repair_advice import Fault, advice_modules
 from repair_plan import Plan, modules, result, scalar, target, transform, TRANSFORMS
@@ -153,6 +154,18 @@ def verify_fresh(source, folder):
         tree = sha(git("write-tree"))
     else:
         tree, _ = patch_tree(source, base, folder / "proposal.patch")
+        if source in LAND_SERIES:
+            # The patch contains no raw bytes. Recheck the official candidate
+            # inside the isolated clone. This path has no upload capability.
+            from land_updates import candidates, verify
+            if ROOT.resolve() != (folder / "repo").resolve():
+                raise ValueError("Expected a disposable land replay")
+            verified = folder / "rechecked"
+            verify(ROOT, source, base, folder / "proposal.patch", verified)
+            for row in candidates(ROOT, source, tree, git)[0]:
+                target = ROOT / row["path"]
+                target.parent.mkdir(parents=True, exist_ok=True)
+                (verified / (row["sha256"] + ".zip")).replace(target)
     commit = review_commit(base, tree, "Disposable data replay")
     git("checkout", "--quiet", "--detach", "--force", commit)
     subprocess.run([sys.executable, "-B", "scripts/verify_public_data.py", "--base", base], check=True)
@@ -200,6 +213,19 @@ def collect(case, folder, packet=""):
                     return None
                 path = folder / "plan.json"
                 path.write_bytes(execution.stdout)
+                restore = []
+                if source in LAND_SERIES or source == "appraisal-roads":
+                    restore = ["--prepare", source, "--plan", str(path)]
+                elif source == "station-passengers" and case.stage == "rebuild":
+                    from land_sources import L01
+                    import json
+                    rows = json.loads((repo / L01 / "manifest.json").read_bytes())["archives"]
+                    restore = ["--series", "L01", "--year", str(max(row["year"] for row in rows))]
+                if restore:
+                    subprocess.run([sys.executable, "-B", "scripts/land_restore.py", *restore, "--install"],
+                                   cwd=repo, env={"PATH": os.environ["PATH"], "HOME": str(folder), "LANG": "C.UTF-8"},
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   timeout=240, check=True)
                 args = [*extra, "--patch", folder / "proposal.patch", "--expected-revision", plan["revision"]]
                 if entry.uses_plan:
                     args += ["--plan", path]

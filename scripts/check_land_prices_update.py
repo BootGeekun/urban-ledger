@@ -260,6 +260,16 @@ def skipped_archives(raw):
 
 
 def check(raw=RAW):
+    root = raw.parent.parent.parent
+    external = set()
+    if (root / "data/archive/L01.json").is_file():
+        if __package__:
+            from . import land_archive, land_sources
+        else:
+            import land_archive, land_sources
+        book = land_archive.index(root)
+    else:
+        book = None
     groups = {"historical": raw / "historical/manifest.json", "current": raw / "manifest.json"}
     kept = {}
     for group, path in groups.items():
@@ -272,6 +282,10 @@ def check(raw=RAW):
                     or int(filename[4:6]) != year % 100 or entry["source_url"] != archive_url(filename)):
                 raise ValueError(f"Unexpected L01 archive at {path}: {entry}")
             fields = {"year", "file", "source_url", "size_bytes", "retrieved_on", "source_http", "official_revision"}
+            if book:
+                item = land_sources.entry("L01", entry, path.parent.relative_to(root))
+                land_archive.adopted(book, item)
+                external.add(year)
             kept[year] = {key: entry[key] for key in fields if key in entry}
             kept[year].update(archive_group=group, catalog_url=kept_catalog(year))
 
@@ -327,7 +341,7 @@ def check(raw=RAW):
                 pending.append((entry, notice))
                 continue
             archive = groups[entry["archive_group"]].parent / entry["file"]
-            if not archive.is_file():
+            if year not in external and not archive.is_file():
                 if skipped is None:
                     skipped = skipped_archives(raw)
                 if archive.relative_to(raw).as_posix() not in skipped:

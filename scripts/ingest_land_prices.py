@@ -55,7 +55,7 @@ def archive_path(raw_dir, entry, offline):
         verify_archive(path, entry)
         return path
     if offline:
-        raise FileNotFoundError(f"Missing offline input {path}")
+        raise FileNotFoundError(f"Missing offline input {path}. Run scripts/land_restore.py --series L01 --install")
     # Verify a download before moving it into the archived inputs.
     with NamedTemporaryFile(dir=raw_dir, prefix=f".{path.name}.") as temp:
         with urlopen(entry["source_url"], timeout=120) as source:
@@ -284,7 +284,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path(__file__).resolve().parents[1] / "data")
     parser.add_argument("--output", type=Path, help="Write the rebuilt files here (default: DATA_DIR/derived/land-prices)")
-    parser.add_argument("--offline", action="store_true", help="Use only archived ZIPs, with no network")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", dest="offline", action="store_true", default=True,
+                      help="Use only restored ZIPs, with no network (default)")
+    mode.add_argument("--fetch-official", dest="offline", action="store_false",
+                      help="Fetch missing ZIPs directly from MLIT and check each pinned hash")
     args = parser.parse_args()
     output = args.output if args.output is not None else args.data_dir / "derived/land-prices"
     build(args.data_dir / "raw/land-prices", output, args.offline)
