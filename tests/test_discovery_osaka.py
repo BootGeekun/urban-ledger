@@ -291,6 +291,27 @@ class OsakaDiscoveryTest(unittest.TestCase):
                 self.press_collect(active=active, calls=calls)
             self.assertNotIn(PRESS_URL, calls)
 
+    def test_linked_notice_rejects_additional_official_press_link_in_list(self):
+        from discovery_validation import DiscoveryReason, DiscoveryValidationError
+        other = "https://www.city.osaka.lg.jp/hodoshiryo/toshikeikaku/0000692535.html"
+        for href in (other, other + "?document=1", "/hodoshiryo/toshikeikaku/0000692535.html"):
+            calls = []
+            extra = f'<div class="mol_textblock"><ul><li><a href="{href}">別の都市計画案の縦覧について</a></li></ul></div>'
+            with self.subTest(href=href):
+                with self.assertRaises(DiscoveryValidationError) as caught:
+                    self.press_collect(active=PRESS_LISTING + extra, calls=calls)
+                self.assertEqual(caught.exception.reason, DiscoveryReason.OSAKA_NOTICE_LINK)
+                self.assertTrue(all(url == SOURCES[PLANNING]["url"] or url.endswith("/draft.pdf") for url in calls))
+
+    def test_linked_notice_ignores_unrelated_navigation_links(self):
+        calls = []
+        extra = ('<ul><li><a href="https://www.city.osaka.lg.jp/toshikeikaku/page/0000562637.html">都市計画原案に関する公聴会</a></li>'
+                 '<li><a href="https://example.org/hodoshiryo/toshikeikaku/0000692535.html">参考</a></li></ul>'
+                 '<div><h3>参考資料</h3></div><div><a href="/hodoshiryo/toshikeikaku/0000692535.html">過去の報道発表</a></div>')
+        items = self.press_collect(active=PRESS_LISTING + extra, calls=calls)
+        self.assertEqual(items, self.press_collect())
+        self.assertEqual(len(calls), 4)
+
     def test_notice_validation_reports_only_allowlisted_reason_codes(self):
         from discovery_validation import DiscoveryReason, DiscoveryValidationError
         from project_observation_report import safe_observation_error

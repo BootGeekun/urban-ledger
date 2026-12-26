@@ -309,9 +309,23 @@ def linked_proposal(section, base, get):
         raise DiscoveryValidationError(Reason.OSAKA_NAME)
     label = labels[0]
     title = text(paragraphs[label + 1])
-    links = [a for node in section for a in node.xpath("self::a[@href]|.//a[@href]")
-             if re.fullmatch(r"大阪(?:市)?都市計画案の公衆縦覧及び意見書の受付を実施します。?", norm(text(a)))]
-    if len(links) != 1:
+    notice_label = r"大阪(?:市)?都市計画案の公衆縦覧及び意見書の受付を実施します。?"
+    links = []
+    for node in section:
+        for anchor in node.xpath("self::a[@href]|.//a[@href]"):
+            # A second official planning press URL is ambiguous evidence, even
+            # if the CMS changes its label or uses a list instead of paragraphs.
+            # This identifies candidates only; source_url still validates fetches.
+            if re.fullmatch(notice_label, norm(text(anchor))):
+                links.append(anchor)
+                continue
+            try:
+                parts = urlsplit(urljoin(base, anchor.get("href").strip()))
+            except ValueError:
+                continue
+            if parts.netloc == urlsplit(base).netloc and re.fullmatch(PLANNING_PRESS_PATH, parts.path):
+                links.append(anchor)
+    if len(links) != 1 or not re.fullmatch(notice_label, norm(text(links[0]))):
         raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LINK)
     url = source_url(base, links[0].get("href"), PLANNING_PRESS_PATH)
     if not url:
