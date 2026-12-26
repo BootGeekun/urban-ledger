@@ -9,6 +9,8 @@ from urllib.parse import urljoin, urlsplit
 
 from lxml import html
 
+from discovery_validation import DiscoveryReason as Reason, DiscoveryValidationError
+
 
 CITY_EIA = "osaka-city-eia"
 PREF_EIA = "osaka-pref-eia"
@@ -43,6 +45,7 @@ PLANNING_TYPES = {
     "draft": ("地区計画等原案縦覧のお知らせ", "過去の地区計画等原案の縦覧"),
     "proposal": ("都市計画案縦覧のお知らせ", "過去の都市計画案の縦覧"),
 }
+PLANNING_PRESS_PATH = r"/hodoshiryo/toshikeikaku/[0-9]{10}\.html"
 ZERO_INSPECTIONS = "現在、縦覧を行っている案件はありません。"
 ZERO_ROWS = {"対象事業はありません。", "該当する事業はありません。", "該当なし"}
 ERA_DATE = r"(?:令和|平成|昭和)(?:元|[0-9]{1,2})年?\s*[0-9]{1,2}月(?:\s*[0-9]{1,2}日)?"
@@ -250,9 +253,84 @@ def past_inspections(kind, label, body):
     return result
 
 
-def active_inspections(kind, section, base):
-    if norm(" ".join(text(block) for block in section)) == ZERO_INSPECTIONS:
+def press_section(body, heading):
+    """Use a single numbered heading, stopping at the next heading."""
+    elements = list(body)
+    pattern = rf"(?:[0-9]+\.)?{re.escape(heading)}"
+    indexes = [i for i, node in enumerate(elements)
+               if any(re.fullmatch(pattern, norm(text(h))) for h in node.xpath("self::h4|./h4"))]
+    if len(indexes) != 1:
+        raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LAYOUT)
+    index = indexes[0]
+    result = []
+    for node in elements[index + 1:]:
+        if node.xpath("self::h2|self::h3|self::h4|self::h5|./h2|./h3|./h4|./h5"):
+            break
+        if node.tag != "a":
+            result.append(node)
+    return result
+
+
+def proposal_press_fields(body):
+    try:
+        root = page(body)
+        title = norm(text(unique(root.xpath("//h1"), "報道発表の見出し")))
+    except ValueError as error:
+        raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LAYOUT) from error
+    if not re.fullmatch(r"報道発表資料大阪(?:市)?都市計画案の公衆縦覧及び意見書の受付を実施します。?", title):
+        raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LAYOUT)
+    try:
+        main = content(PLANNING, root)
+    except ValueError as error:
+        raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LAYOUT) from error
+    names = press_section(main, "都市計画案の名称")
+    titles = [text(p) for node in names for p in node.xpath("self::p|.//p") if text(p)]
+    if len(titles) != 1:
+        raise DiscoveryValidationError(Reason.OSAKA_NAME)
+    title = titles[0]
+    periods = press_section(main, "縦覧期間及び縦覧場所")
+    lines = [norm(text(p)) for node in periods for p in node.xpath("self::p|self::li|.//p|.//li")]
+    ranges = [line for line in lines if line.startswith("縦覧期間:")]
+    if len(ranges) != 1:
+        raise DiscoveryValidationError(Reason.OSAKA_PERIOD)
+    raw = ranges[0]
+    weekday = r"(?:\([月火水木金土日](?:曜日)?\))?"
+    match = re.fullmatch(rf"縦覧期間:({FULL_DATE}){weekday}から({FULL_DATE}){weekday}まで", raw)
+    if not match:
+        raise DiscoveryValidationError(Reason.OSAKA_PERIOD)
+    return root, title, *match.groups()
+
+
+def linked_proposal(section, base, get):
+    """Support the verified single-proposal listing layout; never guess a date."""
+    paragraphs = [p for node in section for p in node.xpath("self::p|.//p") if text(p)]
+    labels = [i for i, p in enumerate(paragraphs) if norm(text(p)) == "都市計画案の名称"]
+    if len(labels) != 1 or labels[0] != len(paragraphs) - 2:
+        raise DiscoveryValidationError(Reason.OSAKA_NAME)
+    label = labels[0]
+    title = text(paragraphs[label + 1])
+    links = [a for node in section for a in node.xpath("self::a[@href]|.//a[@href]")
+             if re.fullmatch(r"大阪(?:市)?都市計画案の公衆縦覧及び意見書の受付を実施します。?", norm(text(a)))]
+    if len(links) != 1:
+        raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LINK)
+    url = source_url(base, links[0].get("href"), PLANNING_PRESS_PATH)
+    if not url:
+        raise DiscoveryValidationError(Reason.OSAKA_NOTICE_LINK)
+    _, confirmed_title, start, end = proposal_press_fields(get(url))
+    if norm(title) != norm(confirmed_title):
+        raise DiscoveryValidationError(Reason.OSAKA_IDENTITY)
+    try:
+        return planning_item("proposal", title, start, end, url)
+    except ValueError as error:
+        raise DiscoveryValidationError(Reason.OSAKA_PERIOD) from error
+
+
+def active_inspections(kind, section, base, get):
+    content_text = norm(" ".join(text(block) for block in section))
+    if content_text == ZERO_INSPECTIONS:
         return []
+    if ZERO_INSPECTIONS in content_text:
+        raise DiscoveryValidationError(Reason.OSAKA_ACTIVE_LAYOUT)
     items = []
     for block in section:
         for row in block.xpath("self::table//tr[td]|.//table//tr[td]"):
@@ -262,11 +340,15 @@ def active_inspections(kind, section, base):
             if not values or len(dates) != 2:
                 raise ValueError("現行縦覧の行から期間を確認できません")
             hrefs = cells[0].xpath(".//a/@href")
-            url = source_url(base, hrefs[0], r"/toshikeikaku/page/[0-9]+\.html") if len(hrefs) == 1 else None
+            url = source_url(base, hrefs[0], rf"(?:/toshikeikaku/page/[0-9]+\.html|{PLANNING_PRESS_PATH})") if len(hrefs) == 1 else None
             items.append(planning_item(kind, values[0], *dates, url))
-    if not items:
-        raise ValueError("現行の縦覧案件または縦覧なしの記載を確認できません")
-    return items
+    if items:
+        if any(norm(text(p)) == "都市計画案の名称" for block in section for p in block.xpath("self::p|.//p")):
+            raise DiscoveryValidationError(Reason.OSAKA_ACTIVE_LAYOUT)
+        return items
+    if kind == "proposal":
+        return [linked_proposal(section, base, get)]
+    raise DiscoveryValidationError(Reason.OSAKA_ACTIVE_LAYOUT)
 
 
 def planning_records(root, get):
@@ -281,7 +363,7 @@ def planning_records(root, get):
                 break
             if node.tag != "a":
                 section.append(node)
-        active = active_inspections(kind, section, base)
+        active = active_inspections(kind, section, base, get)
         links = root.xpath('//*[@id="mol_contents"]//a[contains(normalize-space(.), $label)]/@href', label=archive_label)
         archive = source_url(base, unique(links, archive_label), r"/toshikeikaku/cmsfiles/contents/0000444/444122/[^/]+\.pdf")
         if not archive:

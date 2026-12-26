@@ -40,6 +40,32 @@ PLANNING_HTML = """
 <div><a href="./cmsfiles/contents/0000444/444122/draft.pdf">過去の地区計画等原案の縦覧</a>
 <a href="./cmsfiles/contents/0000444/444122/proposals.pdf">過去の都市計画案の縦覧</a></div>
 """
+# Reduced HTML fixtures from the Osaka City public listing/notice observed
+# 2026-12-26, preserving the relevant content structure and labels.
+PRESS_URL = "https://www.city.osaka.lg.jp/hodoshiryo/toshikeikaku/0000692534.html"
+PROPOSAL_NAME = "特定街区の決定（堂島浜一丁目特定街区）"
+PRESS_LISTING = f"""
+<div class="mol_textblock">
+<p>都市計画案の公衆縦覧及び意見書の受付を実施します。</p>
+<p><a href="{PRESS_URL}">大阪市都市計画案の公衆縦覧及び意見書の受付を実施します。</a></p>
+<p>都市計画案の名称</p><p>{PROPOSAL_NAME}</p></div>
+"""
+PRESS_NOTICE = f"""
+<h1>報道発表資料　大阪都市計画案の公衆縦覧及び意見書の受付を実施します</h1>
+<div id="mol_contents">
+<div class="sub_h3_box"><h3>令和8年12月23日　14時発表</h3></div>
+<a class="mol_anchor_name"></a>
+<div class="sub_h4_box"><h4>1．都市計画案の名称</h4></div>
+<div class="mol_textblock"><p>{PROPOSAL_NAME}</p></div>
+<a class="mol_anchor_name"></a>
+<div class="sub_h4_box"><h4>2．縦覧期間及び縦覧場所</h4></div>
+<div class="mol_textblock"><ul><li>縦覧期間：令和8年12月24日（木曜日）から令和9年1月13日（水曜日）まで<br></li>
+<li>縦覧場所：大阪市役所</li></ul><p>（注）令和8年12月29日から12月31日は除く。</p></div>
+<a class="mol_anchor_name"></a>
+<div class="sub_h4_box"><h4>3．意見書の提出期間及び提出方法</h4></div>
+<div class="mol_textblock"><ul><li>提出期間：令和8年12月25日から令和9年1月14日まで</li></ul></div>
+</div>
+"""
 DRAFT_PDF = """過去の地区計画等原案の縦覧
           件   名          縦覧期間
                      令和7年7月30日     から
@@ -191,3 +217,105 @@ class OsakaDiscoveryTest(unittest.TestCase):
             collect(PLANNING, lambda url: listing(PLANNING, broken))
         with patch("discovery_osaka.pdf_text", return_value=DRAFT_PDF.replace("まで", "")), self.assertRaises(ValueError):
             collect(PLANNING, lambda url: listing(PLANNING, PLANNING_HTML))
+
+
+
+    def press_collect(self, active=PRESS_LISTING, notice=PRESS_NOTICE, archived=PROPOSAL_PDF, calls=None):
+        current = PLANNING_HTML.replace(
+            "<div><h2>都市計画案縦覧のお知らせ</h2></div>\n<div><p>現在、縦覧を行っている案件はありません。</p></div>",
+            "<div><h2>都市計画案縦覧のお知らせ</h2></div>\n" + active)
+        def get(url):
+            if calls is not None:
+                calls.append(url)
+            if url == SOURCES[PLANNING]["url"]:
+                return listing(PLANNING, current)
+            if url == PRESS_URL:
+                return notice.encode()
+            if url.endswith(("/draft.pdf", "/proposals.pdf")):
+                return url.rsplit("/", 1)[1].encode()
+            raise AssertionError("Unexpected URL: " + url)
+        with patch("discovery_osaka.pdf_text", side_effect=lambda b:
+                   DRAFT_PDF if b == b"draft.pdf" else archived):
+            return collect(PLANNING, get)
+
+    def test_linked_notice_adds_one_proposal_uses_inspection_not_opinion_dates(self):
+        items = self.press_collect()
+        self.assertEqual(len(items), 4)
+        item = next(i for i in items if i["title"] == PROPOSAL_NAME)
+        self.assertEqual(item["inspectionType"], "proposal")
+        self.assertEqual((item["startsOn"], item["endsOn"]), ("2026-12-24", "2027-01-13"))
+        self.assertEqual(item["url"], PRESS_URL)
+        self.assertNotEqual(item["id"], next(i for i in items if "二丁目" in i["title"])["id"])
+
+    def test_linked_notice_archive_identity_remains_stable(self):
+        archive = PROPOSAL_PDF + "特定街区の決定     令和8年12月24日 から\n(堂島浜一丁目特定街区) 令和9年1月13日 まで\n"
+        active_id = next(i["id"] for i in self.press_collect() if i["title"] == PROPOSAL_NAME)
+        archived = self.press_collect(archived=archive)
+        self.assertEqual(len(archived), 4)
+        item = next(i for i in archived if i["id"] == active_id)
+        self.assertIn("archiveIndexUrl", item)
+        self.assertIn("url", item)
+        archived_only = self.press_collect(active="<div><p>現在、縦覧を行っている案件はありません。</p></div>", archived=archive)
+        self.assertEqual(len(archived_only), 4)
+        self.assertIn(active_id, {i["id"] for i in archived_only})
+
+    def test_linked_notice_rejects_missing_or_conflicting_evidence(self):
+        scenarios = [
+            PRESS_NOTICE.replace("縦覧期間：", "提出期間："),
+            PRESS_NOTICE.replace("令和9年1月13日", "令和8年12月1日"),
+            PRESS_NOTICE.replace("令和9年1月13日", "令和9年1月"),
+            PRESS_NOTICE.replace("令和9年1月13日", "令和9年2月30日"),
+            PRESS_NOTICE.replace(PROPOSAL_NAME, "別の都市計画案"),
+            PRESS_NOTICE.replace("1．都市計画案の名称", "1．関連資料"),
+            PRESS_NOTICE.replace("2．縦覧期間及び縦覧場所", "2．意見書の提出期間"),
+            PRESS_NOTICE.replace("縦覧場所：大阪市役所", "縦覧期間：令和8年9月1日から令和8年9月2日まで"),
+            PRESS_NOTICE.replace("<h1>報道発表資料", "<h1>別案件の"),
+            PRESS_NOTICE.replace("令和8年12月24日（木曜日）から", "令和8年12月24日（木曜日）（予定）から"),
+        ]
+        for notice in scenarios:
+            with self.subTest(notice=notice[:130]), self.assertRaises(ValueError):
+                self.press_collect(notice=notice)
+
+    def test_linked_notice_does_not_fetch_unverified_links_or_ignore_ambiguity(self):
+        for active in (
+            PRESS_LISTING.replace(PRESS_URL, "https://example.org/hodoshiryo/toshikeikaku/0000692534.html"),
+            PRESS_LISTING.replace(PRESS_URL, PRESS_URL + "?other=1"),
+            PRESS_LISTING.replace(PRESS_URL, "https://www.city.osaka.lg.jp/other/0000692534.html"),
+            PRESS_LISTING.replace(PROPOSAL_NAME, PROPOSAL_NAME + "</p><p>別の案"),
+            PRESS_LISTING + PRESS_LISTING,
+            PRESS_LISTING.replace("都市計画案の名称", "案の説明"),
+            PRESS_LISTING + "<p>現在、縦覧を行っている案件はありません。</p>",
+        ):
+            calls = []
+            with self.subTest(active=active[:110]), self.assertRaises(ValueError):
+                self.press_collect(active=active, calls=calls)
+            self.assertNotIn(PRESS_URL, calls)
+
+    def test_notice_validation_reports_only_allowlisted_reason_codes(self):
+        from discovery_validation import DiscoveryReason, DiscoveryValidationError
+        from project_observation_report import safe_observation_error
+        for kwargs, expected in [
+            ({"active": PRESS_LISTING.replace(PRESS_URL, "https://example.org/private")}, DiscoveryReason.OSAKA_NOTICE_LINK),
+            ({"notice": PRESS_NOTICE.replace(PROPOSAL_NAME, "arbitrary content")}, DiscoveryReason.OSAKA_IDENTITY),
+            ({"notice": PRESS_NOTICE.replace("縦覧期間：", "提出期間：")}, DiscoveryReason.OSAKA_PERIOD),
+            ({"notice": PRESS_NOTICE.replace("1．都市計画案の名称", "1．unexpected text")}, DiscoveryReason.OSAKA_NOTICE_LAYOUT),
+            ({"active": PRESS_LISTING.replace("都市計画案の名称", "指示文")}, DiscoveryReason.OSAKA_NAME),
+            ({"active": PRESS_LISTING + "<p>現在、縦覧を行っている案件はありません。</p>"}, DiscoveryReason.OSAKA_ACTIVE_LAYOUT),
+        ]:
+            with self.subTest(expected=expected), self.assertRaises(DiscoveryValidationError) as caught:
+                self.press_collect(**kwargs)
+            self.assertEqual(safe_observation_error(caught.exception),
+                             f"Response or observation validation failed [{expected.value}]")
+
+    def test_diagnostics_never_expose_unclassified_error_input(self):
+        from discovery_validation import DiscoveryValidationError, DiscoveryReason
+        from project_observation_report import safe_observation_error
+        from urllib.error import HTTPError
+        raw = "http://example.org/private?key=private"
+        self.assertEqual(safe_observation_error(ValueError(raw)), "Response or observation validation failed")
+        self.assertEqual(safe_observation_error(HTTPError(raw, 503, raw, None, None)), "HTTP Error 503")
+        with self.assertRaises(TypeError):
+            DiscoveryValidationError(raw)
+        known = DiscoveryValidationError(DiscoveryReason.OSAKA_IDENTITY)
+        known.args = (raw,)
+        self.assertNotIn(raw, safe_observation_error(known))
