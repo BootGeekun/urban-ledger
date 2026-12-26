@@ -335,6 +335,54 @@ class ProjectHistoryReviewTest(unittest.TestCase):
         self.assertEqual(self.git("show", f"{new_tip}:{DIRECTORY}/{THIRD}"), '"C"')
 
 
+    def add_shared_validation_dependency(self):
+        path = Path("scripts/discovery_validation.py")
+        path.write_text("# shared diagnostics v1\n")
+        self.git("add", str(path))
+        self.git("commit", "-qm", "Add shared validation dependency")
+        self.git("push", "-q", "origin", "main")
+        return path
+
+    def test_changed_shared_validation_dependency_blocks_stale_pending_review(self):
+        dependency = self.add_shared_validation_dependency()
+        self.publication(SECOND, b'"B"\n')
+        tip = self.review_tip()
+        stale_checkout = self.git("rev-parse", "HEAD")
+        dependency.write_text("# shared diagnostics v2\n")
+        self.git("commit", "-qam", "Update shared validation dependency")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "--detach", stale_checkout)
+        self.pr.reset_mock()
+        with patch.object(review, "collect", side_effect=AssertionError("stale collector was invoked")) as collector:
+            with self.assertRaisesRegex(review.UpdateError, "collector code on the default branch has changed"):
+                review.publish(SOURCE)
+        collector.assert_not_called()
+        self.pr.assert_not_called()
+        self.assertEqual(self.review_tip(), tip)
+
+    def test_shared_validation_dependency_change_during_collection_blocks_publication(self):
+        dependency = self.add_shared_validation_dependency()
+        self.publication(SECOND, b'"B"\n')
+        tip = self.review_tip()
+        staging = str(Path.cwd().parent / "staging")
+        self.git("-C", staging, "pull", "-q", "--ff-only", "origin", "main")
+        self.pr.reset_mock()
+
+        def observation(source, history, temp_dir, collector):
+            Path(staging, dependency).write_text("# shared diagnostics v2\n")
+            self.git("-C", staging, "add", str(dependency))
+            self.git("-C", staging, "commit", "-qm", "Update shared validation dependency")
+            self.git("-C", staging, "push", "-q", "origin", "main")
+            return {THIRD: b'"C"\n'}
+
+        with patch.object(review, "collect", side_effect=observation) as collector:
+            with self.assertRaisesRegex(review.UpdateError, "collector or accepted history changed during collection"):
+                review.publish(SOURCE)
+        collector.assert_called_once()
+        self.pr.assert_not_called()
+        self.assertEqual(self.review_tip(), tip)
+
+
 class ReviewSourceSettingsTest(unittest.TestCase):
     def test_legacy_source_works_without_discovery_dependencies(self):
         with patch.dict(sys.modules, {"collect_development_discovery": None}):
