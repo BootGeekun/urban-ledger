@@ -40,6 +40,26 @@
       "sha256": "33b85a7a0abe91dc2076c60e398876f89c69727b425cdf2687ad08e064f6c11a",
       "revision": 1,
       "assetId": 930656459
+    },
+    {
+      "period": "2026-09",
+      "part": "",
+      "path": "data/raw/existing-home-sales-volume/volume-2026-09-4f6f5ae310c7.xlsx",
+      "name": "002048197.xlsx",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/totikensangyo/content/002048197.xlsx",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-12-25"
+      },
+      "sourceBytes": 575837,
+      "sourceSha256": "4f6f5ae310c7ebc56becfb2b3ed0e7bc1ff794de85b984a49fde85fb2266a28a",
+      "revision": 1,
+      "sha256": "4f6f5ae310c7ebc56becfb2b3ed0e7bc1ff794de85b984a49fde85fb2266a28a",
+      "bytes": 575837,
+      "assetId": 958560930,
+      "verifiedAt": "2026-12-28T13:10:47.928373+00:00"
     }
   ]
 }
