@@ -39,6 +39,7 @@ COLLECTOR_CODE = (
     "scripts/osaka_retail_notices.py",
     "scripts/collect_project_history.py",
     "scripts/project_observation_report.py",
+    "scripts/discovery_validation.py",
     "scripts/project_sources.py",
     "scripts/project_history_index.py",
     "scripts/project_history_review.py",
