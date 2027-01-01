@@ -6,6 +6,7 @@ import socket
 import sys
 from urllib.error import HTTPError, URLError
 
+from discovery_validation import DiscoveryReason, DiscoveryValidationError
 from project_sources import COLLECTOR_DOMAINS, PROJECT_SOURCES
 
 
@@ -44,6 +45,9 @@ def safe_observation_error(error):
         }
         if cause := causes.get(error.errno):
             return cause
+    if (isinstance(error, DiscoveryValidationError)
+            and type(error.reason) is DiscoveryReason):
+        return f"Response or observation validation failed [{error.reason.value}]"
     if isinstance(error, ValueError):
         return "Response or observation validation failed"
     return "Collection operation failed"
