@@ -21,6 +21,10 @@
     {
       "observedAt": "2026-12-25T18:01:41Z",
       "sha256": "bdf89815ccdde1861ff9fcbec1a4f5d6ae695552a47b7bb44ea98139035d5160"
+    },
+    {
+      "observedAt": "2027-01-01T07:07:13Z",
+      "sha256": "396ddc1956d8caae6cb0c2099b4f6cf5d4fffc2d723be397a754cdf69980bde7"
     }
   ]
 }
