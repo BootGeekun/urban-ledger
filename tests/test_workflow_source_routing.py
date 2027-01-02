@@ -435,7 +435,7 @@ python3() {
         with (
             patch.object(schedule, "read_cache_pages", side_effect=subprocess.TimeoutExpired("gh", 30)) as api,
             patch("builtins.print") as output,
-            patch.object(sys, "argv", ["schedule", "--due-only", "--ref", REF]),
+            patch.object(sys, "argv", ["schedule", "--due-only", "--ref", REF, "--now", NOW.isoformat()]),
         ):
             schedule.main()
             api.assert_called_once_with(REF, prefix=schedule.PREFIX, timeout=30)
