@@ -1,3 +1,4 @@
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -103,13 +104,16 @@ class PopulationPublicationTest(unittest.TestCase):
     def test_urban_ledger_986_city_ward_coverage(self):
         path = projections.DATA / "published" / "regional-insights" / "current.json"
         cohort = json.loads(path.read_bytes())
-        # The January 2026 population registry cohort was used to assess initial coverage.
-        if cohort["version"] != "e85827ee95046b44a798878e3e949b016d6fc8ab2655eb323dbdd3f85df91c96":
+        # Monthly prose updates change the edition, even if the January 2026 city
+        # and ward codes are identical. Keep the original edition under test too.
+        targets = cohort["areas"].keys()
+        digest = sha256("\n".join(sorted(targets)).encode("ascii")).hexdigest()
+        if (cohort["version"] != "e85827ee95046b44a798878e3e949b016d6fc8ab2655eb323dbdd3f85df91c96"
+                and digest != "2d528c9d854b5d4fcb1ae09d38203c8dfb8dbd17d6086f5c42f1ebc501915413"):
             self.skipTest("The regional insights cohort has since changed")
         codes = set()
         for prefix in self.index["prefectures"]:
             codes.update(projections.read_prefecture(projections.PUBLISHED, self.index, prefix)["areas"])
-        targets = cohort["areas"].keys()
         self.assertEqual((len(targets), len(targets & codes)), (986, 983))
         self.assertEqual(targets - codes, {"07204", "07209", "07212"})
 
