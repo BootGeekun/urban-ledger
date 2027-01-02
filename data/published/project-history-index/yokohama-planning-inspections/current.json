@@ -5,6 +5,10 @@
     {
       "observedAt": "2026-12-13T00:22:23Z",
       "sha256": "cc615edc45c127e1f7ee734df57c566cc9374c6590db706bdbe84ca78cbb0808"
+    },
+    {
+      "observedAt": "2027-01-01T17:14:34Z",
+      "sha256": "8a40300209a64361ad324724c509f1e9c7bcc47fe6cc9a2dadadfbe9b8ee0923"
     }
   ]
 }
