@@ -40,6 +40,26 @@
       "bytes": 886575,
       "revision": 1,
       "assetId": 930886837
+    },
+    {
+      "period": "2026-09",
+      "part": "",
+      "path": "data/raw/residential-condo-price-index/residential-2026-09-9f56d933db5c.xlsx",
+      "name": "001473668.xlsx",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/totikensangyo/content/001473668.xlsx",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-12-25"
+      },
+      "sourceBytes": 1051027,
+      "sourceSha256": "9f56d933db5c13ef2d0bec1184209e73d7faeb86c6e3a0df96b9c91d3fc90e0a",
+      "revision": 1,
+      "sha256": "9f56d933db5c13ef2d0bec1184209e73d7faeb86c6e3a0df96b9c91d3fc90e0a",
+      "bytes": 1051027,
+      "assetId": 958949853,
+      "verifiedAt": "2026-12-28T14:27:18.856388+00:00"
     }
   ]
 }

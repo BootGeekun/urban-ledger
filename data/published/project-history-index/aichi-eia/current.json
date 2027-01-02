@@ -33,6 +33,10 @@
     {
       "observedAt": "2026-12-22T00:07:45Z",
       "sha256": "02c4ff4b5055b9534a3f59a12d9611fa1e40da4501423424ca7a7cf6e14dd7dc"
+    },
+    {
+      "observedAt": "2026-12-28T13:09:00Z",
+      "sha256": "d5d038be816242a7cf0b5ff71f9414f917ab6acf65cfcec78adc171b00b2c5d8"
     }
   ]
 }

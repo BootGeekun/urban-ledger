@@ -81,6 +81,15 @@ class RetrySource(ValueError):
         super().__init__(message)
         self.retry_hint = retry_hint(transport)
 
+    @classmethod
+    def until(cls, message, timestamp):
+        """An explicitly dated publisher pause is not an HTTP error or a successful check."""
+        if type(timestamp) is not int or not 0 < timestamp <= MAX_RETRY_TIMESTAMP:
+            raise ValueError("Invalid source reopening timestamp")
+        error = cls(message)
+        error.retry_hint = {"kind": "transient", "http_status": 0, "not_before": timestamp}
+        return error
+
 
 TRANSPORT_ERRORS = (URLError, TimeoutError, ConnectionError, IncompleteRead)
 

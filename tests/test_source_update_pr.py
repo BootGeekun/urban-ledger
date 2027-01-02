@@ -327,6 +327,42 @@ class SourceUpdateTests(unittest.TestCase):
         self.assertEqual(self.host.pushes, 2)
         self.assertTrue(review.status()['pending'])
 
+    def test_push_waits_for_a_delayed_ref_without_repeating_upload_or_push(self):
+        for revision in ('a', 'b'):
+            review = self.host.review(revision)
+            read = review.branch_tip
+            previous = read()
+            before = self.host.pushes
+
+            def delayed():
+                return previous if self.host.pushes > before and not pause.called else read()
+
+            with patch('source_update_pr.sleep') as pause, patch.object(review, 'branch_tip', side_effect=delayed):
+                review.publish(self.base, self.patch(revision))
+                pause.assert_called_once_with(1)
+            self.assertEqual(self.host.pushes, before + 1)
+            self.assertEqual(self.host.pr['number'], 1)
+            self.assertTrue(review.status()['pending'])
+
+    def test_ref_wait_rejects_competing_writers_and_stops_on_base_change_or_timeout(self):
+        review = self.host.review('a')
+        with patch('source_update_pr.sleep') as pause:
+            for previous, other in (('old', 'third'), (None, 'third'), ('old', None), ('new', 'old')):
+                with self.subTest(previous=previous, other=other), patch.object(review, 'branch_tip', return_value=other):
+                    with self.assertRaisesRegex(UpdateError, 'branch changed'):
+                        review.await_pushed_tip(previous, 'new', self.base)
+                    pause.assert_not_called()
+            with patch.object(review, 'branch_tip', return_value='old'):
+                with self.assertRaises(RetryableUpdateError):
+                    review.await_pushed_tip('old', 'new', self.base)
+                self.assertEqual([call.args[0] for call in pause.call_args_list], [1, 2, 4, 8])
+                pause.reset_mock()
+                self.host.base = 'f' * 40
+                with self.assertRaisesRegex(RetryableUpdateError, 'default branch advanced'):
+                    review.await_pushed_tip('old', 'new', self.base)
+                pause.assert_called_once_with(1)
+            self.assertEqual(self.host.pushes, 0)
+
     def test_pr_sync_only_waits_for_the_previous_head_and_has_a_deadline(self):
         review = self.host.review('b')
         old = {'number': 1, 'head': {'sha': 'old'}}
