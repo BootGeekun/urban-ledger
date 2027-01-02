@@ -21,6 +21,26 @@
       "sha256": "cadd4f34924b9242032f6e869fd3b8d27d5c9411d33ab12a947e079149a5e309",
       "revision": 1,
       "assetId": 930663366
+    },
+    {
+      "period": "2026-09",
+      "part": "",
+      "path": "data/raw/condo-transactions/transactions-2026-09-1fcf04f4b654.xlsx",
+      "name": "001465569.xlsx",
+      "originalName": true,
+      "url": "https://www.mlit.go.jp/common/001465569.xlsx",
+      "retrieved": null,
+      "notice": {
+        "field": "releasedOn",
+        "date": "2026-12-25"
+      },
+      "sourceBytes": 2735117,
+      "sourceSha256": "1fcf04f4b6544193ad7b839e856e4d42013551c61aa81e866f00298d4ccce88c",
+      "revision": 1,
+      "sha256": "1fcf04f4b6544193ad7b839e856e4d42013551c61aa81e866f00298d4ccce88c",
+      "bytes": 2735117,
+      "assetId": 958557448,
+      "verifiedAt": "2026-12-28T15:43:15.110462+00:00"
     }
   ]
 }
