@@ -1,17 +1,21 @@
 """Locate the official REINS contract and activity monthlies."""
 
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from http.client import IncompleteRead
 import re
-from time import monotonic
+from time import monotonic, time
 from unicodedata import normalize
+from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from source_update_errors import content_length_header
+from source_update_errors import RetrySource, content_length_header
 
 
 ORIGIN = "https://www.retpc.jp"
 SOURCE = f"{ORIGIN}/chosa/reins/"
+HOME = f"{ORIGIN}/"
+JST = timezone(timedelta(hours=9))
 ARCHIVE = f"{SOURCE}reins_bn/reins_bn"
 UPLOADS = f"{ORIGIN}/wp-content/uploads/reins"
 YEAR_SUFFIX = r"(?:1[89]|[2-9][0-9])"
@@ -36,11 +40,81 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class _ClosureNotice(HTMLParser):
+    """Read only the publisher's dated website notice, not office or phone hours."""
+
+    def __init__(self, body):
+        super().__init__()
+        self.blocks = []
+        self.tag = None
+        self.feed(body.decode("utf-8-sig"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("h1", "h2", "p"):
+            self.tag, self.parts = tag, []
+
+    def handle_data(self, data):
+        if self.tag:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.tag:
+            self.blocks.append((tag, "".join(normalize("NFKC", "".join(self.parts)).split())))
+            self.tag = None
+
+    def reopening(self, now):
+        title = ("h1", "Webサイト休止のお知らせ")
+        label = ("h2", "■Webサイト休止期間")
+        if self.blocks.count(title) != 1 or self.blocks.count(label) != 1:
+            return None
+        i = self.blocks.index(label)
+        if i <= self.blocks.index(title) or i + 1 >= len(self.blocks) or self.blocks[i + 1][0] != "p":
+            return None
+        stamp = r"([0-9]{1,2})/([0-9]{1,2})[(]([月火水木金土日])[)]([0-9]{1,2}):([0-9]{2})"
+        period = re.fullmatch(f"{stamp}~{stamp}", self.blocks[i + 1][1])
+        signature = re.compile(r"令和([0-9]{1,2})年([0-9]{1,2})月([0-9]{1,2})日[(]公財[)]不動産流通推進センター")
+        signed = [m for tag, text in self.blocks if tag == "p" and (m := signature.fullmatch(text))]
+        if not period or len(signed) != 1:
+            return None
+        era, month, day = map(int, signed[0].groups())
+        issued = date(2018 + era, month, day)
+        # The year is omitted from the range. Only trust a start matching the signed date.
+        m, d, weekday, h, minute, em, ed, end_weekday, eh, eminute = period.groups()
+        start = datetime(issued.year, int(m), int(d), int(h), int(minute), tzinfo=JST)
+        end = datetime(issued.year + (int(em) < int(m)), int(em), int(ed), int(eh), int(eminute), tzinfo=JST)
+        days = "月火水木金土日"
+        if (start.date() == issued and start <= now < end and end - start <= timedelta(days=31)
+                and days[start.weekday()] == weekday and days[end.weekday()] == end_weekday):
+            return end
+        return None
+
+
 def fetch(url):
     """Read a bounded response from an allowlisted official URL."""
     pdf = PDF_URL.fullmatch(url) is not None
     if not pdf and url != SOURCE and not YEAR_URL.fullmatch(url):
         raise ValueError(f"Unexpected REINS URL: {url}")
+    try:
+        return _read(url, pdf)
+    except HTTPError as error:
+        # Never fetch a Location supplied by the server. Only the exact listing
+        # redirect to the official home page can trigger a separate notice read.
+        if (url != SOURCE or error.code != 302 or error.url != SOURCE or not error.headers
+                or error.headers.get_all("Location") != [HOME]):
+            raise
+        error.close()
+        body = _read(HOME, False)
+        try:
+            end = _ClosureNotice(body).reopening(datetime.fromtimestamp(time(), JST))
+        except ValueError:
+            end = None
+        if end is None:
+            raise
+        raise RetrySource.until(f"RETPC website closed until {end.isoformat()}", int(end.timestamp())) from error
+
+
+def _read(url, pdf):
     limit = PDF_LIMIT if pdf else HTML_LIMIT
     request = Request(url, headers={
         "Accept-Encoding": "identity",
@@ -51,6 +125,8 @@ def fetch(url):
         if (response.geturl() != url or response.status != 200
                 or response.headers.get("Content-Encoding", "identity").lower() != "identity"):
             raise ValueError(f"Unexpected REINS response: {url}")
+        if url == HOME and response.headers.get("Content-Type", "").split(";")[0].strip().lower() != "text/html":
+            raise ValueError("Expected an HTML notice on the RETPC home page")
         length = content_length_header(response.headers)
         if length is not None and (not length.isdecimal() or not 0 < int(length) <= limit):
             raise ValueError(f"Invalid REINS response size: {url}")
