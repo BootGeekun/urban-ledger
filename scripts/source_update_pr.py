@@ -771,6 +771,20 @@ class Review:
                 return pr
             raise
 
+    def await_pushed_tip(self, previous, commit, base):
+        """A successful push can precede visibility in matching-refs. Never push again here."""
+        for pause in (0, 1, 2, 4, 8):
+            if pause:
+                sleep(pause)
+                self.verify_base(base)
+            tip = self.branch_tip()
+            if tip == commit:
+                return
+            # None is a possible stale read only when creating a new branch.
+            if tip != previous:
+                raise UpdateError("The review branch changed after publication. Run the workflow again.")
+        raise RetryableUpdateError("GitHub has not updated the review branch yet.")
+
     def await_updated_pr(self, original, commit, base):
         """The PR API can still show the previous head just after a successful push."""
         for pause in (0, 1, 2, 4, 8):
@@ -844,8 +858,7 @@ class Review:
             # The lease also covers creation. Each new commit contains the previous tip.
             self.remote_git("push", f"--force-with-lease={self.ref}:{tip or ''}",
                             self.repository, f"{commit}:{self.ref}")
-        if self.branch_tip() != commit:
-            raise UpdateError("The review branch changed after publication. Run the workflow again.")
+        self.await_pushed_tip(tip, commit, base)
         self.verify_base(base)
         if pr:
             current = self.await_updated_pr(pr, commit, base)
