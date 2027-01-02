@@ -156,8 +156,11 @@ class BatchTests(unittest.TestCase):
                 self.assertEqual(successes, {})
         with (
             patch.object(projects, "read_cache_pages", side_effect=[[], {"unexpected": "layout"}]),
+            patch.object(schedule, "datetime") as clock,
             patch("builtins.print"),
         ):
+            # All sources in this snapshot, including time-limited offers, are active at NOW.
+            clock.now.return_value = NOW
             _, stats, notices, successes = schedule.read_deadlines(REF)
         self.assertEqual(set(stats), set(schedule.statistics.SCHEDULED_SOURCE_IDS))
         self.assertEqual(set(notices), set(projects.BOOTSTRAP_PHASES))
