@@ -41,7 +41,11 @@ class BatchTests(unittest.TestCase):
                 schedule.plan()
                 self.assertEqual(out.read_text().splitlines()[-2:], ["sources=[]", "collectors=[]"])
                 holds.side_effect = subprocess.CalledProcessError(1, ["gh"])
-                self.assertEqual(schedule.next_timer(REF), 73)
+                # Check the simulated outage without creating a real Actions annotation.
+                with patch("builtins.print") as warning:
+                    self.assertEqual(schedule.next_timer(REF), 73)
+                warning.assert_called_once()
+                self.assertIn("::warning::Cannot read open access holds", warning.call_args.args[0])
                 with self.assertRaises(subprocess.CalledProcessError):
                     schedule.plan()
 
