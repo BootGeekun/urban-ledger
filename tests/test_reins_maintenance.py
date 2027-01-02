@@ -74,7 +74,11 @@ class SitePauseTests(TestCase):
                 self.assertEqual(opener.return_value.open.call_count, 1)
 
     def test_ambiguous_stale_or_unrelated_notices_cannot_delay_collection(self):
-        for page, now in [(PAGE, START - timedelta(seconds=1)), (PAGE, END), (PAGE, END + timedelta(days=365)),
+        conflict = PAGE.replace('<p class="date">', '<p class="date">12/25（金）17:00～12/26（土）10:00</p><p>')
+        body, sign = PAGE.split('<p class="sign">')
+        misplaced = '<p class="sign">' + sign + body
+        for page, now in [(conflict, START), (misplaced, START),
+                          (PAGE, START - timedelta(seconds=1)), (PAGE, END), (PAGE, END + timedelta(days=365)),
                           (PAGE + PAGE, START), (PAGE.replace("（火）", "（金）"), START),
                           (PAGE.replace("1/5", "1/45"), START), (PAGE.replace("令和8", "令和7"), START),
                           (PAGE.replace("推進センター", "別団体"), START), ("<h1>お知らせ</h1>", START),

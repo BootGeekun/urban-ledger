@@ -69,15 +69,17 @@ class _ClosureNotice(HTMLParser):
         if self.blocks.count(title) != 1 or self.blocks.count(label) != 1:
             return None
         i = self.blocks.index(label)
-        if i <= self.blocks.index(title) or i + 1 >= len(self.blocks) or self.blocks[i + 1][0] != "p":
-            return None
         stamp = r"([0-9]{1,2})/([0-9]{1,2})[(]([月火水木金土日])[)]([0-9]{1,2}):([0-9]{2})"
-        period = re.fullmatch(f"{stamp}~{stamp}", self.blocks[i + 1][1])
+        window = re.compile(f"{stamp}~{stamp}")
         signature = re.compile(r"令和([0-9]{1,2})年([0-9]{1,2})月([0-9]{1,2})日[(]公財[)]不動産流通推進センター")
-        signed = [m for tag, text in self.blocks if tag == "p" and (m := signature.fullmatch(text))]
-        if not period or len(signed) != 1:
+        paragraphs = [(n, text) for n, (tag, text) in enumerate(self.blocks) if tag == "p"]
+        periods = [(n, m) for n, text in paragraphs if (m := window.fullmatch(text))]
+        signed = [(n, m) for n, text in paragraphs if (m := signature.fullmatch(text))]
+        if (i <= self.blocks.index(title) or len(periods) != 1 or periods[0][0] != i + 1
+                or len(signed) != 1 or signed[0][0] <= i + 1):
             return None
-        era, month, day = map(int, signed[0].groups())
+        period = periods[0][1]
+        era, month, day = map(int, signed[0][1].groups())
         issued = date(2018 + era, month, day)
         # The year is omitted from the range. Only trust a start matching the signed date.
         m, d, weekday, h, minute, em, ed, end_weekday, eh, eminute = period.groups()
